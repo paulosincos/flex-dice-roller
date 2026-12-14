@@ -1,0 +1,221 @@
+/* Flex Dice Roller: inline rolls, the roll dialog and the history view. */
+
+.flex-dice-roller-roll {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2em;
+  padding: 0 0.35em;
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.flex-dice-roller-roll:hover,
+.flex-dice-roller-roll:focus-visible {
+  background-color: var(--background-modifier-active-hover);
+  outline: none;
+}
+
+.flex-dice-roller-roll.is-max .flex-dice-roller-result {
+  color: var(--color-green);
+}
+
+.flex-dice-roller-roll.is-min .flex-dice-roller-result {
+  color: var(--color-red);
+}
+
+.flex-dice-roller-roll.is-mod .flex-dice-roller-result {
+  font-family: var(--font-monospace);
+  font-weight: var(--font-normal);
+}
+
+.flex-dice-roller-roll.is-error {
+  font-family: var(--font-monospace);
+  font-weight: var(--font-normal);
+  text-decoration: underline wavy var(--text-error);
+  cursor: help;
+}
+
+.flex-dice-roller-roll.is-empty .flex-dice-roller-result:empty {
+  display: none;
+}
+
+.flex-dice-roller-button {
+  display: inline-flex;
+  align-self: center;
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-button svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.flex-dice-roller-formula {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+}
+
+.flex-dice-roller-roll.is-rolled .flex-dice-roller-button svg {
+  animation: flex-dice-roller-spin 0.35s ease-out;
+}
+
+@keyframes flex-dice-roller-spin {
+  from {
+    transform: rotate(-180deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flex-dice-roller-roll.is-rolled .flex-dice-roller-button svg {
+    animation: none;
+  }
+}
+
+/* Dialog and history view */
+
+.flex-dice-roller-input {
+  width: 100%;
+  font-family: var(--font-monospace);
+}
+
+.flex-dice-roller-status {
+  margin: var(--size-4-1) 0 var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-status.is-error {
+  color: var(--text-error);
+}
+
+.flex-dice-roller-quick,
+.flex-dice-roller-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+}
+
+.flex-dice-roller-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-recent button {
+  font-family: var(--font-monospace);
+}
+
+.flex-dice-roller-modal-result {
+  text-align: center;
+}
+
+.flex-dice-roller-total {
+  font-size: 2em;
+  font-weight: var(--font-bold);
+  line-height: 1.2;
+}
+
+.flex-dice-roller-total.is-max {
+  color: var(--color-green);
+}
+
+.flex-dice-roller-total.is-min {
+  color: var(--color-red);
+}
+
+.flex-dice-roller-breakdown {
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-history-form {
+  display: flex;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+}
+
+.flex-dice-roller-history .flex-dice-roller-quick button {
+  padding: var(--size-2-1) var(--size-4-2);
+}
+
+.flex-dice-roller-empty {
+  color: var(--text-muted);
+  padding: var(--size-4-4) 0;
+}
+
+.flex-dice-roller-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-entry .flex-dice-roller-total {
+  min-width: 2.5em;
+  font-size: 1.4em;
+  text-align: center;
+}
+
+.flex-dice-roller-entry-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.flex-dice-roller-entry-formula {
+  font-family: var(--font-monospace);
+}
+
+.flex-dice-roller-meta {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-source {
+  cursor: pointer;
+}
+
+.flex-dice-roller-actions {
+  display: flex;
+  opacity: 0;
+}
+
+.flex-dice-roller-entry:hover .flex-dice-roller-actions,
+.flex-dice-roller-entry:focus-within .flex-dice-roller-actions {
+  opacity: 1;
+}
+
+body.is-mobile .flex-dice-roller-actions {
+  opacity: 1;
+}
+
+.setting-item input.flex-dice-roller-invalid {
+  border-color: var(--text-error);
+}
+
+/* Table rollers: the picked row is rendered Markdown, kept on the line. */
+.flex-dice-roller-table-cell {
+  display: inline-block;
+  vertical-align: middle;
+}
+.flex-dice-roller-table-cell + .flex-dice-roller-table-cell {
+  margin-left: 0.5em;
+}
+.flex-dice-roller-table-cell p {
+  display: inline;
+  margin: 0;
+}
+.flex-dice-roller-table-cell img {
+  max-height: 8em;
+  vertical-align: middle;
+}

@@ -1,0 +1,10 @@
+{
+  "id": "flex-dice-roller",
+  "name": "Flex Dice Roller",
+  "version": "0.3.0",
+  "minAppVersion": "1.4.4",
+  "description": "Inline dice rolls you click to reroll, in Live Preview and Reading view, with full dice notation, a roll dialog and a roll history. Reads Dice Roller notes.",
+  "author": "paulosincos",
+  "authorUrl": "https://github.com/paulosincos",
+  "isDesktopOnly": false
+}
