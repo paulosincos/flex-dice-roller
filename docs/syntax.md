@@ -36,7 +36,7 @@ modDado     := '!' [cp] | '!!' [cp] | '!p' [cp]
              | modGrupo
 modGrupo    := ('k' | 'kh' | 'kl' | 'd' | 'dh' | 'dl') [inteiro]
              | cpOp                                     sucesso
-             | 'f' cp                                   falha, só junto com sucesso
+             | 'f' cp                                   falha, só depois de um sucesso
 cp          := [op] alvo
 cpOp        := op alvo
 op          := '=' | '>' | '<' | '>=' | '<='
@@ -50,6 +50,8 @@ Regras de leitura:
 - **`d` no início** é dado quando vem seguido de dígito, `%`, `(`, de `F` sem letra, dígito ou `_` depois, ou de nada que forme uma palavra. Caso contrário é nome: `dex` é nome e `d20` é dado. Um `d` sozinho dá `error.missingFaces`.
 - **Nome seguido de `(`** é função. Uma fórmula salva chamada `max` convive com `max(...)`.
 - **Modificadores** são lidos pelo mais longo primeiro: `!!` e `!p` antes de `!`, `ro` antes de `r`, `mt` antes de `m`, `kh` antes de `k`, `sa`/`sd` antes de `s`.
+- **Nenhum modificador além dos listados.** Num grupo só valem os de `modGrupo`: `{2d6}!` e `{2d6}s` dão erro.
+- **`s` seguido de `d` é sempre `sd`:** em `4d6sdl1` sobra `l1`, que é erro. Escreva `4d6dl1s`.
 - **`>` e `<` são inclusivos**, como no Roll20. `>=` e `<=` são sinônimos (**extensão**).
 - **Sem operador, o alvo é "igual a":** `!3`, `r1`, `cs20`. Em `m`/`mt`, o número sem operador é a quantidade de iguais.
 - **Depois de um alvo, `d` é sempre descarte:** `5d6!3d1` explode no 3 e descarta o menor, e `5d6>1d6` descarta 6 dados. Um alvo rolado (**extensão**) vai entre parênteses: `5d6>(1d6)`.
@@ -66,12 +68,20 @@ Depois da fórmula pode vir um texto, como no Roll20: `1d20+5 Iniciativa`. Ele n
   - um dado (`d4`, `2d6`, `d%`, `dF`);
   - um modificador com número (`kh3`, `r<2`), ou `kh`, `kl`, `dh`, `dl`, `ro` e `mt` sozinhos.
 - **Numa fórmula salva,** o texto é descartado quando ela é usada por nome.
+- **Limites que vêm do plugin,** antes do motor: num código inline, um texto com `|`, `[[`, `](`, `#palavra` ou `dv(` corta a fórmula ou faz o código ser ignorado, como hoje. O mesmo vale para rótulos.
 
 Como expressão regular, com as flags `iu`:
 
 ```
 ^(?:[-+*\/%^<>=!{}\])]|\(\s*[\d.]|\.\d|\d+(?:[.,]\d+)?(?![\p{L}\w])|\d*d(?:\d|%|f\b|\()|(?:kh|kl|k|dh|dl|ro|r|cs|cf|f|mt|m)[<>=]*\d|(?:kh|kl|dh|dl|ro|mt)\b)
 ```
+
+## Contas
+
+- **`/`** não arredonda: `7/2` é 3,5. Para arredondar, use `floor`, `ceil` ou `round`.
+- **`%`** é o resto, com o sinal do primeiro número: `(0-7)%3` é -1. Aceita decimais.
+- **`**`** é potência e vem antes do sinal: `-2**2` é -4.
+- **Dividir por zero** é erro, mesmo no meio da conta.
 
 ## Dados
 
@@ -85,6 +95,13 @@ Como expressão regular, com as flags `iu`:
 - Com quantidade 0 ou negativa, nenhum dado é rolado e a soma é 0. O Roll20 usa `0d0` para transformar um número fixo em rolagem: `{1d6, 5 + 0d0}kh1`.
 - Escrita direto, a quantidade precisa ser inteira: `1.5d6` é erro.
 - As faces precisam ser 1 ou mais, a não ser que a quantidade seja 0.
+
+### Alvos num dado Fate
+
+O Roll20 usa duas numerações, e nós também:
+
+- **Em `!`, `!!`, `!p`, `r` e `ro`**, o alvo é o **número da face**, de 1 a 3: 1 é o -1, 2 é o 0 e 3 é o +1. Assim, `4dFr1` rerrola os **-1**, `4dFr3` rerrola os +1, e `4dFr0` não rerrola nada. Sem alvo, vale a regra geral: `r` olha a menor face (-1) e `!`, a maior (+1).
+- **Em `>`, `<`, `=`, `f`, `cs`, `cf`, `m` e `mt`**, o alvo é o **valor**, de -1 a 1: `4dF>0` conta os 0 e os +1. Um alvo negativo (`4dF>-1`) é erro; o Roll20 corta a fórmula ali.
 
 ## Modificadores de dado
 
@@ -113,13 +130,19 @@ A ordem de aplicação é fixa, **não importa a ordem em que foram escritos**:
 | `fN` | cada falha subtrai um sucesso | alvo obrigatório |
 | `cs`, `cf` | crítico de exibição; não muda o total; pode repetir | alvo obrigatório |
 | `s`/`sa`, `sd` | ordem crescente ou decrescente | — |
-| `m` | marca os valores que se repetem; não muda o total | 2 iguais |
-| `mt` | o total vira a quantidade de **valores** que se repetem | 2 iguais |
+| `mN` | marca os valores que aparecem N vezes ou mais; não muda o total | N = 2 |
+| `mtN` | o total vira a quantidade de **valores diferentes** que aparecem N vezes ou mais | N = 2 |
 
 - **Com `!!`**, a face que decide a rerrolagem é a última, e o dado inteiro é rolado de novo: em `1d4!!r1`, 4 e depois 1 recomeça do zero.
 - **Explosão e rerrolagem** olham a face natural, sem o -1 do `!p`. Os passos seguintes olham o valor final.
 - **Explosão, sucesso, ordenação e `m`/`mt`** só podem aparecer uma vez por dado (`error.repeatedModifier`). A explosão conta como uma só entre `!`, `!!` e `!p`.
 - **Vários `k` ou vários `d`** no mesmo dado (`4d6dh1dl1`) são **extensão**. Valem na ordem em que foram escritos, e os de manter sempre antes dos de descartar.
+- **Condição em `m` e `mt`:** vale para o valor repetido. Em `5d6mt3>4`, conta um valor que apareça 3 vezes e seja 4 ou mais.
+- **Sem condição, `m` e `mt` ignoram valores negativos,** que só existem no dado Fate. `4dFmt` com -1, -1, +1 e +1 dá 1. Com condição, vale só ela: `4dFmt2<0` conta o -1.
+- **Manter mais dados do que há** mantém todos, e **descartar mais do que há** descarta todos. `kh0` descarta todos, e `d0`, nenhum.
+- **Alvos decimais** (`3d6>2.5`) são **extensão**.
+- **`f` longe do sucesso** (`3d6>2dh1f1`) é **extensão**. Sem um sucesso antes, `f` é erro.
+- **A ordenação** inclui os dados descartados.
 - **Sucesso com `mt`:** o total é o de `mt`.
 - **Um dado que é sucesso e falha** conta nos dois: o efeito é zero.
 - **Com `!`, cada dado extra é independente** para manter, descartar e contar. Com `!!`, há um dado só.
@@ -134,16 +157,30 @@ Um grupo junta rolagens para manter, descartar ou contar. Sem modificador, ele s
 | --- | --- |
 | várias expressões, `{4d6+2d8, 3d20+3}` | o total de cada expressão |
 | uma expressão que produz uma lista | cada resultado da lista |
-| uma expressão com dados, `{4d6+3d8}k4` | cada dado |
-| uma expressão sem dados próprios, `{max(1d8, 1d6)+2}` | o total dela |
+| uma expressão com dados ou grupos, `{4d6+3d8}k4` | cada dado, e cada grupo interno como uma peça só |
+| uma expressão sem dados próprios, `{max(1d8, 1d6)+2}` | o total dela, só para contar. Manter e descartar não têm efeito: `{5}d1` é 5. |
 
 Na expressão única com dados:
 
 - **Manter e descartar** comparam os dados de todos os termos, pela face, sem a conta em volta. Depois a conta é refeita só com os que ficaram: `{2d6+3}kh1`, `{3d6*2}kh1`, `{2d4+1d4*2}k1`.
 - **Contar** faz a conta **para cada dado**, como se ele fosse o único do termo, e compara o resultado com o alvo. `{3d20+5}>21` conta os dados com 16 ou mais, e `{10-3d6}>5`, os com 5 ou menos. Vale qualquer conta, inclusive `floor`, `ceil`, `round` e `abs`: `{floor(3d6/2)}>2`.
-- **Contar exige um só termo com dados.** `{3d6+2d4}>4` dá `error.groupShape`, e o Roll20 também recusa. Separe por vírgula ou conte em cada dado.
+- **Contar exige um só termo com dados ou grupos.** `{3d6+2d4}>4` dá `error.groupShape`, e o Roll20 também recusa. Separe por vírgula ou conte em cada dado.
 - **Manter antes, contar depois:** `{3d6+1}k2>4` conta só entre os dois mantidos.
 - **Uma contagem dentro do grupo** é refeita ao manter (`{3d6>3}kh1`) e trocada pela de fora ao contar (`{3d6>3}>1` conta os dados com 1 ou mais).
+
+**Grupo dentro de grupo.** Num grupo de uma expressão, um grupo interno é **uma peça só**, que vale o total dele:
+
+| Fórmula | Dados | Resultado |
+| --- | --- | --- |
+| `{{1d6+1d8}}kh1` | 3 e 5 | 8: há uma peça, e ela fica |
+| `{{2d6}k1+2d4}kh2` | 2, 5 e 3, 1 | 8: as peças valem 5, 3 e 1 |
+| `{{2d6}k1+2d4}d1` | 2, 3 e 4, 4 | 8: as peças valem 3, 4 e 4, e sai o grupo interno |
+| `{{1d6,1d6}+3}d1` | 3, 6 | 3: sai o grupo inteiro, e fica o +3 |
+
+- Uma peça que sai vale 0 na conta, e todos os dados dela ficam descartados.
+- **Parênteses e `floor`, `ceil`, `round`, `abs` não criam peça:** em `{(2d6)+2d4}kh2` são quatro dados soltos.
+- **Contar sobre um grupo interno** (`{{3d6}k2+1}>4`) é **extensão**, e compara o total dele. O resultado é 1 ou 0.
+- Num grupo com **vírgula** nada muda: cada expressão vale o seu total.
 
 **Extensões:** misturar número e dado (`{1d6, 5}kh1`) ou contagem e soma (`{3d6>3, 2d8}`), que o Roll20 recusa.
 
@@ -153,6 +190,11 @@ Na expressão única com dados:
 - **Nome desconhecido** só dá erro ao rolar. `check` não confere nomes, porque os campos dependem da nota.
 - **Rótulo** `[texto]`: comentário que aparece no detalhamento, antes ou depois do valor. Pode ser vazio, e não pode conter `]`.
 - **Rótulo no fim de um argumento** de função ou de grupo dá nome aos resultados desse argumento: `each({1d20+5[Ataque], 2d6+3[Dano]})` mostra `Ataque: 25, Dano: 10`.
+  - O nome acompanha o resultado nas contas seguintes: `each({1d20[Ataque], 2d6[Dano]})+2` continua com os dois nomes.
+  - Numa conta entre dois resultados com nome, fica o da esquerda.
+  - Quando o argumento é aberto em dados, o nome não se repete em cada um: `each(2d6[Fogo])` mostra `2, 5`.
+  - `max` e `min` devolvem o resultado escolhido com o nome dele. Um grupo que soma ou conta perde os nomes.
+  - Um rótulo fora de argumento, inclusive no fim da fórmula, só aparece no detalhamento.
 
 ## Listas de resultados
 
@@ -193,7 +235,7 @@ wild(3d4!, 1d6!)+2        →  5, 4, 7       o +2 vale para cada um
 | --- | --- |
 | uma lista | os próprios resultados |
 | um grupo com vários elementos, sem contagem de sucessos | cada elemento **mantido**: `each({1d20, 1d12, 1d8}kh2)` |
-| dados, com ou sem grupo, sem bônus | cada dado mantido; um dado com `!` ou `!p` vem junto com os seus extras |
+| dados, com ou sem grupo, sem bônus | cada dado mantido. Um dado com `!` ou `!p` e os seus extras são uma parte só, que vale a soma dos mantidos; ela só some se todos foram descartados. |
 | um valor sem dados próprios (número, função, contagem) | o próprio valor |
 | dados com bônus, em outra conta ou dentro de `floor`, `ceil`, `round` e `abs`: `each(3d6+2)` | erro `error.notParts`: o bônus vai fora, `each(3d6)+2` |
 
@@ -204,6 +246,7 @@ wild(3d4!, 1d6!)+2        →  5, 4, 7       o +2 vale para cada um
 - **Partes:** cada argumento é dividido como em `each`. Cada dado de traço é um ataque, e o selvagem precisa ser um dado só (`error.oneWildDie`).
 - **Resultado:** com N dados de traço, ficam os N maiores entre os de traço e o selvagem. Sai o menor; no empate, o primeiro. A ordem é a dos dados, com o selvagem no fim.
 - **Falha crítica:** mais da metade dos dados de traço com 1 natural **e** o selvagem com 1 natural. Todos os resultados ficam com destaque de falha, e o texto ganha a nota "Falha crítica" (`result.criticalFailure`). Dados extras de explosão não contam.
+- **A nota aparece uma vez só,** mesmo com vários testes na fórmula (`repeat(3, wild(1d8!, 1d6!))`), e continua aparecendo se o resultado for descartado depois.
 - **Convicção e bônus vão fora da função:** `wild(1d8!, 1d6!)+1d6!+2`. Assim, o dado de Convicção não conta para a falha crítica.
 - **Sem falha crítica,** o teste não tem destaque.
 
@@ -227,7 +270,7 @@ Numa lista, o resultado inteiro só tem destaque quando todos os itens têm o me
 
 ## Média (`|avg`)
 
-Cada dado vale a média das suas faces. Explosão, rerrolagem, `cs`/`cf` e `m` são ignorados; manter, descartar e as funções funcionam. Sucessos e `mt` dão `error.noAverage`. Não há destaque nem falha crítica.
+Cada dado vale a média das suas faces. Explosão, rerrolagem, `cs`/`cf` e `m` são ignorados; manter, descartar e as funções funcionam. Sucessos e `mt` dão `error.noAverage`. Não há destaque nem falha crítica. Onde é preciso um número inteiro (quantidade, faces e o `n` de `repeat`), a média é arredondada como `round`: `repeat(1d4, 1d6)` dá 3 resultados.
 
 ## Detalhamento
 
@@ -278,11 +321,17 @@ Antes de acrescentar sintaxe, teste a escrita na [página de referência](https:
 | `d%`, `1d%` | recusa; corta em `1` |
 | `>=`, `<=` | corta: `3d6>=3` vale 3 |
 | alvo, quantidade ou faces rolados: `5d6>(1d6)`, `(1d4)d6` | corta |
+| alvo decimal: `3d6>2.5`, `1d20cs>19.5` | corta |
+| sinal no começo: `-1d6`, `+1d6` | corta: `-1d6` vale -1 |
+| `r` e `ro` no mesmo dado: `4d6r1ro2` | corta |
+| `f` longe do sucesso: `3d6>2dh1f1` | corta |
+| `!!` num dado Fate: `4dF!!` | recusa |
+| contar sobre um grupo interno: `{{3d6}k2}>4` | recusa |
 | N opcional: `4d6kh` | corta: vale 4 |
 | vários `k` ou `d`: `4d6dh1dl1` | recusa |
 | vários `f`: `3d6>3f1f2` | corta |
 | tipos misturados: `{1d6, 5}kh1`, `4d6>3+1d6`, `{5}>3` | recusa |
-| sinal antes de parênteses, espaço antes de `(`: `-(1d6)`, `floor (5.5)` | recusa |
+| sinal antes de parênteses ou de outro sinal, espaço antes de `(`: `-(1d6)`, `--1`, `floor (5.5)` | recusa |
 | flags depois de `\|` | são do plugin e nunca chegam ao motor |
 
 "Corta" quer dizer que ele rola só o começo e descarta o resto em silêncio. Isso não é um recurso documentado, e sim o que acontece com uma escrita inválida.
@@ -298,10 +347,15 @@ Nada disto é sintaxe documentada. São escritas que o Roll20 corta em silêncio
 | `4d6 kh3`, `4d6 >3`, `1d20 d4`, `1d20+5 > 10` | ignora o que vem depois do espaço | `error.textLooksLikeDice` |
 | `2d6+`, `2d6)`, `2(3)`, `1,5+2`, `2d6u`, `1.5d6`, `3d` | corta no ponto em que deixa de entender | o erro de cada caso |
 | `1d20 + fogo`, com `fogo` desconhecido | rola só `1d20` | `error.unknownName` |
+| `1d6,a`, `1d6a`, `1d6 {oi}`, `1d6 [x`, `2d6[Fogo]kh1` | corta ou ignora o resto | o erro de cada caso |
+| `4d6sd1` | ordena e conta os dados iguais a 1 | `error.unknownModifier` |
+| `4d6sdl1`, `5d3mt2f1`, `3d6k1.5` | corta | o erro de cada caso |
+| `1d20cs`, sem alvo | ignora o `cs` | `error.conditionNumber` |
+| alvo negativo num dado Fate: `4dF>-1`, `4dFr=-1` | corta | `error.conditionNumber` |
 | `6d4!!3!` (duas explosões) | aceita | `error.repeatedModifier` |
 | `1e3` | 1000 | `error.unexpected` |
 | `1d0` | 0 | `error.noFaces`; a própria referência pede 1 face ou mais |
-| `1/0`, `5%0`, `(0-1)**0.5` | `Infinity` ou `NaN` | `error.divZero`, `error.notFinite` |
+| `1/0`, `5%0`, `(0-1)**0.5`, mesmo no meio da conta: `{1d6/(0*1)}>3` | `Infinity` ou `NaN`, e a conta segue | `error.divZero`, `error.notFinite` |
 | explosão ou rerrolagem sem fim | para sozinho | `error.tooManyDice` |
 
 **Dois defeitos do Roll20 não foram copiados,** e são a única exceção à regra 2: `5--2` dá 0 lá e 7 aqui, e `-2**2` dá 0 lá e -4 aqui.

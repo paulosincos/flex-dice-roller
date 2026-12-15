@@ -140,8 +140,11 @@ export interface RollRequest {
   defaultFaces?: number;                                     // configuração atual (sai na etapa 3, D7)
 }
 
-/** Valida sem rolar. O erro já vem traduzido. */
-export function check(formula: string, request?: RollRequest): { ok: true } | { error: string };
+/**
+ * Valida sem rolar. O erro já vem traduzido.
+ * `end` é onde a fórmula acaba e o texto livre começa; no legado, o tamanho do texto.
+ */
+export function check(formula: string, request?: RollRequest): { ok: true; end: number } | { error: string };
 export function roll(formula: string, request?: RollRequest): { outcome: Outcome } | { error: string };
 ```
 
@@ -188,7 +191,7 @@ Nesta etapa o motor atual só devolve `number`, mas a exibição inteira já pas
 
 ### Exibição
 
-Uma função pura, `valueText(outcome, { rounding, signed })` em `src/format.ts`, substitui `totalText`. Ela recebe o `Outcome` porque a média é arredondada para baixo, como hoje. Ela é usada no resultado inline, no tooltip, no diálogo, em "Inserir resultado", no `dice-mod:` e no histórico.
+Uma função pura, `valueText(outcome, { rounding, signed })` em `src/format.ts`, monta o texto. `totalText`, em `src/inline.ts`, continua existindo: resolve as flags da rolagem e chama `valueText`. Ela recebe o `Outcome` porque a média é arredondada para baixo, como hoje. O texto é usado no resultado inline, no tooltip, no diálogo, em "Inserir resultado", no `dice-mod:` e no histórico.
 
 | `kind` | Texto exibido | Destaque | Exemplo |
 | --- | --- | --- | --- |
@@ -197,7 +200,7 @@ Uma função pura, `valueText(outcome, { rounding, signed })` em `src/format.ts`
 | `tally` | `<count> <label>`, separados por vírgula | `Outcome.highlight` | `2 Sucessos, 1 Ameaça` |
 | `list` | `<label>: <valor>` (ou só `<valor>`), separados por vírgula | por item e no resultado inteiro | `FOR: 14, DES: 9, CON: 17` |
 
-- **Inline:** numa `list`, cada item vira um `span` próprio (`flex-dice-roller-item` em `styles.css`), com o seu `is-max`/`is-min`.
+- **Inline:** numa `list`, cada item vira um `span` próprio (`flex-dice-roller-item` em `styles.css`), com o seu `is-max`/`is-min`. As notas (` - Falha crítica`) vêm depois do último item, como em `resultText`.
 - **`breakdown` vazio:** o tooltip e o `|form` mostram só a fórmula e o valor.
 - **Histórico e `dice-mod:`:** gravam o texto de `valueText`. `HistoryEntry.total` já é uma string, então o formato salvo não muda.
 
@@ -217,7 +220,8 @@ Uma flag nova é sempre lida pelo plugin. Se depender da notação, chega ao mot
 
 ### Testes
 
-- `tests/notation.test.ts` e `tests/roll.test.ts`: só mudam os caminhos de import.
+- `tests/notation.test.ts` e `tests/roll.test.ts`: só mudam os caminhos de import. `formatTotal` e `formatNumber` passam a vir de `src/format.ts`.
+- `tests/inline.test.ts` monta os resultados com `rollFormula`, do motor antigo. Passa a usar `roll`, da fachada.
 - **Novo `tests/format.test.ts`:**
   - `valueText` nos quatro tipos, com e sem arredondamento e sinal;
   - `list` com e sem rótulos;
@@ -348,7 +352,7 @@ O novo motor é construído ao lado do antigo. Até a tarefa que liga o "Modo le
 | Opção | Prós | Contras |
 | --- | --- | --- |
 | (a) Evoluir o parser atual (descida recursiva, 400 linhas) | Mudança incremental; mantém spans e erros traduzidos | A gramática atual mistura modificadores e condições num laço só. Grupos, funções, rótulos e repetição aumentam a complexidade. |
-| (b) **Reescrever à mão como parser de Pratt** (precedência por operador), lendo direto os caracteres | Gramática nova e limpa; spans e erros traduzidos sob controle; nenhuma dependência; código simples de estender | Reescrita completa |
+| (b) **Reescrever à mão**, com precedência por operador (Pratt ou descida recursiva, tanto faz), lendo direto os caracteres | Gramática nova e limpa; spans e erros traduzidos sob controle; nenhuma dependência; código simples de estender | Reescrita completa |
 | (c) Gerador de parser (`peggy`, só como dependência de desenvolvimento) | A gramática fica declarativa num arquivo `.peggy`; spans via `location()` | Mensagens de erro em inglês, que precisam de tradução; código gerado no bundle; mais uma ferramenta no build |
 
 Recomendação: **(b)**. A sintaxe vai mudar o suficiente para justificar uma reescrita, e um parser escrito à mão mantém a qualidade das mensagens de erro e as posições usadas no detalhamento. Não há lexer separado: em `4d6kh3` ou `1d20cs20cf1`, o que cada letra significa depende de onde ela está, então o parser lê os caracteres com um cursor, como o atual.
@@ -398,11 +402,58 @@ Como toda flag, essas duas são lidas pelo plugin, e o motor nunca recebe o text
 
 - Quem separa a flag de uma fórmula salva é o plugin, como em todo lugar. A partir desta etapa, o `resolve` do `RollRequest` devolve um número, `{ formula, engine }` com o motor efetivo já decidido, ou `{ error }` quando a fórmula salva tem flags inválidas.
 - A fachada rola o nome pelo motor dele e entrega o resultado à expressão de fora, que continua no motor dela.
-- Um nome do legado chega ao motor novo como um valor sem dados próprios: `wild(nome, 1d6!)` dá erro, porque não há como saber a face natural. O destaque dele entra como o de uma função; sem destaque, valem os outros dados da fórmula.
+- Um nome do legado chega ao motor novo como um valor sem dados próprios: `wild(nome, 1d6!)` dá `error.needsDice`, porque não há como saber a face natural. O destaque dele entra como o de uma função; sem destaque, valem os outros dados da fórmula.
 - No motor novo, o nome vale o que a fórmula salva devolver, de qualquer tipo. Assim, `dice: atributos` pode mostrar a lista de uma fórmula salva com `repeat(...)`. Só há erro quando um resultado não numérico entra numa conta, a mesma regra das funções.
 - Dentro de uma fórmula do legado, um nome do motor novo entra só como número, e o detalhamento mostra apenas esse valor. Mostrar mais exigiria mudar o motor congelado.
-- O limite de nomes dentro de nomes (hoje 10) vale para a cadeia inteira, mesmo que ela alterne entre os motores. Sem isso, duas fórmulas que se chamam entre motores nunca parariam. Os dados rolados no legado também contam no limite de dados da fórmula de fora.
+- As rolagens de uma fórmula, nos dois motores, dividem o mesmo contador de dados e a mesma profundidade de nomes. Sem isso, duas fórmulas que se chamam entre motores nunca parariam. O desenho está em [Ligação entre os motores](#ligação-entre-os-motores).
 - `check` não confere se um nome existe, como hoje, porque os campos dependem da nota. O erro aparece na rolagem.
+
+#### Ligação entre os motores
+
+O legado está congelado e não mostra a própria profundidade de nomes. Por isso:
+
+- cada nome do motor novo soma 1 à profundidade, e cada passagem de um motor para o outro também. Quando ela já é 10, usar mais um nome dá `error.selfRef`;
+- dentro do legado, os nomes do próprio legado seguem o limite dele, também de 10;
+- os dados do legado são contados no `random` que ele recebe, e passar do limite lança `RollError`. `outcome.dice` não serve para isso: deixa de fora as rerrolagens e as explosões compostas.
+
+```ts
+/** Criado pela fachada a cada rolagem e passado adiante em toda troca de motor. */
+interface Shared {
+  rolled: number;
+}
+
+/** O que o avaliador novo recebe da fachada. evaluate.ts não importa nada de legacy/. */
+interface LegacyBridge {
+  /** Rola uma fórmula salva do legado. `depth` já conta este nome. Lança DiceError. */
+  roll(name: string, formula: string, depth: number): LegacyValue;
+}
+
+interface LegacyValue {
+  value: number;
+  text: string;                    // o detalhamento dela
+  compound: boolean;               // vai entre parênteses, se não estiver sozinha
+  highlight: 'max' | 'min' | null;
+  notes: string[];
+}
+```
+
+| Passagem | Como |
+| --- | --- |
+| novo → legado | A fachada lê com `parseFormula` e rola com `rollNode`. `compound` é verdadeiro quando a raiz da árvore é `binary` ou `negate`. Um `DiceSyntaxError` vira `error.savedFormula`, como numa fórmula salva do motor novo; um `RollError` passa com a mesma mensagem. O item não tem dados e só leva `highlight` quando é `max` ou `min`. As notas se juntam às da rolagem. |
+| legado → novo | O `resolve` entregue ao legado devolve o **texto** de uma fórmula do legado, que ele mesmo rola, e o **número** de uma fórmula do motor novo, que a fachada rola ali mesmo. Um erro sai como `RollError`, o único que o legado sabe tratar: `error.savedFormula` se a fórmula não se lê, e a mesma mensagem se ela falha ao rolar. As notas do motor novo se perdem, porque o legado não tem onde guardá-las. |
+| `{ error }` do `resolve` | `error.savedFormula` com esse texto, nos dois motores. |
+
+Exemplos, com estas fórmulas salvas: `velho` = `1d6!|legacy`, `soma` = `1d6+1|legacy`, `novo` = `{2d6}kh1|nolegacy`, `lista` = `repeat(2, 1d6)|nolegacy`, `a` = `b|legacy` e `b` = `a|nolegacy`.
+
+| Motor de fora | Fórmula | Dados (d6) | Resultado |
+| --- | --- | --- | --- |
+| novo | `velho+1` | 6, 4 | 11, `[6!, 4]+1`, sem destaque |
+| novo | `soma*2` | 3 | 8, `([3]+1)*2` |
+| novo | `soma` | 3 | 4, `[3]+1` |
+| novo | `wild(velho, 1d6!)` | 5, 2 | `error.needsDice` |
+| legado | `novo+1` | 2, 5 | 6, `5+1` |
+| legado | `lista+1` | 2, 5 | `error.notNumber` |
+| novo | `a` | nenhum | `error.selfRef` |
 
 ### Listas
 
@@ -442,11 +493,18 @@ interface Evaluated {
 ```
 
 ```ts
+/** O que um grupo compara, mantém e descarta: um dado, ou um grupo interno inteiro. */
+interface Unit {
+  value: number;         // o valor do dado, ou o total do grupo interno
+  kept: boolean;
+  dice: Die[];           // um dado, ou todos os do grupo interno
+}
+
 interface Pool {
-  /** Uma lista por dado escrito, na ordem em que foram rolados. */
-  terms: Die[][];
-  /** Refaz a conta com os dados mantidos. Com `one`, todo termo vale só o valor desse dado. */
-  total(one?: Die): number;
+  /** Uma lista por dado escrito ou grupo interno, na ordem em que foram rolados. */
+  terms: Unit[][];
+  /** Refaz a conta com as peças mantidas. Com `one`, todo termo vale só o valor dessa peça. */
+  total(one?: Unit): number;
   /** Para each(): só dados somados, um valor sem dados próprios, ou nenhum dos dois. */
   parts: 'dice' | 'value' | null;
 }
@@ -456,15 +514,18 @@ Como cada nó monta o `pool`:
 
 | Nó | `terms` | `total(one)` | `parts` |
 | --- | --- | --- | --- |
-| número, campo da nota, resultado único de função, grupo de elementos, grupo que conta | nenhum | o valor | `value` |
-| dado | os dados dele | o valor de `one`; sem `one`, a soma, a contagem ou o `mt` dos mantidos | `dice`; `value` numa contagem |
+| número, campo da nota, fórmula salva do legado, resultado único de função com `evaluate` | nenhum | o valor | `value` |
+| grupo | um termo, com **uma peça só**: o grupo inteiro | o valor de `one`; sem `one`, o total do grupo, ou 0 se a peça foi descartada | o do conteúdo, se for uma expressão que só mantém ou descarta; senão `value` |
+| dado | um termo, com uma peça por dado | o valor de `one`; sem `one`, a soma, a contagem ou o `mt` dos mantidos | `dice`; `value` numa contagem |
 | `a + b` | os de `a` e os de `b` | a conta com os dois totais | `value` se os dois forem; `dice` se os dois forem; senão `null` |
 | outra conta | os de `a` e os de `b` | a conta com os dois totais | `value` se os dois forem; senão `null` |
 | sinal `-`, função com `map` | os do conteúdo | a função sobre o total do conteúdo | `value` se o conteúdo for; senão `null` |
-| parênteses, fórmula salva do motor novo, grupo de uma expressão que só mantém ou descarta | os do conteúdo | o do conteúdo | o do conteúdo |
+| parênteses, fórmula salva do motor novo | os do conteúdo | o do conteúdo | o do conteúdo |
 | lista | `pool` é `null` | | |
 
-Num grupo de uma expressão com dados, manter e descartar atuam em todos os `terms` juntos e o valor é `total()`. Contar exige um só termo, e cada dado mantido `d` é comparado por `total(d)`.
+Num grupo de uma expressão com `terms`, manter e descartar atuam nas peças de todos os `terms` juntos, e o valor é `total()`. Descartar uma peça marca todos os dados dela como descartados. Contar exige um só termo, e cada peça mantida `p` é comparada por `total(p)`. **Sem `terms`**, manter e descartar não têm efeito (`{5}d1` é 5), e contar compara o total.
+
+O grupo usa o `pool` do conteúdo para fazer a própria conta e entrega para fora um `pool` novo, com uma peça só. É por isso que `{{1d6+1d8}}kh1` não descarta nada. Há exemplos em [Grupos](../syntax.md#grupos).
 
 Os alvos são rolados uma vez, quando o dado é avaliado. `total` só refaz a conta: não sorteia e não põe marcas.
 
@@ -473,7 +534,7 @@ Os alvos são rolados uma vez, quando o dado é avaliado. `total` só refaz a co
 1. com dois ou mais itens, os próprios itens;
 2. com `elements`, os elementos;
 3. com `pool.parts` igual a `value`, o próprio item;
-4. com `pool.parts` igual a `dice`, um item por dado original mantido, junto com os seus extras;
+4. com `pool.parts` igual a `dice`, um item por dado original, junto com os seus extras, que vale a soma dos mantidos. Só fica de fora o que não tem nenhum mantido. Os dados são os `dice` do item, e as partes não levam rótulo;
 5. senão, `null`.
 
 **Detalhamento.** Cada avaliação anota trechos `{ start, end, text: () => string }` numa lista, e o texto só é montado no fim, porque um dado pode ser descartado depois por um grupo ou função. Cada `roll()` de um argumento usa a sua própria lista de trechos, e o argumento mostra as rolagens separadas por `; `.
@@ -554,7 +615,8 @@ Pontos do desenho:
 - **`dice` diz o que conta.** A função repassa os objetos que recebeu. Um dado rolado por `roll()` que não voltar em nenhum item é marcado como descartado. Numa parte, `dice[0]` é o dado original, e os outros são os extras da explosão.
 - **Devolver só um número** equivale a um item com todos os dados rolados e destaque automático.
 - **O detalhamento é do motor.** A função não formata nada.
-- **O motor não confia no retorno.** Ele confere se há de 1 a 100 itens, o `kind`, se os números são finitos e se `dice` só tem dados recebidos. Um retorno inválido ou uma Promise dá `error.functionResult`. Uma exceção comum dá `error.functionFailed`, e a nota continua funcionando.
+- **O motor não confia no retorno.** Ele confere se há de 1 a 100 itens, o `kind`, se os números são finitos e se `dice` só tem dados recebidos. Um retorno inválido ou uma Promise dá `error.functionResult`. Uma exceção comum dá `error.functionFailed`, e a nota continua funcionando. `ctx.fail`, os erros dos argumentos e os limites são `DiceError` e passam sem esse prefixo.
+- **`integer` com `|avg`** arredonda a média, como `round`.
 - **Resultado não numérico em conta, grupo, `max` ou `min`** dá `error.notNumber`.
 
 #### Registro
@@ -568,7 +630,7 @@ Pontos do desenho:
 #### Gramática
 
 - Um identificador seguido de `(` é função; sem `(`, é um nome (fórmula salva ou campo da nota). Uma fórmula salva chamada `max` não conflita com `max(...)`.
-- `d(2+4)` e `(1d4)d6` continuam sendo dados com faces ou quantidade calculadas. Nomes que o motor lê como dado, como `d` e `dF`, não podem ser nomes de função.
+- `d(2+4)` e `(1d4)d6` continuam sendo dados com faces ou quantidade calculadas. Nomes que o motor lê como dado, como `d`, `dF` e qualquer um que comece com `d` e um dígito (`d6fogo`), não podem ser nomes de função nem de fórmula salva nova.
 - Nomes com prefixo (`user.ataque(...)`) já são aceitos pelo parser e reservados para as externas (D17). Por enquanto, dão "função desconhecida".
 - Textos entre aspas (`"..."`) ficam reservados para argumentos de texto no futuro. Por enquanto, geram erro claro. Eles não poderão conter `|`, que é do plugin.
 
@@ -612,13 +674,14 @@ A implementação futura precisa resolver estes pontos:
 ### Estrutura
 
 ```
-src/dice/index.ts        fachada: check e roll; escolhe o motor pedido e converte o resultado do legado
+src/dice/index.ts        fachada: check e roll; escolhe o motor pedido, converte o resultado do legado e liga os dois motores
 src/dice/types.ts        tipos públicos: Outcome, ResultValue, RollRequest, Engine...
 src/dice/errors.ts       DiceError
 src/dice/ast.ts          tipos do AST
-src/dice/parser.ts       texto → AST (Pratt), erros traduzidos com posição
+src/dice/parser.ts       texto → AST, erros traduzidos com posição
 src/dice/evaluate.ts     AST → Outcome; RNG injetado; limite global de dados
 src/dice/highlight.ts    regra do destaque
+src/dice/review.ts       quais fórmulas revisar (D9); usa as árvores dos dois motores
 src/dice/functions/types.ts      contrato: RollFunction, FunctionArg, FunctionContext...
 src/dice/functions/registry.ts   createRegistry e o registro padrão
 src/dice/functions/math.ts       floor, ceil, round, abs, min, max
@@ -626,7 +689,6 @@ src/dice/functions/lists.ts      each, repeat
 src/dice/functions/savage.ts     wild
 src/dice/legacy/notation.ts, roll.ts   motor antigo, congelado
 src/engine.ts            lado do plugin: flags de motor, motor efetivo, separar a flag da fórmula
-src/review.ts            lado do plugin: quais fórmulas revisar (D9)
 ```
 
 ### Garantias
@@ -644,7 +706,7 @@ Três testes, com os dados já prontos. Nenhum deles acessa a rede.
 | Teste | Compara | Dados | Desde |
 | --- | --- | --- | --- |
 | `tests/parity-legacy.test.ts` | motor legado × motor de antes da mudança de pasta | `engine-parity-legacy.json`: 94 fórmulas, com 3 sementes cada, mais 15 erros | tarefa 1.1, para sempre |
-| `tests/parity-roll20.test.ts` | motor novo × Roll20 | `engine-parity-roll20.json`: 82 exemplos da referência e 618 rolagens reais | tarefa 3.2, completo na 3.4 |
+| `tests/parity-roll20.test.ts` | motor novo × Roll20 | `engine-parity-roll20.json`: 82 exemplos da referência e 1.617 rolagens reais, boa parte de fórmulas geradas ao acaso | tarefa 3.2, completo na 3.4 |
 | `tests/parity-engines.test.ts` | motor novo × motor legado, com o mesmo sorteio | as fórmulas `same` do arquivo do legado, com 200 sementes | tarefa 3.4 |
 
 - **Roll20.** As rolagens reais foram feitas na caixa de testes da referência, em 15/12/2026. Cada uma tem os dados que o Roll20 sorteou e o total que ele mostrou. O motor novo recebe os mesmos dados e precisa chegar ao mesmo total. O destaque esperado sai das marcas de crítico de cada dado.
@@ -666,9 +728,9 @@ O Roll20 pode mudar. A versão da referência e a data das gravações estão no
   - o histórico grava o motor, e uma entrada antiga sem o campo vale como legado;
   - `addDie` põe o dado antes da flag;
   - a inserção escreve `\|` dentro de tabela e só inclui a flag quando necessário.
-- Testes de nomes: lista vinda de fórmula salva, resultado não numérico em conta e duas fórmulas que se chamam entre motores.
+- Testes de nomes: lista vinda de fórmula salva, resultado não numérico em conta e os exemplos de [Ligação entre os motores](#ligação-entre-os-motores).
 - Destaque e listas: cobertos pelos casos, inclusive a falha crítica com `+2` e com o dado de Convicção.
-- Teste de distribuição (qui-quadrado simples) para `dN` e `dF`.
+- Teste de distribuição para `1d6` e `1dF`, com 60.000 rolagens e uma faixa folgada por face.
 - Testes de funções, com um registro próprio e uma função de teste que importa só `functions/types.ts`, como faria uma externa:
   - um argumento rolado mais de uma vez dá rolagens independentes;
   - função desconhecida, quantidade errada de argumentos e nome duplicado geram erro;
@@ -683,7 +745,7 @@ O Roll20 pode mudar. A versão da referência e a data das gravações estão no
 ## Etapa 4: documentação, migração e validação
 
 - **README:** seção de sintaxe reescrita a partir de `docs/syntax.md`, com exemplos de Savage Worlds.
-- **CHANGELOG:** lista das mudanças de sintaxe, no formato "antes → depois".
+- **CHANGELOG:** lista das mudanças de sintaxe, no formato "antes → depois", mais a nota no `dice-mod:` (D26).
 - **Guia de migração** (`docs/migration.md`): o que mudou e como reescrever, com a tabela [Mesma escrita, significado diferente](#mesma-escrita-significado-diferente).
 - **Comando "Verificar rolagens do vault"** (D9): lista as fórmulas sem flag que são inválidas no motor novo ou que mudam de significado.
 - **Validação manual** numa cópia do vault de Deadlands, com o Obsidian fechado durante a instalação. O plugin Dice Rolls, instalado lá hoje, precisa estar **desativado**, porque os dois leem os códigos `dice:`:
@@ -708,7 +770,7 @@ O Roll20 pode mudar. A versão da referência e a data das gravações estão no
 | D5 | Base da notação | (a) Dice Roller estendido; (b) estilo Roll20 | **Decidido em 14/12/2026: (b), estilo Roll20.** É a notação estendida mais reconhecida. |
 | D6 | O que entra na primeira versão além do Roll20 | extensões L5, L9, L11, L12 e `min`/`max`; recursos que hoje só o motor atual tem | **nomes**, **listas** com `each` e `repeat` (L9), **`wild`** (L5), **`min`/`max`**, **L14**, `d%`, `>=` e `<=`. O que é do Roll20 entra por definição. O restante fica só no legado. |
 | D7 | `defaultFaces` / `3d` | (a) manter a configuração, que passa a valer só para o legado; (b) remover a configuração e fixar 100 no legado (o padrão do Dice Roller) | **(b)**: o Roll20 não tem `3d`, e uma configuração que só afeta o legado não compensa. Um valor salvo é ignorado na carga. |
-| D8 | Estratégia do parser | (a) evoluir; (b) Pratt à mão; (c) `peggy` | **(b)** |
+| D8 | Estratégia do parser | (a) evoluir; (b) reescrever à mão; (c) `peggy` | **(b)** |
 | D9 | Ajudar a migrar notas | (a) só documentação; (b) também um comando que lista as fórmulas a revisar | **(b)**: as fórmulas que mudam de significado rolam sem erro, então ninguém as encontraria sozinho. Para migrar, dá para acrescentar `\|legacy`, ou ligar o "Modo legado" enquanto as notas são revisadas, marcando com `\|nolegacy` as que já estiverem na sintaxe nova. |
 | D10 | Retrocompatibilidade com a notação do Dice Roller | (a) fallback automático, com uma opção liga/desliga; (b) abandonar o motor antigo; (c) manter o motor antigo como legado, escolhido de forma explícita | **Decidido em 14/12/2026: (c).** Não há escolha de motor: só a opção "Modo legado" (desligada por padrão), que decide para onde vão as fórmulas sem flag, mais as flags `\|legacy`/`\|nolegacy` por fórmula. Sem decisão automática, as expressões válidas nos dois motores com significados diferentes (`1d6!`, `2d6!!`) nunca mudam de motor sem aviso. O legado fica congelado. |
 | D11 | Importar fórmulas salvas, e a descrição "Reads Dice Roller notes" | (a) remover os dois; (b) manter a importação, gravando as fórmulas já com `\|legacy` | **(b)**, e importar também do plugin **Dice Rolls** (`plugins/dice-rolls/data.json`), que usa a mesma notação e o mesmo formato e é o que está no vault de Deadlands. As fórmulas continuam rolando igual. A descrição muda para algo como "notação do Roll20; notas do Dice Roller pelo motor legado". |
@@ -726,6 +788,7 @@ O Roll20 pode mudar. A versão da referência e a data das gravações estão no
 | D23 | Dado rolado fora da lista, `repeat(3, 1d6)+1d4` | (a) rolado uma vez e somado a todos; (b) rolado de novo para cada resultado | **(a)**: cada dado escrito é rolado uma vez, como no resto da fórmula. Para (b), o dado vai dentro: `repeat(3, 1d6+1d4)`. |
 | D24 | Quanto seguir o Roll20 | (a) seguir no geral, com divergências registradas; (b) 100% de paridade, e as extensões só onde ele não entende a escrita | **Decidido em 15/12/2026: (b).** Os testes de paridade usam rolagens reais. As poucas escritas não documentadas que ele aceita e aqui são erro estão em [Paridade com o Roll20](../syntax.md#paridade-com-o-roll20). |
 | D25 | Texto livre depois da fórmula | (a) aceitar tudo, como o Roll20; (b) aceitar, com erro quando o texto tem cara de notação; (c) recusar | **(b)**: o recurso documentado funciona, e `4d6 kh3` não vira a soma dos quatro dados sem aviso. Nunca há um valor diferente do Roll20. |
+| D26 | Notas ("Falha crítica", pontos de façanha) na saída do `dice-mod:` | (a) deixar de fora, como hoje; (b) escrever no fim, como no resultado inline | **(b)**: o `dice-mod:` apaga a rolagem da nota, então uma falha crítica sumiria sem deixar rastro. Exemplo: `3 - Falha crítica`. |
 
 ---
 
