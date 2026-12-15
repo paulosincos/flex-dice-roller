@@ -16,7 +16,7 @@ const en = {
   'notice.cantRoll': 'Can\'t roll {formula}: {error}',
   'notice.noteChanged': 'The note changed; the dice-mod roll was not written.',
   'notice.copied': 'Copied.',
-  'notice.noLegacy': 'No saved formulas from Dice Roller were found in this vault.',
+  'notice.noLegacy': 'No saved formulas from Dice Roller or Dice Rolls were found in this vault.',
   'notice.imported': 'Formulas imported: {count}.',
 
   // Tooltips
@@ -53,6 +53,7 @@ const en = {
   'view.again': 'Roll again',
   'view.edit': 'Edit the formula',
   'view.copy': 'Copy the result',
+  'view.legacy': 'legacy',
 
   // Settings
   'setting.notes': 'Rolls in notes',
@@ -68,8 +69,6 @@ const en = {
   'setting.rounding.down': 'Round down',
   'setting.signed.name': 'Plus sign on positive results',
   'setting.signed.desc': 'Shows +3 instead of 3. Override one roll with |signed.',
-  'setting.defaultFaces.name': 'Faces of a die written without them',
-  'setting.defaultFaces.desc': 'What 3d rolls. The default, 100, matches Dice Roller.',
   'setting.mod': 'Rolls that write into the note',
   'setting.modFormula.name': 'Write the formula and the dice',
   'setting.modFormula.desc': 'A dice-mod roll writes 2d6+3 -> [3, 4]+3 -> 10 instead of 10. Override one roll with |form or |noform.',
@@ -87,8 +86,8 @@ const en = {
   'setting.formulas': 'Saved formulas',
   'setting.formulasDesc': 'Use a name in place of a formula, alone (dice: attack) or inside one (dice: attack + 2).',
   'setting.addFormula': 'Add formula',
-  'setting.legacy.name': 'Import from Dice Roller',
-  'setting.legacy.desc': 'Copies the saved formulas of Dice Roller in this vault. Formulas with the same name are replaced.',
+  'setting.legacy.name': 'Import from Dice Roller or Dice Rolls',
+  'setting.legacy.desc': 'Copies the saved formulas of Dice Roller and Dice Rolls in this vault, with |legacy so they keep rolling the same. Formulas with the same name are replaced.',
   'setting.import': 'Import',
 
   // Add-formula dialog

@@ -2,6 +2,7 @@
  * Which dice engine reads a formula, and the flags that say so. Pure, so it
  * runs under plain Node; the plugin reads the setting and the code.
  */
+import { check } from './dice/index.ts';
 import type { Engine } from './dice/index.ts';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
@@ -59,4 +60,20 @@ function inTable(lines: readonly string[], line: number): boolean {
 /** In a table, a `|` in code must be `\|` or it splits the cell; one already escaped stays as it is. */
 export function escapeInTable(code: string, lines: readonly string[], line: number): string {
   return inTable(lines, line) ? code.replace(/\\?\|/g, '\\|') : code;
+}
+
+/** What is wrong with a typed or saved formula (flags included), read by its own engine; null when it is fine. */
+export function formulaProblem(text: string, legacyMode: boolean): string | null {
+  const split = splitFormula(text);
+  if ('error' in split) return split.error;
+  const checked = check(split.formula, { engine: effectiveEngine(split.flag, legacyMode) });
+  return 'error' in checked ? checked.error : null;
+}
+
+/**
+ * The inline code that "Insert roll" writes, backticks included: the formula, the
+ * flag only when it is needed (D15), and `\|` for the pipes when the line is in a table.
+ */
+export function insertRollCode(formula: string, engine: Engine, legacyMode: boolean, lines: readonly string[], line: number): string {
+  return escapeInTable(`\`dice: ${formula}${flagFor(engine, legacyMode)}\``, lines, line);
 }

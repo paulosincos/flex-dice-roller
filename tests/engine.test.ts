@@ -9,7 +9,7 @@ import test from 'node:test';
 import { check, roll } from '../src/dice/index.ts';
 import type { Engine, Outcome, Resolved, RollRequest } from '../src/dice/index.ts';
 import { createRegistry } from '../src/dice/functions/registry.ts';
-import { effectiveEngine, escapeInTable, flagFor, splitFormula } from '../src/engine.ts';
+import { effectiveEngine, escapeInTable, flagFor, formulaProblem, insertRollCode, splitFormula } from '../src/engine.ts';
 import { setLocale, t } from '../src/i18n.ts';
 import { faces, script } from './helpers.ts';
 
@@ -53,6 +53,36 @@ test('splitFormula refuses an empty formula, another flag and the two engines to
   assert.deepEqual(splitFormula('2d6|legacy|form'), { error: t('error.flagsHere', { flag: 'form' }) });
   assert.deepEqual(splitFormula('2d6|legacy|nolegacy'), { error: t('error.bothEngines') });
   assert.deepEqual(splitFormula('2d6|nolegacy|LEGACY'), { error: t('error.bothEngines') });
+});
+
+test('formulaProblem checks a typed or saved formula with the engine its flag or the setting picks', () => {
+  assert.equal(formulaProblem('2d6+3', false), null);
+  assert.equal(formulaProblem('1d6!|legacy', false), null);
+  // Without a flag the setting decides: `3d` only reads in the legacy engine, and a function only in the new one.
+  assert.equal(formulaProblem('3d', true), null);
+  assert.notEqual(formulaProblem('3d', false), null);
+  assert.equal(formulaProblem('3d|legacy', false), null);
+  assert.notEqual(formulaProblem('3d|nolegacy', true), null);
+  assert.equal(formulaProblem('floor(2d6/2)', false), null);
+  assert.notEqual(formulaProblem('floor(2d6/2)', true), null);
+  assert.equal(formulaProblem('floor(2d6/2)|nolegacy', true), null);
+  // Flags that are not about the engine, both engines at once, and nothing at all.
+  assert.equal(formulaProblem('2d6|avg', false), t('error.flagsHere', { flag: 'avg' }));
+  assert.equal(formulaProblem('2d6|legacy|nolegacy', false), t('error.bothEngines'));
+  assert.equal(formulaProblem('  ', false), t('error.empty'));
+  assert.equal(formulaProblem('|legacy', false), t('error.empty'));
+});
+
+test('insertRollCode writes the flag only when needed, and \\| inside a table', () => {
+  const note = ['Text', '', 'Name | Roll', '--- | ---', 'Axe | x'];
+  assert.equal(insertRollCode('2d6', 'roll20', false, note, 0), '`dice: 2d6`');
+  assert.equal(insertRollCode('2d6', 'roll20', true, note, 0), '`dice: 2d6|nolegacy`');
+  assert.equal(insertRollCode('2d6', 'legacy', false, note, 0), '`dice: 2d6|legacy`');
+  assert.equal(insertRollCode('2d6', 'legacy', true, note, 0), '`dice: 2d6|legacy`');
+  assert.equal(insertRollCode('2d6', 'roll20', false, note, 4), '`dice: 2d6`');
+  assert.equal(insertRollCode('2d6', 'legacy', false, note, 4), '`dice: 2d6\\|legacy`');
+  assert.equal(insertRollCode('2d6', 'roll20', true, note, 2), '`dice: 2d6\\|nolegacy`');
+  assert.equal(insertRollCode('1d20 Iniciativa', 'legacy', false, note, 1), '`dice: 1d20 Iniciativa|legacy`');
 });
 
 test('escapeInTable escapes the pipes of code inside a table, and only there', () => {

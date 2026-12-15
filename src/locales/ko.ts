@@ -12,7 +12,7 @@ const ko: Messages = {
   'notice.cantRoll': '{formula}을(를) 굴릴 수 없습니다: {error}',
   'notice.noteChanged': '노트가 바뀌어 dice-mod 굴림을 쓰지 않았습니다.',
   'notice.copied': '복사했습니다.',
-  'notice.noLegacy': '이 보관함에서 Dice Roller의 저장된 수식을 찾지 못했습니다.',
+  'notice.noLegacy': '이 보관함에서 Dice Roller 또는 Dice Rolls의 저장된 수식을 찾지 못했습니다.',
   'notice.imported': '가져온 수식: {count}개.',
 
   'tip.modRoll': '{formula}\n클릭하면 굴려서 결과를 노트에 씁니다',
@@ -45,6 +45,7 @@ const ko: Messages = {
   'view.again': '다시 굴리기',
   'view.edit': '수식 편집',
   'view.copy': '결과 복사',
+  'view.legacy': '레거시',
 
   'setting.notes': '노트의 굴림',
   'setting.showButton.name': '주사위 버튼 표시',
@@ -59,8 +60,6 @@ const ko: Messages = {
   'setting.rounding.down': '내림',
   'setting.signed.name': '양수 결과에 더하기 부호 표시',
   'setting.signed.desc': '3 대신 +3으로 표시합니다. |signed로 굴림별로 바꿀 수 있습니다.',
-  'setting.defaultFaces.name': '면 수를 생략한 주사위의 면 수',
-  'setting.defaultFaces.desc': '3d가 굴리는 주사위의 면 수입니다. 기본값 100은 Dice Roller와 같습니다.',
   'setting.mod': '노트에 쓰는 굴림',
   'setting.modFormula.name': '수식과 주사위 눈 쓰기',
   'setting.modFormula.desc': 'dice-mod 굴림이 10 대신 2d6+3 -> [3, 4]+3 -> 10으로 씁니다. |form 또는 |noform으로 굴림별로 바꿀 수 있습니다.',
@@ -78,8 +77,8 @@ const ko: Messages = {
   'setting.formulas': '저장된 수식',
   'setting.formulasDesc': '수식 대신 이름을 쓸 수 있습니다. 단독(dice: attack)으로도, 수식 안(dice: attack + 2)에서도 쓸 수 있습니다.',
   'setting.addFormula': '수식 추가',
-  'setting.legacy.name': 'Dice Roller에서 가져오기',
-  'setting.legacy.desc': '이 보관함에 있는 Dice Roller의 저장된 수식을 복사합니다. 이름이 같은 수식은 대체됩니다.',
+  'setting.legacy.name': 'Dice Roller 또는 Dice Rolls에서 가져오기',
+  'setting.legacy.desc': '이 보관함에 있는 Dice Roller와 Dice Rolls의 저장된 수식을 |legacy를 붙여 복사하므로 이전과 똑같이 굴려집니다. 이름이 같은 수식은 대체됩니다.',
   'setting.import': '가져오기',
 
   'formula.name': '이름',

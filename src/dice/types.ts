@@ -60,8 +60,6 @@ export interface RollRequest {
   resolve?: (name: string) => Resolved | undefined;
   /** Returns a number in [0, 1), like `Math.random`; for tests. */
   random?: () => number;
-  /** The faces of a die written without them (the setting; goes away with the legacy-only options). */
-  defaultFaces?: number;
   /** The functions the new engine knows; the built-in ones when absent. */
   functions?: ReadonlyMap<string, RollFunction>;
 }

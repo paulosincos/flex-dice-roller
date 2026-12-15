@@ -12,7 +12,7 @@ const ja: Messages = {
   'notice.cantRoll': '{formula} を振れません: {error}',
   'notice.noteChanged': 'ノートが変更されたため、dice-mod ロールは書き込まれませんでした。',
   'notice.copied': 'コピーしました。',
-  'notice.noLegacy': 'この保管庫には Dice Roller の保存済みの式が見つかりませんでした。',
+  'notice.noLegacy': 'この保管庫には Dice Roller または Dice Rolls の保存済みの式が見つかりませんでした。',
   'notice.imported': 'インポートした式: {count} 件。',
 
   'tip.modRoll': '{formula}\nクリックして振り、結果をノートに書き込みます',
@@ -45,6 +45,7 @@ const ja: Messages = {
   'view.again': 'もう一度振る',
   'view.edit': '式を編集',
   'view.copy': '結果をコピー',
+  'view.legacy': 'レガシー',
 
   'setting.notes': 'ノート内のロール',
   'setting.showButton.name': 'ダイスボタンを表示',
@@ -59,8 +60,6 @@ const ja: Messages = {
   'setting.rounding.down': '切り捨て',
   'setting.signed.name': '正の結果にプラス記号を付ける',
   'setting.signed.desc': '3 ではなく +3 と表示します。|signed で個別に上書きできます。',
-  'setting.defaultFaces.name': '面数を省略したダイスの面数',
-  'setting.defaultFaces.desc': '3d が振るダイスの面数です。既定の 100 は Dice Roller と同じです。',
   'setting.mod': 'ノートに書き込むロール',
   'setting.modFormula.name': '式と出目を書き込む',
   'setting.modFormula.desc': 'dice-mod ロールは 10 ではなく 2d6+3 -> [3, 4]+3 -> 10 と書き込みます。|form または |noform で個別に上書きできます。',
@@ -78,8 +77,8 @@ const ja: Messages = {
   'setting.formulas': '保存済みの式',
   'setting.formulasDesc': '式の代わりに名前を使えます。単独（dice: attack）でも、式の中（dice: attack + 2）でも使えます。',
   'setting.addFormula': '式を追加',
-  'setting.legacy.name': 'Dice Roller からインポート',
-  'setting.legacy.desc': 'この保管庫にある Dice Roller の保存済みの式をコピーします。同じ名前の式は置き換えられます。',
+  'setting.legacy.name': 'Dice Roller または Dice Rolls からインポート',
+  'setting.legacy.desc': 'この保管庫にある Dice Roller と Dice Rolls の保存済みの式を、これまでと同じように振れるよう |legacy 付きでコピーします。同じ名前の式は置き換えられます。',
   'setting.import': 'インポート',
 
   'formula.name': '名前',

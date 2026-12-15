@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addDie, addEntry, readHistory, readLegacyFormulas, recentFormulas, renameSource, when } from '../src/history.ts';
+import { addDie, addEntry, dieButton, entryEngine, historyFormula, importedFormulas, pickKnown, readHistory, readLegacyFormulas, recentFormulas, renameSource, when } from '../src/history.ts';
 import type { HistoryEntry } from '../src/history.ts';
+import type { Engine } from '../src/dice/index.ts';
 
-const entry = (formula: string, at = 1, source?: string): HistoryEntry => ({ formula, total: '1', breakdown: '[1]', at, ...(source ? { source } : {}) });
+const entry = (formula: string, at = 1, source?: string, engine?: Engine): HistoryEntry => ({
+  formula,
+  total: '1',
+  breakdown: '[1]',
+  at,
+  ...(source ? { source } : {}),
+  ...(engine ? { engine } : {}),
+});
 
 test('addEntry puts the newest first and caps the list', () => {
   let h: HistoryEntry[] = [];
@@ -27,10 +35,53 @@ test('readHistory drops malformed entries', () => {
   assert.equal(readHistory([entry('a'), entry('b')], 1).length, 1);
 });
 
+test('readHistory keeps the engine of an entry and ignores any other value', () => {
+  const raw = [
+    { ...entry('1d6'), engine: 'roll20' },
+    { ...entry('1d6'), engine: 'legacy' },
+    { ...entry('1d6'), engine: 'other' },
+    { ...entry('1d6'), engine: 3 },
+    entry('1d6'),
+  ];
+  const h = readHistory(raw, 10);
+  assert.deepEqual(
+    h.map((e) => e.engine),
+    ['roll20', 'legacy', undefined, undefined, undefined],
+  );
+  assert.equal('engine' in h[2], false);
+});
+
+test('pickKnown drops what a version no longer uses', () => {
+  const stored = { legacyMode: true, defaultFaces: 20, history: [], extra: 1 };
+  assert.deepEqual(pickKnown(stored, { legacyMode: false, history: undefined, historySize: 100 }), { legacyMode: true, history: [] });
+  assert.deepEqual(pickKnown({}, { a: 1 }), {});
+});
+
+test('an entry without the engine field was rolled by the legacy engine', () => {
+  assert.equal(entryEngine(entry('1d6')), 'legacy');
+  assert.equal(entryEngine(entry('1d6', 1, undefined, 'legacy')), 'legacy');
+  assert.equal(entryEngine(entry('1d6', 1, undefined, 'roll20')), 'roll20');
+});
+
+test('historyFormula writes the flag only when it is needed', () => {
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'roll20'), false), '1d6');
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'roll20'), true), '1d6|nolegacy');
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'legacy'), false), '1d6|legacy');
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'legacy'), true), '1d6|legacy');
+  assert.equal(historyFormula(entry('1d6'), false), '1d6|legacy');
+});
+
 test('recentFormulas lists distinct formulas, newest first', () => {
-  const h = [entry('1d20'), entry('2d6'), entry('1d20'), entry('1d4'), entry('1d8')];
-  assert.deepEqual(recentFormulas(h, 3), ['1d20', '2d6', '1d4']);
-  assert.deepEqual(recentFormulas([], 3), []);
+  const h = [entry('1d20', 1, undefined, 'roll20'), entry('2d6', 1, undefined, 'roll20'), entry('1d20', 1, undefined, 'roll20'), entry('1d4', 1, undefined, 'roll20'), entry('1d8', 1, undefined, 'roll20')];
+  assert.deepEqual(recentFormulas(h, 3, false), ['1d20', '2d6', '1d4']);
+  assert.deepEqual(recentFormulas([], 3, false), []);
+});
+
+test('recentFormulas keeps the same formula of two engines apart, each with the flag it needs', () => {
+  const h = [entry('2d6!', 1, undefined, 'legacy'), entry('2d6!', 1, undefined, 'roll20'), entry('1d4'), entry('2d6!', 1, undefined, 'legacy')];
+  assert.deepEqual(recentFormulas(h, 8, false), ['2d6!|legacy', '2d6!', '1d4|legacy']);
+  assert.deepEqual(recentFormulas(h, 8, true), ['2d6!|legacy', '2d6!|nolegacy', '1d4|legacy']);
+  assert.deepEqual(recentFormulas(h, 2, false), ['2d6!|legacy', '2d6!']);
 });
 
 test('renameSource follows a renamed note', () => {
@@ -65,4 +116,52 @@ test('addDie builds a formula from die buttons', () => {
   assert.equal(addDie('1d100', 10), '1d100+1d10');
   assert.equal(addDie('2d6+3', 6), '2d6+3+1d6');
   assert.equal(addDie('(1d6', 6), '(2d6');
+});
+
+test('addDie puts the die where the formula ends and keeps the rest', () => {
+  assert.equal(addDie('2d6|legacy', 8, 3), '2d6+1d8|legacy');
+  assert.equal(addDie('1d20 Iniciativa', 6, 4), '1d20+1d6 Iniciativa');
+  assert.equal(addDie('1d20 Iniciativa', 20, 4), '2d20 Iniciativa');
+  assert.equal(addDie('2d6\\|legacy', 6, 3), '3d6\\|legacy');
+  assert.equal(addDie('|legacy', 6, 0), '1d6|legacy');
+  // The end is where the engine says the formula stops, even with a space before the rest.
+  assert.equal(addDie('2d6 |legacy', 8, 3), '2d6+1d8 |legacy');
+  assert.equal(addDie('2d6 |legacy', 6, 4), '3d6 |legacy');
+});
+
+test('a die button reads the field: the flag and the free text stay after the die', () => {
+  assert.equal(dieButton('', 20, false), '1d20');
+  assert.equal(dieButton('2d6|legacy', 8, false), '2d6+1d8|legacy');
+  assert.equal(dieButton('2d6 | LEGACY', 6, false), '3d6 | LEGACY');
+  assert.equal(dieButton('1d20 Iniciativa', 6, false), '1d20+1d6 Iniciativa');
+  assert.equal(dieButton('1d20 Iniciativa', 20, false), '2d20 Iniciativa');
+  assert.equal(dieButton('  1d20 Iniciativa|nolegacy ', 6, true), '1d20+1d6 Iniciativa|nolegacy');
+  assert.equal(dieButton('2d6\\|legacy', 8, false), '2d6+1d8\\|legacy');
+  // The legacy engine has no free text: the formula is all of it.
+  assert.equal(dieButton('1d20|legacy', 6, false), '1d20+1d6|legacy');
+  assert.equal(dieButton('1d20', 6, true), '1d20+1d6');
+  // A formula that does not read yet still takes the die before the flag.
+  assert.equal(dieButton('2d6+(|legacy', 8, false), '2d6+(+1d8|legacy');
+  // A flag that does not work here: the die goes at the end of the text.
+  assert.equal(dieButton('2d6|avg', 8, false), '2d6|avg+1d8');
+});
+
+test('importedFormulas merges the files in order and marks every formula as legacy', () => {
+  const dice = { formulas: { attack: '1d20+5', dmg: '2d6', wild: '1d6!|nolegacy' } };
+  const rolls = { formulas: { dmg: '3d6', hit: '1d20 |LEGACY' } };
+  assert.deepEqual(importedFormulas([dice, rolls]), {
+    attack: '1d20+5|legacy',
+    dmg: '3d6|legacy',
+    wild: '1d6!|nolegacy',
+    hit: '1d20 |LEGACY',
+  });
+  // The last file wins, so the order matters.
+  assert.equal(importedFormulas([rolls, dice]).dmg, '2d6|legacy');
+});
+
+test('importedFormulas leaves out names that cannot be used and survives a missing file', () => {
+  assert.deepEqual(importedFormulas([null, { formulas: { d6: '1d6', df: '4dF', ok: '1d4' } }, undefined]), { ok: '1d4|legacy' });
+  assert.deepEqual(importedFormulas([null, null]), {});
+  assert.deepEqual(importedFormulas([]), {});
+  assert.deepEqual(importedFormulas([null, { formulas: { a: '1d6' } }]), { a: '1d6|legacy' });
 });

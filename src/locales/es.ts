@@ -12,7 +12,7 @@ const es: Messages = {
   'notice.cantRoll': 'No se puede tirar {formula}: {error}',
   'notice.noteChanged': 'La nota cambió; no se escribió la tirada dice-mod.',
   'notice.copied': 'Copiado.',
-  'notice.noLegacy': 'No se encontraron fórmulas guardadas de Dice Roller en esta bóveda.',
+  'notice.noLegacy': 'No se encontraron fórmulas guardadas de Dice Roller ni de Dice Rolls en esta bóveda.',
   'notice.imported': 'Fórmulas importadas: {count}.',
 
   'tip.modRoll': '{formula}\nHaz clic para tirar y escribir el resultado en la nota',
@@ -45,6 +45,7 @@ const es: Messages = {
   'view.again': 'Volver a tirar',
   'view.edit': 'Editar la fórmula',
   'view.copy': 'Copiar el resultado',
+  'view.legacy': 'heredado',
 
   'setting.notes': 'Tiradas en las notas',
   'setting.showButton.name': 'Mostrar un botón de dados',
@@ -59,8 +60,6 @@ const es: Messages = {
   'setting.rounding.down': 'Redondear hacia abajo',
   'setting.signed.name': 'Signo más en los resultados positivos',
   'setting.signed.desc': 'Muestra +3 en vez de 3. Cambia una tirada con |signed.',
-  'setting.defaultFaces.name': 'Caras de un dado escrito sin ellas',
-  'setting.defaultFaces.desc': 'Lo que tira 3d. El valor por defecto, 100, coincide con Dice Roller.',
   'setting.mod': 'Tiradas que escriben en la nota',
   'setting.modFormula.name': 'Escribir la fórmula y los dados',
   'setting.modFormula.desc': 'Una tirada dice-mod escribe 2d6+3 -> [3, 4]+3 -> 10 en vez de 10. Cambia una tirada con |form o |noform.',
@@ -78,8 +77,8 @@ const es: Messages = {
   'setting.formulas': 'Fórmulas guardadas',
   'setting.formulasDesc': 'Usa un nombre en lugar de una fórmula, solo (dice: attack) o dentro de una (dice: attack + 2).',
   'setting.addFormula': 'Añadir fórmula',
-  'setting.legacy.name': 'Importar desde Dice Roller',
-  'setting.legacy.desc': 'Copia las fórmulas guardadas de Dice Roller en esta bóveda. Las fórmulas con el mismo nombre se reemplazan.',
+  'setting.legacy.name': 'Importar desde Dice Roller o Dice Rolls',
+  'setting.legacy.desc': 'Copia las fórmulas guardadas de Dice Roller y Dice Rolls en esta bóveda, con |legacy para que sigan tirando igual. Las fórmulas con el mismo nombre se reemplazan.',
   'setting.import': 'Importar',
 
   'formula.name': 'Nombre',

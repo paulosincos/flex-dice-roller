@@ -12,7 +12,7 @@ const de: Messages = {
   'notice.cantRoll': '{formula} kann nicht gewürfelt werden: {error}',
   'notice.noteChanged': 'Die Notiz hat sich geändert; der dice-mod-Wurf wurde nicht geschrieben.',
   'notice.copied': 'Kopiert.',
-  'notice.noLegacy': 'In diesem Tresor wurden keine gespeicherten Formeln von Dice Roller gefunden.',
+  'notice.noLegacy': 'In diesem Tresor wurden keine gespeicherten Formeln von Dice Roller oder Dice Rolls gefunden.',
   'notice.imported': 'Importierte Formeln: {count}.',
 
   'tip.modRoll': '{formula}\nKlicken, um zu würfeln und das Ergebnis in die Notiz zu schreiben',
@@ -45,6 +45,7 @@ const de: Messages = {
   'view.again': 'Erneut würfeln',
   'view.edit': 'Formel bearbeiten',
   'view.copy': 'Ergebnis kopieren',
+  'view.legacy': 'legacy',
 
   'setting.notes': 'Würfe in Notizen',
   'setting.showButton.name': 'Würfelschaltfläche anzeigen',
@@ -59,8 +60,6 @@ const de: Messages = {
   'setting.rounding.down': 'Abrunden',
   'setting.signed.name': 'Pluszeichen bei positiven Ergebnissen',
   'setting.signed.desc': 'Zeigt +3 statt 3. Einzelne Würfe mit |signed überschreiben.',
-  'setting.defaultFaces.name': 'Seitenzahl eines Würfels ohne Angabe',
-  'setting.defaultFaces.desc': 'Was 3d würfelt. Der Standardwert 100 entspricht Dice Roller.',
   'setting.mod': 'Würfe, die in die Notiz schreiben',
   'setting.modFormula.name': 'Formel und Würfel schreiben',
   'setting.modFormula.desc': 'Ein dice-mod-Wurf schreibt 2d6+3 -> [3, 4]+3 -> 10 statt 10. Einzelne Würfe mit |form oder |noform überschreiben.',
@@ -78,8 +77,8 @@ const de: Messages = {
   'setting.formulas': 'Gespeicherte Formeln',
   'setting.formulasDesc': 'Verwende einen Namen statt einer Formel, allein (dice: attack) oder innerhalb einer (dice: attack + 2).',
   'setting.addFormula': 'Formel hinzufügen',
-  'setting.legacy.name': 'Aus Dice Roller importieren',
-  'setting.legacy.desc': 'Kopiert die gespeicherten Formeln von Dice Roller in diesem Tresor. Formeln mit gleichem Namen werden ersetzt.',
+  'setting.legacy.name': 'Aus Dice Roller oder Dice Rolls importieren',
+  'setting.legacy.desc': 'Kopiert die gespeicherten Formeln von Dice Roller und Dice Rolls in diesem Tresor, mit |legacy, damit sie weiter gleich würfeln. Formeln mit gleichem Namen werden ersetzt.',
   'setting.import': 'Importieren',
 
   'formula.name': 'Name',

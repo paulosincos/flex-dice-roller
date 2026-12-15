@@ -12,7 +12,7 @@ const zh: Messages = {
   'notice.cantRoll': '无法掷 {formula}：{error}',
   'notice.noteChanged': '笔记已更改；未写入 dice-mod 掷骰结果。',
   'notice.copied': '已复制。',
-  'notice.noLegacy': '在此库中未找到 Dice Roller 的已保存公式。',
+  'notice.noLegacy': '在此库中未找到 Dice Roller 或 Dice Rolls 的已保存公式。',
   'notice.imported': '已导入的公式：{count}。',
 
   'tip.modRoll': '{formula}\n点击以掷骰并将结果写入笔记',
@@ -45,6 +45,7 @@ const zh: Messages = {
   'view.again': '再掷一次',
   'view.edit': '编辑公式',
   'view.copy': '复制结果',
+  'view.legacy': '旧版',
 
   'setting.notes': '笔记中的掷骰',
   'setting.showButton.name': '显示骰子按钮',
@@ -59,8 +60,6 @@ const zh: Messages = {
   'setting.rounding.down': '向下取整',
   'setting.signed.name': '正数结果显示加号',
   'setting.signed.desc': '显示 +3 而不是 3。可用 |signed 单独覆盖某次掷骰。',
-  'setting.defaultFaces.name': '未写面数的骰子的面数',
-  'setting.defaultFaces.desc': '即 3d 掷出的骰子。默认值 100 与 Dice Roller 一致。',
   'setting.mod': '写入笔记的掷骰',
   'setting.modFormula.name': '写入公式和骰子点数',
   'setting.modFormula.desc': 'dice-mod 掷骰会写入 2d6+3 -> [3, 4]+3 -> 10，而不只是 10。可用 |form 或 |noform 单独覆盖某次掷骰。',
@@ -78,8 +77,8 @@ const zh: Messages = {
   'setting.formulas': '已保存的公式',
   'setting.formulasDesc': '用名称代替公式，可单独使用（dice: attack），也可用在公式中（dice: attack + 2）。',
   'setting.addFormula': '添加公式',
-  'setting.legacy.name': '从 Dice Roller 导入',
-  'setting.legacy.desc': '复制此库中 Dice Roller 的已保存公式。同名公式会被替换。',
+  'setting.legacy.name': '从 Dice Roller 或 Dice Rolls 导入',
+  'setting.legacy.desc': '复制此库中 Dice Roller 和 Dice Rolls 的已保存公式，并加上 |legacy，使它们的掷骰方式保持不变。同名公式会被替换。',
   'setting.import': '导入',
 
   'formula.name': '名称',

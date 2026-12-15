@@ -12,7 +12,7 @@ const fr: Messages = {
   'notice.cantRoll': 'Impossible de lancer {formula} : {error}',
   'notice.noteChanged': 'La note a changé ; le lancer dice-mod n\'a pas été écrit.',
   'notice.copied': 'Copié.',
-  'notice.noLegacy': 'Aucune formule enregistrée de Dice Roller n\'a été trouvée dans ce coffre.',
+  'notice.noLegacy': 'Aucune formule enregistrée de Dice Roller ou de Dice Rolls n\'a été trouvée dans ce coffre.',
   'notice.imported': 'Formules importées : {count}.',
 
   'tip.modRoll': '{formula}\nCliquez pour lancer et écrire le résultat dans la note',
@@ -45,6 +45,7 @@ const fr: Messages = {
   'view.again': 'Relancer',
   'view.edit': 'Modifier la formule',
   'view.copy': 'Copier le résultat',
+  'view.legacy': 'hérité',
 
   'setting.notes': 'Lancers dans les notes',
   'setting.showButton.name': 'Afficher un bouton de dés',
@@ -59,8 +60,6 @@ const fr: Messages = {
   'setting.rounding.down': 'Arrondir à l\'inférieur',
   'setting.signed.name': 'Signe plus sur les résultats positifs',
   'setting.signed.desc': 'Affiche +3 au lieu de 3. Remplacez-le pour un lancer avec |signed.',
-  'setting.defaultFaces.name': 'Faces d\'un dé écrit sans elles',
-  'setting.defaultFaces.desc': 'Ce que lance 3d. La valeur par défaut, 100, correspond à Dice Roller.',
   'setting.mod': 'Lancers qui écrivent dans la note',
   'setting.modFormula.name': 'Écrire la formule et les dés',
   'setting.modFormula.desc': 'Un lancer dice-mod écrit 2d6+3 -> [3, 4]+3 -> 10 au lieu de 10. Remplacez-le pour un lancer avec |form ou |noform.',
@@ -78,8 +77,8 @@ const fr: Messages = {
   'setting.formulas': 'Formules enregistrées',
   'setting.formulasDesc': 'Utilisez un nom à la place d\'une formule, seul (dice: attack) ou dans une formule (dice: attack + 2).',
   'setting.addFormula': 'Ajouter une formule',
-  'setting.legacy.name': 'Importer depuis Dice Roller',
-  'setting.legacy.desc': 'Copie les formules enregistrées de Dice Roller dans ce coffre. Les formules du même nom sont remplacées.',
+  'setting.legacy.name': 'Importer depuis Dice Roller ou Dice Rolls',
+  'setting.legacy.desc': 'Copie les formules enregistrées de Dice Roller et de Dice Rolls dans ce coffre, avec |legacy pour qu\'elles se lancent toujours de la même façon. Les formules du même nom sont remplacées.',
   'setting.import': 'Importer',
 
   'formula.name': 'Nom',

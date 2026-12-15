@@ -12,7 +12,7 @@ const ru: Messages = {
   'notice.cantRoll': 'Не удаётся бросить {formula}: {error}',
   'notice.noteChanged': 'Заметка изменилась; бросок dice-mod не записан.',
   'notice.copied': 'Скопировано.',
-  'notice.noLegacy': 'В этом хранилище не найдено сохранённых формул Dice Roller.',
+  'notice.noLegacy': 'В этом хранилище не найдено сохранённых формул Dice Roller или Dice Rolls.',
   'notice.imported': 'Импортировано формул: {count}.',
 
   'tip.modRoll': '{formula}\nНажмите, чтобы бросить и записать результат в заметку',
@@ -45,6 +45,7 @@ const ru: Messages = {
   'view.again': 'Бросить снова',
   'view.edit': 'Изменить формулу',
   'view.copy': 'Скопировать результат',
+  'view.legacy': 'устаревший',
 
   'setting.notes': 'Броски в заметках',
   'setting.showButton.name': 'Показывать кнопку костей',
@@ -59,8 +60,6 @@ const ru: Messages = {
   'setting.rounding.down': 'Округлить вниз',
   'setting.signed.name': 'Знак плюс у положительных результатов',
   'setting.signed.desc': 'Показывает +3 вместо 3. Для одного броска переопределяется с помощью |signed.',
-  'setting.defaultFaces.name': 'Число граней кости, записанной без них',
-  'setting.defaultFaces.desc': 'Что бросает 3d. Значение по умолчанию, 100, как в Dice Roller.',
   'setting.mod': 'Броски, которые записываются в заметку',
   'setting.modFormula.name': 'Записывать формулу и кости',
   'setting.modFormula.desc': 'Бросок dice-mod записывает 2d6+3 -> [3, 4]+3 -> 10 вместо 10. Для одного броска переопределяется с помощью |form или |noform.',
@@ -78,8 +77,8 @@ const ru: Messages = {
   'setting.formulas': 'Сохранённые формулы',
   'setting.formulasDesc': 'Используйте имя вместо формулы — отдельно (dice: attack) или внутри формулы (dice: attack + 2).',
   'setting.addFormula': 'Добавить формулу',
-  'setting.legacy.name': 'Импорт из Dice Roller',
-  'setting.legacy.desc': 'Копирует сохранённые формулы Dice Roller из этого хранилища. Формулы с тем же именем заменяются.',
+  'setting.legacy.name': 'Импорт из Dice Roller или Dice Rolls',
+  'setting.legacy.desc': 'Копирует сохранённые формулы Dice Roller и Dice Rolls из этого хранилища с |legacy, чтобы они бросались так же, как раньше. Формулы с тем же именем заменяются.',
   'setting.import': 'Импортировать',
 
   'formula.name': 'Имя',

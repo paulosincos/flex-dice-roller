@@ -35,8 +35,8 @@ function hasDice(node: LegacyNode): boolean {
 }
 
 /** The hint for a formula the new engine cannot read: the legacy engine can, and it has dice. */
-function legacyHint(formula: string, request: RollRequest): string {
-  const parsed = tryParse(formula, { defaultFaces: request.defaultFaces });
+function legacyHint(formula: string): string {
+  const parsed = tryParse(formula);
   return 'node' in parsed && hasDice(parsed.node) ? ` ${t('error.tryLegacy')}` : '';
 }
 
@@ -47,14 +47,14 @@ function legacyHint(formula: string, request: RollRequest): string {
  */
 export function check(formula: string, request: RollRequest): { ok: true; end: number } | { error: string } {
   if (request.engine === 'legacy') {
-    const parsed = tryParse(formula, { defaultFaces: request.defaultFaces });
+    const parsed = tryParse(formula);
     if ('error' in parsed) return parsed;
     return { ok: true, end: formula.length };
   }
   try {
     return { ok: true, end: parse(formula, functionsOf(request)).end };
   } catch (e) {
-    if (e instanceof DiceError) return { error: e.message + legacyHint(formula, request) };
+    if (e instanceof DiceError) return { error: e.message + legacyHint(formula) };
     throw e;
   }
 }
@@ -77,7 +77,7 @@ function rollNewOutcome(formula: string, request: RollRequest, link: Link): Outc
     parse(formula, functionsOf(request));
   } catch (e) {
     // Only the formula of the roll gets the hint, never a saved formula used by name.
-    if (e instanceof DiceError) throw new DiceError(e.message + legacyHint(formula, request));
+    if (e instanceof DiceError) throw new DiceError(e.message + legacyHint(formula));
     throw e;
   }
   return rollNew(formula, request, link);
@@ -104,7 +104,7 @@ function bridgeOf(request: RollRequest, shared: Link['shared']): LegacyBridge {
     roll(name: string, formula: string, depth: number): LegacyValue {
       let node: LegacyNode;
       try {
-        node = parseFormula(formula, { defaultFaces: request.defaultFaces });
+        node = parseFormula(formula);
       } catch (e) {
         if (e instanceof DiceSyntaxError) throw new DiceError(t('error.savedFormula', { name, message: e.message }));
         throw e;
@@ -131,7 +131,6 @@ function bridgeOf(request: RollRequest, shared: Link['shared']): LegacyBridge {
 function legacyOptions(request: RollRequest, link: Link): RollOptions {
   const random = request.random ?? Math.random;
   return {
-    defaultFaces: request.defaultFaces,
     average: request.average,
     random: () => {
       if (++link.shared.rolled > MAX_DICE) throw new RollError(t('error.tooManyDice', { max: MAX_DICE }));

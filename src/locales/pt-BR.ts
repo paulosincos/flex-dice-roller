@@ -12,7 +12,7 @@ const ptBR: Messages = {
   'notice.cantRoll': 'Não foi possível rolar {formula}: {error}',
   'notice.noteChanged': 'A nota mudou; a rolagem dice-mod não foi escrita.',
   'notice.copied': 'Copiado.',
-  'notice.noLegacy': 'Nenhuma fórmula salva do Dice Roller foi encontrada neste cofre.',
+  'notice.noLegacy': 'Nenhuma fórmula salva do Dice Roller ou do Dice Rolls foi encontrada neste cofre.',
   'notice.imported': 'Fórmulas importadas: {count}.',
 
   'tip.modRoll': '{formula}\nClique para rolar e escrever o resultado na nota',
@@ -45,6 +45,7 @@ const ptBR: Messages = {
   'view.again': 'Rolar de novo',
   'view.edit': 'Editar a fórmula',
   'view.copy': 'Copiar o resultado',
+  'view.legacy': 'legado',
 
   'setting.notes': 'Rolagens nas notas',
   'setting.showButton.name': 'Mostrar um botão de dados',
@@ -59,8 +60,6 @@ const ptBR: Messages = {
   'setting.rounding.down': 'Arredondar para baixo',
   'setting.signed.name': 'Sinal de mais nos resultados positivos',
   'setting.signed.desc': 'Mostra +3 em vez de 3. Substitua em uma rolagem com |signed.',
-  'setting.defaultFaces.name': 'Faces de um dado escrito sem elas',
-  'setting.defaultFaces.desc': 'O que 3d rola. O padrão, 100, é o mesmo do Dice Roller.',
   'setting.mod': 'Rolagens que escrevem na nota',
   'setting.modFormula.name': 'Escrever a fórmula e os dados',
   'setting.modFormula.desc': 'Uma rolagem dice-mod escreve 2d6+3 -> [3, 4]+3 -> 10 em vez de 10. Substitua em uma rolagem com |form ou |noform.',
@@ -78,8 +77,8 @@ const ptBR: Messages = {
   'setting.formulas': 'Fórmulas salvas',
   'setting.formulasDesc': 'Use um nome no lugar de uma fórmula, sozinho (dice: attack) ou dentro de uma (dice: attack + 2).',
   'setting.addFormula': 'Adicionar fórmula',
-  'setting.legacy.name': 'Importar do Dice Roller',
-  'setting.legacy.desc': 'Copia as fórmulas salvas do Dice Roller neste cofre. Fórmulas com o mesmo nome são substituídas.',
+  'setting.legacy.name': 'Importar do Dice Roller ou do Dice Rolls',
+  'setting.legacy.desc': 'Copia as fórmulas salvas do Dice Roller e do Dice Rolls neste cofre, com |legacy para continuarem rolando igual. Fórmulas com o mesmo nome são substituídas.',
   'setting.import': 'Importar',
 
   'formula.name': 'Nome',
