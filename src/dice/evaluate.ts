@@ -18,6 +18,8 @@ import type { Highlight, ItemValue, Outcome, ResultItem, RollRequest } from './t
 export const MAX_DICE = 10_000;
 /** Results in one list. */
 export const MAX_RESULTS = 100;
+/** Saved formulas inside saved formulas. */
+export const MAX_NAME_DEPTH = 10;
 
 /** The request the evaluator reads; the functions move into `RollRequest` when the engines are linked. */
 export interface EvalRequest extends RollRequest {
@@ -43,6 +45,8 @@ interface Evaluated {
   pool: Pool | null;
   /** The kept elements of a group, for each(). */
   elements?: RolledItem[];
+  /** The text of the result is a calculation (`a+b`, a sign): a saved formula that gives it goes in parentheses. */
+  compound?: boolean;
 }
 
 /** What a group compares, keeps and discards: a die, or a whole inner group. */
@@ -158,20 +162,25 @@ const condOf = (target: Target, scope: Scope): Cond => ({ op: target.op, value: 
 
 // The nodes
 
-function evaluate(node: Node, scope: Scope): Evaluated {
+/** `alone`: nothing around the node needs it to be a single value, so a saved formula needs no parentheses. */
+function evaluate(node: Node, scope: Scope, alone = false): Evaluated {
   switch (node.type) {
     case 'number':
       return plainNumber(node.value);
     case 'paren':
-      return evaluate(node.expr, scope);
+      return { ...evaluate(node.expr, scope, true), compound: false };
     case 'negate':
       return negate(node, scope);
     case 'binary':
       return binary(node, scope);
     case 'dice':
       return rollDice(node, scope);
+    case 'group':
+      return rollGroup(node, scope);
+    case 'name':
+      return rollName(node, scope, alone);
     default:
-      // Groups, names and functions come in tasks 3.3 and 3.4; the plugin does not use this engine before then.
+      // Functions come in task 3.4; the plugin does not use this engine before then.
       throw new Error(`The new engine does not read a ${node.type} yet.`);
   }
 }
@@ -181,6 +190,7 @@ function negate(node: Extract<Node, { type: 'negate' }>, scope: Scope): Evaluate
   if (node.sign === '+') return inner;
   const pool = inner.pool;
   return {
+    compound: true,
     items: inner.items.map((item) => ({ ...item, value: numberValue(-numeric(item)) })),
     pool: pool && { terms: pool.terms, total: (one) => -pool.total(one), parts: pool.parts === 'value' ? 'value' : null },
   };
@@ -209,11 +219,11 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
   }
   const l = left.pool;
   const r = right.pool;
-  if (!l || !r) return { items, pool: null };
+  if (!l || !r) return { items, pool: null, compound: true };
   let parts: Pool['parts'] = null;
   if (l.parts === 'value' && r.parts === 'value') parts = 'value';
   else if (op === '+' && l.parts === 'dice' && r.parts === 'dice') parts = 'dice';
-  return { items, pool: { terms: [...l.terms, ...r.terms], total: (one) => arith(op, l.total(one), r.total(one)), parts } };
+  return { items, pool: { terms: [...l.terms, ...r.terms], total: (one) => arith(op, l.total(one), r.total(one)), parts }, compound: true };
 }
 
 // Dice
@@ -227,7 +237,7 @@ interface Plan {
 }
 
 /** Dice in order of value, the first one written first among equals. */
-function ranked(dice: readonly Die[], order: 'asc' | 'desc'): Die[] {
+function ranked<T extends { value: number }>(dice: readonly T[], order: 'asc' | 'desc'): T[] {
   const index = new Map(dice.map((die, i) => [die, i] as const));
   const sign = order === 'asc' ? 1 : -1;
   return [...dice].sort((x, y) => sign * (x.value - y.value) || (index.get(x) ?? 0) - (index.get(y) ?? 0));
@@ -238,8 +248,10 @@ function markRerolled(die: Die): void {
   if (!die.marks.includes('r')) die.marks += 'r';
 }
 
+/** Marks the dice that are still kept as discarded; one that is already out keeps its marks. */
 function discard(dice: readonly Die[]): void {
   for (const die of dice) {
+    if (!die.kept) continue;
     die.kept = false;
     die.marks += 'd';
   }
@@ -454,6 +466,186 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
   };
 }
 
+// Groups
+
+/** The dice of several results, each once and in order. */
+function uniqueDice(lists: readonly (readonly RolledDie[])[]): Die[] {
+  const seen = new Set<RolledDie>();
+  const out: Die[] = [];
+  for (const list of lists) {
+    for (const die of list) {
+      if (seen.has(die)) continue;
+      seen.add(die);
+      out.push(die as Die);
+    }
+  }
+  return out;
+}
+
+/** The only kept die of a unit, the one that takes the mark of a count; null when there are none or several. */
+function soleDie(unit: Unit): Die | null {
+  const kept = unit.dice.filter((die) => die.kept);
+  return kept.length === 1 ? kept[0] : null;
+}
+
+function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evaluated {
+  const { run } = scope;
+  const mods = node.modifiers;
+  const keeps = mods.filter((m): m is Extract<Modifier, { type: 'keep' }> => m.type === 'keep');
+  const drops = mods.filter((m): m is Extract<Modifier, { type: 'drop' }> => m.type === 'drop');
+  const successMod = mods.find((m): m is Extract<Modifier, { type: 'success' }> => m.type === 'success');
+  const failureMods = mods.filter((m): m is Extract<Modifier, { type: 'failure' }> => m.type === 'failure');
+  const counting = successMod !== undefined;
+  if (run.average && counting) throw new DiceError(t('error.noAverage'));
+
+  // The modifiers leave the breakdown, like those of a die.
+  if (mods.length > 0) scope.snippets.push({ start: mods[0].start, end: node.end, text: () => '' });
+
+  const args = node.args.map((arg) => ({ arg, ev: evaluate(arg.expr, scope, true) }));
+  const only = args.length === 1 ? args[0].ev : null;
+  const pool = only && only.items.length === 1 ? only.pool : null;
+
+  // The targets of the count are rolled after the dice.
+  const success = successMod ? condOf(successMod.target, scope) : null;
+  const failures = failureMods.map((m) => condOf(m.target, scope));
+  const hitsOf = (values: readonly number[]): number =>
+    values.filter((v) => success && matches(success, v)).length - values.filter((v) => failures.some((cond) => matches(cond, v))).length;
+
+  /** Keeps and discards among the units still kept, by value; a tie goes to the first. Then the dice that no kept unit uses are discarded. */
+  const keepAndDrop = (units: Unit[]): void => {
+    const before = units.filter((unit) => unit.kept);
+    let alive = before;
+    for (const m of keeps) {
+      const keep = new Set(ranked(alive, m.which === 'high' ? 'desc' : 'asc').slice(0, m.count ?? 1));
+      alive = alive.filter((unit) => keep.has(unit));
+    }
+    for (const m of drops) {
+      const out = new Set(ranked(alive, m.which === 'low' ? 'asc' : 'desc').slice(0, m.count ?? 1));
+      alive = alive.filter((unit) => !out.has(unit));
+    }
+    const used = new Set<RolledDie>(uniqueDice(alive.map((unit) => unit.dice)));
+    for (const unit of before) {
+      if (alive.includes(unit)) continue;
+      unit.kept = false;
+      discard(unit.dice.filter((die) => !used.has(die)));
+    }
+  };
+
+  /** Counts the units still kept, each by `valueOf`. The marks of a count inside the group give way to these. */
+  const count = (units: Unit[], valueOf: (unit: Unit) => number): number => {
+    for (const die of uniqueDice(units.map((unit) => unit.dice))) die.marks = die.marks.replace(/[*-]/g, '');
+    const kept = units.filter((unit) => unit.kept);
+    for (const unit of kept) {
+      const value = valueOf(unit);
+      const die = soleDie(unit);
+      if (success && matches(success, value) && die) die.marks += '*';
+      if (failures.some((cond) => matches(cond, value)) && die) die.marks += '-';
+    }
+    return hitsOf(kept.map(valueOf));
+  };
+
+  let total: number;
+  let dice: Die[];
+  let elements: RolledItem[] | undefined;
+  let highlight: Highlight | undefined;
+  let parts: Pool['parts'] = 'value';
+
+  if (only && pool) {
+    // One expression with its own pool: the pieces of the pool are what the modifiers act on.
+    const item = only.items[0];
+    dice = uniqueDice([item.dice]);
+    highlight = item.highlight;
+    const units = pool.terms.reduce<Unit[]>((all, term) => all.concat(term), []);
+    if (pool.terms.length === 0) {
+      // No dice of its own: only a count looks at it, and keeping or discarding does nothing.
+      total = counting ? hitsOf([pool.total()]) : pool.total();
+    } else {
+      if (counting && pool.terms.length > 1) throw new DiceError(t('error.groupShape'));
+      keepAndDrop(units);
+      total = counting ? count(units, (unit) => pool.total(unit)) : pool.total();
+    }
+    if (!counting) parts = pool.parts;
+  } else {
+    // Several expressions, or one that gave a list: each result is an element worth its own value.
+    const sources: { item: RolledItem; label: string | undefined }[] = [];
+    for (const { arg, ev } of args) for (const item of ev.items) sources.push({ item, label: arg.label ?? item.label });
+    const units: Unit[] = sources.map(({ item }) => ({ value: numeric(item), kept: true, dice: item.dice as Die[] }));
+    keepAndDrop(units);
+    total = counting ? count(units, (unit) => unit.value) : units.filter((unit) => unit.kept).reduce((sum, unit) => sum + unit.value, 0);
+    dice = uniqueDice(sources.map(({ item }) => item.dice));
+    const keptItems = sources.filter((_, i) => units[i].kept);
+    if (!counting) {
+      elements = keptItems.map(({ item, label }) => {
+        const element: RolledItem = { value: item.value, dice: item.dice };
+        if (label !== undefined) element.label = label;
+        if (item.highlight !== undefined) element.highlight = item.highlight;
+        return element;
+      });
+    }
+    // A function may have set the highlight of a result; then it counts, and not the dice of that result.
+    if (keptItems.some(({ item }) => item.highlight !== undefined)) {
+      highlight = keptItems.reduce<Highlight>(
+        (all, { item }) => joinHighlights(all, item.highlight !== undefined ? item.highlight : highlightOf(item.dice)),
+        null,
+      );
+    }
+  }
+
+  if (!Number.isFinite(total)) throw new DiceError(t('error.notFinite'));
+  // To the outside, the group is a single piece worth its total, and 0 if an outer group discards it.
+  const whole: Unit = { value: total, kept: true, dice };
+  const item: RolledItem = { value: numberValue(total), dice };
+  if (highlight !== undefined) item.highlight = highlight;
+  const result: Evaluated = {
+    items: [item],
+    pool: { terms: [[whole]], total: (one) => (one ? one.value : whole.kept ? whole.value : 0), parts },
+  };
+  if (elements) result.elements = elements;
+  return result;
+}
+
+// Names
+
+/** A note field (a number) or a saved formula (a formula of this engine, read by the same rules). */
+function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: boolean): Evaluated {
+  const { run } = scope;
+  const resolved = run.request.resolve?.(node.name);
+  if (resolved === undefined) throw new DiceError(t('error.unknownName', { name: node.name }));
+  if (typeof resolved === 'number') {
+    if (!Number.isFinite(resolved)) throw new DiceError(t('error.notFinite'));
+    scope.snippets.push({ start: node.start, end: node.end, text: () => formatNumber(resolved) });
+    return plainNumber(resolved);
+  }
+
+  if (run.nameDepth >= MAX_NAME_DEPTH) throw new DiceError(t('error.selfRef', { name: node.name }));
+  // Each saved formula used counts as one die.
+  if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+  let parsed: ReturnType<typeof parse>;
+  try {
+    parsed = parse(resolved, run.request.functions ?? NO_FUNCTIONS);
+  } catch (e) {
+    if (e instanceof DiceError) throw new DiceError(t('error.savedFormula', { name: node.name, message: e.message }));
+    throw e;
+  }
+  // Only the formula is shown: the free text after it is dropped.
+  const text = resolved.slice(0, parsed.end);
+  const inner: Scope = { run, snippets: [] };
+  run.nameDepth++;
+  let evaluated: Evaluated;
+  try {
+    evaluated = evaluate(parsed.node, inner, true);
+  } finally {
+    run.nameDepth--;
+  }
+  const compound = evaluated.compound === true;
+  scope.snippets.push({
+    start: node.start,
+    end: node.end,
+    text: () => (compound && !alone ? `(${render(text, inner.snippets)})` : render(text, inner.snippets)),
+  });
+  return { ...evaluated, compound };
+}
+
 // The result
 
 /** The formula with each rolled part replaced by what it gave. */
@@ -490,7 +682,7 @@ export function rollFormula(formula: string, request: EvalRequest = {}): Outcome
     nameDepth: 0,
   };
   const scope: Scope = { run, snippets: [] };
-  const evaluated = evaluate(node, scope);
+  const evaluated = evaluate(node, scope, true);
   if (evaluated.items.length > MAX_RESULTS) throw new DiceError(t('error.tooManyResults', { max: MAX_RESULTS }));
 
   const items: ResultItem[] = evaluated.items.map((item) => {

@@ -24,11 +24,11 @@ const parity = JSON.parse(fs.readFileSync(new URL('../docs/plans/engine-parity-r
 };
 
 /**
- * Which formulas the engine can roll so far. Groups come in task 3.3 and the
- * functions floor, ceil, round and abs in task 3.4; there, this widens to
+ * Which formulas the engine can roll so far: all but the ones that call
+ * floor, ceil, round or abs, which come in task 3.4; there, this widens to
  * every formula.
  */
-const inScope = (formula: string): boolean => !formula.includes('{') && !/floor|ceil|round|abs/.test(formula);
+const inScope = (formula: string): boolean => !/floor|ceil|round|abs/.test(formula);
 
 /**
  * Formulas saved under the names of Roll20's own notation, so an extension
