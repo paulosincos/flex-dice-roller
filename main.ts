@@ -41,6 +41,7 @@ import {
   rollKey,
   tooltipText,
   totalText,
+  unescapeCode,
   validAlias,
 } from './src/inline.ts';
 import type { DisplayOptions, InlineRoll } from './src/inline.ts';
@@ -508,7 +509,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     }
     const seen = new Map<string, number>();
     for (const code of codes) {
-      const content = code.textContent ?? '';
+      const content = unescapeCode(code.textContent ?? '');
       const roll = parseInline(content) ?? parseTableRoll(content);
       if (!roll) continue;
       const before = spans.filter((s) => s.from < sectionStart && s.content === content).length;

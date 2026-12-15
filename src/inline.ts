@@ -115,6 +115,15 @@ export function parseInline(code: string): InlineRoll | null {
   return result;
 }
 
+/**
+ * A Markdown table needs `\|` for a pipe inside a cell, even inside inline
+ * code, and Obsidian leaves the backslash in. Only that escape is removed:
+ * everywhere else code is literal, so `\*` and `\\` stay as they are.
+ */
+export function unescapeCode(content: string): string {
+  return content.replace(/\\\|/g, '|');
+}
+
 export interface CodeSpan {
   /** Offset of the opening backtick. */
   from: number;
@@ -206,7 +215,7 @@ function scanParagraph(text: string, base: number, out: CodeSpan[]): void {
     }
     let content = text.slice(start + run, closed).replace(/\n/g, ' ');
     if (content.length > 2 && content.startsWith(' ') && content.endsWith(' ') && content.trim() !== '') content = content.slice(1, -1);
-    out.push({ from: base + start, to: base + closed + run, content });
+    out.push({ from: base + start, to: base + closed + run, content: unescapeCode(content) });
     i = closed + run;
   }
 }
@@ -257,13 +266,15 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
  * What a `dice-mod:` code becomes, as Dice Roller writes it:
  * `3d100 + 12 -> [75, 20, 75] + 12 -> 182`, or just the total with `|noform`
  * or the setting off. Markdown characters in the breakdown are escaped so
- * `[...]` does not read as a link.
+ * `[...]` does not read as a link. `|` is always escaped, so a table cell holds.
  */
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
   const text = showFormula ? `${roll.formula} -> ${outcome.breakdown} -> ${total}` : total;
-  return defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
+  const escaped = defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
+  // A bare pipe would split a table cell, so it is always escaped.
+  return escaped.replace(/\|/g, '\\|');
 }
 
 /**

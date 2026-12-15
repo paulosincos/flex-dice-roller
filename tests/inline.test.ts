@@ -10,8 +10,10 @@ import {
   resultText,
   rollKey,
   tooltipText,
+  unescapeCode,
   validAlias,
 } from '../src/inline.ts';
+import { parseTableRoll } from '../src/table.ts';
 import { rollFormula } from '../src/roll.ts';
 import { faces, script } from './helpers.ts';
 
@@ -148,6 +150,68 @@ test('findInlineCode: spans, double backticks and escapes', () => {
   );
   assert.equal(text.slice(spans[0].from, spans[0].to), '`dice: 1d6`');
   assert.equal(text.slice(spans[1].from, spans[1].to), '``dice: 2d6``');
+});
+
+test('a table cell: `\\|` becomes the flag separator', () => {
+  const text = '| Arma | Dano |\n| --- | --- |\n| Colt | `dice: 2d6+1\\|form` |';
+  const spans = findInlineCode(text);
+  assert.equal(spans.length, 1);
+  assert.equal(spans[0].content, 'dice: 2d6+1|form');
+  const roll = parseInline(spans[0].content)!;
+  assert.equal(roll.formula, '2d6+1');
+  assert.equal(roll.showFormula, true);
+});
+
+test('`\\|` inside |text(...)', () => {
+  const [span] = findInlineCode('| a |\n| --- |\n| `dice: 1d6\\|text(a\\|b)` |');
+  const roll = parseInline(span.content)!;
+  assert.equal(roll.formula, '1d6');
+  assert.equal(roll.text, 'a|b');
+});
+
+test('`\\|` outside a table is unescaped too', () => {
+  const [span] = findInlineCode('Roll `dice: 1d20\\|noform` here.');
+  assert.equal(span.content, 'dice: 1d20|noform');
+  assert.equal(parseInline(span.content)?.showFormula, false);
+});
+
+test('unescapeCode only touches `\\|`: `\\\\` and `\\*` stay', () => {
+  assert.equal(unescapeCode('dice: 2\\*3'), 'dice: 2\\*3');
+  assert.equal(unescapeCode('a\\\\b'), 'a\\\\b');
+  assert.equal(unescapeCode('1d6\\|form\\|avg'), '1d6|form|avg');
+  assert.equal(unescapeCode('plain'), 'plain');
+  const [span] = findInlineCode('`dice: 2\\*3` `dice: 1d6 \\\\ 2`');
+  assert.equal(span.content, 'dice: 2\\*3');
+});
+
+test('findInlineCode: from and to stay on the raw text, only content is clean', () => {
+  const text = 'a `dice-mod: 1d6\\|form` b';
+  const [span] = findInlineCode(text);
+  assert.equal(text.slice(span.from, span.to), '`dice-mod: 1d6\\|form`');
+  assert.equal(span.content, 'dice-mod: 1d6|form');
+});
+
+test('identical twins with `\\|` are numbered and keyed alike', () => {
+  const spans = findInlineCode('`dice: 1d6\\|form` `dice: 1d6\\|form`');
+  assert.equal(occurrence(spans, 1), 1);
+  assert.equal(rollKey('n.md', spans[0].content, 0), rollKey('n.md', unescapeCode('dice: 1d6\\|form'), 0));
+});
+
+test('a table roller with `\\|` in a cell', () => {
+  const [span] = findInlineCode('| x |\n| --- |\n| `dice: [[Nota\\|apelido]]\\|2` |');
+  assert.deepEqual(parseTableRoll(span.content), { note: 'Nota', section: null, column: 2 });
+});
+
+test('dice-mod escapes `|` with escape on and off', () => {
+  const outcome = rollFormula('2d66%', { random: script(faces(10, 1, 3, 6, 2)) });
+  const r = parseInline('dice-mod: 2d66%')!;
+  const opts = { ...defaults, showFormula: true, escape: false };
+  assert.ok(outcome.breakdown.includes('|'));
+  for (const escape of [false, true]) {
+    const text = modReplacement(r, outcome, { ...opts, escape });
+    assert.ok(!/(^|[^\\])\|/.test(text), text);
+    assert.ok(text.includes('\\|'));
+  }
 });
 
 test('findInlineCode: one space of padding is stripped, as in Markdown', () => {
