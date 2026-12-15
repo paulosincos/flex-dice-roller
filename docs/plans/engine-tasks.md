@@ -7,7 +7,7 @@ Guia de execução do [plano](engine.md). Siga as tarefas na ordem. Cada uma ter
 Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela primeira que estiver aberta.
 
 - [x] 0.1 Remover `\|` do código inline
-- [ ] 1.1 Mover o motor antigo e criar a fachada
+- [x] 1.1 Mover o motor antigo e criar a fachada
 - [ ] 1.2 Exibir os quatro tipos de resultado
 - [ ] 1.3 Traduzir os textos fixos
 - [ ] 3.1 Parser

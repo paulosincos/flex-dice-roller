@@ -28,9 +28,9 @@ import type { Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
-import { tryParse } from './src/notation.ts';
-import { tryRoll } from './src/roll.ts';
-import type { Outcome, RollOptions, Rounding } from './src/roll.ts';
+import { check as checkFormula, roll as rollFormula } from './src/dice/index.ts';
+import type { Outcome, RollRequest } from './src/dice/index.ts';
+import type { Rounding } from './src/format.ts';
 import {
   findInlineCode,
   modReplacement,
@@ -228,7 +228,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /** Roll options for a formula in `text` (a note, or empty outside notes). */
-  rollOptions(text: () => string, average = false): RollOptions {
+  rollOptions(text: () => string, average = false): RollRequest {
     let fields: Map<string, number> | null = null;
     return {
       defaultFaces: this.settings.defaultFaces,
@@ -247,7 +247,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const file = this.app.workspace.getActiveFile();
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     const text = () => (view && view.file === file ? view.editor.getValue() : '');
-    return tryRoll(formula, this.rollOptions(text));
+    return rollFormula(formula, this.rollOptions(text));
   }
 
   async openHistory(): Promise<void> {
@@ -314,7 +314,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     for (const span of findInlineCode(text)) {
       const roll = parseInline(span.content);
       if (!roll?.mod) continue;
-      const result = tryRoll(roll.formula, this.rollOptions(() => text, roll.average));
+      const result = rollFormula(roll.formula, this.rollOptions(() => text, roll.average));
       if ('error' in result) {
         failed++;
         continue;
@@ -356,10 +356,10 @@ export default class FlexDiceRollerPlugin extends Plugin {
       el.addClass('is-mod');
       result.setText(roll.formula);
       setTooltip(el, tr('tip.modRoll', { formula: roll.formula }));
-      const check = tryParse(roll.formula, { defaultFaces: this.settings.defaultFaces });
+      const check = checkFormula(roll.formula, { defaultFaces: this.settings.defaultFaces });
       if ('error' in check) this.markError(el, result, content, check.error);
       this.onActivate(el, () => {
-        const rolled = tryRoll(roll.formula, this.rollOptions(place.text, roll.average));
+        const rolled = rollFormula(roll.formula, this.rollOptions(place.text, roll.average));
         if ('error' in rolled) {
           new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
           return;
@@ -381,13 +381,13 @@ export default class FlexDiceRollerPlugin extends Plugin {
         el.addClass('is-empty');
       } else {
         result.setText(roll.text ?? resultText(roll, state.outcome, this.display()));
-        if (state.outcome.allMax) el.addClass('is-max');
-        if (state.outcome.allMin) el.addClass('is-min');
+        if (state.outcome.highlight === 'max') el.addClass('is-max');
+        if (state.outcome.highlight === 'min') el.addClass('is-min');
       }
       setTooltip(el, tooltipText(roll, state.outcome, this.display()));
     };
     const rollNow = (average: boolean): Shown | string => {
-      const rolled = tryRoll(roll.formula, this.rollOptions(place.text, average));
+      const rolled = rollFormula(roll.formula, this.rollOptions(place.text, average));
       return 'error' in rolled ? rolled.error : { outcome: rolled.outcome };
     };
 
@@ -742,7 +742,7 @@ class RollModal extends Modal {
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertRoll')).onClick(() => {
           const f = input.value.trim();
-          if (f === '' || 'error' in tryParse(f, { defaultFaces: this.plugin.settings.defaultFaces })) {
+          if (f === '' || 'error' in checkFormula(f, { defaultFaces: this.plugin.settings.defaultFaces })) {
             validate();
             return;
           }
@@ -764,7 +764,7 @@ class RollModal extends Modal {
         status.setText(tr('dialog.hintEmpty'));
         return;
       }
-      const parsed = tryParse(f, { defaultFaces: this.plugin.settings.defaultFaces });
+      const parsed = checkFormula(f, { defaultFaces: this.plugin.settings.defaultFaces });
       if ('error' in parsed) {
         status.setText(parsed.error);
         status.addClass('is-error');
@@ -790,8 +790,8 @@ class RollModal extends Modal {
         cls: 'flex-dice-roller-total',
         text: totalText(NO_FLAGS, rolled.outcome, this.plugin.display()),
       });
-      if (rolled.outcome.allMax) total.addClass('is-max');
-      if (rolled.outcome.allMin) total.addClass('is-min');
+      if (rolled.outcome.highlight === 'max') total.addClass('is-max');
+      if (rolled.outcome.highlight === 'min') total.addClass('is-min');
       resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: `${f} → ${rolled.outcome.breakdown}` });
       if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: rolled.outcome.notes.join(', ') });
       this.plugin.log(f, rolled.outcome, this.app.workspace.getActiveFile()?.path);
@@ -1142,7 +1142,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     row.setName(name);
     row.addText((t) =>
       t.setValue(s.formulas[name] ?? '').onChange((v) => {
-        const ok = v.trim() !== '' && 'node' in tryParse(v, { defaultFaces: s.defaultFaces });
+        const ok = v.trim() !== '' && 'ok' in checkFormula(v, { defaultFaces: s.defaultFaces });
         t.inputEl.toggleClass('flex-dice-roller-invalid', !ok);
         if (!ok) return;
         s.formulas[name] = v.trim();
@@ -1223,7 +1223,7 @@ class FormulaModal extends Modal {
             error.setText(tr('formula.badName'));
             return;
           }
-          const parsed = tryParse(formula, { defaultFaces: this.settings.defaultFaces });
+          const parsed = checkFormula(formula, { defaultFaces: this.settings.defaultFaces });
           if ('error' in parsed) {
             error.setText(parsed.error);
             return;

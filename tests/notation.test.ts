@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { INFINITE, parseFormula, tryParse } from '../src/notation.ts';
-import type { Node } from '../src/notation.ts';
+import { INFINITE, parseFormula, tryParse } from '../src/dice/legacy/notation.ts';
+import type { Node } from '../src/dice/legacy/notation.ts';
 
 /** A compact text form of the tree, to compare shapes without spans. */
 function shape(node: Node): string {

@@ -14,10 +14,18 @@ import {
   validAlias,
 } from '../src/inline.ts';
 import { parseTableRoll } from '../src/table.ts';
-import { rollFormula } from '../src/roll.ts';
+import { roll } from '../src/dice/index.ts';
+import type { RollRequest } from '../src/dice/index.ts';
 import { faces, script } from './helpers.ts';
 
 const defaults = { rounding: 'none' as const, signed: false, showFormula: false };
+
+/** The outcome of a formula that must roll. */
+function rolled(formula: string, request: RollRequest = {}) {
+  const result = roll(formula, request);
+  assert.ok('outcome' in result, 'error' in result ? result.error : '');
+  return result.outcome;
+}
 
 test('recognises dice, dice+, dice- and dice-mod codes', () => {
   assert.equal(parseInline('dice: 2d6+3')?.formula, '2d6+3');
@@ -92,7 +100,7 @@ test('text(...) can hold spaces, signs and pipes-free text', () => {
 });
 
 test('the result text follows flags first, then settings', () => {
-  const outcome = rollFormula('2d6+3', { random: script(faces(6, 3, 4)) });
+  const outcome = rolled('2d6+3', { random: script(faces(6, 3, 4)) });
   const r = parseInline('dice: 2d6+3')!;
   assert.equal(resultText(r, outcome, defaults), '10');
   assert.equal(resultText(r, outcome, { ...defaults, showFormula: true }), '2d6+3 → [3, 4]+3 → 10');
@@ -102,7 +110,7 @@ test('the result text follows flags first, then settings', () => {
 });
 
 test('rounding of divided results', () => {
-  const outcome = rollFormula('1d6/4', { random: script(faces(6, 5)) });
+  const outcome = rolled('1d6/4', { random: script(faces(6, 5)) });
   const r = parseInline('dice: 1d6/4')!;
   assert.equal(resultText(r, outcome, defaults), '1.25');
   assert.equal(resultText(r, outcome, { ...defaults, rounding: 'round' }), '1');
@@ -110,34 +118,34 @@ test('rounding of divided results', () => {
 });
 
 test('average results are floored, as in Dice Roller', () => {
-  const outcome = rollFormula('2d6+3', { average: true });
+  const outcome = rolled('2d6+3', { average: true });
   assert.equal(resultText(parseInline('dice: 2d6+3|avg')!, outcome, defaults), '10');
-  const odd = rollFormula('1d20', { average: true });
+  const odd = rolled('1d20', { average: true });
   assert.equal(resultText(parseInline('dice: 1d20|avg')!, odd, defaults), '10');
   assert.equal(tooltipText(parseInline('dice: 1d20|avg')!, odd, defaults), '1d20\naverage: [10.5]');
 });
 
 test('stunt points follow the total', () => {
-  const outcome = rollFormula('1dS', { random: script(faces(6, 4, 2, 4)) });
+  const outcome = rolled('1dS', { random: script(faces(6, 4, 2, 4)) });
   assert.equal(resultText(parseInline('dice: 1dS')!, outcome, defaults), '10 - 4 Stunt Points');
 });
 
 test('tooltips show the formula and how it rolled', () => {
-  const outcome = rollFormula('2d6+3', { random: script(faces(6, 3, 4)) });
+  const outcome = rolled('2d6+3', { random: script(faces(6, 3, 4)) });
   assert.equal(tooltipText(parseInline('dice: 2d6+3')!, outcome, defaults), '2d6+3\n[3, 4]+3');
   assert.equal(tooltipText(parseInline('dice: 2d6+3|text(Hit)')!, outcome, defaults), '2d6+3\n10 = [3, 4]+3');
   assert.equal(tooltipText(parseInline('dice: 2d6+3|none')!, null, defaults), '2d6+3\nClick to roll');
 });
 
 test('dice-mod text matches Dice Roller, escaped by default', () => {
-  const outcome = rollFormula('3d100 + 12', { random: script(faces(100, 75, 20, 75)) });
+  const outcome = rolled('3d100 + 12', { random: script(faces(100, 75, 20, 75)) });
   const r = parseInline('dice-mod: 3d100 + 12')!;
   const opts = { ...defaults, showFormula: true, escape: false };
   assert.equal(modReplacement(r, outcome, opts), '3d100 + 12 -> [75, 20, 75] + 12 -> 182');
   assert.equal(modReplacement(r, outcome, { ...opts, escape: true }), '3d100 + 12 -> \\[75, 20, 75\\] + 12 -> 182');
   assert.equal(modReplacement(parseInline('dice-mod: 3d100 + 12|noform')!, outcome, opts), '182');
   assert.equal(modReplacement(r, outcome, { ...opts, showFormula: false }), '182');
-  const star = rollFormula('2*3', {});
+  const star = rolled('2*3', {});
   assert.equal(modReplacement(parseInline('dice-mod: 2*3')!, star, { ...opts, escape: true }), '2\\*3 -> 2\\*3 -> 6');
 });
 
@@ -203,7 +211,7 @@ test('a table roller with `\\|` in a cell', () => {
 });
 
 test('dice-mod escapes `|` with escape on and off', () => {
-  const outcome = rollFormula('2d66%', { random: script(faces(10, 1, 3, 6, 2)) });
+  const outcome = rolled('2d66%', { random: script(faces(10, 1, 3, 6, 2)) });
   const r = parseInline('dice-mod: 2d66%')!;
   const opts = { ...defaults, showFormula: true, escape: false };
   assert.ok(outcome.breakdown.includes('|'));

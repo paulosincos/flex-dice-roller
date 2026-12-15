@@ -3,8 +3,9 @@
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
 import { t } from './i18n.ts';
-import { formatTotal } from './roll.ts';
-import type { Outcome, Rounding } from './roll.ts';
+import type { Outcome } from './dice/index.ts';
+import { formatTotal } from './format.ts';
+import type { Rounding } from './format.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -249,7 +250,9 @@ export function resultText(roll: InlineRoll, outcome: Outcome, defaults: Display
 
 /** The total alone, rounded and signed by the roll's flags or the settings. */
 export function totalText(roll: Pick<InlineRoll, 'rounding' | 'signed'>, outcome: Outcome, defaults: DisplayOptions): string {
-  const total = outcome.average ? Math.floor(outcome.total) : outcome.total;
+  // The legacy engine only rolls numbers; task 1.2 shows the other kinds.
+  if (outcome.value.kind !== 'number') return '';
+  const total = outcome.average ? Math.floor(outcome.value.value) : outcome.value.value;
   return formatTotal(total, roll.rounding ?? defaults.rounding, roll.signed ?? defaults.signed);
 }
 

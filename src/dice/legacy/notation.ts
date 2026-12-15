@@ -1,4 +1,4 @@
-import { t } from './i18n.ts';
+import { t } from '../../i18n.ts';
 /**
  * Dice notation parser. Reads the formulas Dice Roller reads (its "dice
  * rollers": arithmetic, standard, percentile, custom-range, Fudge, stunt and

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MAX_DICE, formatNumber, formatTotal, rollFormula, tryRoll } from '../src/roll.ts';
-import type { RollOptions } from '../src/roll.ts';
+import { MAX_DICE, rollFormula, tryRoll } from '../src/dice/legacy/roll.ts';
+import type { RollOptions } from '../src/dice/legacy/roll.ts';
+import { formatNumber, formatTotal } from '../src/format.ts';
 import { faces, ranged, script } from './helpers.ts';
 
 const roll = (formula: string, random: () => number, options: RollOptions = {}) => rollFormula(formula, { random, ...options });
