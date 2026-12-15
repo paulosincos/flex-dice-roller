@@ -13,7 +13,7 @@ import type { FunctionArg, FunctionContext, RollFunction, RolledDie, RolledItem 
 import { commonHighlight, criticalOf, highlightOf, joinHighlights } from './highlight.ts';
 import type { ValueTest } from './highlight.ts';
 import { parse } from './parser.ts';
-import type { Highlight, ItemValue, Outcome, ResultItem, RollRequest } from './types.ts';
+import type { Highlight, ItemValue, LegacyBridge, Link, Outcome, ResultItem, RollRequest, Shared } from './types.ts';
 
 /** Dice drawn in one roll, with explosions, rerolls and saved formulas. */
 export const MAX_DICE = 10_000;
@@ -22,10 +22,8 @@ export const MAX_RESULTS = 100;
 /** Saved formulas inside saved formulas. */
 export const MAX_NAME_DEPTH = 10;
 
-/** The request the evaluator reads; the functions move into `RollRequest` when the engines are linked. Without them, the built-in ones are used. */
-export interface EvalRequest extends RollRequest {
-  functions?: ReadonlyMap<string, RollFunction>;
-}
+/** What the evaluator reads of the request: the engine is already decided. */
+export type EvalRequest = Omit<RollRequest, 'engine'>;
 
 // The types of the design: they do not leave the engine.
 
@@ -78,8 +76,10 @@ interface Run {
   readonly random: () => number;
   readonly average: boolean;
   readonly request: EvalRequest;
-  /** Draws so far. */
-  drawn: number;
+  /** The dice drawn so far, shared with the roll around this one. */
+  readonly shared: Shared;
+  /** How to roll a saved formula of the legacy engine; absent when there is none. */
+  readonly bridge: LegacyBridge | undefined;
   notes: string[];
   /** Saved formulas inside saved formulas. */
   nameDepth: number;
@@ -316,10 +316,10 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
   const dice: Die[] = [];
   if (quantity > 0) {
     if (max < 1) throw new DiceError(t('error.noFaces'));
-    if (run.drawn + quantity > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+    if (run.shared.rolled + quantity > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
     const newDie = (extra: boolean): Die => ({ min, max, value: 0, natural: 0, kept: true, extra, marks: '', good: false, bad: false });
     const draw = (): number => {
-      if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+      if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
       return min + Math.floor(run.random() * (max - min + 1));
     };
     /** `ro` rerolls once per die written, counting its whole chain of explosions. */
@@ -334,7 +334,7 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
       const state = { onceUsed: false };
       if (average) {
         const die = newDie(false);
-        run.drawn++;
+        run.shared.rolled++;
         die.value = die.natural = (min + max) / 2;
         dice.push(die);
       } else if (explode?.mode === '!!') {
@@ -609,7 +609,7 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
 
 // Functions
 
-const functionsOf = (request: EvalRequest): ReadonlyMap<string, RollFunction> => request.functions ?? BUILT_IN;
+export const functionsOf = (request: EvalRequest): ReadonlyMap<string, RollFunction> => request.functions ?? BUILT_IN;
 
 /**
  * The argument opened in parts, for `each` and `wild`. The rules are in "Desenho do avaliador" of the plan.
@@ -709,7 +709,7 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
   const thrown: number[] = [];
   /** One more roll of the argument at `index`; each one counts as a die and has a list of snippets of its own. */
   const rollArg = (index: number): Evaluated => {
-    if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+    if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
     const snippets: Snippet[] = [];
     rollings[index].push(snippets);
     return evaluate(node.args[index].expr, { run, text: scope.text, snippets }, true);
@@ -743,7 +743,7 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
     average: run.average,
     rollDie: (faces) => {
       if (!Number.isInteger(faces) || faces < 1) throw new DiceError(t('error.noFaces'));
-      if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+      if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
       const face = 1 + Math.floor(run.random() * faces);
       thrown.push(face);
       return face;
@@ -799,20 +799,24 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
 
 // Names
 
-/** A note field (a number) or a saved formula (a formula of this engine, read by the same rules). */
+/** A note field (a number) or a saved formula, of this engine or of the legacy one. */
 function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: boolean): Evaluated {
   const { run } = scope;
-  const resolved = run.request.resolve?.(node.name);
-  if (resolved === undefined) throw new DiceError(t('error.unknownName', { name: node.name }));
-  if (typeof resolved === 'number') {
-    if (!Number.isFinite(resolved)) throw new DiceError(t('error.notFinite'));
-    scope.snippets.push({ start: node.start, end: node.end, text: () => formatNumber(resolved) });
-    return plainNumber(resolved);
+  const found = run.request.resolve?.(node.name);
+  if (found === undefined) throw new DiceError(t('error.unknownName', { name: node.name }));
+  if (typeof found === 'number') {
+    if (!Number.isFinite(found)) throw new DiceError(t('error.notFinite'));
+    scope.snippets.push({ start: node.start, end: node.end, text: () => formatNumber(found) });
+    return plainNumber(found);
   }
+  if ('error' in found) throw new DiceError(t('error.savedFormula', { name: node.name, message: found.error }));
 
   if (run.nameDepth >= MAX_NAME_DEPTH) throw new DiceError(t('error.selfRef', { name: node.name }));
   // Each saved formula used counts as one die.
-  if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+  if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+  if (found.engine === 'legacy') return rollLegacyName(node, scope, found.formula, alone);
+
+  const resolved = found.formula;
   let parsed: ReturnType<typeof parse>;
   try {
     parsed = parse(resolved, functionsOf(run.request));
@@ -839,6 +843,23 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
   return { ...evaluated, compound };
 }
 
+/** A saved formula of the legacy engine: the facade rolls it, and it comes back as a number without dice of its own. */
+function rollLegacyName(node: Extract<Node, { type: 'name' }>, scope: Scope, formula: string, alone: boolean): Evaluated {
+  const { run } = scope;
+  if (!run.bridge) throw new DiceError(t('error.unknownName', { name: node.name }));
+  const legacy = run.bridge.roll(node.name, formula, run.nameDepth + 1);
+  for (const note of legacy.notes) if (!run.notes.includes(note)) run.notes.push(note);
+  scope.snippets.push({
+    start: node.start,
+    end: node.end,
+    text: () => (legacy.compound && !alone ? `(${legacy.text})` : legacy.text),
+  });
+  const plain = plainNumber(legacy.value);
+  // Like a function's: only the marks of the legacy roll count, and the dice of the rest of the formula keep theirs otherwise.
+  if (legacy.highlight !== null) plain.items[0].highlight = legacy.highlight;
+  return { ...plain, compound: legacy.compound };
+}
+
 // The result
 
 /** The part of the text from `from` to `to`, with each rolled part replaced by what it gave. */
@@ -862,17 +883,19 @@ function cleanValue(value: ItemValue): ItemValue {
 
 /**
  * Rolls `formula` with the new engine. Throws a `DiceError` with the message
- * already translated; `request.random` is the only source of chance.
+ * already translated; `request.random` is the only source of chance. `link`
+ * ties the roll to the one around it when the facade rolls a name across engines.
  */
-export function rollFormula(formula: string, request: EvalRequest = {}): Outcome {
+export function rollFormula(formula: string, request: EvalRequest = {}, link: Link = { shared: { rolled: 0 }, depth: 0 }): Outcome {
   const { node } = parse(formula, functionsOf(request));
   const run: Run = {
     random: request.random ?? Math.random,
     average: request.average ?? false,
     request,
-    drawn: 0,
+    shared: link.shared,
+    bridge: link.bridge,
     notes: [],
-    nameDepth: 0,
+    nameDepth: link.depth,
   };
   const scope: Scope = { run, text: formula, snippets: [] };
   const evaluated = evaluate(node, scope, true);

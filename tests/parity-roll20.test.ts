@@ -6,6 +6,7 @@ import { DiceError } from '../src/dice/errors.ts';
 import { rollFormula } from '../src/dice/evaluate.ts';
 import type { Highlight } from '../src/dice/types.ts';
 import { setLocale, t } from '../src/i18n.ts';
+import { resolver } from './helpers.ts';
 
 setLocale('en');
 
@@ -78,12 +79,13 @@ parity.recorded.forEach((roll, i) => {
 // The extensions are ours: Roll20 refuses them or cuts them short, and here they roll.
 
 const fields: Record<string, number | string> = { ataque: '1d20+5', dex: 3 };
+const resolveFields = resolver(fields);
 
 for (const { formula, roll20 } of parity.extensions) {
   test(`extension (Roll20 ${roll20}): ${shown(formula)}`, () => {
     // A few rolls with real chance, so a face that breaks the formula has a chance to show.
     for (let i = 0; i < 20; i++) {
-      assert.doesNotThrow(() => rollFormula(formula, { random: Math.random, resolve: (name) => fields[name] }), formula);
+      assert.doesNotThrow(() => rollFormula(formula, { random: Math.random, resolve: resolveFields }), formula);
     }
   });
 }
@@ -102,7 +104,7 @@ for (const { formula, error } of parity.refused) {
   test(`refused: ${shown(formula)} fails with ${error}`, () => {
     let message: string | null = null;
     try {
-      rollFormula(formula, { random: Math.random, resolve: (name) => fields[name] });
+      rollFormula(formula, { random: Math.random, resolve: resolveFields });
     } catch (e) {
       if (!(e instanceof DiceError)) throw e;
       message = e.message;

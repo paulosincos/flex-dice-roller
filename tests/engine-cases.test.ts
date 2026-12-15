@@ -6,6 +6,7 @@ import { DiceError } from '../src/dice/errors.ts';
 import { rollFormula } from '../src/dice/evaluate.ts';
 import type { Highlight } from '../src/dice/types.ts';
 import { setLocale, t } from '../src/i18n.ts';
+import { resolver } from './helpers.ts';
 
 setLocale('en');
 
@@ -73,7 +74,7 @@ const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9;
 function check(c: Case): void {
   const { random, left } = scripted(c);
   const names = c.names ? file.names : {};
-  const request = { average: c.average, random, resolve: (name: string) => names[name] };
+  const request = { average: c.average, random, resolve: resolver(names) };
   const where = `${c.group}: ${c.formula}`;
 
   let failure: string | null = null;
@@ -181,7 +182,7 @@ test('a group keeps and discards with the average, and the discarded die shows i
 });
 
 test('a group over a saved formula discards the dice of that formula', () => {
-  const resolve = (name: string): string | undefined => (name === 'forte' ? '2d6' : undefined);
+  const resolve = resolver({ forte: '2d6' });
   const random = ((values: number[]) => () => values.shift() ?? NaN)([1.5 / 6, 5.5 / 6]);
   const { value, breakdown } = rollFormula('{forte}kh1', { random, resolve });
   assert.deepEqual(value, { kind: 'number', value: 6 });
@@ -189,7 +190,7 @@ test('a group over a saved formula discards the dice of that formula', () => {
 });
 
 test('a saved formula that is a calculation goes in parentheses only next to an operator', () => {
-  const resolve = (name: string): string | undefined => (name === 'soma' ? '2+3' : undefined);
+  const resolve = resolver({ soma: '2+3' });
   assert.equal(rollFormula('soma', { resolve }).breakdown, '2+3');
   assert.equal(rollFormula('(soma)', { resolve }).breakdown, '(2+3)');
   assert.equal(rollFormula('{soma}', { resolve }).breakdown, '{2+3}');
@@ -198,7 +199,7 @@ test('a saved formula that is a calculation goes in parentheses only next to an 
 });
 
 test('a saved formula that is only another name is as much a calculation as that name', () => {
-  const resolve = (name: string): string | undefined => ({ a: 'b', b: '2+3' })[name];
+  const resolve = resolver({ a: 'b', b: '2+3' });
   assert.equal(rollFormula('a', { resolve }).breakdown, '2+3');
   assert.equal(rollFormula('a*2', { resolve }).breakdown, '(2+3)*2');
 });
@@ -206,13 +207,13 @@ test('a saved formula that is only another name is as much a calculation as that
 test('names can go ten levels deep, and the eleventh is a self reference', () => {
   const names: Record<string, string> = {};
   for (let i = 1; i <= 11; i++) names[`n${i}`] = i === 11 ? '5' : `n${i + 1}`;
-  const resolve = (name: string): string | undefined => names[name];
+  const resolve = resolver(names);
   assert.deepEqual(rollFormula('n2', { resolve }).value, { kind: 'number', value: 5 });
   assert.throws(() => rollFormula('n1', { resolve }), { message: t('error.selfRef', { name: 'n11' }) });
 });
 
 test('each saved formula used counts as a die toward the limit', () => {
-  const resolve = (name: string): string | undefined => (name === 'um' ? '1' : undefined);
+  const resolve = resolver({ um: '1' });
   const formula = Array.from({ length: 10_001 }, () => 'um').join('+');
   assert.throws(() => rollFormula(formula, { resolve }), { message: t('error.tooLong', { max: 1000 }) });
   const ok = Array.from({ length: 250 }, () => 'um').join('+');
@@ -220,6 +221,6 @@ test('each saved formula used counts as a die toward the limit', () => {
 });
 
 test('an error that is not in the reading of a saved formula comes out as it is', () => {
-  const resolve = (name: string): string | undefined => (name === 'zero' ? '1/0' : undefined);
+  const resolve = resolver({ zero: '1/0' });
   assert.throws(() => rollFormula('zero', { resolve }), { message: t('error.divZero') });
 });

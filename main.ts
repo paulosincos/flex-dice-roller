@@ -29,7 +29,8 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
 import { check as checkFormula, roll as rollFormula } from './src/dice/index.ts';
-import type { Highlight, Outcome, RollRequest } from './src/dice/index.ts';
+import type { Engine, Highlight, Outcome, RollRequest } from './src/dice/index.ts';
+import { effectiveEngine, splitFormula } from './src/engine.ts';
 import { itemText } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
@@ -65,6 +66,8 @@ interface FlexDiceRollerSettings {
   /** Clicking a roll in a note adds it to the history. */
   logNoteRolls: boolean;
   historySize: number;
+  /** Formulas without a flag are read by the legacy engine (as Dice Roller does) instead of the Roll20 one. */
+  legacyMode: boolean;
   /** Saved formulas by name, as in Dice Roller. */
   formulas: Record<string, string>;
 }
@@ -79,6 +82,7 @@ const DEFAULT_SETTINGS: FlexDiceRollerSettings = {
   escapeMod: true,
   logNoteRolls: true,
   historySize: 100,
+  legacyMode: false,
   formulas: {},
 };
 
@@ -124,6 +128,13 @@ function drawOutcome(
     span.setText((item.label ? `${item.label}: ` : '') + itemText(item.value, outcome.average, items));
   });
   if (outcome.notes.length > 0) el.appendText(` - ${outcome.notes.join(', ')}`);
+}
+
+const hasOwn = (object: object, key: string): boolean => Object.prototype.hasOwnProperty.call(object, key) as boolean;
+
+/** The request that validates a formula: the engine and the setting the legacy engine reads. */
+function checkRequest(settings: FlexDiceRollerSettings, engine: Engine): RollRequest {
+  return { engine, defaultFaces: settings.defaultFaces };
 }
 
 /** What a roll in a note last showed; kept so redrawing a note does not reroll it. */
@@ -222,6 +233,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
     this.settings = { ...DEFAULT_SETTINGS, ...rest, formulas: { ...(rest.formulas ?? {}) } };
     if (!Number.isInteger(this.settings.defaultFaces) || this.settings.defaultFaces < 1) this.settings.defaultFaces = 100;
     if (!Number.isInteger(this.settings.historySize) || this.settings.historySize < 0) this.settings.historySize = 100;
+    // Saved by a version before the Roll20 engine, or by hand: anything but `true` is off.
+    this.settings.legacyMode = this.settings.legacyMode === true;
     this.history = readHistory(history, this.settings.historySize);
   }
 
@@ -262,15 +275,33 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return { rounding: this.settings.rounding, signed: this.settings.signed, showFormula: this.settings.showFormula };
   }
 
-  /** Roll options for a formula in `text` (a note, or empty outside notes). */
-  rollOptions(text: () => string, average = false): RollRequest {
+  /** The engine that reads a formula without a flag. */
+  defaultEngine(): Engine {
+    return effectiveEngine(null, this.settings.legacyMode);
+  }
+
+  /** The request to validate a formula, which needs the engine but not the note. */
+  checkOptions(engine: Engine = this.defaultEngine()): RollRequest {
+    return checkRequest(this.settings, engine);
+  }
+
+  /**
+   * Roll options for a formula in `text` (a note, or empty outside notes), read
+   * by `engine`. A saved formula carries its own flag, or follows the setting.
+   */
+  rollOptions(text: () => string, average = false, engine: Engine = this.defaultEngine()): RollRequest {
     let fields: Map<string, number> | null = null;
     return {
+      engine,
       defaultFaces: this.settings.defaultFaces,
       average,
       resolve: (name) => {
-        const saved = this.settings.formulas[name];
-        if (saved !== undefined) return saved;
+        const formulas = this.settings.formulas;
+        if (hasOwn(formulas, name)) {
+          const split = splitFormula(formulas[name]);
+          if ('error' in split) return { error: split.error };
+          return { formula: split.formula, engine: effectiveEngine(split.flag, this.settings.legacyMode) };
+        }
         fields ??= noteFields(text());
         return fields.get(name);
       },
@@ -283,6 +314,35 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     const text = () => (view && view.file === file ? view.editor.getValue() : '');
     return rollFormula(formula, this.rollOptions(text));
+  }
+
+  /** Reads an inline code; a name that is a saved formula is a roll even if it looks like narrative dice. */
+  readInline(code: string): InlineRoll | null {
+    return parseInline(code, (name) => hasOwn(this.settings.formulas, name));
+  }
+
+  /** Validates the formula of an inline roll with its own engine. */
+  checkInline(roll: InlineRoll): ReturnType<typeof checkFormula> {
+    if (roll.engine === 'both') return { error: tr('error.bothEngines') };
+    return checkFormula(roll.formula, this.checkOptions(effectiveEngine(roll.engine, this.settings.legacyMode)));
+  }
+
+  /** Rolls the formula of an inline roll with its own engine. */
+  rollInline(roll: InlineRoll, text: () => string, average: boolean): ReturnType<typeof rollFormula> {
+    if (roll.engine === 'both') return { error: tr('error.bothEngines') };
+    return rollFormula(roll.formula, this.rollOptions(text, average, effectiveEngine(roll.engine, this.settings.legacyMode)));
+  }
+
+  /**
+   * The "Legacy mode" changed: the results shown in notes were rolled by the
+   * other engine, so they are forgotten and every open note is drawn again.
+   */
+  async setLegacyMode(on: boolean): Promise<void> {
+    this.settings.legacyMode = on;
+    this.shown.clear();
+    this.tableShown.clear();
+    await this.saveSettings();
+    this.refreshNotes();
   }
 
   async openHistory(): Promise<void> {
@@ -347,9 +407,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const changes: { from: ReturnType<Editor['offsetToPos']>; to: ReturnType<Editor['offsetToPos']>; text: string }[] = [];
     let failed = 0;
     for (const span of findInlineCode(text)) {
-      const roll = parseInline(span.content);
+      const roll = this.readInline(span.content);
       if (!roll?.mod) continue;
-      const result = rollFormula(roll.formula, this.rollOptions(() => text, roll.average));
+      const result = this.rollInline(roll, () => text, roll.average);
       if ('error' in result) {
         failed++;
         continue;
@@ -391,10 +451,10 @@ export default class FlexDiceRollerPlugin extends Plugin {
       el.addClass('is-mod');
       result.setText(roll.formula);
       setTooltip(el, tr('tip.modRoll', { formula: roll.formula }));
-      const check = checkFormula(roll.formula, { defaultFaces: this.settings.defaultFaces });
+      const check = this.checkInline(roll);
       if ('error' in check) this.markError(el, result, content, check.error);
       this.onActivate(el, () => {
-        const rolled = rollFormula(roll.formula, this.rollOptions(place.text, roll.average));
+        const rolled = this.rollInline(roll, place.text, roll.average);
         if ('error' in rolled) {
           new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
           return;
@@ -428,7 +488,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       setTooltip(el, tooltipText(roll, state.outcome, this.display()));
     };
     const rollNow = (average: boolean): Shown | string => {
-      const rolled = rollFormula(roll.formula, this.rollOptions(place.text, average));
+      const rolled = this.rollInline(roll, place.text, average);
       return 'error' in rolled ? rolled.error : { outcome: rolled.outcome };
     };
 
@@ -551,7 +611,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const seen = new Map<string, number>();
     for (const code of codes) {
       const content = unescapeCode(code.textContent ?? '');
-      const roll = parseInline(content) ?? parseTableRoll(content);
+      const roll = this.readInline(content) ?? parseTableRoll(content);
       if (!roll) continue;
       const before = spans.filter((s) => s.from < sectionStart && s.content === content).length;
       const k = seen.get(content) ?? 0;
@@ -608,7 +668,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       for (let i = 0; i < spans.length; i++) {
         const span = spans[i];
         if (!visible.some((r) => span.to >= r.from && span.from <= r.to)) continue;
-        const roll = parseInline(span.content) ?? parseTableRoll(span.content);
+        const roll = plugin.readInline(span.content) ?? parseTableRoll(span.content);
         if (!roll) continue;
         if (state.selection.ranges.some((r) => r.from <= span.to && r.to >= span.from)) continue;
         const node = tree.resolveInner(span.from + 1, 1).type.name;
@@ -783,7 +843,7 @@ class RollModal extends Modal {
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertRoll')).onClick(() => {
           const f = input.value.trim();
-          if (f === '' || 'error' in checkFormula(f, { defaultFaces: this.plugin.settings.defaultFaces })) {
+          if (f === '' || 'error' in checkFormula(f, this.plugin.checkOptions())) {
             validate();
             return;
           }
@@ -805,7 +865,7 @@ class RollModal extends Modal {
         status.setText(tr('dialog.hintEmpty'));
         return;
       }
-      const parsed = checkFormula(f, { defaultFaces: this.plugin.settings.defaultFaces });
+      const parsed = checkFormula(f, this.plugin.checkOptions());
       if ('error' in parsed) {
         status.setText(parsed.error);
         status.addClass('is-error');
@@ -1008,6 +1068,8 @@ const TEXT = {
   modFormula: { name: tr('setting.modFormula.name'), desc: tr('setting.modFormula.desc') },
   escapeMod: { name: tr('setting.escapeMod.name'), desc: tr('setting.escapeMod.desc') },
   history: tr('setting.history'),
+  compat: tr('setting.compat'),
+  legacyMode: { name: tr('setting.legacyMode.name'), desc: tr('setting.legacyMode.desc') },
   logNoteRolls: { name: tr('setting.logNoteRolls.name'), desc: tr('setting.logNoteRolls.desc') },
   historySize: { name: tr('setting.historySize.name'), desc: tr('setting.historySize.desc') },
   formulas: tr('setting.formulas'),
@@ -1018,7 +1080,7 @@ const TEXT = {
 
 const ROUNDING_OPTIONS: Record<Rounding, string> = { none: tr('setting.rounding.none'), round: tr('setting.rounding.round'), up: tr('setting.rounding.up'), down: tr('setting.rounding.down') };
 
-type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'defaultFaces' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize';
+type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'defaultFaces' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize' | 'legacyMode';
 
 class FlexDiceRollerSettingTab extends PluginSettingTab {
   private plugin: FlexDiceRollerPlugin;
@@ -1084,6 +1146,11 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         ],
       },
       {
+        type: 'group',
+        heading: TEXT.compat,
+        items: [{ ...TEXT.legacyMode, control: { type: 'toggle', key: 'legacyMode', defaultValue: DEFAULT_SETTINGS.legacyMode } }],
+      },
+      {
         type: 'list',
         heading: TEXT.formulas,
         emptyState: TEXT.formulasDesc,
@@ -1108,6 +1175,10 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === 'legacyMode') {
+      await this.plugin.setLegacyMode(value === true);
+      return;
+    }
     Object.assign(this.plugin.settings, { [key]: value });
     if (key === 'historySize') this.plugin.history = this.plugin.history.slice(0, this.plugin.settings.historySize);
     await this.plugin.saveSettings();
@@ -1123,7 +1194,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     const s = this.plugin.settings;
     containerEl.empty();
-    const toggle = (key: 'showButton' | 'showFormula' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls', text: { name: string; desc: string }) =>
+    const toggle = (key: 'showButton' | 'showFormula' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'legacyMode', text: { name: string; desc: string }) =>
       new Setting(containerEl)
         .setName(text.name)
         .setDesc(text.desc)
@@ -1157,6 +1228,9 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     toggle('logNoteRolls', TEXT.logNoteRolls);
     number('historySize', TEXT.historySize, 0);
 
+    new Setting(containerEl).setName(TEXT.compat).setHeading();
+    toggle('legacyMode', TEXT.legacyMode);
+
     new Setting(containerEl).setName(TEXT.formulas).setHeading();
     containerEl.createEl('p', { cls: 'setting-item-description', text: TEXT.formulasDesc });
     for (const name of Object.keys(s.formulas)) {
@@ -1182,7 +1256,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     row.setName(name);
     row.addText((t) =>
       t.setValue(s.formulas[name] ?? '').onChange((v) => {
-        const ok = v.trim() !== '' && 'ok' in checkFormula(v, { defaultFaces: s.defaultFaces });
+        const ok = v.trim() !== '' && 'ok' in checkFormula(v, checkRequest(s, effectiveEngine(null, s.legacyMode)));
         t.inputEl.toggleClass('flex-dice-roller-invalid', !ok);
         if (!ok) return;
         s.formulas[name] = v.trim();
@@ -1263,7 +1337,7 @@ class FormulaModal extends Modal {
             error.setText(tr('formula.badName'));
             return;
           }
-          const parsed = checkFormula(formula, { defaultFaces: this.settings.defaultFaces });
+          const parsed = checkFormula(formula, checkRequest(this.settings, effectiveEngine(null, this.settings.legacyMode)));
           if ('error' in parsed) {
             error.setText(parsed.error);
             return;

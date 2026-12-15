@@ -36,7 +36,7 @@ export interface Table {
   die: { faces: number; ranges: Array<[number, number]> } | null;
 }
 
-const SEPARATOR = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+export const SEPARATOR = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 function splitRow(line: string): string[] {
   let s = line.trim();

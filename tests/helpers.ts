@@ -1,3 +1,5 @@
+import type { Resolved } from '../src/dice/index.ts';
+
 /**
  * Scripted dice. `faces(6, 3, 5)` is the random sequence that makes two d6
  * show 3 and 5; join several with `script(...)` for formulas with mixed dice.
@@ -18,5 +20,13 @@ export function script(...parts: number[][]): () => number {
   return () => {
     if (i >= values.length) throw new Error(`The scripted dice ran out after ${values.length} rolls.`);
     return values[i++];
+  };
+}
+
+/** A `resolve` for the new engine: numbers are note fields, and text is a saved formula of that engine. */
+export function resolver(names: Record<string, number | string>): (name: string) => Resolved | undefined {
+  return (name) => {
+    const found = Object.prototype.hasOwnProperty.call(names, name) ? names[name] : undefined;
+    return typeof found === 'string' ? { formula: found, engine: 'roll20' } : found;
   };
 }

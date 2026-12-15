@@ -14,7 +14,7 @@ Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela pri
 - [x] 3.2 Dados, contas e destaque
 - [x] 3.3 Grupos, listas e nomes
 - [x] 3.4 Funções
-- [ ] 3.5 Escolha do motor
+- [x] 3.5 Escolha do motor
 - [ ] 3.6 Diálogo, histórico, fórmulas salvas e importação
 - [ ] 4.1 Comando "Verificar rolagens do vault"
 - [ ] 4.2 Documentação

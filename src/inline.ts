@@ -3,7 +3,7 @@
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
 import { t } from './i18n.ts';
-import type { Outcome } from './dice/index.ts';
+import type { Engine, Outcome } from './dice/index.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 
@@ -28,6 +28,8 @@ export interface InlineRoll {
   rounding: Rounding | null;
   /** `|signed`: a plus sign before positive results. */
   signed: boolean | null;
+  /** `|legacy` or `|nolegacy`; `both` when the two are written (an error); null follows the setting. */
+  engine: Engine | 'both' | null;
 }
 
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
@@ -39,9 +41,11 @@ const NARRATIVE =
 
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
- * plugin handles; such codes stay plain code.
+ * plugin handles; such codes stay plain code. `isFormula` tells which names
+ * are saved formulas: one of them written alone (`dice: cab`) is a roll even
+ * if it looks like a narrative dice code.
  */
-export function parseInline(code: string): InlineRoll | null {
+export function parseInline(code: string, isFormula?: (name: string) => boolean): InlineRoll | null {
   const m = code.match(PREFIX);
   if (!m) return null;
   let body = m[2];
@@ -56,6 +60,7 @@ export function parseInline(code: string): InlineRoll | null {
     paren: false,
     rounding: null,
     signed: null,
+    engine: null,
   };
   const text = body.match(/\|text\((.*?)\)/);
   if (text) {
@@ -102,6 +107,12 @@ export function parseInline(code: string): InlineRoll | null {
       case 'nosigned':
         result.signed = flag === 'signed';
         break;
+      case 'legacy':
+      case 'nolegacy': {
+        const engine = flag === 'legacy' ? 'legacy' : 'roll20';
+        result.engine = result.engine !== null && result.engine !== engine ? 'both' : engine;
+        break;
+      }
       case 'render':
       case 'norender':
       case '':
@@ -112,7 +123,8 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || NOT_DICE.test(result.formula) || NARRATIVE.test(result.formula)) return null;
+  if (result.formula === '' || NOT_DICE.test(result.formula)) return null;
+  if (NARRATIVE.test(result.formula) && !isFormula?.(result.formula)) return null;
   return result;
 }
 
@@ -283,7 +295,8 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
-  const text = showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}${total}` : total;
+  const notes = outcome.notes.length > 0 ? ` - ${outcome.notes.join(', ')}` : '';
+  const text = (showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}${total}` : total) + notes;
   const escaped = defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
   // A bare pipe would split a table cell, so it is always escaped.
   return escaped.replace(/\|/g, '\\|');
@@ -313,7 +326,7 @@ export function noteFields(text: string): Map<string, number> {
   return fields;
 }
 
-/** A saved formula's name: a word that cannot be read as dice. */
+/** A saved formula's name: a word that neither engine can read as a die (`d`, `dF`, `d20`, `d20x`, `d6fogo`, `dS`). */
 export function validAlias(name: string): boolean {
-  return /^[A-Za-z_]\w*$/.test(name) && !/^[dD](\d*|%|F|S)$/.test(name);
+  return /^[A-Za-z_]\w*$/.test(name) && !/^[dD]([fF]|S|\d\w*)?$/.test(name);
 }

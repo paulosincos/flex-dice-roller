@@ -11,6 +11,7 @@ import { DiceError } from '../src/dice/errors.ts';
 import { rollFormula } from '../src/dice/evaluate.ts';
 import { tryRoll } from '../src/dice/legacy/roll.ts';
 import { setLocale, t } from '../src/i18n.ts';
+import { resolver } from './helpers.ts';
 
 setLocale('en');
 
@@ -31,11 +32,12 @@ const seeded = (seed: number) => () => {
 };
 
 const resolve = (name: string) => parity.names[name];
+const resolveNew = resolver(parity.names);
 
 function totals(formula: string, seed: number, average: boolean): { legacy: number; roll20: number } {
   const old = tryRoll(formula, { random: seeded(seed), resolve, average });
   assert.ok('outcome' in old, `legacy, seed ${seed}: ${'error' in old ? old.error : ''}`);
-  const value = rollFormula(formula, { random: seeded(seed), resolve, average }).value;
+  const value = rollFormula(formula, { random: seeded(seed), resolve: resolveNew, average }).value;
   assert.equal(value.kind, 'number', `${formula}: the new engine gave ${value.kind}`);
   return { legacy: old.outcome.total, roll20: value.kind === 'number' ? value.value : NaN };
 }
@@ -66,7 +68,7 @@ for (const c of same.filter((c) => c.average !== undefined)) {
   // A count has no average in the new engine (error.noAverage, as the spec and the "média" cases say); the legacy engine averages the dice.
   if (/[<>=]/.test(c.formula)) {
     test(`the new engine has no average for the count ${c.formula}`, () => {
-      assert.throws(() => rollFormula(c.formula, { average: true, resolve }), (e) => e instanceof DiceError && e.message === t('error.noAverage'));
+      assert.throws(() => rollFormula(c.formula, { average: true, resolve: resolveNew }), (e) => e instanceof DiceError && e.message === t('error.noAverage'));
     });
     continue;
   }

@@ -20,9 +20,9 @@ import { faces, script } from './helpers.ts';
 
 const defaults = { rounding: 'none' as const, signed: false, showFormula: false };
 
-/** The outcome of a formula that must roll. */
-function rolled(formula: string, request: RollRequest = {}) {
-  const result = roll(formula, request);
+/** The outcome of a formula that must roll, in the legacy engine these tests were written for. */
+function rolled(formula: string, request: Omit<RollRequest, 'engine'> = {}) {
+  const result = roll(formula, { ...request, engine: 'legacy' });
   assert.ok('outcome' in result, 'error' in result ? result.error : '');
   return result.outcome;
 }
@@ -301,4 +301,39 @@ test('validAlias refuses names that read as dice', () => {
   assert.equal(validAlias('2d6'), false);
   assert.equal(validAlias('my roll'), false);
   assert.equal(validAlias(''), false);
+});
+
+test('validAlias refuses every name either engine reads as a die', () => {
+  for (const name of ['d', 'D', 'df', 'dF', 'DF', 'dS', 'd20', 'd20x', 'd6fogo', 'D100', 'd2d']) assert.equal(validAlias(name), false, name);
+  for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(validAlias(name), true, name);
+});
+
+test('|legacy and |nolegacy set the engine, and the two together are both', () => {
+  assert.equal(parseInline('dice: 1d6!')?.engine, null);
+  assert.equal(parseInline('dice: 1d6!|legacy')?.engine, 'legacy');
+  assert.equal(parseInline('dice: 1d6!|LegacY')?.engine, 'legacy');
+  assert.equal(parseInline('dice: 1d6|nolegacy')?.engine, 'roll20');
+  assert.equal(parseInline('dice: 1d6|legacy|nolegacy')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|nolegacy|legacy')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|legacy|legacy')?.engine, 'legacy');
+  const mixed = parseInline('dice: 2d6|legacy|avg|noform')!;
+  assert.deepEqual([mixed.formula, mixed.engine, mixed.average, mixed.showFormula], ['2d6', 'legacy', true, false]);
+});
+
+test('a saved formula written alone is a roll even when it looks like narrative dice', () => {
+  assert.equal(parseInline('dice: cab'), null);
+  assert.equal(parseInline('dice: cab', () => false), null);
+  assert.equal(parseInline('dice: cab', (name) => name === 'cab')?.formula, 'cab');
+  assert.equal(parseInline('dice: cab|legacy', (name) => name === 'cab')?.engine, 'legacy');
+  // Only a formula that is exactly a saved name is spared; other narrative codes stay code.
+  assert.equal(parseInline('dice: 2g1y', (name) => name === 'cab'), null);
+});
+
+test('dice-mod writes the notes after the result, as the inline roll does', () => {
+  const outcome = rolled('1dS', { random: script(faces(6, 4, 2, 4)) });
+  const r = parseInline('dice-mod: 1dS')!;
+  const opts = { ...defaults, showFormula: false, escape: false };
+  assert.equal(modReplacement(r, outcome, opts), '10 - 4 Stunt Points');
+  assert.equal(modReplacement(r, outcome, { ...opts, showFormula: true }), '1dS -> [4, 2], 4S -> 10 - 4 Stunt Points');
+  assert.equal(modReplacement(r, rolled('1d6', { random: script(faces(6, 4)) }), opts), '4');
 });

@@ -8,7 +8,7 @@ import { BUILT_IN, createRegistry } from '../src/dice/functions/registry.ts';
 // The functions of these tests see nothing but the contract, as an external one would.
 import type { FunctionArg, FunctionContext, FunctionResult, RollFunction } from '../src/dice/functions/types.ts';
 import { setLocale, t } from '../src/i18n.ts';
-import { faces, script } from './helpers.ts';
+import { faces, resolver, script } from './helpers.ts';
 
 setLocale('en');
 
@@ -291,14 +291,14 @@ test('a result that is not finite is refused', () => {
 });
 
 test('a function with the same name as a saved formula lives with it', () => {
-  const resolve = (name: string): string | number | undefined => (name === 'max' ? '2d6' : name === 'floor' ? 4 : undefined);
+  const resolve = resolver({ max: '2d6', floor: 4 });
   const { value, breakdown } = rollFormula('max+max(1, floor)+floor', { resolve, random: script(faces(6, 3, 5)) });
   assert.deepEqual(value, number(8 + 4 + 4));
   assert.equal(breakdown, '[3, 5]+max(1, 4)+4');
 });
 
 test('a function inside a saved formula reads the text of that formula', () => {
-  const resolve = (name: string): string | undefined => (name === 'tiros' ? 'repeat(2, 1d6) + 1' : undefined);
+  const resolve = resolver({ tiros: 'repeat(2, 1d6) + 1' });
   const { value, breakdown } = rollFormula('tiros', { resolve, random: script(faces(6, 4, 2)) });
   assert.deepEqual(listOf(value), [number(5), number(3)]);
   assert.equal(breakdown, 'repeat(2, [4]; [2]) + 1');
@@ -348,7 +348,7 @@ test('max and min work on lists, and a tie goes to the first', () => {
 // Lists, labels and elements
 
 test('each keeps the labels of a group through parentheses, a saved formula and the calculation after it', () => {
-  const resolve = (name: string): string | undefined => (name === 'duo' ? '{1d20+5[Attack], 2d6+3[Damage]}' : undefined);
+  const resolve = resolver({ duo: '{1d20+5[Attack], 2d6+3[Damage]}' });
   for (const formula of ['each({1d20+5[Attack], 2d6+3[Damage]})', 'each(({1d20+5[Attack], 2d6+3[Damage]}))', 'each(duo)', 'each(duo)+0']) {
     const { value, breakdown } = rollFormula(formula, { random: script(faces(20, 20), faces(6, 3, 4)), resolve });
     assert.ok(value.kind === 'list', formula);

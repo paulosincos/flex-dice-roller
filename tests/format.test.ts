@@ -121,7 +121,7 @@ test('an empty breakdown leaves out the arrow and the detail', () => {
   const o = outcome({ kind: 'text', text: 'Yes' }, { notes: ['Stunt'] });
   assert.equal(resultText({ ...roll, showFormula: true }, o, defaults), 'oracle → Yes - Stunt');
   assert.equal(resultText(roll, o, defaults), 'Yes - Stunt');
-  assert.equal(modReplacement({ ...roll, showFormula: true }, o, { ...defaults, escape: false }), 'oracle -> Yes');
+  assert.equal(modReplacement({ ...roll, showFormula: true }, o, { ...defaults, escape: false }), 'oracle -> Yes - Stunt');
   assert.equal(tooltipText(roll, o, defaults), 'oracle\nYes\nStunt');
 });
 
