@@ -465,6 +465,10 @@ test('wild is never a critical failure with an average, and has no highlight', (
 test('the critical failure counts natural ones of the trait dice, and more than half of them', () => {
   // The 1 after an explosion is no natural 1.
   assert.equal(rollFormula('wild(1d8!, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
+  // The same with `!!`, where a single die adds the explosions, and with `!p`, where the extra is worth 0.
+  assert.equal(rollFormula('wild(1d8!!, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
+  assert.equal(rollFormula('wild(1d8!!, 1d6!!)', { random: script(faces(8, 1), faces(6, 1)) }).highlight, 'min');
+  assert.equal(rollFormula('wild(1d8!p, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
   // One 1 among two trait dice is not more than half; two among three is.
   assert.equal(rollFormula('wild(2d8!, 1d6!)', { random: script(faces(8, 1, 4), faces(6, 1)) }).highlight, null);
   assert.equal(rollFormula('wild(3d8!, 1d6!)', { random: script(faces(8, 1, 1, 4), faces(6, 1)) }).highlight, 'min');
@@ -486,6 +490,17 @@ test('wild refuses what is not a trait die and a wild die', () => {
   assert.throws(() => rollFormula('wild(0d8, 1d6)', zero), { message: t('error.needsDice', { name: 'wild' }) });
   assert.throws(() => rollFormula('wild(1d8+1, 1d6!)', zero), { message: t('error.notParts', { name: 'wild' }) });
   assert.throws(() => rollFormula('wild(1d8, 1d6+1)', zero), { message: t('error.notParts', { name: 'wild' }) });
+});
+
+test('each gives the label of the argument to its results, but not to the dice it opens', () => {
+  const labels = (formula: string): (string | undefined)[] => {
+    const { value } = rollFormula(formula, { random: () => 0.5 });
+    return value.kind === 'list' ? value.items.map((item) => item.label) : [];
+  };
+  assert.deepEqual(labels('each(repeat(2, 1d6)[A])'), ['A', 'A']);
+  assert.deepEqual(labels('each(wild(2d6, 1d6)[A])'), ['A', 'A']);
+  assert.deepEqual(labels('each({1d6[A], 1d6[B]})'), ['A', 'B']);
+  assert.deepEqual(labels('each(2d6[A])'), [undefined, undefined]);
 });
 
 // The functions of math

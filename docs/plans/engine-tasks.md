@@ -215,7 +215,7 @@ Dicas:
 
 - **todos** os casos passam;
 - `tests/parity-roll20.test.ts` roda **todos** os casos de `documented` e `recorded`, e confere `extensions` e `refused`;
-- novo `tests/parity-engines.test.ts`: cada fórmula `same` de [engine-parity-legacy.json](engine-parity-legacy.json), com as sementes de 1 a 200, dá o mesmo total nos dois motores, também com `average`. A exceção é a média de `(1d4)d6`: o legado corta 2,5 dados para 2, e o novo arredonda para 3;
+- novo `tests/parity-engines.test.ts`: cada fórmula `same` de [engine-parity-legacy.json](engine-parity-legacy.json), com as sementes de 1 a 200, dá o mesmo total nos dois motores, também com `average`. São exceções na média: `(1d4)d6`, em que o legado corta 2,5 dados para 2 e o novo arredonda para 3, e as contagens de sucessos, em que o novo dá `error.noAverage` (D21);
 - novo `tests/functions.test.ts` com os testes de funções de [Testes](engine.md#testes-2) da etapa 3.
 
 ### 3.5 Escolha do motor

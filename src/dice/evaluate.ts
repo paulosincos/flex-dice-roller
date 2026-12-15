@@ -342,10 +342,12 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
         const die = newDie(false);
         for (;;) {
           let sum = 0;
+          let first: number | null = null;
           let last: number;
           let exploded = false;
           for (;;) {
             last = draw();
+            if (first === null) first = last;
             sum += last;
             if (!matches(explode.cond, face(last))) break;
             exploded = true;
@@ -355,7 +357,7 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
             continue;
           }
           die.value = sum;
-          die.natural = last;
+          die.natural = first;
           if (exploded) die.marks += '!';
           break;
         }
@@ -609,13 +611,16 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
 
 const functionsOf = (request: EvalRequest): ReadonlyMap<string, RollFunction> => request.functions ?? BUILT_IN;
 
-/** The argument opened in parts, for `each` and `wild`. The rules are in "Desenho do avaliador" of the plan. */
-function partsOf(ev: Evaluated): RolledItem[] | null {
-  if (ev.items.length >= 2) return ev.items;
+/**
+ * The argument opened in parts, for `each` and `wild`. The rules are in "Desenho do avaliador" of the plan.
+ * `items` are the results of `ev` with the label of the argument.
+ */
+function partsOf(ev: Evaluated, items: RolledItem[]): RolledItem[] | null {
+  if (items.length >= 2) return items;
   if (ev.elements) return ev.elements;
   const pool = ev.pool;
   if (!pool) return null;
-  if (pool.parts === 'value') return [ev.items[0]];
+  if (pool.parts === 'value') return items;
   if (pool.parts !== 'dice') return null;
   // One part per written die, with the extras of its explosions; it is worth the sum of the kept ones.
   const chains: Die[][] = [];
@@ -719,7 +724,7 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
           return label === undefined ? item : { ...item, label };
         });
         for (const die of uniqueDice(items.map((item) => item.dice))) received.add(die);
-        return { items, parts: partsOf(ev) };
+        return { items, parts: partsOf(ev, items) };
       },
       integer: (min, max) => {
         const ev = rollArg(index);

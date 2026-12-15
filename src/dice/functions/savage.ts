@@ -2,8 +2,8 @@
 import { t } from '../../i18n.ts';
 import type { FunctionArg, FunctionContext, RollFunction, RolledItem } from './types.ts';
 
-/** A die whose first draw was a 1, before any explosion is added. */
-const snakeEye = (item: RolledItem): boolean => item.dice.length > 0 && item.dice[0].natural === 1 && item.dice[0].value === 1;
+/** A natural 1 on the die as written; the first die of a part is never an extra from an explosion. */
+const snakeEye = (item: RolledItem): boolean => item.dice.length > 0 && item.dice[0].natural === 1;
 
 const wild: RollFunction = {
   args: { min: 2, max: 2 },

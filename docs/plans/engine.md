@@ -531,9 +531,9 @@ Os alvos são rolados uma vez, quando o dado é avaliado. `total` só refaz a co
 
 `parts`, que as funções recebem, sai daí, nesta ordem:
 
-1. com dois ou mais itens, os próprios itens;
+1. com dois ou mais itens, os próprios itens, com o rótulo do argumento, se houver;
 2. com `elements`, os elementos;
-3. com `pool.parts` igual a `value`, o próprio item;
+3. com `pool.parts` igual a `value`, o próprio item, também com o rótulo do argumento;
 4. com `pool.parts` igual a `dice`, um item por dado original, junto com os seus extras, que vale a soma dos mantidos. Só fica de fora o que não tem nenhum mantido. Os dados são os `dice` do item, e as partes não levam rótulo;
 5. senão, `null`.
 
