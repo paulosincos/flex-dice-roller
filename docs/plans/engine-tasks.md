@@ -18,7 +18,7 @@ Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela pri
 - [x] 3.6 Diálogo, histórico, fórmulas salvas e importação
 - [x] 4.1 Comando "Verificar rolagens do vault"
 - [x] 4.2 Documentação
-- [ ] 4.3 Validação manual
+- [x] 4.3 Validação manual
 
 A etapa 2 era a especificação e já está pronta, então não tem tarefas.
 

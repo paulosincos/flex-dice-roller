@@ -13,7 +13,7 @@ It works in Live Preview and in Reading view, on desktop and on mobile. Hover ov
 
 A result is **green** when a die that counts shows its highest face, **red** when one shows its lowest face, and **blue** when both happen. For example, a natural 20 on a d20 is green.
 
-> **Work in progress.** Flex Dice Roller is not in the Obsidian community plugin directory, and the new notation has not been checked by hand in Obsidian yet. Automated tests cover it.
+> **Work in progress.** Flex Dice Roller is not in the Obsidian community plugin directory, and the new notation has been checked by hand only in Obsidian for Windows, not on a phone or tablet yet. Automated tests cover it too.
 
 **Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting.
 
