@@ -27,6 +27,22 @@
   color: var(--color-red);
 }
 
+.flex-dice-roller-roll.is-mixed .flex-dice-roller-result {
+  color: var(--color-blue);
+}
+
+.flex-dice-roller-item.is-max {
+  color: var(--color-green);
+}
+
+.flex-dice-roller-item.is-min {
+  color: var(--color-red);
+}
+
+.flex-dice-roller-item.is-mixed {
+  color: var(--color-blue);
+}
+
 .flex-dice-roller-roll.is-mod .flex-dice-roller-result {
   font-family: var(--font-monospace);
   font-weight: var(--font-normal);
@@ -129,6 +145,10 @@
 
 .flex-dice-roller-total.is-min {
   color: var(--color-red);
+}
+
+.flex-dice-roller-total.is-mixed {
+  color: var(--color-blue);
 }
 
 .flex-dice-roller-breakdown {

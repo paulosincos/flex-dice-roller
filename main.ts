@@ -29,7 +29,8 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
 import { check as checkFormula, roll as rollFormula } from './src/dice/index.ts';
-import type { Outcome, RollRequest } from './src/dice/index.ts';
+import type { Highlight, Outcome, RollRequest } from './src/dice/index.ts';
+import { itemText } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
   findInlineCode,
@@ -91,6 +92,39 @@ const LEGACY_DATA = 'plugins/obsidian-dice-roller/data.json';
 const QUICK_DICE = [4, 6, 8, 10, 12, 20, 100];
 /** Totals outside notes follow the settings alone. */
 const NO_FLAGS = { rounding: null, signed: null };
+
+/** The highlight classes an element can carry. */
+const HIGHLIGHTS = ['is-max', 'is-min', 'is-mixed'];
+
+/** Gives `el` the class of a highlight, or none. */
+function markHighlight(el: HTMLElement, highlight: Highlight): void {
+  el.removeClass(...HIGHLIGHTS);
+  if (highlight) el.addClass(`is-${highlight}`);
+}
+
+/**
+ * Draws a result into `el`. A list with `items` options gets one span per
+ * item, each with its own highlight, then the notes; anything else is `text`.
+ */
+function drawOutcome(
+  el: HTMLElement,
+  outcome: Outcome,
+  text: string,
+  items: { rounding: Rounding; signed: boolean } | null,
+): void {
+  el.empty();
+  if (!items || outcome.value.kind !== 'list') {
+    el.setText(text);
+    return;
+  }
+  outcome.value.items.forEach((item, i) => {
+    if (i > 0) el.appendText(', ');
+    const span = el.createSpan({ cls: 'flex-dice-roller-item' });
+    markHighlight(span, item.highlight);
+    span.setText((item.label ? `${item.label}: ` : '') + itemText(item.value, outcome.average, items));
+  });
+  if (outcome.notes.length > 0) el.appendText(` - ${outcome.notes.join(', ')}`);
+}
 
 /** What a roll in a note last showed; kept so redrawing a note does not reroll it. */
 interface Shown {
@@ -375,14 +409,20 @@ export default class FlexDiceRollerPlugin extends Plugin {
     }
 
     const show = (state: Shown) => {
-      el.removeClass('is-max', 'is-min', 'is-error', 'is-empty');
+      el.removeClass('is-max', 'is-min', 'is-mixed', 'is-error', 'is-empty');
       if (!state.outcome) {
         result.setText(roll.text ?? '');
         el.addClass('is-empty');
       } else {
-        result.setText(roll.text ?? resultText(roll, state.outcome, this.display()));
-        if (state.outcome.highlight === 'max') el.addClass('is-max');
-        if (state.outcome.highlight === 'min') el.addClass('is-min');
+        const display = this.display();
+        const split = roll.text === null && !(roll.showFormula ?? display.showFormula);
+        drawOutcome(
+          result,
+          state.outcome,
+          roll.text ?? resultText(roll, state.outcome, display),
+          split ? { rounding: roll.rounding ?? display.rounding, signed: roll.signed ?? display.signed } : null,
+        );
+        markHighlight(el, state.outcome.highlight);
       }
       setTooltip(el, tooltipText(roll, state.outcome, this.display()));
     };
@@ -786,13 +826,12 @@ class RollModal extends Modal {
       }
       this.last = rolled.outcome;
       this.lastFormula = f;
-      const total = resultEl.createDiv({
-        cls: 'flex-dice-roller-total',
-        text: totalText(NO_FLAGS, rolled.outcome, this.plugin.display()),
-      });
-      if (rolled.outcome.highlight === 'max') total.addClass('is-max');
-      if (rolled.outcome.highlight === 'min') total.addClass('is-min');
-      resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: `${f} → ${rolled.outcome.breakdown}` });
+      const display = this.plugin.display();
+      const total = resultEl.createDiv({ cls: 'flex-dice-roller-total' });
+      drawOutcome(total, rolled.outcome, totalText(NO_FLAGS, rolled.outcome, display), display);
+      markHighlight(total, rolled.outcome.highlight);
+      const detail = rolled.outcome.breakdown;
+      resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: detail === '' ? f : `${f} → ${detail}` });
       if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: rolled.outcome.notes.join(', ') });
       this.plugin.log(f, rolled.outcome, this.app.workspace.getActiveFile()?.path);
       validate();

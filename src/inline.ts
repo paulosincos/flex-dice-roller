@@ -4,7 +4,7 @@
  */
 import { t } from './i18n.ts';
 import type { Outcome } from './dice/index.ts';
-import { formatTotal } from './format.ts';
+import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 
 export interface InlineRoll {
@@ -239,28 +239,37 @@ export interface DisplayOptions {
   showFormula: boolean;
 }
 
+/** The breakdown and its arrow, or nothing when the roll has no breakdown to show. */
+function withBreakdown(breakdown: string, arrow: string): string {
+  return breakdown === '' ? '' : breakdown + arrow;
+}
+
 /** The text a roll shows in the note. */
 export function resultText(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): string {
   const total = totalText(roll, outcome, defaults);
   const stunt = outcome.notes.length > 0 ? ` - ${outcome.notes.join(', ')}` : '';
   const showFormula = roll.showFormula ?? defaults.showFormula;
-  if (showFormula) return `${roll.formula} → ${outcome.breakdown} → ${total}${stunt}`;
+  if (showFormula) return `${roll.formula} → ${withBreakdown(outcome.breakdown, ' → ')}${total}${stunt}`;
   return total + stunt;
 }
 
 /** The total alone, rounded and signed by the roll's flags or the settings. */
 export function totalText(roll: Pick<InlineRoll, 'rounding' | 'signed'>, outcome: Outcome, defaults: DisplayOptions): string {
-  // The legacy engine only rolls numbers; task 1.2 shows the other kinds.
-  if (outcome.value.kind !== 'number') return '';
-  const total = outcome.average ? Math.floor(outcome.value.value) : outcome.value.value;
-  return formatTotal(total, roll.rounding ?? defaults.rounding, roll.signed ?? defaults.signed);
+  return valueText(outcome, { rounding: roll.rounding ?? defaults.rounding, signed: roll.signed ?? defaults.signed });
 }
 
 /** The tooltip: the formula, then how it rolled. */
 export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults: DisplayOptions): string {
   if (!outcome) return t('tip.click', { formula: roll.formula });
-  const detail = `${outcome.average ? t('tip.average', { breakdown: outcome.breakdown }) : outcome.breakdown}`;
-  const lines = [roll.formula, roll.text !== null ? `${totalText(roll, outcome, defaults)} = ${detail}` : detail];
+  const total = totalText(roll, outcome, defaults);
+  let lines: string[];
+  if (outcome.breakdown === '') {
+    // Nothing to show of the roll itself: the formula and the value.
+    lines = [roll.formula, total];
+  } else {
+    const detail = outcome.average ? t('tip.average', { breakdown: outcome.breakdown }) : outcome.breakdown;
+    lines = [roll.formula, roll.text !== null ? `${total} = ${detail}` : detail];
+  }
   if (outcome.notes.length > 0) lines.push(outcome.notes.join(', '));
   return lines.join('\n');
 }
@@ -274,7 +283,7 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
-  const text = showFormula ? `${roll.formula} -> ${outcome.breakdown} -> ${total}` : total;
+  const text = showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}${total}` : total;
   const escaped = defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
   // A bare pipe would split a table cell, so it is always escaped.
   return escaped.replace(/\|/g, '\\|');
