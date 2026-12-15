@@ -1,11 +1,7 @@
 import { t } from '../i18n.ts';
 import type { Arg, BinaryOp, Comparison, Faces, Modifier, Node, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
-
-/** What the parser needs to know about a function: how many arguments it takes. */
-export interface FunctionSignature {
-  args: { min: number; max: number | null };
-}
+import type { RollFunction } from './functions/types.ts';
 
 export const MAX_LENGTH = 1000;
 /** Expressions inside expressions, counting signs. */
@@ -44,9 +40,9 @@ class Parser {
   private lastLabel: { text: string; end: number } | null = null;
 
   private readonly s: string;
-  private readonly functions: ReadonlyMap<string, FunctionSignature>;
+  private readonly functions: ReadonlyMap<string, { args: RollFunction['args'] }>;
 
-  constructor(s: string, functions: ReadonlyMap<string, FunctionSignature>) {
+  constructor(s: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>) {
     this.s = s;
     this.functions = functions;
   }
@@ -163,7 +159,8 @@ class Parser {
   private label(): void {
     const close = this.s.indexOf(']', this.i + 1);
     if (close < 0) throw new DiceError(t('error.missingBracket'));
-    const text = this.s.slice(this.i + 1, close);
+    // The edges are trimmed, and a label of only spaces is empty; the positions do not change.
+    const text = this.s.slice(this.i + 1, close).trim();
     this.i = close + 1;
     if (text !== '') this.lastLabel = { text, end: this.i };
   }
@@ -519,6 +516,6 @@ class Parser {
  * Reads a formula into a tree. `end` is where the formula stops and the free
  * text begins (`formula.length` when there is none). Throws a `DiceError`.
  */
-export function parse(formula: string, functions: ReadonlyMap<string, FunctionSignature>): { node: Node; end: number } {
+export function parse(formula: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>): { node: Node; end: number } {
   return new Parser(formula, functions).run();
 }

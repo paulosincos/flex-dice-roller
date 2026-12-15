@@ -11,7 +11,7 @@ Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela pri
 - [x] 1.2 Exibir os quatro tipos de resultado
 - [x] 1.3 Traduzir os textos fixos
 - [x] 3.1 Parser
-- [ ] 3.2 Dados, contas e destaque
+- [x] 3.2 Dados, contas e destaque
 - [ ] 3.3 Grupos, listas e nomes
 - [ ] 3.4 Funções
 - [ ] 3.5 Escolha do motor

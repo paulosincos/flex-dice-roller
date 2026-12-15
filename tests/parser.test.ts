@@ -4,8 +4,8 @@ import test from 'node:test';
 
 import type { Node } from '../src/dice/ast.ts';
 import { DiceError } from '../src/dice/errors.ts';
+import type { RollFunction } from '../src/dice/functions/types.ts';
 import { parse } from '../src/dice/parser.ts';
-import type { FunctionSignature } from '../src/dice/parser.ts';
 import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
@@ -14,7 +14,8 @@ setLocale('en');
 const one = { args: { min: 1, max: 1 } };
 const two = { args: { min: 2, max: 2 } };
 const some = { args: { min: 1, max: null } };
-const FUNCTIONS: ReadonlyMap<string, FunctionSignature> = new Map<string, FunctionSignature>([
+type Signature = { args: RollFunction['args'] };
+const FUNCTIONS: ReadonlyMap<string, Signature> = new Map<string, Signature>([
   ['floor', one],
   ['ceil', one],
   ['round', one],
@@ -256,6 +257,23 @@ test('an empty label does not name an argument', () => {
   const { node } = p('max(1d6[A][], 2)');
   assert.ok(node.type === 'call');
   assert.equal(node.args[0].label, undefined);
+});
+
+test('a label loses the spaces at its edges, and a label of only spaces is empty', () => {
+  const formula = 'max(1d6[ Ataque ], 2d6[ ], 3[A][  ], 4[ B ])';
+  const { node } = p(formula);
+  assert.ok(node.type === 'call');
+  assert.deepEqual(
+    node.args.map((a) => a.label),
+    ['Ataque', undefined, undefined, 'B'],
+  );
+  // Only the label changes: the positions still cover what was written.
+  assert.deepEqual(
+    node.args.map((a) => formula.slice(a.start, a.end)),
+    ['1d6[ Ataque ]', '2d6[ ]', '3[A][  ]', '4[ B ]'],
+  );
+  const whole = p('[ ]2d6[ ]');
+  assert.deepEqual([whole.node.start, whole.node.end, whole.end], [3, 6, 9]);
 });
 
 test('unary signs, powers and the other operators', () => {
