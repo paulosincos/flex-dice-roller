@@ -239,3 +239,39 @@ body.is-mobile .flex-dice-roller-actions {
   max-height: 8em;
   vertical-align: middle;
 }
+
+.flex-dice-roller-review {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.flex-dice-roller-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-review-item:last-child {
+  border-bottom: none;
+}
+
+.flex-dice-roller-review-source {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+a.flex-dice-roller-review-source {
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.flex-dice-roller-review-reason {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-review-reason.is-error {
+  color: var(--text-error);
+}

@@ -6,6 +6,7 @@ const de: Messages = {
   'command.insertRoll': 'Würfelwurf im Text einfügen',
   'command.writeMod': 'Ergebnisse der dice-mod-Würfe in diese Notiz schreiben',
   'command.rerollNote': 'Alle Würfe in dieser Notiz neu würfeln',
+  'command.reviewRolls': 'Würfe in diesem Tresor prüfen',
 
   'notice.noMod': 'Diese Notiz enthält keine dice-mod-Würfe.',
   'notice.modFailed': 'dice-mod-Würfe, die nicht gewürfelt werden konnten und unverändert blieben: {count}.',
@@ -38,6 +39,11 @@ const de: Messages = {
   'dialog.hintEmpty': 'Gib eine Formel ein, z. B. 2d6+3, 4d6dl1 oder 1d20kh1+5.',
   'dialog.hintReady': 'Mit Enter würfeln.',
   'dialog.rollDie': '1d{faces} würfeln',
+
+  'review.title': 'Zu prüfende Würfe',
+  'review.none': 'Keine Würfe zu prüfen.',
+  'review.changed': 'Hat in der aktuellen Notation eine andere Bedeutung.',
+  'review.saved': 'Gespeicherte Formel: {name}',
 
   'view.title': 'Würfelverlauf',
   'view.clear': 'Verlauf löschen',

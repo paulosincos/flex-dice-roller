@@ -9,6 +9,7 @@ const en = {
   'command.insertRoll': 'Insert inline dice roll',
   'command.writeMod': 'Write the results of dice-mod rolls in this note',
   'command.rerollNote': 'Reroll every dice roll in this note',
+  'command.reviewRolls': 'Check dice rolls in this vault',
 
   // Notices
   'notice.noMod': 'This note has no dice-mod rolls.',
@@ -45,6 +46,11 @@ const en = {
   'dialog.hintEmpty': 'Type a formula such as 2d6+3, 4d6dl1 or 1d20kh1+5.',
   'dialog.hintReady': 'Enter to roll.',
   'dialog.rollDie': 'Roll 1d{faces}',
+
+  'review.title': 'Rolls to review',
+  'review.none': 'No rolls to review.',
+  'review.changed': 'Reads differently in the current notation.',
+  'review.saved': 'Saved formula: {name}',
 
   // History view
   'view.title': 'Roll history',

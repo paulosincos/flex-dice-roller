@@ -16,7 +16,7 @@ Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela pri
 - [x] 3.4 Funções
 - [x] 3.5 Escolha do motor
 - [x] 3.6 Diálogo, histórico, fórmulas salvas e importação
-- [ ] 4.1 Comando "Verificar rolagens do vault"
+- [x] 4.1 Comando "Verificar rolagens do vault"
 - [ ] 4.2 Documentação
 - [ ] 4.3 Validação manual
 
@@ -302,10 +302,11 @@ Em `tests/inline.test.ts`: `validAlias`, um nome salvo que o filtro `NARRATIVE` 
      - condição com alvo rolado, como `>1d6` ou `=1d6`;
      - manter e descartar no mesmo dado;
      - dado `XdNN%`, porque `1d66%+1` é lido como módulo no motor novo;
+     - dado de façanha sem quantidade, porque `dS` é lido como nome no motor novo;
      - quantidade calculada com `/` ou `-`, inclusive o sinal.
 2. Comando `review-rolls`: percorre as notas Markdown (`cachedRead`), usa `findInlineCode` e o leitor de código inline, e junta as fórmulas salvas. Só entram as fórmulas **sem flag de motor**; `dice: 1d6!|noform` entra. Tabelas (`dice: [[Nota]]`) ficam de fora. Mostra um modal com nota (clicável), fórmula e motivo. Sem resultados, uma `Notice`.
 
-**Aceite:** novo `tests/review.test.ts` confere cada fórmula de [engine-parity-legacy.json](engine-parity-legacy.json) contra o seu `newEngine` (`same` é `null`), e as de `errors` dão `null`. E também cada linha de [Mesma escrita, significado diferente](engine.md#mesma-escrita-significado-diferente), mais fórmulas que não mudam (`2d6+3`, `4d6kh3`, `3d6>=3`).
+**Aceite:** novo `tests/review.test.ts` confere cada fórmula de [engine-parity-legacy.json](engine-parity-legacy.json) contra o seu `newEngine` (`same` é `null`), e as de `errors` dão `null`, menos `1d1!i!i`, que o legado lê e só falha ao rolar: ela é `invalid`. E também cada linha de [Mesma escrita, significado diferente](engine.md#mesma-escrita-significado-diferente), mais fórmulas que não mudam (`2d6+3`, `4d6kh3`, `3d6>=3`).
 
 ### 4.2 Documentação
 

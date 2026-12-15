@@ -6,6 +6,7 @@ const fr: Messages = {
   'command.insertRoll': 'Insérer un lancer de dés en ligne',
   'command.writeMod': 'Écrire dans cette note les résultats des lancers dice-mod',
   'command.rerollNote': 'Relancer tous les dés de cette note',
+  'command.reviewRolls': 'Vérifier les lancers de ce coffre',
 
   'notice.noMod': 'Cette note ne contient aucun lancer dice-mod.',
   'notice.modFailed': 'Lancers dice-mod impossibles à effectuer, laissés tels quels : {count}.',
@@ -38,6 +39,11 @@ const fr: Messages = {
   'dialog.hintEmpty': 'Saisissez une formule comme 2d6+3, 4d6dl1 ou 1d20kh1+5.',
   'dialog.hintReady': 'Appuyez sur Entrée pour lancer.',
   'dialog.rollDie': 'Lancer 1d{faces}',
+
+  'review.title': 'Lancers à vérifier',
+  'review.none': 'Aucun lancer à vérifier.',
+  'review.changed': 'A un autre sens dans la notation actuelle.',
+  'review.saved': 'Formule enregistrée : {name}',
 
   'view.title': 'Historique des lancers',
   'view.clear': 'Effacer l\'historique',

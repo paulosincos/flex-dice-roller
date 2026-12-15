@@ -6,6 +6,7 @@ const zh: Messages = {
   'command.insertRoll': '插入行内掷骰',
   'command.writeMod': '把本笔记中 dice-mod 掷骰的结果写入笔记',
   'command.rerollNote': '重新掷出本笔记中的所有骰子',
+  'command.reviewRolls': '检查此库中的掷骰',
 
   'notice.noMod': '本笔记没有 dice-mod 掷骰。',
   'notice.modFailed': '无法掷出而保持原样的 dice-mod 掷骰：{count}。',
@@ -38,6 +39,11 @@ const zh: Messages = {
   'dialog.hintEmpty': '输入公式，例如 2d6+3、4d6dl1 或 1d20kh1+5。',
   'dialog.hintReady': '按回车键掷骰。',
   'dialog.rollDie': '掷 1d{faces}',
+
+  'review.title': '需要检查的掷骰',
+  'review.none': '没有需要检查的掷骰。',
+  'review.changed': '在当前记法中含义不同。',
+  'review.saved': '已保存公式：{name}',
 
   'view.title': '掷骰历史',
   'view.clear': '清空历史',

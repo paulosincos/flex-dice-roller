@@ -47,6 +47,8 @@ import {
   validAlias,
 } from './src/inline.ts';
 import type { DisplayOptions, InlineRoll } from './src/inline.ts';
+import { reviewNote, reviewSaved } from './src/review.ts';
+import type { Finding } from './src/review.ts';
 import { findTable, parseTableRoll, pickRow } from './src/table.ts';
 import type { Pick, TableRoll } from './src/table.ts';
 import { addEntry, dieButton, entryEngine, historyFormula, importedFormulas, pickKnown, readHistory, recentFormulas, renameSource, when } from './src/history.ts';
@@ -198,6 +200,12 @@ export default class FlexDiceRollerPlugin extends Plugin {
         if (!checking) this.rerollNote(file.path);
         return true;
       },
+    });
+    this.addCommand({
+      id: 'review-rolls',
+      name: tr('command.reviewRolls'),
+      icon: 'list-checks',
+      callback: () => void this.reviewRolls(),
     });
 
     this.registerEvent(
@@ -410,6 +418,29 @@ export default class FlexDiceRollerPlugin extends Plugin {
       changes: [{ from, to, text }],
       selection: selected ? { from: at(text.length) } : { from: at(7), to: at(7 + formula.length) },
     });
+  }
+
+  /**
+   * Lists the rolls without an engine flag that are invalid in the new notation
+   * or mean something else there. It only reads: no note is changed. The notes
+   * are read one at a time, and one that cannot be read is skipped.
+   */
+  async reviewRolls() {
+    const saved: ReviewRow[] = reviewSaved(this.settings.formulas).map((f) => ({ ...f, file: null }));
+    const notes: ReviewRow[] = [];
+    const files = this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path));
+    for (const file of files) {
+      let text: string;
+      try {
+        text = await this.app.vault.cachedRead(file);
+      } catch {
+        continue;
+      }
+      for (const f of reviewNote(text, (code) => this.readInline(code))) notes.push({ ...f, file });
+    }
+    const rows = [...saved, ...notes];
+    if (rows.length === 0) new Notice(tr('review.none'));
+    else new ReviewModal(this.app, rows).open();
   }
 
   /** Rolls every `dice-mod:` code of the note and writes the results, in one undoable change. */
@@ -1326,6 +1357,46 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     // rather than called directly, because older versions do not have it.
     const tab = this as unknown as { update?: () => void };
     tab.update?.();
+  }
+}
+
+/** A formula to review: in a note, or saved under a name. */
+type ReviewRow = Finding & { file: TFile | null; name?: string };
+
+/** Lists the formulas that need a look, with their note (a link) or their saved name. */
+class ReviewModal extends Modal {
+  private rows: ReviewRow[];
+
+  constructor(app: App, rows: ReviewRow[]) {
+    super(app);
+    this.rows = rows;
+  }
+
+  onOpen() {
+    this.titleEl.setText(tr('review.title'));
+    this.contentEl.addClass('flex-dice-roller-modal');
+    const list = this.contentEl.createDiv({ cls: 'flex-dice-roller-review' });
+    for (const row of this.rows) {
+      const item = list.createDiv({ cls: 'flex-dice-roller-review-item' });
+      const file = row.file;
+      if (file) {
+        const link = item.createEl('a', { text: file.path, cls: 'flex-dice-roller-review-source' });
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          void this.app.workspace.getLeaf(false).openFile(file);
+          this.close();
+        });
+      } else {
+        item.createSpan({ text: tr('review.saved', { name: row.name ?? '' }), cls: 'flex-dice-roller-review-source' });
+      }
+      item.createEl('code', { text: row.formula });
+      const reason = row.result.reason === 'invalid' ? row.result.error : tr('review.changed');
+      item.createDiv({ text: reason, cls: row.result.reason === 'invalid' ? 'flex-dice-roller-review-reason is-error' : 'flex-dice-roller-review-reason' });
+    }
+  }
+
+  onClose() {
+    this.contentEl.empty();
   }
 }
 

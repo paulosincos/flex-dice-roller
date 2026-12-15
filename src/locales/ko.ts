@@ -6,6 +6,7 @@ const ko: Messages = {
   'command.insertRoll': '인라인 주사위 굴림 삽입',
   'command.writeMod': '이 노트의 dice-mod 굴림 결과를 노트에 쓰기',
   'command.rerollNote': '이 노트의 모든 주사위 다시 굴리기',
+  'command.reviewRolls': '이 보관함의 주사위 굴림 확인',
 
   'notice.noMod': '이 노트에는 dice-mod 굴림이 없습니다.',
   'notice.modFailed': '굴릴 수 없어 그대로 둔 dice-mod 굴림: {count}개.',
@@ -38,6 +39,11 @@ const ko: Messages = {
   'dialog.hintEmpty': '2d6+3, 4d6dl1, 1d20kh1+5 같은 수식을 입력하세요.',
   'dialog.hintReady': 'Enter를 누르면 굴립니다.',
   'dialog.rollDie': '1d{faces} 굴리기',
+
+  'review.title': '검토할 굴림',
+  'review.none': '검토할 굴림이 없습니다.',
+  'review.changed': '현재 표기법에서는 의미가 다릅니다.',
+  'review.saved': '저장된 수식: {name}',
 
   'view.title': '주사위 기록',
   'view.clear': '기록 지우기',

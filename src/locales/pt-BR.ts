@@ -6,6 +6,7 @@ const ptBR: Messages = {
   'command.insertRoll': 'Inserir rolagem de dados em linha',
   'command.writeMod': 'Escrever nesta nota os resultados das rolagens dice-mod',
   'command.rerollNote': 'Rolar de novo todos os dados desta nota',
+  'command.reviewRolls': 'Verificar rolagens deste cofre',
 
   'notice.noMod': 'Esta nota não tem rolagens dice-mod.',
   'notice.modFailed': 'Rolagens dice-mod que não puderam ser feitas e ficaram como estavam: {count}.',
@@ -38,6 +39,11 @@ const ptBR: Messages = {
   'dialog.hintEmpty': 'Digite uma fórmula como 2d6+3, 4d6dl1 ou 1d20kh1+5.',
   'dialog.hintReady': 'Pressione Enter para rolar.',
   'dialog.rollDie': 'Rolar 1d{faces}',
+
+  'review.title': 'Rolagens para revisar',
+  'review.none': 'Nenhuma rolagem para revisar.',
+  'review.changed': 'Tem outro significado na notação atual.',
+  'review.saved': 'Fórmula salva: {name}',
 
   'view.title': 'Histórico de rolagens',
   'view.clear': 'Limpar o histórico',

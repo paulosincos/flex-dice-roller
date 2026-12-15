@@ -6,6 +6,7 @@ const ja: Messages = {
   'command.insertRoll': 'インラインのダイスロールを挿入',
   'command.writeMod': 'このノートの dice-mod ロールの結果を書き込む',
   'command.rerollNote': 'このノートのダイスロールをすべて振り直す',
+  'command.reviewRolls': 'この保管庫のダイスロールを確認',
 
   'notice.noMod': 'このノートには dice-mod ロールがありません。',
   'notice.modFailed': 'ロールできず元のままになった dice-mod ロール: {count} 件。',
@@ -38,6 +39,11 @@ const ja: Messages = {
   'dialog.hintEmpty': '2d6+3、4d6dl1、1d20kh1+5 などの式を入力してください。',
   'dialog.hintReady': 'Enter キーで振ります。',
   'dialog.rollDie': '1d{faces} を振る',
+
+  'review.title': '確認が必要なダイスロール',
+  'review.none': '確認が必要なダイスロールはありません。',
+  'review.changed': '現在の記法では意味が異なります。',
+  'review.saved': '保存済みの式: {name}',
 
   'view.title': 'ダイスの履歴',
   'view.clear': '履歴を消去',

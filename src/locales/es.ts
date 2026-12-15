@@ -6,6 +6,7 @@ const es: Messages = {
   'command.insertRoll': 'Insertar tirada de dados en línea',
   'command.writeMod': 'Escribir en esta nota los resultados de las tiradas dice-mod',
   'command.rerollNote': 'Volver a tirar todos los dados de esta nota',
+  'command.reviewRolls': 'Revisar las tiradas de esta bóveda',
 
   'notice.noMod': 'Esta nota no tiene tiradas dice-mod.',
   'notice.modFailed': 'Tiradas dice-mod que no se pudieron hacer y quedaron como estaban: {count}.',
@@ -38,6 +39,11 @@ const es: Messages = {
   'dialog.hintEmpty': 'Escribe una fórmula como 2d6+3, 4d6dl1 o 1d20kh1+5.',
   'dialog.hintReady': 'Pulsa Intro para tirar.',
   'dialog.rollDie': 'Tirar 1d{faces}',
+
+  'review.title': 'Tiradas por revisar',
+  'review.none': 'No hay tiradas por revisar.',
+  'review.changed': 'Significa algo distinto en la notación actual.',
+  'review.saved': 'Fórmula guardada: {name}',
 
   'view.title': 'Historial de tiradas',
   'view.clear': 'Borrar el historial',

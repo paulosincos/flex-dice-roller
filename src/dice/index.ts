@@ -17,6 +17,8 @@ import type { RollOptions } from './legacy/roll.ts';
 import { parse } from './parser.ts';
 import type { LegacyBridge, LegacyValue, Link, Outcome, RollRequest } from './types.ts';
 
+export { reviewFormula } from './review.ts';
+export type { Review } from './review.ts';
 export type { Engine, Highlight, ItemValue, Outcome, ResultItem, ResultValue, Resolved, RollRequest } from './types.ts';
 
 /** Does the legacy tree have a dice term anywhere? */

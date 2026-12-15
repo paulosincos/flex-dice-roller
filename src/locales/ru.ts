@@ -6,6 +6,7 @@ const ru: Messages = {
   'command.insertRoll': 'Вставить бросок костей в строку',
   'command.writeMod': 'Записать в эту заметку результаты бросков dice-mod',
   'command.rerollNote': 'Перебросить все кости в этой заметке',
+  'command.reviewRolls': 'Проверить броски в этом хранилище',
 
   'notice.noMod': 'В этой заметке нет бросков dice-mod.',
   'notice.modFailed': 'Бросков dice-mod, которые не удалось выполнить и которые остались как были: {count}.',
@@ -38,6 +39,11 @@ const ru: Messages = {
   'dialog.hintEmpty': 'Введите формулу, например 2d6+3, 4d6dl1 или 1d20kh1+5.',
   'dialog.hintReady': 'Нажмите Enter, чтобы бросить.',
   'dialog.rollDie': 'Бросить 1d{faces}',
+
+  'review.title': 'Броски для проверки',
+  'review.none': 'Нет бросков для проверки.',
+  'review.changed': 'В текущей нотации означает другое.',
+  'review.saved': 'Сохранённая формула: {name}',
 
   'view.title': 'История бросков',
   'view.clear': 'Очистить историю',
