@@ -106,6 +106,9 @@ const es: Messages = {
   'error.selfRef': '«{name}» se refiere a sí misma.',
   'error.savedFormula': 'Fórmula guardada «{name}»: {message}',
   'error.tooManyDice': 'Son más de {max} dados.',
+  'error.zeroDigit': 'Un dado de porcentaje personalizado no puede tener el dígito 0.',
+  'error.noFaces': 'Un dado necesita al menos una cara.',
+  'error.faceTooLarge': 'Una cara es demasiado grande.',
   'result.stuntPoints': '{points} puntos de acrobacia',
 };
 

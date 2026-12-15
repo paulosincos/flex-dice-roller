@@ -106,6 +106,9 @@ const ptBR: Messages = {
   'error.selfRef': '"{name}" refere-se a si mesma.',
   'error.savedFormula': 'Fórmula salva "{name}": {message}',
   'error.tooManyDice': 'São mais de {max} dados.',
+  'error.zeroDigit': 'Um dado de porcentagem personalizado não pode ter o dígito 0.',
+  'error.noFaces': 'Um dado precisa de pelo menos uma face.',
+  'error.faceTooLarge': 'Uma face é grande demais.',
   'result.stuntPoints': '{points} pontos de acrobacia',
 };
 

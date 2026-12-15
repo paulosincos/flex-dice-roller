@@ -106,6 +106,9 @@ const zh: Messages = {
   'error.selfRef': '“{name}”引用了自身。',
   'error.savedFormula': '已保存的公式“{name}”：{message}',
   'error.tooManyDice': '骰子数量超过了 {max} 个。',
+  'error.zeroDigit': '自定义百分比骰子不能含有数字 0。',
+  'error.noFaces': '骰子至少需要一个面。',
+  'error.faceTooLarge': '面的值太大。',
   'result.stuntPoints': '{points} 点特技点数',
 };
 

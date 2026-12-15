@@ -106,6 +106,9 @@ const de: Messages = {
   'error.selfRef': '„{name}“ verweist auf sich selbst.',
   'error.savedFormula': 'Gespeicherte Formel „{name}“: {message}',
   'error.tooManyDice': 'Das sind mehr als {max} Würfel.',
+  'error.zeroDigit': 'Ein benutzerdefinierter Prozentwürfel darf keine Ziffer 0 haben.',
+  'error.noFaces': 'Ein Würfel braucht mindestens eine Seite.',
+  'error.faceTooLarge': 'Eine Seite ist zu groß.',
   'result.stuntPoints': '{points} Stunt-Punkte',
 };
 

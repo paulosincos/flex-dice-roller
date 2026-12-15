@@ -241,10 +241,11 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   log(formula: string, outcome: Outcome, source?: string) {
+    const detail = `${outcome.breakdown}${outcome.notes.length ? ` (${outcome.notes.join(', ')})` : ''}`;
     const entry: HistoryEntry = {
       formula,
       total: totalText(NO_FLAGS, outcome, this.display()),
-      breakdown: `${outcome.average ? 'average: ' : ''}${outcome.breakdown}${outcome.notes.length ? ` (${outcome.notes.join(', ')})` : ''}`,
+      breakdown: outcome.average ? tr('tip.average', { breakdown: detail }) : detail,
       at: Date.now(),
       ...(source ? { source } : {}),
     };

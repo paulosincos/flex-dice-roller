@@ -106,6 +106,9 @@ const ru: Messages = {
   'error.selfRef': '«{name}» ссылается сама на себя.',
   'error.savedFormula': 'Сохранённая формула «{name}»: {message}',
   'error.tooManyDice': 'Это больше {max} костей.',
+  'error.zeroDigit': 'В пользовательской процентной кости не может быть цифры 0.',
+  'error.noFaces': 'У кости должна быть хотя бы одна грань.',
+  'error.faceTooLarge': 'Грань слишком велика.',
   'result.stuntPoints': 'Трюковых очков: {points}',
 };
 

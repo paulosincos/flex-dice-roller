@@ -9,7 +9,7 @@ Marque a tarefa no mesmo commit que a termina. Uma sessão nova começa pela pri
 - [x] 0.1 Remover `\|` do código inline
 - [x] 1.1 Mover o motor antigo e criar a fachada
 - [x] 1.2 Exibir os quatro tipos de resultado
-- [ ] 1.3 Traduzir os textos fixos
+- [x] 1.3 Traduzir os textos fixos
 - [ ] 3.1 Parser
 - [ ] 3.2 Dados, contas e destaque
 - [ ] 3.3 Grupos, listas e nomes

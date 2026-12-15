@@ -324,10 +324,10 @@ class Parser {
       if (this.peek() === '%') {
         this.i++;
         const digits = this.s.slice(start, this.i - 1).split('').map(Number);
-        if (digits.includes(0)) throw new DiceSyntaxError('A custom percent die cannot have a 0 digit.');
+        if (digits.includes(0)) throw new DiceSyntaxError(t('error.zeroDigit'));
         return { kind: 'percent', digits };
       }
-      if (max < 1) throw new DiceSyntaxError('A die needs at least one face.');
+      if (max < 1) throw new DiceSyntaxError(t('error.noFaces'));
       return { kind: 'range', min: 1, max };
     }
     if (c === '%') {
@@ -362,7 +362,7 @@ class Parser {
       throw new DiceSyntaxError(t('error.facesShape', { inside }));
     }
     const values = parts.map(Number);
-    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceSyntaxError('A face is too large.');
+    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceSyntaxError(t('error.faceTooLarge'));
     if (values.length === 2) return orderedRange(values[0], values[1]);
     return { kind: 'list', values };
   }
@@ -402,6 +402,6 @@ class Parser {
 }
 
 function orderedRange(a: number, b: number): Die {
-  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceSyntaxError('A face is too large.');
+  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceSyntaxError(t('error.faceTooLarge'));
   return { kind: 'range', min: Math.min(a, b), max: Math.max(a, b) };
 }

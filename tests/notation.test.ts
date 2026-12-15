@@ -265,3 +265,26 @@ test('readable errors', () => {
   assert.match(err('1d99999999999'), /too large/);
   assert.match(err('1d[1,99999999999]'), /too large/);
 });
+
+test('the fixed legacy messages follow the language', async () => {
+  const { setLocale, t } = await import('../src/i18n.ts');
+  const cases: [string, string][] = [
+    ['1d60%', 'error.zeroDigit'],
+    ['1d0', 'error.noFaces'],
+    ['1d[1,99999999999]', 'error.faceTooLarge'],
+  ];
+  try {
+    for (const locale of ['en', 'pt-BR'] as const) {
+      setLocale(locale);
+      for (const [formula, key] of cases) {
+        const r = tryParse(formula);
+        assert.ok('error' in r, `${formula} should fail`);
+        assert.equal(r.error, t(key as never));
+      }
+    }
+    setLocale('pt-BR');
+    assert.equal((tryParse('1d[1,99999999999]') as { error: string }).error, 'Uma face é grande demais.');
+  } finally {
+    setLocale('en');
+  }
+});
