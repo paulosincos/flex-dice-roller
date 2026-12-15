@@ -8,7 +8,8 @@ import { formatNumber } from '../format.ts';
 import { t } from '../i18n.ts';
 import type { BinaryOp, Comparison, Modifier, Node, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
-import type { RollFunction, RolledDie, RolledItem } from './functions/types.ts';
+import { BUILT_IN } from './functions/registry.ts';
+import type { FunctionArg, FunctionContext, RollFunction, RolledDie, RolledItem } from './functions/types.ts';
 import { commonHighlight, criticalOf, highlightOf, joinHighlights } from './highlight.ts';
 import type { ValueTest } from './highlight.ts';
 import { parse } from './parser.ts';
@@ -21,7 +22,7 @@ export const MAX_RESULTS = 100;
 /** Saved formulas inside saved formulas. */
 export const MAX_NAME_DEPTH = 10;
 
-/** The request the evaluator reads; the functions move into `RollRequest` when the engines are linked. */
+/** The request the evaluator reads; the functions move into `RollRequest` when the engines are linked. Without them, the built-in ones are used. */
 export interface EvalRequest extends RollRequest {
   functions?: ReadonlyMap<string, RollFunction>;
 }
@@ -87,12 +88,12 @@ interface Run {
 /** Where a node writes its snippets: each argument that is rolled again has a list of its own. */
 interface Scope {
   readonly run: Run;
+  /** The text the positions of the nodes refer to: the formula, or the saved formula being read. */
+  readonly text: string;
   readonly snippets: Snippet[];
 }
 
 type DiceNode = Extract<Node, { type: 'dice' }>;
-
-const NO_FUNCTIONS: ReadonlyMap<string, RollFunction> = new Map();
 
 // Numbers and arithmetic
 
@@ -133,7 +134,7 @@ function arith(op: BinaryOp, a: number, b: number): number {
 
 /** A value for a place that takes a single number: a quantity, faces or a target. Its dice stay out of the result. */
 function numberOf(node: Node, scope: Scope): number {
-  const { items } = evaluate(node, { run: scope.run, snippets: [] });
+  const { items } = evaluate(node, { run: scope.run, text: scope.text, snippets: [] });
   if (items.length !== 1) throw new DiceError(t('error.listHere'));
   return numeric(items[0]);
 }
@@ -180,8 +181,7 @@ function evaluate(node: Node, scope: Scope, alone = false): Evaluated {
     case 'name':
       return rollName(node, scope, alone);
     default:
-      // Functions come in task 3.4; the plugin does not use this engine before then.
-      throw new Error(`The new engine does not read a ${node.type} yet.`);
+      return call(node, scope);
   }
 }
 
@@ -582,10 +582,11 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
         return element;
       });
     }
-    // A function may have set the highlight of a result; then it counts, and not the dice of that result.
+    // A function may have set the highlight of a result; then only the marks of functions count, and not the dice.
+    // An element without a mark of a function counts as having none, like the operands of a calculation.
     if (keptItems.some(({ item }) => item.highlight !== undefined)) {
       highlight = keptItems.reduce<Highlight>(
-        (all, { item }) => joinHighlights(all, item.highlight !== undefined ? item.highlight : highlightOf(item.dice)),
+        (all, { item }) => joinHighlights(all, item.highlight !== undefined ? item.highlight : null),
         null,
       );
     }
@@ -602,6 +603,193 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
   };
   if (elements) result.elements = elements;
   return result;
+}
+
+// Functions
+
+const functionsOf = (request: EvalRequest): ReadonlyMap<string, RollFunction> => request.functions ?? BUILT_IN;
+
+/** The argument opened in parts, for `each` and `wild`. The rules are in "Desenho do avaliador" of the plan. */
+function partsOf(ev: Evaluated): RolledItem[] | null {
+  if (ev.items.length >= 2) return ev.items;
+  if (ev.elements) return ev.elements;
+  const pool = ev.pool;
+  if (!pool) return null;
+  if (pool.parts === 'value') return [ev.items[0]];
+  if (pool.parts !== 'dice') return null;
+  // One part per written die, with the extras of its explosions; it is worth the sum of the kept ones.
+  const chains: Die[][] = [];
+  for (const die of ev.items[0].dice as readonly Die[]) {
+    if (die.extra && chains.length > 0) chains[chains.length - 1].push(die);
+    else chains.push([die]);
+  }
+  return chains
+    .filter((chain) => chain.some((die) => die.kept))
+    .map((chain) => ({
+      value: numberValue(chain.reduce((sum, die) => (die.kept ? sum + die.value : sum), 0)),
+      dice: chain,
+    }));
+}
+
+/** What a function may return: one number, or one to MAX_RESULTS results made of the dice it received. */
+function checked(result: unknown, received: ReadonlySet<RolledDie>): { items: RolledItem[]; notes: string[] } | null {
+  if (typeof result === 'number') {
+    return Number.isFinite(result) ? { items: [{ value: numberValue(result), dice: [...received] }], notes: [] } : null;
+  }
+  if (typeof result !== 'object' || result === null) return null;
+  const { items, notes = [] } = result as { items?: unknown; notes?: unknown };
+  if (!Array.isArray(items) || items.length < 1 || items.length > MAX_RESULTS) return null;
+  if (!Array.isArray(notes) || notes.some((note) => typeof note !== 'string')) return null;
+  const clean: RolledItem[] = [];
+  for (const raw of items as unknown[]) {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const { value, dice, label, highlight } = raw as Partial<RolledItem> & { value?: Partial<ItemValue> & { items?: unknown } };
+    if (typeof value !== 'object' || value === null) return null;
+    let okValue: ItemValue;
+    if (value.kind === 'number' && typeof value.value === 'number' && Number.isFinite(value.value)) {
+      okValue = numberValue(value.value);
+    } else if (value.kind === 'text' && typeof value.text === 'string') {
+      okValue = { kind: 'text', text: value.text };
+    } else if (value.kind === 'tally' && Array.isArray(value.items)) {
+      const tally: { label: string; count: number }[] = [];
+      for (const entry of value.items as { label?: unknown; count?: unknown }[]) {
+        if (typeof entry !== 'object' || entry === null || typeof entry.label !== 'string' || typeof entry.count !== 'number' || !Number.isFinite(entry.count)) return null;
+        tally.push({ label: entry.label, count: entry.count });
+      }
+      okValue = { kind: 'tally', items: tally };
+    } else {
+      return null;
+    }
+    if (!Array.isArray(dice) || (dice as unknown[]).some((die) => !received.has(die as RolledDie))) return null;
+    if (label !== undefined && typeof label !== 'string') return null;
+    if (highlight !== undefined && highlight !== null && highlight !== 'max' && highlight !== 'min' && highlight !== 'mixed') return null;
+    const item: RolledItem = { value: okValue, dice: [...(dice as RolledDie[])] };
+    if (label !== undefined) item.label = label;
+    if (highlight !== undefined) item.highlight = highlight;
+    clean.push(item);
+  }
+  return { items: clean, notes: notes as string[] };
+}
+
+function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
+  const { run } = scope;
+  const { name } = node;
+  const fn = functionsOf(run.request).get(name);
+  if (!fn) throw new DiceError(t('error.unknownFunction', { name, pos: node.start + 1 }));
+
+  if ('map' in fn) {
+    // A calculation on a number: it goes on working for every result, and inside a group.
+    const map = (value: number): number => {
+      const mapped = fn.map(value);
+      if (!Number.isFinite(mapped)) throw new DiceError(t('error.notFinite'));
+      return mapped;
+    };
+    const arg = node.args[0];
+    const inner = evaluate(arg.expr, scope);
+    const pool = inner.pool;
+    return {
+      items: inner.items.map((item) => {
+        const mapped: RolledItem = { ...item, value: numberValue(map(numeric(item))) };
+        const label = arg.label ?? item.label;
+        if (label !== undefined) mapped.label = label;
+        return mapped;
+      }),
+      pool: pool && { terms: pool.terms, total: (one) => map(pool.total(one)), parts: pool.parts === 'value' ? 'value' : null },
+    };
+  }
+
+  // The arguments are not rolled yet: the function decides when, and how many times.
+  const received = new Set<RolledDie>();
+  const rollings: Snippet[][][] = node.args.map(() => []);
+  const thrown: number[] = [];
+  /** One more roll of the argument at `index`; each one counts as a die and has a list of snippets of its own. */
+  const rollArg = (index: number): Evaluated => {
+    if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+    const snippets: Snippet[] = [];
+    rollings[index].push(snippets);
+    return evaluate(node.args[index].expr, { run, text: scope.text, snippets }, true);
+  };
+  const args: FunctionArg[] = node.args.map((arg, index) => {
+    const given: FunctionArg = {
+      text: scope.text.slice(arg.start, arg.end),
+      roll: () => {
+        const ev = rollArg(index);
+        const items = ev.items.map((item) => {
+          const label = arg.label ?? item.label;
+          return label === undefined ? item : { ...item, label };
+        });
+        for (const die of uniqueDice(items.map((item) => item.dice))) received.add(die);
+        return { items, parts: partsOf(ev) };
+      },
+      integer: (min, max) => {
+        const ev = rollArg(index);
+        if (ev.items.length !== 1) throw new DiceError(t('error.listHere'));
+        const value = run.average ? Math.round(numeric(ev.items[0])) : numeric(ev.items[0]);
+        if (!Number.isInteger(value) || value < min || value > max) {
+          throw new DiceError(t('error.argInteger', { index: index + 1, name, min, max }));
+        }
+        return value;
+      },
+    };
+    if (arg.label !== undefined) given.label = arg.label;
+    return given;
+  });
+  const ctx: FunctionContext = {
+    average: run.average,
+    rollDie: (faces) => {
+      if (!Number.isInteger(faces) || faces < 1) throw new DiceError(t('error.noFaces'));
+      if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+      const face = 1 + Math.floor(run.random() * faces);
+      thrown.push(face);
+      return face;
+    },
+    fail: (message) => {
+      throw new DiceError(message);
+    },
+  };
+
+  let result: unknown;
+  try {
+    result = fn.evaluate(args, ctx);
+  } catch (e) {
+    // Our own errors, and the ones of ctx.fail, are already readable; anything else is a defect of the function.
+    if (e instanceof DiceError) throw e;
+    throw new DiceError(t('error.functionFailed', { name, message: e instanceof Error ? e.message : String(e) }));
+  }
+  const invalid = new DiceError(t('error.functionResult', { name }));
+  // An async function gives a Promise: it is refused, and its failure must not go unhandled.
+  if (typeof (result as { then?: unknown } | null)?.then === 'function') {
+    (result as Promise<unknown>).then(undefined, () => undefined);
+    throw invalid;
+  }
+  const returned = checked(result, received);
+  if (!returned) throw invalid;
+
+  // A die the function rolled and did not give back is a die it did not use.
+  const used = new Set<RolledDie>();
+  for (const item of returned.items) for (const die of item.dice) used.add(die);
+  discard([...received].filter((die) => !used.has(die)) as Die[]);
+  for (const note of returned.notes) if (!run.notes.includes(note)) run.notes.push(note);
+
+  // The breakdown: every roll of an argument, apart by "; ", and the dice the function rolled by itself after the ")".
+  node.args.forEach((arg, index) => {
+    scope.snippets.push({
+      start: arg.start,
+      end: arg.end,
+      text: () =>
+        rollings[index].length === 0
+          ? scope.text.slice(arg.start, arg.end)
+          : rollings[index].map((snippets) => render(scope.text, snippets, arg.start, arg.end)).join('; '),
+    });
+  });
+  if (thrown.length > 0) scope.snippets.push({ start: node.end, end: node.end, text: () => `[${thrown.join(', ')}]` });
+
+  const [first] = returned.items;
+  const single = returned.items.length === 1 && first.value.kind === 'number' ? first.value.value : null;
+  return {
+    items: returned.items,
+    pool: single === null ? null : { terms: [], total: () => single, parts: 'value' },
+  };
 }
 
 // Names
@@ -622,14 +810,14 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
   if (++run.drawn > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
   let parsed: ReturnType<typeof parse>;
   try {
-    parsed = parse(resolved, run.request.functions ?? NO_FUNCTIONS);
+    parsed = parse(resolved, functionsOf(run.request));
   } catch (e) {
     if (e instanceof DiceError) throw new DiceError(t('error.savedFormula', { name: node.name, message: e.message }));
     throw e;
   }
   // Only the formula is shown: the free text after it is dropped.
   const text = resolved.slice(0, parsed.end);
-  const inner: Scope = { run, snippets: [] };
+  const inner: Scope = { run, text, snippets: [] };
   run.nameDepth++;
   let evaluated: Evaluated;
   try {
@@ -648,16 +836,16 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
 
 // The result
 
-/** The formula with each rolled part replaced by what it gave. */
-function render(text: string, snippets: readonly Snippet[]): string {
+/** The part of the text from `from` to `to`, with each rolled part replaced by what it gave. */
+function render(text: string, snippets: readonly Snippet[], from = 0, to = text.length): string {
   let out = '';
-  let pos = 0;
+  let pos = from;
   for (const snippet of [...snippets].sort((a, b) => a.start - b.start)) {
-    if (snippet.start < pos) continue;
+    if (snippet.start < pos || snippet.end > to) continue;
     out += text.slice(pos, snippet.start) + snippet.text();
     pos = snippet.end;
   }
-  return out + text.slice(pos);
+  return out + text.slice(pos, to);
 }
 
 /** A finite number, and never -0. */
@@ -672,7 +860,7 @@ function cleanValue(value: ItemValue): ItemValue {
  * already translated; `request.random` is the only source of chance.
  */
 export function rollFormula(formula: string, request: EvalRequest = {}): Outcome {
-  const { node } = parse(formula, request.functions ?? NO_FUNCTIONS);
+  const { node } = parse(formula, functionsOf(request));
   const run: Run = {
     random: request.random ?? Math.random,
     average: request.average ?? false,
@@ -681,7 +869,7 @@ export function rollFormula(formula: string, request: EvalRequest = {}): Outcome
     notes: [],
     nameDepth: 0,
   };
-  const scope: Scope = { run, snippets: [] };
+  const scope: Scope = { run, text: formula, snippets: [] };
   const evaluated = evaluate(node, scope, true);
   if (evaluated.items.length > MAX_RESULTS) throw new DiceError(t('error.tooManyResults', { max: MAX_RESULTS }));
 

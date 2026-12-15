@@ -5,7 +5,7 @@ import test from 'node:test';
 import { DiceError } from '../src/dice/errors.ts';
 import { rollFormula } from '../src/dice/evaluate.ts';
 import type { Highlight } from '../src/dice/types.ts';
-import { setLocale } from '../src/i18n.ts';
+import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
 
@@ -21,14 +21,9 @@ interface Roll {
 const parity = JSON.parse(fs.readFileSync(new URL('../docs/plans/engine-parity-roll20.json', import.meta.url), 'utf8')) as {
   documented: Roll[];
   recorded: Roll[];
+  extensions: { formula: string; roll20: 'invalid' | 'cut' }[];
+  refused: { formula: string; error: string }[];
 };
-
-/**
- * Which formulas the engine can roll so far: all but the ones that call
- * floor, ceil, round or abs, which come in task 3.4; there, this widens to
- * every formula.
- */
-const inScope = (formula: string): boolean => !/floor|ceil|round|abs/.test(formula);
 
 /**
  * Formulas saved under the names of Roll20's own notation, so an extension
@@ -64,21 +59,55 @@ function check(roll: Roll): void {
   if (roll.highlight !== undefined) assert.equal(outcome.highlight, roll.highlight, `${where}: wrong highlight`);
 }
 
-const documented = parity.documented.filter((r) => inScope(r.formula));
-const recorded = parity.recorded.filter((r) => inScope(r.formula));
-
 test('the lists of the file are what the plan counts', () => {
   assert.equal(parity.documented.length, 82);
   assert.equal(parity.recorded.length, 1617);
-  assert.ok(documented.length >= 60);
-  assert.ok(recorded.length >= 1000);
+  assert.equal(parity.extensions.length, 53);
+  assert.equal(parity.refused.length, 35);
 });
 
-for (const roll of documented) {
+for (const roll of parity.documented) {
   test(`documented (${roll.section ?? ''}): ${shown(roll.formula)} = ${roll.value}`, () => check(roll));
 }
 
 // The recorded rolls are many and often random formulas, so each one is a test of its own.
-recorded.forEach((roll, i) => {
+parity.recorded.forEach((roll, i) => {
   test(`recorded ${i + 1}: ${shown(roll.formula)} = ${roll.value}`, () => check(roll));
 });
+
+// The extensions are ours: Roll20 refuses them or cuts them short, and here they roll.
+
+const fields: Record<string, number | string> = { ataque: '1d20+5', dex: 3 };
+
+for (const { formula, roll20 } of parity.extensions) {
+  test(`extension (Roll20 ${roll20}): ${shown(formula)}`, () => {
+    // A few rolls with real chance, so a face that breaks the formula has a chance to show.
+    for (let i = 0; i < 20; i++) {
+      assert.doesNotThrow(() => rollFormula(formula, { random: Math.random, resolve: (name) => fields[name] }), formula);
+    }
+  });
+}
+
+// What Roll20 accepts without documenting, and is an error here.
+
+/** Is `text` the message `key` with some values? Every placeholder matches anything. */
+function isMessageOf(key: string, text: string): boolean {
+  const pattern = t(key as never, {} as never)
+    .replace(/[.*+?^$()|[\]\\]/g, (c) => `\\${c}`)
+    .replace(/\\?\{\w+\\?\}/g, '.*');
+  return new RegExp(`^${pattern}$`, 's').test(text);
+}
+
+for (const { formula, error } of parity.refused) {
+  test(`refused: ${shown(formula)} fails with ${error}`, () => {
+    let message: string | null = null;
+    try {
+      rollFormula(formula, { random: Math.random, resolve: (name) => fields[name] });
+    } catch (e) {
+      if (!(e instanceof DiceError)) throw e;
+      message = e.message;
+    }
+    assert.ok(message !== null, `${formula} should fail`);
+    assert.ok(isMessageOf(error, message), `${formula}: expected ${error}, got "${message}"`);
+  });
+}

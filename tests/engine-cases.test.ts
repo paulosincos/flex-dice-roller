@@ -9,50 +9,7 @@ import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
 
-/**
- * The cases of the spec (docs/plans/engine-cases.json), by group. Each task of
- * the new engine turns on more groups here; the harness already reads every
- * field of a case, so a later task only widens `GROUPS`.
- */
-const GROUPS = [
-  'aritmética',
-  'dados',
-  'explosão',
-  'rerrolagem',
-  'manter e descartar',
-  'sucessos e falhas',
-  'críticos de exibição',
-  'iguais e ordem',
-  'rótulos',
-  'texto livre',
-  'grupos',
-  'nomes',
-  'média',
-  'erros ao rolar',
-];
-
-/**
- * Cases that call a function, which come in task 3.4. They are listed one by
- * one, so that any other case of a group turned on that fails is not hidden.
- */
-const DEFERRED: { group: string; formula: string; reason: string }[] = [
-  { group: 'grupos', formula: '{floor(3d6/2)}>2', reason: 'calls floor' },
-  { group: 'nomes', formula: 'atributos', reason: 'the saved formula calls repeat' },
-  { group: 'nomes', formula: 'atributos+1', reason: 'the saved formula calls repeat' },
-  { group: 'nomes', formula: 'wild(lutar, 1d6!)+2', reason: 'calls wild' },
-  { group: 'média', formula: 'repeat(1d4, 1d6)', reason: 'calls repeat' },
-  { group: 'média', formula: 'repeat(2, 1d6)', reason: 'calls repeat' },
-  { group: 'média', formula: 'max(1d8, 1d6)', reason: 'calls max' },
-  { group: 'erros ao rolar', formula: '(repeat(2, 1d6))d6', reason: 'calls repeat' },
-  { group: 'erros ao rolar', formula: 'repeat(2, 1d6)+repeat(3, 1d4)', reason: 'calls repeat' },
-  { group: 'erros ao rolar', formula: 'repeat(0, 1d6)', reason: 'calls repeat' },
-  { group: 'erros ao rolar', formula: 'repeat(50, repeat(3, 1))', reason: 'calls repeat' },
-  { group: 'erros ao rolar', formula: 'each(floor(1d6/2))', reason: 'calls each and floor' },
-  { group: 'erros ao rolar', formula: 'each(3d6+2)', reason: 'calls each' },
-  { group: 'erros ao rolar', formula: 'wild(1d8!, 2d6!)', reason: 'calls wild' },
-  { group: 'erros ao rolar', formula: 'wild(5, 1d6!)', reason: 'calls wild' },
-];
-const isDeferred = (c: { group: string; formula: string }): boolean => DEFERRED.some((d) => d.group === c.group && d.formula === c.formula);
+/** The cases of the spec (docs/plans/engine-cases.json): every group, with nothing left out. */
 
 interface Case {
   group: string;
@@ -150,7 +107,7 @@ function check(c: Case): void {
 
   if (c.breakdown !== undefined) assert.equal(outcome.breakdown, c.breakdown, `${where}: wrong breakdown`);
   if (c.highlight !== undefined) assert.equal(outcome.highlight, c.highlight, `${where}: wrong highlight`);
-  assert.deepEqual(outcome.notes, c.notes ?? [], `${where}: wrong notes`);
+  assert.deepEqual(outcome.notes, (c.notes ?? []).map((key) => message(key)), `${where}: wrong notes`);
   assert.equal(outcome.average, c.average === true, `${where}: wrong average flag`);
 
   const items = outcome.value.kind === 'list' ? outcome.value.items : null;
@@ -160,23 +117,12 @@ function check(c: Case): void {
   assert.deepEqual(labels, c.labels ?? labels.map(() => undefined), `${where}: wrong labels`);
 }
 
-const selected = file.cases.filter((c) => GROUPS.includes(c.group) && !isDeferred(c));
-
-test('the groups turned on have cases', () => {
-  assert.ok(selected.length > 150);
-  for (const group of GROUPS) assert.ok(selected.some((c) => c.group === group), `no case in the group ${group}`);
+test('every case of the file runs, in every group', () => {
+  assert.equal(file.cases.length, 249);
+  assert.equal(new Set(file.cases.map((c) => c.group)).size, 19);
 });
 
-test('every deferred case is in the file, and only the ones that call a function', () => {
-  for (const d of DEFERRED) {
-    const found = file.cases.filter((c) => c.group === d.group && c.formula === d.formula);
-    assert.equal(found.length, 1, `${d.group}: ${d.formula} is not in the file once`);
-    const text = d.formula + (found[0].names ? JSON.stringify(file.names) : '');
-    assert.match(text, /repeat|each|wild|max|min|floor|ceil|round|abs/, `${d.formula} does not call a function`);
-  }
-});
-
-for (const c of selected) {
+for (const c of file.cases) {
   test(`${c.group}: ${c.formula}${c.error ? ` fails with ${c.error}` : ''}`, () => check(c));
 }
 

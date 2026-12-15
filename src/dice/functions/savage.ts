@@ -1,0 +1,34 @@
+/** `wild`: the Savage Worlds trait and wild die test. */
+import { t } from '../../i18n.ts';
+import type { FunctionArg, FunctionContext, RollFunction, RolledItem } from './types.ts';
+
+/** A die whose first draw was a 1, before any explosion is added. */
+const snakeEye = (item: RolledItem): boolean => item.dice.length > 0 && item.dice[0].natural === 1 && item.dice[0].value === 1;
+
+const wild: RollFunction = {
+  args: { min: 2, max: 2 },
+  evaluate([traitArg, wildArg]: FunctionArg[], ctx: FunctionContext) {
+    const trait = traitArg.roll().parts;
+    const wildParts = wildArg.roll().parts;
+    if (trait === null || wildParts === null) ctx.fail(t('error.notParts', { name: 'wild' }));
+    if (wildParts.length > 1) ctx.fail(t('error.oneWildDie', { name: 'wild' }));
+    if (trait.length === 0 || wildParts.length === 0 || [...trait, ...wildParts].some((part) => part.dice.length === 0)) {
+      ctx.fail(t('error.needsDice', { name: 'wild' }));
+    }
+    const wildDie = wildParts[0];
+
+    // The N largest among the trait dice and the wild die: the smallest goes out, the first on a tie.
+    const all = [...trait, wildDie];
+    const value = (item: RolledItem): number => (item.value.kind === 'number' ? item.value.value : 0);
+    let out = 0;
+    for (let i = 1; i < all.length; i++) if (value(all[i]) < value(all[out])) out = i;
+    const kept = all.filter((_, i) => i !== out);
+
+    // A critical failure: more than half of the trait dice and the wild die show a natural 1. An average never fails.
+    const critical = !ctx.average && trait.filter(snakeEye).length * 2 > trait.length && snakeEye(wildDie);
+    const items = kept.map((item): RolledItem => ({ ...item, highlight: critical ? 'min' : null }));
+    return critical ? { items, notes: [t('result.criticalFailure')] } : { items };
+  },
+};
+
+export const SAVAGE: [string, RollFunction][] = [['wild', wild]];

@@ -4,28 +4,13 @@ import test from 'node:test';
 
 import type { Node } from '../src/dice/ast.ts';
 import { DiceError } from '../src/dice/errors.ts';
-import type { RollFunction } from '../src/dice/functions/types.ts';
+import { BUILT_IN } from '../src/dice/functions/registry.ts';
 import { parse } from '../src/dice/parser.ts';
 import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
 
-// Until the function registry exists (task 3.4), only the number of arguments matters.
-const one = { args: { min: 1, max: 1 } };
-const two = { args: { min: 2, max: 2 } };
-const some = { args: { min: 1, max: null } };
-type Signature = { args: RollFunction['args'] };
-const FUNCTIONS: ReadonlyMap<string, Signature> = new Map<string, Signature>([
-  ['floor', one],
-  ['ceil', one],
-  ['round', one],
-  ['abs', one],
-  ['each', one],
-  ['max', some],
-  ['min', some],
-  ['repeat', two],
-  ['wild', two],
-]);
+const FUNCTIONS = BUILT_IN;
 
 const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(new URL(`../docs/plans/${name}`, import.meta.url), 'utf8'));
 
