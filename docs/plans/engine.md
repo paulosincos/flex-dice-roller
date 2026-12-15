@@ -8,12 +8,14 @@ Status: **pronto para implementar**. Nenhum código foi alterado ainda.
 | [engine-tasks.md](engine-tasks.md) | as tarefas, em ordem, com arquivos e critério de aceite. **Quem implementa começa por aqui.** |
 | [../syntax.md](../syntax.md) | a sintaxe e o comportamento do motor novo |
 | [engine-cases.json](engine-cases.json) | casos de teste: fórmula, dados sorteados e resultado esperado |
+| [engine-parity-roll20.json](engine-parity-roll20.json) | paridade com o Roll20: exemplos da referência, rolagens reais, extensões e recusas |
+| [engine-parity-legacy.json](engine-parity-legacy.json) | paridade do legado: o que o motor atual devolve, para conferir que ele não mudou |
 
 ## Direção
 
 - **Motores internos, nossos.** Não há dependência de motores de terceiros nem registro de motores.
 - **O motor atual será melhorado para cobrir as lacunas** de notação e de tipos de resultado. Isso pode significar **trocar o parser inteiro** e adotar uma sintaxe nova.
-- **A nova sintaxe segue o estilo Roll20** (D5), a notação estendida mais difundida.
+- **A nova sintaxe é a do Roll20** (D5), a notação estendida mais difundida, com **100% de paridade** (D24). O que é nosso só estende: nunca muda o sentido de uma fórmula que funciona lá.
 - **O motor novo é extensível por funções** (ver [Extensibilidade por funções](#extensibilidade-por-funções)). As internas entram já; as externas, escritas pelo usuário em JavaScript, ficam só preparadas.
 - **Dois motores, escolhidos de forma explícita** (D10, D12):
   - o **novo motor**, baseado no Roll20;
@@ -31,6 +33,7 @@ Histórico: versões anteriores deste plano previam um motor substituível pelo 
 3. **`|` pertence ao plugin.** Ele separa a fórmula das flags, então a notação do motor nunca pode usá-lo.
 4. **Resultados não são só números.** O motor pode devolver número, texto, contagem de símbolos ou coleção de resultados (ver [Modelo de resultado](#modelo-de-resultado)).
 5. **Erros claros e traduzidos.** Uma expressão inválida ou um recurso que deixou de existir sempre gera uma mensagem legível, nos 9 idiomas, apontando a posição quando possível. Há uma exceção, que já existe hoje: um código com flag desconhecida (`dice: 1d6|legcy`) continua aparecendo como código comum, porque pode ser de outro plugin.
+6. **Paridade com o Roll20.** Uma fórmula documentada pelo Roll20 dá o mesmo resultado aqui. Uma escrita que o Roll20 entende nunca dá um valor diferente: ou dá o mesmo, ou dá erro claro, e os poucos erros estão listados. Extensões só usam escritas que o Roll20 não entende. A regra completa está em [Paridade com o Roll20](../syntax.md#paridade-com-o-roll20).
 
 ## Etapas
 
@@ -282,7 +285,7 @@ Fora do escopo, porque são recursos da mesa virtual do Roll20, não da notaçã
 | `d%` | `1d%` | **Manter** como sinônimo de `1d100`. Depois do `d`, o `%` não se confunde com o módulo. |
 | `>=` e `<=` | `3d6>=3` | **Manter** como sinônimos de `>` e `<`, que no Roll20 já são inclusivos. O resultado é o mesmo nos dois motores. |
 | Sucesso negativo | `5d10>7-=1` | Coberto pelas falhas do Roll20: `5d10>7f1` |
-| Alvo rolado | `5d6>1d6` | Entre parênteses: `5d6>(1d6)` |
+| Alvo rolado | `5d6>1d6` | Entre parênteses: `5d6>(1d6)`. Sem eles, o Roll20 lê "1 ou mais, descarte 6". |
 | Dados de dígitos (d66) | `1d66%` | Coberto pela aritmética: `10*1d6+1d6` |
 | Faixa customizada | `1d[3-5]` | Coberta pela aritmética: `1d3+2` |
 | Potência com `^` | `2^3` | Coberta por `**`. O erro sugere a troca. |
@@ -311,6 +314,10 @@ Estes são os casos mais perigosos: a expressão é válida nos dois motores, ro
 | `1d6!>5` | explode só no 6 | explode no **5 e no 6** |
 | `1d20r<2` | rerrola só o 1, uma vez | rerrola o **1 e o 2**, até sair do alvo |
 | `(5/2)d6` | corta a quantidade: 2 dados | arredonda: 3 dados |
+| `(1-3)d6` | rola 2 dados e subtrai | nenhum dado, soma 0 |
+| `3d6>1d6` | alvo rolado | sucesso com **1 ou mais**, e **descarta 6** dados |
+| `4d6dl1kh2` | aplica na ordem escrita | mantém antes de descartar |
+| `2d6 r`, `3d6 u` | modificador depois de um espaço | texto livre, sem efeito |
 
 O caso inverso também existe: uma fórmula **nova** lida pelo legado. O motor antigo ignora as chaves, então em `{4d6+3d8}k4` o `k4` vale só para os d8, e `{5d6!!}>8` vira uma condição de explosão, sem erro nenhum. Quem liga o "Modo legado" precisa marcar com `|nolegacy` as fórmulas novas.
 
@@ -318,13 +325,13 @@ Consequências:
 
 - Isso confirma a decisão de **não ter fallback automático** (D10). Uma nota antiga com `3d6>3` rolaria sem erro no motor novo, mas com outro resultado.
 - O **guia de migração** traz esta tabela.
-- O comando de revisão do vault (D9) aponta não só as expressões inválidas no motor novo, mas também as que usam estes padrões, para revisão manual. A detecção usa a árvore do parser legado (explosões, rerrolagens, condições `>`/`<` e quantidade fracionária), e não uma busca por texto. Só entram as fórmulas sem flag.
+- O comando de revisão do vault (D9) aponta não só as expressões inválidas no motor novo, mas também as que usam estes padrões, para revisão manual. A detecção usa a árvore do parser legado (explosões, rerrolagens, condições `>`/`<`, alvo rolado, quantidade fracionária ou negativa) e o texto livre que o motor novo encontra, e não uma busca por texto. Só entram as fórmulas sem flag.
 
 ### Base: notação do Roll20 (D5, decidida)
 
-A nova sintaxe segue a referência do Roll20. Onde o Roll20 define um recurso, usamos a mesma grafia e o mesmo significado. Só divergimos quando houver um motivo registrado em `docs/syntax.md`, por exemplo um recurso que o Roll20 não tem ou um conflito com o código inline (`|` é do plugin).
+A nova sintaxe é a da referência do Roll20, com a mesma grafia e o mesmo resultado (D24). O que a referência não explica foi observado na caixa de testes da própria página, em 15/12/2026, e registrado em [engine-parity-roll20.json](engine-parity-roll20.json).
 
-O que o Roll20 não documenta e foi decidido aqui está em [Diferenças e lacunas do Roll20](../syntax.md#diferenças-e-lacunas-do-roll20).
+As extensões, as recusas e o motivo de cada uma estão em [Paridade com o Roll20](../syntax.md#paridade-com-o-roll20).
 
 Um problema que já existe e entra na etapa 3: o filtro de dados narrativos (`NARRATIVE`, em `src/inline.ts`) trata nomes como `cab` como código comum, e a rolagem nunca acontece. Um nome de fórmula salva passa a vencer o filtro.
 
@@ -391,7 +398,7 @@ Como toda flag, essas duas são lidas pelo plugin, e o motor nunca recebe o text
 
 - Quem separa a flag de uma fórmula salva é o plugin, como em todo lugar. A partir desta etapa, o `resolve` do `RollRequest` devolve um número, `{ formula, engine }` com o motor efetivo já decidido, ou `{ error }` quando a fórmula salva tem flags inválidas.
 - A fachada rola o nome pelo motor dele e entrega o resultado à expressão de fora, que continua no motor dela.
-- Um nome do legado chega ao motor novo como um valor sem dados próprios: `wild(nome, 1d6!)` dá erro, porque não há como saber a face natural. O destaque dele entra como marca explícita.
+- Um nome do legado chega ao motor novo como um valor sem dados próprios: `wild(nome, 1d6!)` dá erro, porque não há como saber a face natural. O destaque dele entra como o de uma função; sem destaque, valem os outros dados da fórmula.
 - No motor novo, o nome vale o que a fórmula salva devolver, de qualquer tipo. Assim, `dice: atributos` pode mostrar a lista de uma fórmula salva com `repeat(...)`. Só há erro quando um resultado não numérico entra numa conta, a mesma regra das funções.
 - Dentro de uma fórmula do legado, um nome do motor novo entra só como número, e o detalhamento mostra apenas esse valor. Mostrar mais exigiria mudar o motor congelado.
 - O limite de nomes dentro de nomes (hoje 10) vale para a cadeia inteira, mesmo que ela alterne entre os motores. Sem isso, duas fórmulas que se chamam entre motores nunca parariam. Os dados rolados no legado também contam no limite de dados da fórmula de fora.
@@ -421,40 +428,52 @@ interface Die extends RolledDie {
   kept: boolean;
   extra: boolean;        // veio de uma explosão do dado anterior
   marks: string;         // 'r', '!', 'd', '*', '-', 'm', na ordem em que acontecem
-  plain: boolean;        // entra no destaque automático
-  crit?: Highlight;      // atendeu ao próprio cs/cf
-  hasCs: boolean;
-  hasCf: boolean;
+  good: boolean;         // sucesso crítico, por cs ou pela maior face
+  bad: boolean;          // falha crítica, por cf ou pela menor face
 }
 
 interface Evaluated {
   items: RolledItem[];                          // 1 = número comum; 2 ou mais = lista
-  /** Quando o valor é "soma de dados + fixo": os dados e o fixo. null quando há outra conta sobre dados. */
-  pool: { dice: Die[]; bonus: number } | null;
+  /** Como refazer a conta depois que um grupo mexe nos dados. null numa lista. */
+  pool: Pool | null;
   /** Elementos mantidos de um grupo, para each(). */
   elements?: RolledItem[];
 }
 ```
 
+```ts
+interface Pool {
+  /** Uma lista por dado escrito, na ordem em que foram rolados. */
+  terms: Die[][];
+  /** Refaz a conta com os dados mantidos. Com `one`, todo termo vale só o valor desse dado. */
+  total(one?: Die): number;
+  /** Para each(): só dados somados, um valor sem dados próprios, ou nenhum dos dois. */
+  parts: 'dice' | 'value' | null;
+}
+```
+
 Como cada nó monta o `pool`:
 
-| Nó | `pool` |
-| --- | --- |
-| número, campo da nota, resultado único de função, grupo de elementos, contagem | `{ dice: [], bonus: valor }` |
-| dado sem contagem | `{ dice, bonus: 0 }`, com os dados na ordem em que foram rolados |
-| `a + b` | junta os dados e soma os fixos |
-| `a - b`, com `b` sem dados | os dados de `a`, fixo `a - b` |
-| `-a`, com `a` sem dados | fixo com o sinal trocado |
-| outra conta, com os dois lados sem dados e um só resultado | fixo com o resultado |
-| qualquer outra conta, ou uma lista | `null` |
-| parênteses e fórmula salva do motor novo | o do conteúdo |
+| Nó | `terms` | `total(one)` | `parts` |
+| --- | --- | --- | --- |
+| número, campo da nota, resultado único de função, grupo de elementos, grupo que conta | nenhum | o valor | `value` |
+| dado | os dados dele | o valor de `one`; sem `one`, a soma, a contagem ou o `mt` dos mantidos | `dice`; `value` numa contagem |
+| `a + b` | os de `a` e os de `b` | a conta com os dois totais | `value` se os dois forem; `dice` se os dois forem; senão `null` |
+| outra conta | os de `a` e os de `b` | a conta com os dois totais | `value` se os dois forem; senão `null` |
+| sinal `-`, função com `map` | os do conteúdo | a função sobre o total do conteúdo | `value` se o conteúdo for; senão `null` |
+| parênteses, fórmula salva do motor novo, grupo de uma expressão que só mantém ou descarta | os do conteúdo | o do conteúdo | o do conteúdo |
+| lista | `pool` é `null` | | |
+
+Num grupo de uma expressão com dados, manter e descartar atuam em todos os `terms` juntos e o valor é `total()`. Contar exige um só termo, e cada dado mantido `d` é comparado por `total(d)`.
+
+Os alvos são rolados uma vez, quando o dado é avaliado. `total` só refaz a conta: não sorteia e não põe marcas.
 
 `parts`, que as funções recebem, sai daí, nesta ordem:
 
 1. com dois ou mais itens, os próprios itens;
 2. com `elements`, os elementos;
-3. com `pool` sem dados, o próprio item;
-4. com `pool` de dados e fixo 0, um item por dado original mantido, junto com os seus extras;
+3. com `pool.parts` igual a `value`, o próprio item;
+4. com `pool.parts` igual a `dice`, um item por dado original mantido, junto com os seus extras;
 5. senão, `null`.
 
 **Detalhamento.** Cada avaliação anota trechos `{ start, end, text: () => string }` numa lista, e o texto só é montado no fim, porque um dado pode ser descartado depois por um grupo ou função. Cada `roll()` de um argumento usa a sua própria lista de trechos, e o argumento mostra as rolagens separadas por `; `.
@@ -471,7 +490,15 @@ As duas usam o mesmo contrato e o mesmo registro. As internas não têm atalho: 
 #### Contrato
 
 ```ts
-export interface RollFunction {
+export type RollFunction = ValueFunction | RollingFunction;
+
+/** Uma conta sobre um número, como floor. Vale para cada resultado e continua valendo dentro de um grupo. */
+export interface ValueFunction {
+  args: { min: 1; max: 1 };
+  map(value: number): number;
+}
+
+export interface RollingFunction {
   /** Quantidade de argumentos; max null = sem limite. Conferida ao ler a fórmula, sem executar a função. */
   args: { min: number; max: number | null };
   evaluate(args: FunctionArg[], ctx: FunctionContext): number | FunctionResult;
@@ -521,6 +548,7 @@ export interface FunctionResult {
 
 Pontos do desenho:
 
+- **Dois formatos.** `map` existe porque o Roll20 aceita `{floor(3d6/2)}>2`, que refaz a conta para cada dado. Com `evaluate`, o motor só vê o resultado pronto.
 - **Argumentos sem rolar.** A função decide quando e quantas vezes rolar cada um. Sem isso, `repeat` repetiria o mesmo resultado em vez de rolar de novo.
 - **Nada do AST vaza.** A função só vê os tipos acima, então o parser pode mudar sem quebrar funções.
 - **`dice` diz o que conta.** A função repassa os objetos que recebeu. Um dado rolado por `roll()` que não voltar em nenhum item é marcado como descartado. Numa parte, `dice[0]` é o dado original, e os outros são os extras da explosão.
@@ -605,9 +633,28 @@ src/review.ts            lado do plugin: quais fórmulas revisar (D9)
 
 - **Limite global** de dados rolados (`MAX_DICE`) cobrindo quantidade, explosões, rerrolagens e cada `roll()` e `rollDie()` das funções. Nenhuma expressão pode travar a nota. A única exceção futura é o código do usuário (ver [riscos](#riscos-das-funções-externas)).
 - **RNG injetado** em todo sorteio, com distribuição verificada por teste (`Math.floor(r * faces) + 1`).
-- **Toda entrada inválida gera erro.** Nada é ignorado sem aviso, nem texto sobrando no fim da fórmula.
+- **Toda entrada inválida gera erro.** O texto livre do Roll20 depois da fórmula é aceito e aparece no detalhamento, mas um texto com cara de notação (`4d6 kh3`) é erro.
 
 ### Testes
+
+#### Paridade
+
+Três testes, com os dados já prontos. Nenhum deles acessa a rede.
+
+| Teste | Compara | Dados | Desde |
+| --- | --- | --- | --- |
+| `tests/parity-legacy.test.ts` | motor legado × motor de antes da mudança de pasta | `engine-parity-legacy.json`: 94 fórmulas, com 3 sementes cada, mais 15 erros | tarefa 1.1, para sempre |
+| `tests/parity-roll20.test.ts` | motor novo × Roll20 | `engine-parity-roll20.json`: 82 exemplos da referência e 618 rolagens reais | tarefa 3.2, completo na 3.4 |
+| `tests/parity-engines.test.ts` | motor novo × motor legado, com o mesmo sorteio | as fórmulas `same` do arquivo do legado, com 200 sementes | tarefa 3.4 |
+
+- **Roll20.** As rolagens reais foram feitas na caixa de testes da referência, em 15/12/2026. Cada uma tem os dados que o Roll20 sorteou e o total que ele mostrou. O motor novo recebe os mesmos dados e precisa chegar ao mesmo total. O destaque esperado sai das marcas de crítico de cada dado.
+- **Extensões sem conflito.** Todos os casos do Roll20 rodam com o registro completo de funções e com fórmulas salvas chamadas `d`, `kh1`, `floor` e `Roll`. Se uma extensão mudar o sentido de algo do Roll20, eles falham. A lista `extensions` guarda o que o Roll20 respondeu a cada escrita nova, e `refused`, o que ele aceita e aqui é erro.
+- **Legado.** O arquivo foi gerado pelo motor atual, no commit `9f1cc26`, e é a definição de "congelado". Ele só muda junto com uma correção de bug do legado, aprovada pelo usuário.
+- **Entre os motores.** Só o total é comparado. O destaque segue outra regra (D20) e, num empate, muda qual dos dados iguais recebe a marca. O campo `newEngine` de cada fórmula diz o que o comando de revisão (D9) precisa responder: `same`, `changed` ou `invalid`.
+
+O Roll20 pode mudar. A versão da referência e a data das gravações estão no arquivo; uma mudança lá vira uma decisão nossa, não uma quebra de teste.
+
+#### Demais testes
 
 - Testes de especificação a partir de [engine-cases.json](engine-cases.json): cada caso tem fórmula, dados sorteados e resultado esperado. Os valores foram conferidos com um protótipo descartável, que não faz parte do repositório.
 - O motor antigo vai para `src/dice/legacy/` (`notation.ts`, `roll.ts`) e fica **congelado**: só recebe correções de bugs, nenhum recurso novo (D10). Os testes dele (`notation.test.ts`, `roll.test.ts`) continuam valendo para o legado. Os casos cuja sintaxe é igual no Roll20 também viram testes do novo motor. As mudanças de sintaxe entram no CHANGELOG.
@@ -648,7 +695,7 @@ src/review.ts            lado do plugin: quais fórmulas revisar (D9)
 
 ## Decisões
 
-- **Decididas pelo usuário:** D5, D10, D12, D13 e D22. O usuário também pediu que a sintaxe e as funções sigam o Roll20 no máximo possível.
+- **Decididas pelo usuário:** D5, D10, D12, D13, D22 e D24.
 - **Adiada:** D18. Nada do que será implementado depende dela.
 - **As demais** foram adotadas conforme a recomendação, e as tarefas contam com elas.
 
@@ -673,10 +720,12 @@ src/review.ts            lado do plugin: quais fórmulas revisar (D9)
 | D17 | Nome das funções externas na fórmula | (a) prefixo `user.`; (b) sem prefixo | **(a)**: uma função interna nova nunca conflita com uma do usuário nem muda o resultado de notas antigas. |
 | D18 | De onde vêm as funções externas | (a) arquivos `.js` numa pasta do vault; (b) API pública para outros plugins e scripts registrarem funções; (c) as duas | **Adiada.** O registro serve para as três, então nada desta etapa depende da resposta. |
 | D19 | O que é extensível pelo usuário | (a) só funções; (b) também modificadores e tipos de dado | **(a)**: modificadores do usuário mudariam a gramática e poderiam dar outro sentido a fórmulas existentes. |
-| D20 | Destaque com várias fontes | (a) fontes explícitas primeiro e, sem elas, a regra de hoje; (b) como no Roll20, basta um dado crítico | **(a)**: `2d6` com um único 6 não fica verde, como hoje, e `cs`/`cf` e as funções continuam no controle. |
+| D20 | Destaque com vários dados | (a) só quando todos os dados estão no máximo ou no mínimo, como o motor atual; (b) como no Roll20, basta um dado crítico | **(b), por causa de D24.** `2d6` com um único 6 fica verde, e com 6 e 1, azul. Muda a aparência em relação ao Dice Roller; o legado mantém a regra antiga. |
 | D21 | `\|avg` com contagem de sucessos | (a) erro; (b) média da soma, como hoje; (c) calcular a média real | **(a)**: (b) mostra um número enganoso. (c) pode vir depois, sem quebrar nada. |
 | D22 | O que acontece com uma lista no meio da fórmula | (a) erro em qualquer conta; (b) segue aberta, e cada conta vale para cada resultado | **Decidido em 15/12/2026: (b).** Só um agregador posterior reduz ou filtra. Os agregadores são os grupos do Roll20, `max` e `min`. |
 | D23 | Dado rolado fora da lista, `repeat(3, 1d6)+1d4` | (a) rolado uma vez e somado a todos; (b) rolado de novo para cada resultado | **(a)**: cada dado escrito é rolado uma vez, como no resto da fórmula. Para (b), o dado vai dentro: `repeat(3, 1d6+1d4)`. |
+| D24 | Quanto seguir o Roll20 | (a) seguir no geral, com divergências registradas; (b) 100% de paridade, e as extensões só onde ele não entende a escrita | **Decidido em 15/12/2026: (b).** Os testes de paridade usam rolagens reais. As poucas escritas não documentadas que ele aceita e aqui são erro estão em [Paridade com o Roll20](../syntax.md#paridade-com-o-roll20). |
+| D25 | Texto livre depois da fórmula | (a) aceitar tudo, como o Roll20; (b) aceitar, com erro quando o texto tem cara de notação; (c) recusar | **(b)**: o recurso documentado funciona, e `4d6 kh3` não vira a soma dos quatro dados sem aviso. Nunca há um valor diferente do Roll20. |
 
 ---
 
@@ -687,7 +736,7 @@ Notações consultadas, não como dependências:
 - **Roll20 Dice Reference:** **a base escolhida (D5)**; é a notação mais difundida em mesas online. Conteúdo resumido e verificado em [Lacunas e cobertura pelo Roll20](#lacunas-e-cobertura-pelo-roll20).
 - **`@3d-dice/dice-roller-parser`** (avaliado em 13/12/2026): segue a base do Roll20 em gramática PEG. Ela tem grupos `{a, b}kh1`, funções `floor/ceil/round/abs`, `%` e `**`. O resultado é uma árvore com `critical` por dado. Problemas que **não devemos repetir**:
   - a distribuição errada por arredondamento (`1d6` produz 7);
-  - texto inválido aceito sem erro como rótulo;
+  - texto inválido aceito sem erro como rótulo (aqui, D25 recusa o que parece notação);
   - nenhum limite global de rolagens;
   - nenhuma posição no AST.
 - **Dice Roller (Obsidian):** a base atual, que vira o motor legado, escolhido por `|legacy` ou pelo "Modo legado" (D10). Notação de `!`/`!!` com contagem, `u`, `dS`, `XdNN%` e condições `=`/`-=`.
