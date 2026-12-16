@@ -66,7 +66,7 @@ O README das fixtures proíbe alterar resultados. A exceção são **só** as f�
 | T6 | `4d6r<2r>5`, `4d6!>5!<2`, `4d6rr`, `4d6ss`, `4d6sasd` e `1d6uu`; `1d1!i!i` sai de `errors` nos dois arquivos |
 | T7 | `d06%` e `d60%` saem de `errors` |
 | T9 | `2^1024`, `-2^1024`, `2^1024-2^1024`, `2^1024*0`, `10^400`, `0^-1`, `(-8)^(1/3)`, `2^1024+1d6`, `1d6*2^1024` e `2^1024/2^1024` vão de `cases` para `errors` |
-| T10 | só o `breakdown`, e só onde há empate entre um dado mantido e um descartado por `k`, `kh` ou `dl` (no máximo 58 fórmulas) |
+| T10 | só o `breakdown`, e só onde há empate entre um dado mantido e um descartado por `k`, `kh` ou `dl` (96 fórmulas, conferidas) |
 
 Uma fórmula que passou a ser válida sai de `errors` e não precisa entrar em `cases`: o teste dela está no arquivo novo. Regrave com um script temporário, que não entra no commit: rola de novo com a função `seeded` e reescreve só as fórmulas da tarefa. Confira no `git diff` que nenhuma outra linha mudou. Em T10, confira também que `value` e `highlight` são idênticos.
 
@@ -129,7 +129,7 @@ Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dado
 
 ### T8. Escritas menores
 
-- **`(4d6)kh3`:** um parêntese com **um termo de dados sem modificadores** e nada mais aceita modificadores depois dele, como `4d6kh3`. O termo vai do `(` ao último modificador, e o detalhamento é `[1d, 4, 5, 6]`. `(4d6+1)kh3`, `(4d6kh3)!` e uma condição logo depois do parêntese (`(2d6)>3`) continuam erro.
+- **`(4d6)kh3`:** um parêntese com **um termo de dados sem modificadores** e nada mais aceita modificadores depois dele, como `4d6kh3`. O termo vai do `(` ao último modificador, e o detalhamento é `[1d, 4, 5, 6]`. `(4d6+1)kh3` e uma condição logo depois do parêntese (`(2d6)>3`) continuam erro.
 - **`F` sozinho** é `1dF`, só na notação Dice Roller e só sem letra, dígito ou `_` depois. Faça `reviewFormula` marcar como `changed`, porque no Roll20 `F` é um nome. Uma fórmula salva chamada `F` deixa de ser lida nessa notação; registre no CHANGELOG.
 
 ### T8b. `i` seguido de outro modificador
@@ -137,6 +137,11 @@ Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dado
 - **Hoje:** `4d6rikh3` e `4d6!idl1` dão `unknownModifier` (`ikh3`), porque `times()` só aceita o `i` quando não vem letra depois. No Dice Roller funcionam.
 - **Fazer:** aceitar o `i` também quando o que vem depois começa um modificador (`k`, `dl`, `dh`, `!`, `r`, `s`, `u`). `4d6rix`, `4d6ri3` e `4d6rid6` continuam erro.
 - **Acrescente a `observed`** (sem `task`): `4d6rikh3` com 4, 1, 3, 5 e 6 dá 15, `[4, 6r, 3d, 5]`; `4d6!idl1` com 4, 6, 2, 3, 6 e 5 dá 24, `[4, 6!, 6!, 5, 2d, 3]`.
+
+### T8c. Parêntese com um termo que já tem modificadores
+
+- **Hoje:** `(4d6!)kh3` e `(4d6r)kh3` dão `unexpected`. No Dice Roller valem como `4d6!kh3` e `4d6rkh3`.
+- **Fazer:** o termo dentro do parêntese pode ter modificadores, e os de fora continuam a lista dele, com as mesmas regras de T6. `(4d6!)!` é o `!` repetido, e não `!!`. Se o termo de dentro tem condição (`(4d6>3)kh2`), continua erro.
 
 ### T9. Resultado infinito é erro
 
