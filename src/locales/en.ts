@@ -151,6 +151,7 @@ const en = {
   'error.needsDice': '{name} needs dice rolled in the formula.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'The function {name} returned an invalid result.',
+  'error.modifierGroup': '{name} only works on dice, not on a group.',
   'error.tryLegacy': 'It works in the legacy engine: add |legacy.',
   'error.bothEngines': 'Use |legacy or |nolegacy, not both.',
   'error.flagsHere': 'Only |legacy and |nolegacy work here, not |{flag}.',

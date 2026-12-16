@@ -140,6 +140,7 @@ const ru: Messages = {
   'error.needsDice': '{name} нужны кости, брошенные в формуле.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'Функция {name} вернула недопустимый результат.',
+  'error.modifierGroup': '{name} работает только с кубиками, а не с группой.',
   'error.tryLegacy': 'Она работает в устаревшем движке: добавьте |legacy.',
   'error.bothEngines': 'Используйте |legacy или |nolegacy, но не оба сразу.',
   'error.flagsHere': 'Здесь работают только |legacy и |nolegacy, а не |{flag}.',

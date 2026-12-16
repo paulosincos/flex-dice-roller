@@ -491,7 +491,7 @@ export interface ModifierDice {
 - **Num grupo,** `reroll` e `score` dão erro (`modifierGroup`).
 - **As marcas do detalhamento** são postas pelo avaliador: `d` ao descartar e `r` ao rerrolar.
 - **`reroll`** sorteia uma face do mesmo dado e troca o valor inteiro, inclusive o de um dado somado com `!!`. O crítico usa o valor novo.
-- **`score`** muda só o total. O termo passa a valer como uma contagem: `each` não o abre em dados, e `wild` não o aceita. Se houver também uma contagem escrita, vale ela (D12). Com dois `score`, vale o último.
+- **`score`** muda só o total. O termo passa a valer como uma contagem: `each` não o abre em dados, e `wild` o trata como trata `3d6>4`. Se houver também uma contagem escrita, vale ela (D12). Com dois `score`, vale o último.
 
 ### Nomes que o registro recusa
 

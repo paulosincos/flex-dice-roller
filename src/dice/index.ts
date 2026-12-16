@@ -14,17 +14,21 @@ import { DiceError } from './errors.ts';
 import { evaluateFormula, functionsOf } from './evaluator/index.ts';
 import type { ReadFormula } from './evaluator/index.ts';
 import type { RollFunction } from './functions/types.ts';
+import { modifiersOf } from './modifiers/registry.ts';
+import type { ModifierRegistry } from './modifiers/types.ts';
 import { parseFormula } from './legacy/notation.ts';
 import { parse } from './parser.ts';
 import type { Engine, Outcome, RollRequest } from './types.ts';
 
 export { reviewFormula } from './review.ts';
 export type { Review } from './review.ts';
+export { createModifiers } from './modifiers/registry.ts';
+export type { DiceModifier, ModifierArg, ModifierDice, ModifierRegistry, Piece } from './modifiers/types.ts';
 export type { Engine, Highlight, ItemValue, Outcome, ResultItem, ResultValue, Resolved, RollRequest } from './types.ts';
 
 /** Reads `formula` with the parser of `engine`. Throws a `DiceError`. */
-export function readFormula(formula: string, engine: Engine, functions: ReadonlyMap<string, RollFunction>): Formula {
-  return engine === 'legacy' ? parseFormula(formula) : parse(formula, functions);
+export function readFormula(formula: string, engine: Engine, functions: ReadonlyMap<string, RollFunction>, modifiers: ModifierRegistry): Formula {
+  return engine === 'legacy' ? parseFormula(formula) : parse(formula, functions, modifiers);
 }
 
 /** Does the tree have a dice term anywhere? */
@@ -59,7 +63,7 @@ function legacyHint(formula: string): string {
  */
 export function check(formula: string, request: RollRequest): { ok: true; end: number } | { error: string } {
   try {
-    return { ok: true, end: readFormula(formula, request.engine, functionsOf(request)).end };
+    return { ok: true, end: readFormula(formula, request.engine, functionsOf(request), modifiersOf(request)).end };
   } catch (e) {
     if (e instanceof DiceError) return { error: request.engine === 'legacy' ? e.message : e.message + legacyHint(formula) };
     throw e;
@@ -72,7 +76,8 @@ export function check(formula: string, request: RollRequest): { ok: true; end: n
  */
 export function rollFormula(formula: string, request: RollRequest): Outcome {
   const functions = functionsOf(request);
-  const read: ReadFormula = (text, engine) => readFormula(text, engine, functions);
+  const modifiers = modifiersOf(request);
+  const read: ReadFormula = (text, engine) => readFormula(text, engine, functions, modifiers);
   return evaluateFormula(read(formula, request.engine), formula, request, read);
 }
 
@@ -81,7 +86,7 @@ export function roll(formula: string, request: RollRequest): { outcome: Outcome 
   try {
     if (request.engine !== 'legacy') {
       try {
-        parse(formula, functionsOf(request));
+        parse(formula, functionsOf(request), modifiersOf(request));
       } catch (e) {
         // Only the formula of the roll gets the hint, never a saved formula used by name.
         if (e instanceof DiceError) throw new DiceError(e.message + legacyHint(formula));

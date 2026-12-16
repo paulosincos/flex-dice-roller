@@ -266,10 +266,12 @@ export function rollDice(node: DiceNode, scope: Scope): Evaluated {
   const state: DiceState = { dice, shown: null, score: null, match: null, late: null };
   applySteps(ctx, state);
   if (!run.average) markCritical(node, state.dice, drawing);
-  scope.terms.push({ dice: state.dice, plain: !counting && node.critical.faces });
+  // A written count or `mt` wins over the score of an external modifier, because it comes later in the steps.
+  const scored = state.score !== null && !counting;
+  scope.terms.push({ dice: state.dice, plain: !counting && !scored && node.critical.faces });
 
   // The total can be redone from the units that are still kept.
-  const units: Unit[] = state.dice.map((die) => ({ value: die.value, kept: die.kept, dice: [die] }));
+  const units: Unit[] = state.dice.map((die) => ({ value: die.value, kept: die.kept, dice: [die], die }));
   const total = (): number => {
     const { match, score } = state;
     const values = units.filter((unit) => unit.kept).map((unit) => unit.value);
@@ -284,7 +286,7 @@ export function rollDice(node: DiceNode, scope: Scope): Evaluated {
     pool: {
       terms: [units],
       total: (unit) => (unit ? unit.value : total()),
-      parts: counting || distinct ? 'value' : 'dice',
+      parts: counting || distinct || scored ? 'value' : 'dice',
     },
   };
 }

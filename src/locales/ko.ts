@@ -140,6 +140,7 @@ const ko: Messages = {
   'error.needsDice': '{name}에는 수식에서 굴린 주사위가 필요합니다.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': '함수 {name}이(가) 잘못된 결과를 반환했습니다.',
+  'error.modifierGroup': '{name}은(는) 주사위에만 사용할 수 있으며 그룹에는 사용할 수 없습니다.',
   'error.tryLegacy': '레거시 엔진에서는 동작합니다. |legacy를 붙이세요.',
   'error.bothEngines': '|legacy와 |nolegacy는 함께 쓸 수 없습니다.',
   'error.flagsHere': '여기서는 |legacy와 |nolegacy만 쓸 수 있고, |{flag}는 쓸 수 없습니다.',

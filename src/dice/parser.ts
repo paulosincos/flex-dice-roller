@@ -1,7 +1,11 @@
 import { t } from '../i18n.ts';
-import type { Arg, BinaryOp, DiceNode, Faces, Formula, Node, Op, Rules, Step, Target } from './ast.ts';
+import type { Arg, BinaryOp, Faces, Formula, Node, Rules, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import type { RollFunction } from './functions/types.ts';
+import { BUILT_IN_MODIFIERS, isExternal, lookupOf } from './modifiers/registry.ts';
+import type { Lookup } from './modifiers/registry.ts';
+import { COMPARISONS, OPS } from './modifiers/roll20.ts';
+import type { Comparison, DiceParts, Modifier, ModifierClass, ModifierRegistry } from './modifiers/types.ts';
 import { Reader, isDigit, isNameStart, isSpace, isWord } from './reader.ts';
 
 export const MAX_LENGTH = 1000;
@@ -18,31 +22,20 @@ const LOOKS_LIKE_DICE =
 /** What holds for every formula of this notation. */
 export const ROLL20_RULES: Rules = { highlight: 'any', averageCounts: false, finite: true, countsNames: true, constantNames: false };
 
-/** The modifiers only a die has, longest first, and then the ones a group has too. */
-const DIE_ONLY = ['!!', '!p', '!', 'ro', 'r', 'cs', 'cf', 'sa', 'sd', 's', 'mt', 'm'];
-const SHARED = ['kh', 'kl', 'k', 'dh', 'dl', 'd', 'f'];
-/** The comparisons as they are written. */
-type Written = '>=' | '<=' | '>' | '<' | '=';
-const OPERATORS: Written[] = ['>=', '<=', '>', '<', '='];
-
-/** In Roll20, `>` and `<` include the target. */
-const OPS: Record<Written, Op> = { '>=': '>=', '<=': '<=', '>': '>=', '<': '<=', '=': '=' };
-
-type ModifierClass = 'explode' | 'success' | 'sort' | 'match';
-
 /** What the modifiers of a die or group fill in; the parser puts it in order at the end. */
-interface Parts {
-  draw: DiceNode['draw'];
-  critical: { success: Target[]; failure: Target[] };
-  keep: Step[];
-  drop: Step[];
-  hits: Target[];
-  misses: Target[];
-  match: Step | null;
-  sort: Step | null;
+interface Parts extends DiceParts {
   /** Where the first modifier starts. */
   first: number | null;
 }
+
+/** A modifier of the registry, with the name it has there. */
+interface Found {
+  name: string;
+  modifier: Modifier;
+}
+
+/** The letters of a modifier name, as one run. */
+const LETTERS = /[A-Za-z]+/y;
 
 /**
  * Reads a formula into a tree, with a reader over the original text and one
@@ -56,10 +49,12 @@ class Parser {
   private lastLabel: { text: string; end: number } | null = null;
 
   private readonly functions: ReadonlyMap<string, { args: RollFunction['args'] }>;
+  private readonly modifierLookup: Lookup;
 
-  constructor(s: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>) {
+  constructor(s: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>, modifiers: ModifierRegistry) {
     this.r = new Reader(s);
     this.functions = functions;
+    this.modifierLookup = lookupOf(modifiers);
   }
 
   run(): Formula {
@@ -331,12 +326,18 @@ class Parser {
 
   // Modifiers
 
+  /**
+   * The modifiers after a die or a group. Each one is found in the registry
+   * and read by what it takes, with no case for a name: the modifiers of the
+   * notation fill in the parts, and the external ones become a step.
+   */
   private modifiers(isDie: boolean): Parts {
     const parts: Parts = {
       draw: { explode: null, rerolls: [] },
       critical: { success: [], failure: [] },
       keep: [],
       drop: [],
+      custom: [],
       hits: [],
       misses: [],
       match: null,
@@ -344,81 +345,26 @@ class Parser {
       first: null,
     };
     const seen = new Set<ModifierClass>();
-    const once = (kind: ModifierClass, name: string, pos: number): void => {
-      if (seen.has(kind)) throw new DiceError(t('error.repeatedModifier', { name, pos: pos + 1 }));
-      seen.add(kind);
-    };
     for (;;) {
       const start = this.r.i;
-      const op = OPERATORS.find((o) => this.r.startsWith(o));
-      if (op) {
-        once('success', op, start);
-        parts.first ??= start;
-        this.r.i += op.length;
-        parts.hits.push(this.target(op, op, true) as Target);
+      const found = this.findModifier(isDie);
+      if (!found) break;
+      const { name, modifier } = found;
+      const written = this.r.slice(start, start + name.length);
+      parts.first ??= start;
+      this.r.i += name.length;
+      if (isExternal(modifier)) {
+        if (!isDie && !modifier.groups) throw new DiceError(t('error.modifierGroup', { name: written }));
+        const arg = this.readArg(modifier, written);
+        parts.custom.push({ type: 'custom', name, modifier, number: arg.number, target: arg.target });
         continue;
       }
-      const token = [...(isDie ? DIE_ONLY : []), ...SHARED].find((tok) => this.r.startsWithIgnoreCase(tok));
-      if (!token) break;
-      parts.first ??= start;
-      const written = this.r.slice(start, start + token.length);
-      this.r.i += token.length;
-      switch (token) {
-        case '!!':
-        case '!p':
-        case '!': {
-          once('explode', written, start);
-          const target = this.target(null, written, false);
-          parts.draw.explode = { mode: token === '!!' ? 'merge' : token === '!p' ? 'penetrate' : 'add', target };
-          break;
-        }
-        case 'ro':
-        case 'r': {
-          const target = this.target(null, written, false);
-          parts.draw.rerolls.push({ once: token === 'ro', target });
-          break;
-        }
-        case 'cs':
-        case 'cf': {
-          const target = this.target(null, written, true) as Target;
-          (token === 'cs' ? parts.critical.success : parts.critical.failure).push(target);
-          break;
-        }
-        case 'sa':
-        case 'sd':
-        case 's':
-          once('sort', written, start);
-          parts.sort = { type: 'sort', order: token === 'sd' ? 'desc' : 'asc', shownOnly: true };
-          break;
-        case 'mt':
-        case 'm': {
-          once('match', written, start);
-          const count = this.r.readInteger();
-          const cond = OPERATORS.find((o) => this.r.startsWith(o));
-          let target: Target | null = null;
-          if (cond) {
-            this.r.i += cond.length;
-            target = this.target(cond, cond, true);
-          }
-          parts.match = { type: 'match', distinct: token === 'mt', count: count ?? 2, target };
-          break;
-        }
-        case 'kh':
-        case 'kl':
-        case 'k':
-          parts.keep.push({ type: 'keep', which: token === 'kl' ? 'low' : 'high', count: this.r.readInteger() ?? 1, ties: 'first' });
-          break;
-        case 'dh':
-        case 'dl':
-        case 'd':
-          parts.drop.push({ type: 'drop', which: token === 'dh' ? 'high' : 'low', count: this.r.readInteger() ?? 1, ties: 'first' });
-          break;
-        default: {
-          // 'f'
-          if (parts.hits.length === 0) throw new DiceError(t('error.failureAlone', { pos: start + 1 }));
-          parts.misses.push(this.target(null, written, true) as Target);
-        }
+      if (modifier.once) {
+        if (seen.has(modifier.once)) throw new DiceError(t('error.repeatedModifier', { name: written, pos: start + 1 }));
+        seen.add(modifier.once);
       }
+      if (modifier.after === 'success' && parts.hits.length === 0) throw new DiceError(t('error.failureAlone', { pos: start + 1 }));
+      modifier.build(parts, this.readArg(modifier, written));
     }
     if (isWord(this.r.peek())) {
       const name = /^\w+/.exec(this.r.rest())?.[0] ?? '';
@@ -427,9 +373,55 @@ class Parser {
     return parts;
   }
 
-  /** The steps in the order of this notation: keep, drop, count, match and sort. */
+  /**
+   * The modifier that starts at the cursor, or null. The run of letters that
+   * starts here is tried in this order: the whole run is the name of an
+   * external modifier (`khx`); it starts with a modifier of the notation, the
+   * longest first (`khtop` is `kh` and then `top`); it starts with the name
+   * of an external one, the longest first (`topkh1`). A symbol (`!`, `>`) is
+   * always one of the notation.
+   */
+  private findModifier(isDie: boolean): Found | null {
+    const { die, group, external } = this.modifierLookup;
+    LETTERS.lastIndex = this.r.i;
+    const letters = LETTERS.exec(this.r.s)?.[0].toLowerCase() ?? '';
+    const whole = external.find(([name]) => name === letters);
+    if (whole) return { name: whole[0], modifier: whole[1] };
+    const builtIn = (isDie ? die : group).find(([name]) => this.r.startsWithIgnoreCase(name));
+    if (builtIn) return { name: builtIn[0], modifier: builtIn[1] };
+    const prefix = external.find(([name]) => letters.startsWith(name));
+    return prefix ? { name: prefix[0], modifier: prefix[1] } : null;
+  }
+
+  /** What a modifier takes after its name: a whole number, a target, both or nothing. `written` is how the name was written. */
+  private readArg(modifier: Modifier, written: string): { number: number | null; target: Target | null } {
+    const { takes, required } = modifier;
+    let number: number | null = null;
+    if (takes === 'number' || takes === 'numberAndTarget') {
+      number = this.r.readInteger();
+      if (number === null && required) throw new DiceError(t('error.conditionNumber', { condition: written }));
+    }
+    const target = takes === 'target' || takes === 'numberAndTarget' ? this.modifierTarget(modifier, written) : null;
+    return { number, target };
+  }
+
+  /** The target of a modifier. Without `bare`, it needs its comparison, as in `m2>4`. */
+  private modifierTarget(modifier: Modifier, written: string): Target | null {
+    if (isExternal(modifier)) return this.target(null, written, modifier.required);
+    if (modifier.comparison) return this.target(modifier.comparison, written, true);
+    if (modifier.bare) return this.target(null, written, modifier.required);
+    const comparison = COMPARISONS.find((c) => this.r.startsWith(c));
+    if (!comparison) {
+      if (modifier.required) throw new DiceError(t('error.conditionNumber', { condition: written }));
+      return null;
+    }
+    this.r.i += comparison.length;
+    return this.target(comparison, comparison, true);
+  }
+
+  /** The steps in the order of this notation: keep, drop, the external ones, count, match and sort. */
   private steps(parts: Parts): Step[] {
-    const steps: Step[] = [...parts.keep, ...parts.drop];
+    const steps: Step[] = [...parts.keep, ...parts.drop, ...parts.custom];
     if (parts.hits.length > 0) steps.push({ type: 'count', hits: parts.hits, misses: parts.misses, exclusive: false });
     if (parts.match) steps.push(parts.match);
     if (parts.sort) steps.push(parts.sort);
@@ -441,11 +433,11 @@ class Parser {
    * the target is left. `name` is what the error shows when the target is
    * missing; `required` says whether it may be missing.
    */
-  private target(op: Written | null, name: string, required: boolean): Target | null {
+  private target(op: Comparison | null, name: string, required: boolean): Target | null {
     const start = op ? this.r.i - op.length : this.r.i;
     let written = op;
     if (!written) {
-      written = OPERATORS.find((o) => this.r.startsWith(o)) ?? null;
+      written = COMPARISONS.find((c) => this.r.startsWith(c)) ?? null;
       if (written) {
         this.r.i += written.length;
         name = written;
@@ -515,6 +507,10 @@ class Parser {
  * Reads a formula into a tree. `end` is where the formula stops and the free
  * text begins (`formula.length` when there is none). Throws a `DiceError`.
  */
-export function parse(formula: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>): Formula {
-  return new Parser(formula, functions).run();
+export function parse(
+  formula: string,
+  functions: ReadonlyMap<string, { args: RollFunction['args'] }>,
+  modifiers: ModifierRegistry = BUILT_IN_MODIFIERS,
+): Formula {
+  return new Parser(formula, functions, modifiers).run();
 }

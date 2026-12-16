@@ -140,6 +140,7 @@ const de: Messages = {
   'error.needsDice': '{name} braucht Würfel, die in der Formel gewürfelt werden.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'Die Funktion {name} hat ein ungültiges Ergebnis geliefert.',
+  'error.modifierGroup': '{name} funktioniert nur bei Würfeln, nicht bei einer Gruppe.',
   'error.tryLegacy': 'Sie funktioniert in der Legacy-Engine: |legacy hinzufügen.',
   'error.bothEngines': '|legacy oder |nolegacy verwenden, nicht beide.',
   'error.flagsHere': 'Hier funktionieren nur |legacy und |nolegacy, nicht |{flag}.',

@@ -7,6 +7,8 @@
  * text, and only an `Arg` remembers the label that names its results.
  */
 
+import type { DiceModifier } from './modifiers/types.ts';
+
 export interface Span {
   start: number;
   end: number;
@@ -48,6 +50,8 @@ export type Step =
   | { type: 'unique' }
   /** `ties` says which of the equal dice stays: the first written or the last. */
   | { type: 'keep' | 'drop'; which: 'high' | 'low'; count: number; ties: 'first' | 'last' }
+  /** An external modifier, with what was written after its name. The evaluator rolls the target when its turn comes. */
+  | { type: 'custom'; name: string; modifier: DiceModifier; number: number | null; target: Target | null }
   /** `exclusive`: a failure wins over a success on the same value. */
   | { type: 'count'; hits: Target[]; misses: Target[]; exclusive: boolean }
   /** `m` marks the repeated values and `mt` (`distinct`) counts the values that repeat. */

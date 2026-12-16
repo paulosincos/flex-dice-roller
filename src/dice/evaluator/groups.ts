@@ -8,20 +8,25 @@ import type { Arg, Node, Step, Target } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import type { RolledDie, RolledItem } from '../functions/types.ts';
 import type { Highlight } from '../types.ts';
+import type { ModifierArg } from '../modifiers/types.ts';
 import { addHiddenSnippet } from './breakdown.ts';
+import { runCustom } from './custom.ts';
 import { joinHighlights } from './highlight.ts';
 import { discard, ranked } from './steps.ts';
 import type { Cond, Die, Evaluated, Pool, Scope, Unit } from './types.ts';
-import { numberValue, numeric, rollTargets, rolledTarget, scoreOf, some, uniqueDice } from './values.ts';
+import { matches, numberOf, numberValue, numeric, rollTargets, rolledTarget, scoreOf, some, uniqueDice } from './values.ts';
 
 type GroupNode = Extract<Node, { type: 'group' }>;
 type KeepOrDrop = Extract<Step, { type: 'keep' | 'drop' }>;
 type Count = Extract<Step, { type: 'count' }>;
+type Custom = Extract<Step, { type: 'custom' }>;
 
 /** What the modifiers of the group do, with the targets of the count already rolled. */
 interface GroupRules {
   keeps: KeepOrDrop[];
   drops: KeepOrDrop[];
+  /** The external modifiers that act, each with its target already rolled. */
+  customs: { step: Custom; arg: ModifierArg }[];
   counted: boolean;
   hits: Cond[];
   misses: Cond[];
@@ -37,20 +42,62 @@ interface Grouped {
   parts: Pool['parts'];
 }
 
-/** The targets of the count are rolled after the dice. */
+/**
+ * The targets of the external modifiers and then of the count are rolled
+ * after the dice, in the order of the steps. Keeping and discarding draw
+ * nothing, so this is the same as rolling each one in its turn.
+ */
 function groupRules(node: GroupNode, counted: Count | undefined, scope: Scope): GroupRules {
   const keeps = node.steps.filter((s): s is KeepOrDrop => s.type === 'keep');
   const drops = node.steps.filter((s): s is KeepOrDrop => s.type === 'drop');
+  const customs = node.steps
+    // An average only runs the ones that ask for it.
+    .filter((s): s is Custom => s.type === 'custom' && (!scope.run.average || s.modifier.average))
+    .map((step) => {
+      const cond = step.target ? { op: step.target.op, value: numberOf(step.target.value, scope) } : null;
+      return { step, arg: { number: step.number, test: cond && ((value: number) => matches(cond, value)) } };
+    });
   const rolled = counted ? rollTargets([...counted.hits, ...counted.misses], scope) : new Map<Target, Cond>();
   const hits = counted ? counted.hits.map((target) => rolledTarget(rolled, target)) : [];
   const misses = counted ? counted.misses.map((target) => rolledTarget(rolled, target)) : [];
-  return { keeps, drops, counted: counted !== undefined, hits, misses, score: scoreOf(hits, misses, counted?.exclusive ?? false) };
+  return { keeps, drops, customs, counted: counted !== undefined, hits, misses, score: scoreOf(hits, misses, counted?.exclusive ?? false) };
 }
 
 /** The only kept die of a unit, the one that takes the mark of a count; null when there are none or several. */
 function soleDie(unit: Unit): Die | null {
   const kept = unit.dice.filter((die) => die.kept);
   return kept.length === 1 ? kept[0] : null;
+}
+
+/**
+ * The external modifiers, one after another, on the units that are still
+ * kept. They can only discard: a group has no dice to draw again, and no
+ * total of its own to change. Returns the units that are left.
+ */
+function customize(before: Unit[], alive: Unit[], customs: GroupRules['customs']): Unit[] {
+  const live = new Set(alive);
+  for (const { step, arg } of customs) {
+    const refuse = (): never => {
+      throw new DiceError(t('error.modifierGroup', { name: step.name }));
+    };
+    runCustom<Unit>(step, arg, {
+      alive: () => before.filter((unit) => live.has(unit)),
+      isKept: (unit) => live.has(unit),
+      piece: (unit) => ({
+        get value() {
+          return unit.value;
+        },
+        min: unit.die?.min ?? null,
+        max: unit.die?.max ?? null,
+      }),
+      discard: (unit) => {
+        live.delete(unit);
+      },
+      reroll: refuse,
+      score: refuse,
+    });
+  }
+  return before.filter((unit) => live.has(unit));
 }
 
 /** Keeps and discards among the units still kept, by value; a tie goes to the first. Then the dice that no kept unit uses are discarded. */
@@ -65,6 +112,7 @@ function keepAndDrop(units: Unit[], rules: GroupRules): void {
     const out = new Set(ranked(alive, m.which === 'low' ? 'asc' : 'desc').slice(0, m.count));
     alive = alive.filter((unit) => !out.has(unit));
   }
+  if (rules.customs.length > 0) alive = customize(before, alive, rules.customs);
   const used = new Set<RolledDie>(uniqueDice(alive.map((unit) => unit.dice)));
   for (const unit of before) {
     if (alive.includes(unit)) continue;

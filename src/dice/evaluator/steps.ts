@@ -4,6 +4,7 @@
  * changes the `DiceState` and rolls its own targets when its turn comes.
  */
 import type { Step, Target } from '../ast.ts';
+import { runCustom } from './custom.ts';
 import { matches, numberOf, rollTargets, rolledTarget, scoreOf, some } from './values.ts';
 import type { Cond, DiceContext, DiceState, Die } from './types.ts';
 
@@ -59,6 +60,39 @@ function lateTarget(ctx: DiceContext, state: DiceState, target: Target): Cond {
     state.late = rollTargets(targets, ctx.scope);
   }
   return rolledTarget(state.late, target);
+}
+
+/**
+ * An external modifier. Its target is rolled now, in its turn. The pieces are
+ * the dice still kept, and a reroll draws from the faces of the die.
+ */
+function customStep(ctx: DiceContext, state: DiceState, step: StepOf<'custom'>): void {
+  const cond: Cond | null = step.target ? { op: step.target.op, value: numberOf(step.target.value, ctx.scope) } : null;
+  runCustom<Die>(
+    step,
+    { number: step.number, test: cond && ((value) => matches(cond, value)) },
+    {
+      alive: () => state.dice.filter((die) => die.kept),
+      isKept: (die) => die.kept,
+      piece: (die) => ({
+        get value() {
+          return die.value;
+        },
+        min: die.min,
+        max: die.max,
+      }),
+      discard: (die) => discard([die]),
+      // An average draws nothing, so a die keeps its average.
+      reroll: (die) => {
+        if (ctx.average) return;
+        die.value = die.natural = ctx.draw();
+        markRerolled(die);
+      },
+      score: (points) => {
+        state.score = points;
+      },
+    },
+  );
 }
 
 /** `alive` are the dice that were kept when the step began. */
@@ -135,7 +169,7 @@ function countStep(ctx: DiceContext, state: DiceState, step: StepOf<'count'>, al
   }
 }
 
-/** Runs the steps of the die in order. An average draws nothing, so only `keep`, `drop` and the shown order of `s` still apply. */
+/** Runs the steps of the die in order. An average draws nothing, so only `keep`, `drop`, the shown order of `s` and the external modifiers that ask for it still apply. */
 export function applySteps(ctx: DiceContext, state: DiceState): void {
   for (const step of ctx.node.steps) {
     const alive = state.dice.filter((die) => die.kept);
@@ -145,6 +179,8 @@ export function applySteps(ctx: DiceContext, state: DiceState): void {
       state.shown = ranked(state.dice, step.order);
     } else if (step.type === 'match') {
       if (!ctx.average) matchStep(ctx, state, step, alive);
+    } else if (step.type === 'custom') {
+      if (!ctx.average || step.modifier.average) customStep(ctx, state, step);
     } else if (ctx.average) {
       continue; // the rest does not change an average
     } else if (step.type === 'sort') {

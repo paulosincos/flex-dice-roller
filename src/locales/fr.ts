@@ -140,6 +140,7 @@ const fr: Messages = {
   'error.needsDice': '{name} nécessite des dés lancés dans la formule.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'La fonction {name} a renvoyé un résultat invalide.',
+  'error.modifierGroup': '{name} ne fonctionne que sur des dés, pas sur un groupe.',
   'error.tryLegacy': 'Elle fonctionne dans le moteur hérité : ajoutez |legacy.',
   'error.bothEngines': 'Utilisez |legacy ou |nolegacy, pas les deux.',
   'error.flagsHere': 'Ici, seuls |legacy et |nolegacy fonctionnent, pas |{flag}.',

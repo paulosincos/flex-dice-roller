@@ -140,6 +140,7 @@ const es: Messages = {
   'error.needsDice': '{name} necesita dados tirados en la fórmula.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'La función {name} devolvió un resultado no válido.',
+  'error.modifierGroup': '{name} solo funciona con dados, no con un grupo.',
   'error.tryLegacy': 'Funciona en el motor heredado: añade |legacy.',
   'error.bothEngines': 'Usa |legacy o |nolegacy, no los dos.',
   'error.flagsHere': 'Aquí solo funcionan |legacy y |nolegacy, no |{flag}.',

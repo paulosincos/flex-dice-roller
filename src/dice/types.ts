@@ -4,6 +4,7 @@
  */
 
 import type { RollFunction } from './functions/types.ts';
+import type { ModifierRegistry } from './modifiers/types.ts';
 
 /** Visual emphasis: is-max, is-min or both at once (is-mixed, only from the new engine on). */
 export type Highlight = 'max' | 'min' | 'mixed' | null;
@@ -62,4 +63,6 @@ export interface RollRequest {
   random?: () => number;
   /** The functions the new engine knows; the built-in ones when absent. */
   functions?: ReadonlyMap<string, RollFunction>;
+  /** The modifiers the Roll20 engine knows; the ones of the notation when absent. Build it with `createModifiers`. */
+  modifiers?: ModifierRegistry;
 }

@@ -140,6 +140,7 @@ const zh: Messages = {
   'error.needsDice': '{name} 需要公式中掷出的骰子。',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': '函数 {name} 返回了无效的结果。',
+  'error.modifierGroup': '{name} 只适用于骰子，不适用于分组。',
   'error.tryLegacy': '它在旧版引擎中可用：请加上 |legacy。',
   'error.bothEngines': '请使用 |legacy 或 |nolegacy，不能同时使用。',
   'error.flagsHere': '这里只能使用 |legacy 和 |nolegacy，不能使用 |{flag}。',

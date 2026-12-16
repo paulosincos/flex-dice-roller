@@ -47,6 +47,7 @@ export interface Unit {
   value: number; // the value of the die, or the total of the inner group
   kept: boolean;
   dice: Die[]; // one die, or all the dice of the inner group
+  die?: Die; // the die itself, when the unit is exactly one die and not a result; it gives the faces of a piece
 }
 
 export interface Pool {

@@ -140,6 +140,7 @@ const ja: Messages = {
   'error.needsDice': '{name} には式の中で振られたダイスが必要です。',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': '関数 {name} が無効な結果を返しました。',
+  'error.modifierGroup': '{name} はダイスにのみ使えます。グループには使えません。',
   'error.tryLegacy': 'レガシーエンジンでは動作します。|legacy を付けてください。',
   'error.bothEngines': '|legacy と |nolegacy は同時に使えません。',
   'error.flagsHere': 'ここでは |legacy と |nolegacy だけが使えます。|{flag} は使えません。',

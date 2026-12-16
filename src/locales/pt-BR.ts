@@ -140,6 +140,7 @@ const ptBR: Messages = {
   'error.needsDice': '{name} precisa de dados rolados na fórmula.',
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'A função {name} devolveu um resultado inválido.',
+  'error.modifierGroup': '{name} só funciona em dados, não em um grupo.',
   'error.tryLegacy': 'Ela funciona no motor legado: acrescente |legacy.',
   'error.bothEngines': 'Use |legacy ou |nolegacy, não os dois.',
   'error.flagsHere': 'Aqui só funcionam |legacy e |nolegacy, não |{flag}.',
