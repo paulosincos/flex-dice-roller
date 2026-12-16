@@ -133,7 +133,7 @@ Confira cada item na **Leitura** e na **visualização dinâmica** (Live Preview
 
 ### Nota aberta em dois lugares, e cliques rápidos
 
-- [ ] **Leitura e edição lado a lado.** Abra a nota `Validação` dividida, uma em Leitura e outra em edição. Logo ao abrir, as rolagens iguais mostram o mesmo resultado.
+- [ ] **Leitura e edição lado a lado.** Abra a nota `Validação` dividida, uma em Leitura e outra em edição. Logo ao abrir, as rolagens iguais mostram o mesmo resultado. Clique numa delas, em qualquer um dos lados: a outra muda junto. Vale também para a tabela sozinha (a terceira da linha 9).
 - [ ] **Cliques rápidos.** Clique várias vezes seguidas na segunda rolagem da linha 8. O resultado final fica parado, e nunca sobra um `…`.
 - [ ] **Janela fechada.** Role uma tabela na janela e feche logo. Nada quebra.
 - [ ] **Todos de uma vez.** Desfaça as escritas e rode o comando "Escrever nesta nota os resultados das rolagens dice-mod". Os três são escritos, e um Ctrl+Z desfaz tudo.

@@ -9,7 +9,7 @@ import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { importedFormulas } from '../src/history.ts';
 import { modReplacement, parseInline, resultParts, resultText } from '../src/inline.ts';
 import { parseTableRoll, parseTarget, splitFlags } from '../src/table.ts';
-import { MAX_TABLES, Shared, Turn, after, all, cellOf, isPromise, loadSource, pickAlone, recorder, rollWithTables } from '../src/tables.ts';
+import { MAX_TABLES, Turn, after, all, cellOf, isPromise, loadSource, pickAlone, recorder, rollWithTables } from '../src/tables.ts';
 import type { Settled, TableHost } from '../src/tables.ts';
 import { faces, script } from './helpers.ts';
 
@@ -234,34 +234,6 @@ test('only the newest roll of a place may be drawn, even if an older one ends la
   turn.stop();
   assert.equal(turn.isCurrent(last), false);
   assert.equal(turn.isCurrent(turn.next()), false);
-});
-
-test('two readers of one key share the roll on its way, and a settled or forgotten roll is not shared', async () => {
-  const shared = new Shared<number>();
-  let release: (n: number) => void = () => undefined;
-  const first = shared.add('a\u00001', new Promise<number>((resolve) => (release = resolve)));
-  assert.equal(shared.find('a\u00001'), first);
-  assert.equal(shared.find('a\u00002'), undefined);
-  release(7);
-  assert.equal(await first, 7);
-  await Promise.resolve();
-  assert.equal(shared.find('a\u00001'), undefined);
-  const again = shared.add('b\u00001', new Promise<number>(() => undefined));
-  shared.add('c\u00001', new Promise<number>(() => undefined));
-  shared.forget('b\u0000');
-  assert.equal(shared.find('b\u00001'), undefined);
-  assert.notEqual(shared.find('c\u00001'), undefined);
-  assert.ok(again instanceof Promise);
-  shared.clear();
-  assert.equal(shared.find('c\u00001'), undefined);
-});
-
-test('a rejected shared roll leaves nothing behind', async () => {
-  const shared = new Shared<number>();
-  const failing = shared.add('k', Promise.reject(new Error('x')));
-  await assert.rejects(failing);
-  await Promise.resolve();
-  assert.equal(shared.find('k'), undefined);
 });
 
 test('after and all keep a value that is here from waiting', async () => {

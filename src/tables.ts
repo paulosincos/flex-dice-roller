@@ -75,7 +75,7 @@ function missing(result: RollResult): string | null {
 }
 
 /** The text of something thrown, for an error shown to the user. */
-function reason(e: unknown): string {
+export function reason(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
@@ -130,40 +130,6 @@ export class Turn {
   /** The place is gone (redrawn, closed, unloaded): nothing on its way is current. */
   stop(): void {
     this.gone = true;
-  }
-}
-
-/** Rolls on their way, by key: the same roll opened in two panels is one roll, not two. */
-export class Shared<T> {
-  private running = new Map<string, Promise<T>>();
-
-  /** The roll on its way under `key`, if there is one. */
-  find(key: string): Promise<T> | undefined {
-    return this.running.get(key);
-  }
-
-  /** Is `promise` still the roll under `key`? False once it has settled or the key was forgotten. */
-  has(key: string, promise: Promise<T>): boolean {
-    return this.running.get(key) === promise;
-  }
-
-  /** Remembers `promise` under `key` until it settles. */
-  add(key: string, promise: Promise<T>): Promise<T> {
-    this.running.set(key, promise);
-    const done = () => {
-      if (this.running.get(key) === promise) this.running.delete(key);
-    };
-    promise.then(done, done);
-    return promise;
-  }
-
-  /** Forgets the rolls whose key starts with `prefix`: what they give is no longer what the key stands for. */
-  forget(prefix: string): void {
-    for (const key of [...this.running.keys()]) if (key.startsWith(prefix)) this.running.delete(key);
-  }
-
-  clear(): void {
-    this.running.clear();
   }
 }
 
