@@ -147,6 +147,7 @@ const zh: Messages = {
   'error.tableNotLoaded': '表格“{target}”尚未加载。',
   'error.tableCell': '表格“{target}”：{message}',
   'error.averageTable': '表格不支持平均值。',
+  'error.tooManyTables': '一次掷骰中的表格超过了 {max} 个。',
   'error.tryEngine': '它在 {engine} 引擎中可用：请加上 {marker}。',
   'error.bothEngines': '请使用 |roll20 或 |diceroller，不能同时使用。',
   'error.flagsHere': '这里只能使用 |roll20 和 |diceroller，不能使用 |{flag}。',

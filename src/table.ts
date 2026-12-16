@@ -14,19 +14,63 @@ export interface TableRoll {
   column: number | null;
 }
 
-const TABLE_CODE = /^dice:\s*\[\[([^\]|#^]*)(?:#(\^?)([^\]|]+))?(?:\|[^\]]*)?\]\]\s*(?:\|\s*(\d+)\s*)?$/;
+const TABLE_CODE = /^dice:\s*\[\[([^\]|#^]*)(?:#(\^?)([^\]|]+))?(?:\|([^\]]*))?\]\]\s*(?:\|\s*(\d+)\s*)?$/;
+
+/** A table link in a formula: `[[Note#Heading]]` or `[[Note#Heading|2]]`, with nothing but text between the brackets. */
+const LINK = /\[\[[^[\]]+\]\]/y;
+
+/** What is written inside the link of a table, before the `|`: the note, and the heading or block id. */
+const TARGET = /^([^\]|#^]*)(?:#(\^?)([^\]|]+))?$/;
+
+/**
+ * Splits a formula and its flags at the `|`, but not at the one inside a table link:
+ * `1d6+[[Arms#Damage|2]]|form` is two parts.
+ */
+export function splitFlags(text: string): string[] {
+  const parts: string[] = [];
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '[') {
+      LINK.lastIndex = i;
+      const link = LINK.exec(text);
+      if (link) i += link[0].length - 1;
+    } else if (text[i] === '|') {
+      parts.push(text.slice(from, i));
+      from = i + 1;
+    }
+  }
+  parts.push(text.slice(from));
+  return parts;
+}
+
+/** A column written as a whole number of 1 or more; null for anything else. */
+function columnOf(text: string | undefined): number | null {
+  if (text === undefined || !/^\d+$/.test(text.trim())) return null;
+  const column = Number(text);
+  return column >= 1 ? column : null;
+}
 
 /** Null when the code is not a table roller. */
 export function parseTableRoll(code: string): TableRoll | null {
   const m = code.match(TABLE_CODE);
   if (!m) return null;
-  const column = m[4] ? Number(m[4]) : null;
-  if (column !== null && column < 1) return null;
+  const flag = m[5] ? Number(m[5]) : null;
+  if (flag !== null && flag < 1) return null;
   return {
     note: m[1].trim(),
     section: m[3] ? { kind: m[2] ? 'block' : 'heading', name: m[3].trim() } : null,
-    column,
+    // The column after the link wins over the one inside it, which only counts when it is a whole number.
+    column: flag ?? columnOf(m[4]),
   };
+}
+
+/** The note and the section a `[[...]]` of a formula points at, from what is written before its `|`; null when it names neither. */
+export function parseTarget(target: string): { note: string; section: TableRoll['section'] } | null {
+  const m = target.match(TARGET);
+  if (!m) return null;
+  const note = m[1].trim();
+  const section: TableRoll['section'] = m[3] ? { kind: m[2] ? 'block' : 'heading', name: m[3].trim() } : null;
+  return note === '' && section === null ? null : { note, section };
 }
 
 export interface Table {

@@ -147,6 +147,7 @@ const ja: Messages = {
   'error.tableNotLoaded': '表「{target}」は読み込まれていません。',
   'error.tableCell': '表「{target}」: {message}',
   'error.averageTable': '表では平均値は使えません。',
+  'error.tooManyTables': '1回のロールの表が {max} 個を超えています。',
   'error.tryEngine': '{engine} エンジンでは動作します。{marker} を付けてください。',
   'error.bothEngines': '|roll20 と |diceroller は同時に使えません。',
   'error.flagsHere': 'ここでは |roll20 と |diceroller だけが使えます。|{flag} は使えません。',

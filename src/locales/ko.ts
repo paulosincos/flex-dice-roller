@@ -147,6 +147,7 @@ const ko: Messages = {
   'error.tableNotLoaded': '"{target}" 표가 불러와지지 않았습니다.',
   'error.tableCell': '"{target}" 표: {message}',
   'error.averageTable': '표에서는 평균을 사용할 수 없습니다.',
+  'error.tooManyTables': '한 번의 굴림에 표가 {max}개를 넘습니다.',
   'error.tryEngine': '{engine} 엔진에서는 동작합니다. 이렇게 붙이세요: {marker}',
   'error.bothEngines': '|roll20, |diceroller 중 하나만 쓰세요.',
   'error.flagsHere': '여기서는 |roll20, |diceroller만 쓸 수 있습니다. 쓸 수 없는 것: |{flag}',

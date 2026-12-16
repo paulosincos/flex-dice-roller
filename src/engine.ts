@@ -7,7 +7,7 @@ import type { Engine, SelectableEngine } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
 import { checkText } from './messages.ts';
-import { SEPARATOR } from './table.ts';
+import { SEPARATOR, splitFlags } from './table.ts';
 
 /** The engines a user can select in the settings or write as a marker (`|roll20`, `|diceroller`). */
 export type { SelectableEngine };
@@ -50,9 +50,10 @@ export function readingEngine(formula: string, marker: SelectableEngine | null, 
  * A typed formula with its engine marker taken off: `2d6|diceroller` is `2d6` and
  * `'diceroller'`. Case does not matter, an empty flag (`2d6|`) is ignored, and any
  * other flag is an error, because the display flags make no sense outside a note.
+ * The `|` inside a table link (`[[Arms#Damage|2]]`) is part of the formula.
  */
 export function splitFormula(text: string): { formula: string; flag: SelectableEngine | null } | { error: string } {
-  const [formula, ...flags] = unescapeCode(text).split('|');
+  const [formula, ...flags] = splitFlags(unescapeCode(text));
   if (formula.trim() === '') return { error: t('error.empty') };
   const found = new Set<SelectableEngine>();
   for (const raw of flags) {

@@ -147,6 +147,7 @@ const de: Messages = {
   'error.tableNotLoaded': 'Die Tabelle „{target}“ ist nicht geladen.',
   'error.tableCell': 'Tabelle „{target}“: {message}',
   'error.averageTable': 'Der Durchschnitt ist bei einer Tabelle nicht verfügbar.',
+  'error.tooManyTables': 'Das sind mehr als {max} Tabellen in einem Wurf.',
   'error.tryEngine': 'Sie funktioniert in der {engine}-Engine: {marker} hinzufügen.',
   'error.bothEngines': '|roll20 oder |diceroller verwenden, nicht beide.',
   'error.flagsHere': 'Hier funktionieren nur |roll20 und |diceroller, nicht |{flag}.',

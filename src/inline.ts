@@ -8,6 +8,7 @@ import type { SelectableEngine } from './engine.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
+import { splitFlags } from './table.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -35,12 +36,20 @@ export interface InlineRoll {
 }
 
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
-/** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. */
-const NOT_DICE = /\[\[|\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
+/** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. A `[[...]]` is looked at apart (see `NOT_DICE_LINK`). */
+const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
+/** A table link of a formula; a `#` inside one is a heading, not a tag. */
+const TABLE_LINK = /\[\[[^[\]]+\]\]/g;
+/**
+ * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
+ * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 engine.
+ */
+const NOT_DICE_LINK = /^(?:\[\[[^[\]]*\]\]|\d*d\[\[[^\]]*\]\])$/;
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
  * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
- * rolls: which engine reads a formula is for `readingEngine` to say.
+ * rolls: which engine reads a formula is for `readingEngine` to say. A table
+ * inside a formula (`1d6+[[Arms#Damage]]`) is part of the roll.
  */
 export function parseInline(code: string): InlineRoll | null {
   const m = code.match(PREFIX);
@@ -64,7 +73,7 @@ export function parseInline(code: string): InlineRoll | null {
     result.text = text[1];
     body = body.replace(text[0], '');
   }
-  const [formula, ...flags] = body.split('|');
+  const [formula, ...flags] = splitFlags(body);
   for (const raw of flags) {
     const flag = raw.trim().toLowerCase();
     switch (flag) {
@@ -118,7 +127,7 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || NOT_DICE.test(result.formula)) return null;
+  if (result.formula === '' || NOT_DICE_LINK.test(result.formula) || NOT_DICE.test(result.formula.replace(TABLE_LINK, ' '))) return null;
   return result;
 }
 
@@ -250,13 +259,36 @@ function withBreakdown(breakdown: string, arrow: string): string {
   return breakdown === '' ? '' : breakdown + arrow;
 }
 
+/** Does the result have text in it (from a table cell, for one)? Such a text is Markdown, and is drawn as Markdown. */
+export function hasText(outcome: Pick<Outcome, 'value'>): boolean {
+  const value = outcome.value;
+  return value.kind === 'text' || (value.kind === 'list' && value.items.some((item) => item.value.kind === 'text'));
+}
+
+/**
+ * What is shown for a result, in three parts: what comes before the value (the formula and its rolls, plain text),
+ * the value, and what comes after (the notes, plain text). `markdown`: the value is Markdown.
+ */
+export interface ResultParts {
+  before: string;
+  value: string;
+  after: string;
+  markdown: boolean;
+}
+
+/** The parts of the text a roll shows in the note. */
+export function resultParts(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): ResultParts {
+  const value = totalText(roll, outcome, defaults);
+  const after = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
+  const showFormula = roll.showFormula ?? defaults.showFormula;
+  const before = showFormula ? `${roll.formula} → ${withBreakdown(outcome.breakdown, ' → ')}` : '';
+  return { before, value, after, markdown: hasText(outcome) };
+}
+
 /** The text a roll shows in the note. */
 export function resultText(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): string {
-  const total = totalText(roll, outcome, defaults);
-  const stunt = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
-  const showFormula = roll.showFormula ?? defaults.showFormula;
-  if (showFormula) return `${roll.formula} → ${withBreakdown(outcome.breakdown, ' → ')}${total}${stunt}`;
-  return total + stunt;
+  const { before, value, after } = resultParts(roll, outcome, defaults);
+  return before + value + after;
 }
 
 /** The total alone, rounded and signed by the roll's flags or the settings. */
@@ -284,16 +316,18 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
  * What a `dice-mod:` code becomes, as Dice Roller writes it:
  * `3d100 + 12 -> [75, 20, 75] + 12 -> 182`, or just the total with `|noform`
  * or the setting off. Markdown characters in the breakdown are escaped so
- * `[...]` does not read as a link. `|` is always escaped, so a table cell holds.
+ * `[...]` does not read as a link; a text that came from a table is written as it is,
+ * so its links and emphasis keep working. `|` is always escaped, so a table cell holds.
  */
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
   const notes = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
-  const text = (showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}${total}` : total) + notes;
-  const escaped = defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
+  const before = showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}` : '';
+  const escape = (text: string) => (defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text);
+  const text = escape(before) + (hasText(outcome) ? total : escape(total)) + escape(notes);
   // A bare pipe would split a table cell, so it is always escaped.
-  return escaped.replace(/\|/g, '\\|');
+  return text.replace(/\|/g, '\\|');
 }
 
 /**

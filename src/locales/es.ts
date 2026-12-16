@@ -147,6 +147,7 @@ const es: Messages = {
   'error.tableNotLoaded': 'La tabla «{target}» no está cargada.',
   'error.tableCell': 'Tabla «{target}»: {message}',
   'error.averageTable': 'El promedio no está disponible con una tabla.',
+  'error.tooManyTables': 'Son más de {max} tablas en una sola tirada.',
   'error.tryEngine': 'Funciona en el motor {engine}: añade {marker}.',
   'error.bothEngines': 'Usa |roll20 o |diceroller, no los dos.',
   'error.flagsHere': 'Aquí solo funcionan |roll20 y |diceroller, no |{flag}.',

@@ -147,6 +147,7 @@ const fr: Messages = {
   'error.tableNotLoaded': 'Le tableau « {target} » n\'est pas chargé.',
   'error.tableCell': 'Tableau « {target} » : {message}',
   'error.averageTable': 'La moyenne n\'est pas disponible avec un tableau.',
+  'error.tooManyTables': 'Cela fait plus de {max} tableaux dans un seul jet.',
   'error.tryEngine': 'Elle fonctionne dans le moteur {engine} : ajoutez {marker}.',
   'error.bothEngines': 'Utilisez |roll20 ou |diceroller, pas les deux.',
   'error.flagsHere': 'Ici, seuls |roll20 et |diceroller fonctionnent, pas |{flag}.',

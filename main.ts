@@ -1,5 +1,6 @@
 import {
   App,
+  Component,
   Editor,
   ItemView,
   MarkdownRenderChild,
@@ -36,22 +37,25 @@ import { itemText, listSeparator } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
   findInlineCode,
+  hasText,
   modReplacement,
   noteFields,
   occurrence,
   parseInline,
-  resultText,
+  resultParts,
   rollKey,
   tooltipText,
   totalText,
   unescapeCode,
 } from './src/inline.ts';
-import type { DisplayOptions, InlineRoll } from './src/inline.ts';
-import { checkText, messageText, noteTexts, rollText, symbolText } from './src/messages.ts';
+import type { DisplayOptions, InlineRoll, ResultParts } from './src/inline.ts';
+import { checkText, messageText, noteTexts, symbolText } from './src/messages.ts';
 import { reviewNote, reviewSaved } from './src/review.ts';
 import type { Finding } from './src/review.ts';
-import { findTable, parseTableRoll, pickRow } from './src/table.ts';
+import { parseTableRoll } from './src/table.ts';
 import type { Pick, TableRoll } from './src/table.ts';
+import { Shared, Turn, after, all, isPromise, loadSource, pickAlone, rollWithTables } from './src/tables.ts';
+import type { Maybe, Settled, TableHost } from './src/tables.ts';
 import { addEntry, dieButton, engineLabel, entryEngine, historyFormula, importedFormulas, pickKnown, readHistory, recentFormulas, renameSource, when } from './src/history.ts';
 import type { HistoryEntry } from './src/history.ts';
 
@@ -106,19 +110,37 @@ function markHighlight(el: HTMLElement, highlight: Highlight): void {
   if (highlight) el.addClass(`is-${highlight}`);
 }
 
+/** Draws `text` as Markdown into `holder`. */
+type DrawMarkdown = (holder: HTMLElement, text: string) => void;
+
+/** Writes a value into `el`: a text that came from a table (`markdown`) is drawn as Markdown when `draw` is given, anything else is plain text. */
+function drawValue(el: HTMLElement, text: string, markdown: boolean, draw: DrawMarkdown | null): void {
+  if (markdown && draw) draw(el.createSpan({ cls: 'flex-dice-roller-table-cell' }), text);
+  else if (text !== '') el.appendText(text);
+}
+
+/** A result that is only plain `text`. */
+function plainParts(text: string): ResultParts {
+  return { before: '', value: text, after: '', markdown: false };
+}
+
 /**
  * Draws a result into `el`. A list with `items` options gets one span per
- * item, each with its own highlight, then the notes; anything else is `text`.
+ * item, each with its own highlight, then the notes; anything else is `parts`,
+ * whose value is Markdown when it came from a table.
  */
 function drawOutcome(
   el: HTMLElement,
   outcome: Outcome,
-  text: string,
+  parts: ResultParts,
   items: { rounding: Rounding; signed: boolean } | null,
+  markdown: DrawMarkdown | null,
 ): void {
   el.empty();
   if (!items || outcome.value.kind !== 'list') {
-    el.setText(text);
+    if (parts.before !== '') el.appendText(parts.before);
+    drawValue(el, parts.value, parts.markdown, markdown);
+    if (parts.after !== '') el.appendText(parts.after);
     return;
   }
   const separator = listSeparator(outcome.value.items);
@@ -126,9 +148,46 @@ function drawOutcome(
     if (i > 0) el.appendText(separator);
     const span = el.createSpan({ cls: 'flex-dice-roller-item' });
     markHighlight(span, item.highlight);
-    span.setText((item.label ? `${item.label}: ` : '') + itemText(item.value, outcome.average, items));
+    if (item.label) span.appendText(`${item.label}: `);
+    drawValue(span, itemText(item.value, outcome.average, items), item.value.kind === 'text', markdown);
   });
   if (outcome.notes.length > 0) el.appendText(` - ${noteTexts(outcome).join(', ')}`);
+}
+
+/** Something failed in a task nobody waits for: the console says so, and it does not vanish. */
+function report(error: unknown): void {
+  console.error('Flex Dice Roller:', error);
+}
+
+/** Lets work that may be on its way run to its end, and reports it if it fails: nothing is left without a handler. */
+function guard(work: Maybe<unknown>): void {
+  if (isPromise(work)) void work.catch(report);
+}
+
+/**
+ * Where Markdown is drawn again and again (a roll that is clicked). Each drawing has a component of
+ * its own, which the next drawing unloads, so nothing piles up while `owner` lives.
+ */
+class MarkdownSlot {
+  private owner: Component;
+  private drawing: Component | null = null;
+
+  constructor(owner: Component) {
+    this.owner = owner;
+  }
+
+  /** The component for the next drawing. The one of the drawing before is unloaded. */
+  begin(): Component {
+    this.end();
+    this.drawing = this.owner.addChild(new Component());
+    return this.drawing;
+  }
+
+  /** Unloads the component of the last drawing. */
+  end(): void {
+    if (this.drawing) this.owner.removeChild(this.drawing);
+    this.drawing = null;
+  }
 }
 
 const hasOwn = (object: object, key: string): boolean => Object.prototype.hasOwnProperty.call(object, key) as boolean;
@@ -137,6 +196,15 @@ const hasOwn = (object: object, key: string): boolean => Object.prototype.hasOwn
 interface Shown {
   outcome: Outcome | null;
 }
+
+/** An inline roll, rolled: the outcome and the engine that read it, or why it could not be. */
+type Rolled = { outcome: Outcome; engine: Engine } | { error: string };
+
+/** A roll typed in the dialog or the history: the formula without its marker, and the engine that read it. */
+type Typed = { outcome: Outcome; formula: string; engine: Engine } | { error: string };
+
+/** The row a table roller picked, or why it could not. */
+type Picked = Pick | { error: string };
 
 /** Where a roll in a note sits, so it can find its fields and, for `dice-mod:`, write its result. */
 interface RollPlace {
@@ -154,6 +222,13 @@ export default class FlexDiceRollerPlugin extends Plugin {
   /** Results shown in notes, by `rollKey`. */
   private shown = new Map<string, Shown>();
   private tableShown = new Map<string, Pick>();
+  /** The first roll of a place that is on its way (it waits for a table), by `rollKey`: every panel that draws the place shares it. */
+  private rolling = new Shared<Rolled>();
+  private picking = new Shared<Picked>();
+  /** Bumped when what the places remember is forgotten, so a roll that was on its way is not remembered afterwards. */
+  private generation = 0;
+  /** Set when the plugin unloads: what was still on its way is dropped, and nothing more is saved. */
+  private unloaded = false;
   /** Bumped to make every roll in the editor redraw (and reroll if forgotten). */
   epoch = 0;
   private editorExtensions: Extension[] = [];
@@ -166,7 +241,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     this.registerEditorExtension(this.editorExtensions);
     this.registerMarkdownPostProcessor((el, ctx) => this.processReading(el, ctx));
     this.addSettingTab(new FlexDiceRollerSettingTab(this.app, this));
-    this.addRibbonIcon('dices', tr('command.openHistory'), () => void this.openHistory());
+    this.addRibbonIcon('dices', tr('command.openHistory'), () => guard(this.openHistory()));
 
     this.addCommand({
       id: 'roll',
@@ -178,7 +253,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       id: 'open-history',
       name: tr('command.openHistory'),
       icon: 'history',
-      callback: () => void this.openHistory(),
+      callback: () => guard(this.openHistory()),
     });
     this.addCommand({
       id: 'insert-roll',
@@ -207,7 +282,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       id: 'review-rolls',
       name: tr('command.reviewRolls'),
       icon: 'list-checks',
-      callback: () => void this.reviewRolls(),
+      callback: () => guard(this.reviewRolls()),
     });
 
     this.registerEvent(
@@ -215,7 +290,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         this.forget(oldPath);
         if (this.history.some((e) => e.source === oldPath)) {
           this.history = renameSource(this.history, oldPath, file.path);
-          void this.saveHistory();
+          guard(this.saveHistory());
         }
       }),
     );
@@ -223,8 +298,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   onunload() {
-    this.shown.clear();
-    this.tableShown.clear();
+    this.unloaded = true;
+    this.forgetAll();
   }
 
   // ── Data ───────────────────────────────────────────────────────────────
@@ -262,6 +337,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   /** Adds a roll to the history: `formula` has no flag, and `engine` is the one that rolled it. */
   log(formula: string, outcome: Outcome, engine: Engine, source?: string) {
+    // A roll that ends after the plugin unloaded must not save: it would overwrite the data of the next load.
+    if (this.unloaded) return;
     const detail = `${outcome.breakdown}${outcome.notes.length ? ` (${noteTexts(outcome).join(', ')})` : ''}`;
     const entry: HistoryEntry = {
       formula,
@@ -272,7 +349,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       ...(source ? { source } : {}),
     };
     this.history = addEntry(this.history, entry, this.settings.historySize);
-    void this.saveHistory();
+    guard(this.saveHistory());
   }
 
   async clearHistory() {
@@ -336,9 +413,37 @@ export default class FlexDiceRollerPlugin extends Plugin {
     };
   }
 
-  /** Rolls a formula without a flag with `engine`: a saved formula's name rolls that formula. */
-  rollWith(formula: string, engine: Engine): { outcome: Outcome } | { error: string } {
-    return rollText(rollFormula(formula, this.rollOptions(this.activeText(), false, engine)));
+  /** The path of the note that is active now, or nothing outside a note: where the links of a roll made outside a note start. */
+  activeSource(): string {
+    return this.app.workspace.getActiveFile()?.path ?? '';
+  }
+
+  /** The text of the note `link` names, seen from the note `from` (an empty link is `from`); null when there is no such note. */
+  private async readNote(link: string, from: string): Promise<string | null> {
+    const file = link === '' ? this.app.vault.getAbstractFileByPath(from) : this.app.metadataCache.getFirstLinkpathDest(link, from);
+    return file instanceof TFile ? this.app.vault.cachedRead(file) : null;
+  }
+
+  /**
+   * Rolls `formula`. A table it names (`[[Arms#Damage]]`) is read from the vault, with its links starting
+   * at the note `source`, and the result comes as a `Promise`. A formula without a table is rolled at once.
+   */
+  private rollTables(formula: string, request: RollRequest, source: string, text: () => string): Maybe<Settled> {
+    const { known } = this.names(text);
+    const host: TableHost = {
+      readNote: (link, from) => this.readNote(link, from),
+      reading: (cell, marker) => readingEngine(cell, marker, this.settings.engine, known),
+    };
+    return rollWithTables(
+      ({ random, table }) => rollFormula(formula, { ...request, random, table }),
+      (target) => loadSource(target, source, host),
+    );
+  }
+
+  /** Rolls a formula without a flag with `engine`: a saved formula's name rolls that formula. `source` is the note its tables are found from. */
+  rollWith(formula: string, engine: Engine, source: string): Maybe<Settled> {
+    const text = this.activeText();
+    return this.rollTables(formula, this.rollOptions(text, false, engine), source, text);
   }
 
   /**
@@ -346,12 +451,11 @@ export default class FlexDiceRollerPlugin extends Plugin {
    * `|roll20` or `|diceroller`. The formula comes back without the marker, with the engine that rolled it.
    * Narrative dice (`2g1y`) need no marker.
    */
-  rollTyped(typed: string): { outcome: Outcome; formula: string; engine: Engine } | { error: string } {
+  rollTyped(typed: string, source: string): Maybe<Typed> {
     const split = splitFormula(typed.trim());
     if ('error' in split) return split;
     const engine = readingEngine(split.formula, split.flag, this.settings.engine, this.names(this.activeText()).known);
-    const rolled = this.rollWith(split.formula, engine);
-    return 'error' in rolled ? rolled : { outcome: rolled.outcome, formula: split.formula, engine };
+    return after(this.rollWith(split.formula, engine, source), (rolled): Typed => ('error' in rolled ? rolled : { outcome: rolled.outcome, formula: split.formula, engine }));
   }
 
   /** Reads an inline code. */
@@ -373,12 +477,11 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll, text))));
   }
 
-  /** Rolls the formula of an inline roll with its own engine, and says which engine it was. */
-  rollInline(roll: InlineRoll, text: () => string, average: boolean): { outcome: Outcome; engine: Engine } | { error: string } {
+  /** Rolls the formula of an inline roll with its own engine, and says which engine it was. The tables of the formula are found from the note `source`. */
+  rollInline(roll: InlineRoll, text: () => string, average: boolean, source: string): Maybe<Rolled> {
     if (roll.engine === 'both') return { error: tr('error.bothEngines') };
     const engine = this.inlineEngine(roll, text);
-    const rolled = rollText(rollFormula(roll.formula, this.rollOptions(text, average, engine)));
-    return 'error' in rolled ? rolled : { outcome: rolled.outcome, engine };
+    return after(this.rollTables(roll.formula, this.rollOptions(text, average, engine), source, text), (rolled): Rolled => ('error' in rolled ? rolled : { outcome: rolled.outcome, engine }));
   }
 
   /**
@@ -389,8 +492,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   async setEngine(engine: SelectableEngine): Promise<void> {
     if (engine === this.settings.engine) return;
     this.settings.engine = engine;
-    this.shown.clear();
-    this.tableShown.clear();
+    this.forgetAll();
     await this.saveSettings();
     this.refreshNotes();
     this.renderHistoryViews();
@@ -422,10 +524,22 @@ export default class FlexDiceRollerPlugin extends Plugin {
     }
   }
 
+  /** Forgets every result the notes show, and the rolls that were on their way. */
+  private forgetAll() {
+    this.generation++;
+    this.shown.clear();
+    this.tableShown.clear();
+    this.rolling.clear();
+    this.picking.clear();
+  }
+
   private forget(path: string) {
     const prefix = rollKey(path, '', 0).split('\u0000')[0] + '\u0000';
+    this.generation++;
     for (const key of [...this.shown.keys()]) if (key.startsWith(prefix)) this.shown.delete(key);
     for (const key of [...this.tableShown.keys()]) if (key.startsWith(prefix)) this.tableShown.delete(key);
+    this.rolling.forget(prefix);
+    this.picking.forget(prefix);
   }
 
   rerollNote(path: string) {
@@ -476,26 +590,50 @@ export default class FlexDiceRollerPlugin extends Plugin {
     else new ReviewModal(this.app, rows).open();
   }
 
-  /** Rolls every `dice-mod:` code of the note and writes the results, in one undoable change. */
+  /**
+   * Rolls every `dice-mod:` code of the note and writes the results, in one undoable change.
+   * When a roll waits for a table, the change is written once all of them are done, and only
+   * if the note is still as it was when they started: a result rolled for text that is gone is never written.
+   */
   private writeAllMods(editor: Editor, source: string) {
     const text = editor.getValue();
-    const changes: { from: ReturnType<Editor['offsetToPos']>; to: ReturnType<Editor['offsetToPos']>; text: string }[] = [];
-    let failed = 0;
+    const found: { from: number; to: number; roll: InlineRoll }[] = [];
+    const results: Maybe<Rolled>[] = [];
     for (const span of findInlineCode(text)) {
       const roll = this.readInline(span.content);
       if (!roll?.mod) continue;
-      const result = this.rollInline(roll, () => text, roll.average);
+      found.push({ from: span.from, to: span.to, roll });
+      results.push(this.rollInline(roll, () => text, roll.average, source));
+    }
+    guard(
+      after(all(results), (rolled) => {
+        if (this.unloaded) return;
+        if (editor.getValue() !== text) {
+          new Notice(tr('notice.noteChanged'));
+          return;
+        }
+        this.applyMods(editor, source, found, rolled);
+      }),
+    );
+  }
+
+  /** Writes the results of `writeAllMods`, which are `rolled`, one for each code of `found`. */
+  private applyMods(editor: Editor, source: string, found: { from: number; to: number; roll: InlineRoll }[], rolled: Rolled[]) {
+    const changes: { from: ReturnType<Editor['offsetToPos']>; to: ReturnType<Editor['offsetToPos']>; text: string }[] = [];
+    let failed = 0;
+    found.forEach(({ from, to, roll }, i) => {
+      const result = rolled[i];
       if ('error' in result) {
         failed++;
-        continue;
+        return;
       }
       changes.push({
-        from: editor.offsetToPos(span.from),
-        to: editor.offsetToPos(span.to),
+        from: editor.offsetToPos(from),
+        to: editor.offsetToPos(to),
         text: modReplacement(roll, result.outcome, { ...this.modOptions() }),
       });
       if (this.settings.logNoteRolls) this.log(roll.formula, result.outcome, result.engine, source || undefined);
-    }
+    });
     if (changes.length > 0) editor.transaction({ changes });
     if (changes.length === 0 && failed === 0) new Notice(tr('notice.noMod'));
     else if (failed > 0) new Notice(tr('notice.modFailed', { count: failed }));
@@ -507,12 +645,27 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   // ── Rolls in notes ─────────────────────────────────────────────────────
 
+  /** Draws `text` as Markdown into `holder`, as the note `source` would; if that fails, the plain text stays. */
+  renderMarkdown(holder: HTMLElement, text: string, source: string, owner: Component): void {
+    MarkdownRenderer.render(this.app, text, holder, source, owner).catch((e: unknown) => {
+      report(e);
+      holder.setText(text);
+    });
+  }
+
   /**
    * Draws a roll into `el`: its result (rolled now unless remembered), a dice
    * button, a tooltip with the breakdown; a click rerolls. A `dice-mod:`
    * roll shows its formula and writes the result into the note on click.
+   * A roll that reads a table waits for the note: it shows `…` until then, and a result that
+   * arrives after a newer click, or after the roll was redrawn or removed (the returned owner
+   * unloaded), is dropped. The owner is the component of what the roll draws as Markdown.
    */
-  renderRoll(el: HTMLElement, content: string, roll: InlineRoll, place: RollPlace): void {
+  renderRoll(el: HTMLElement, content: string, roll: InlineRoll, place: RollPlace): MarkdownRenderChild {
+    const owner = new MarkdownRenderChild(el);
+    const turn = new Turn();
+    owner.register(() => turn.stop());
+    const slot = new MarkdownSlot(owner);
     el.empty();
     el.addClass('flex-dice-roller-roll');
     const result = el.createSpan({ cls: 'flex-dice-roller-result' });
@@ -529,77 +682,144 @@ export default class FlexDiceRollerPlugin extends Plugin {
       const check = this.checkInline(roll, place.text);
       if ('error' in check) this.markError(el, result, content, check.error);
       this.onActivate(el, () => {
-        const rolled = this.rollInline(roll, place.text, roll.average);
-        if ('error' in rolled) {
-          new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
-          return;
-        }
-        if (!place.write) return;
-        const replacement = modReplacement(roll, rolled.outcome, this.modOptions());
-        void place.write(replacement).then((ok) => {
-          if (!ok) new Notice(tr('notice.noteChanged'));
-          else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
-        });
+        const id = turn.next();
+        const before = place.text();
+        guard(
+          after(this.rollInline(roll, place.text, roll.average, place.source), (rolled) => {
+            // A newer click, a roll that is gone, or an unloaded plugin: nothing is written.
+            if (!turn.isCurrent(id) || this.unloaded) return;
+            if ('error' in rolled) {
+              new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
+              return;
+            }
+            if (!place.write) return;
+            // The note changed while the tables were read: the result is for text that is gone.
+            if (place.text() !== before) {
+              new Notice(tr('notice.noteChanged'));
+              return;
+            }
+            const replacement = modReplacement(roll, rolled.outcome, this.modOptions());
+            guard(
+              place.write(replacement).then((ok) => {
+                if (!ok) new Notice(tr('notice.noteChanged'));
+                else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
+              }),
+            );
+          }),
+        );
       });
-      return;
+      return owner;
     }
 
+    let drawn: Shown | null = null;
     const show = (state: Shown) => {
-      el.removeClass('is-max', 'is-min', 'is-mixed', 'is-error', 'is-empty');
+      drawn = state;
+      el.removeClass('is-max', 'is-min', 'is-mixed', 'is-error', 'is-empty', 'is-pending');
       if (!state.outcome) {
+        slot.end();
         result.setText(roll.text ?? '');
         el.addClass('is-empty');
       } else {
         const display = this.display();
         const split = roll.text === null && !(roll.showFormula ?? display.showFormula);
+        const drawing = slot.begin();
         drawOutcome(
           result,
           state.outcome,
-          roll.text ?? resultText(roll, state.outcome, display),
+          roll.text !== null ? plainParts(roll.text) : resultParts(roll, state.outcome, display),
           split ? { rounding: roll.rounding ?? display.rounding, signed: roll.signed ?? display.signed } : null,
+          (holder, text) => this.renderMarkdown(holder, text, place.source, drawing),
         );
         markHighlight(el, state.outcome.highlight);
       }
       setTooltip(el, tooltipText(roll, state.outcome, this.display()));
     };
-    const rollNow = (average: boolean): { outcome: Outcome; engine: Engine } | string => {
-      const rolled = this.rollInline(roll, place.text, average);
-      return 'error' in rolled ? rolled.error : rolled;
+    /** While a table is read. */
+    const pending = () => {
+      el.removeClass('is-max', 'is-min', 'is-mixed', 'is-error', 'is-empty');
+      el.addClass('is-pending');
+      slot.end();
+      result.setText('…');
+      setTooltip(el, roll.formula);
     };
+    const rollNow = (average: boolean): Maybe<Rolled> => this.rollInline(roll, place.text, average, place.source);
+    const key = place.key;
 
-    let state = this.shown.get(place.key);
-    if (!state) {
-      const first = roll.none ? { outcome: null } : rollNow(roll.average);
-      if (typeof first === 'string') {
-        this.markError(el, result, content, first);
-        return;
+    const known = this.shown.get(key);
+    if (known) show(known);
+    else if (roll.none) {
+      const state: Shown = { outcome: null };
+      this.shown.set(key, state);
+      show(state);
+    } else {
+      const running = this.rolling.find(key);
+      const first = running ?? rollNow(roll.average);
+      const id = turn.next();
+      const draw = (rolled: Rolled) => {
+        if (!turn.isCurrent(id) || this.unloaded) return;
+        if ('error' in rolled) this.markError(el, result, content, rolled.error);
+        else show(rolled);
+      };
+      if (isPromise(first)) {
+        pending();
+        // The first roll of a place is one roll for every panel that shows it; it is remembered once, if nothing was
+        // forgotten meanwhile and no click, which is newer, gave a result first.
+        let shared = running;
+        if (!shared) {
+          const generation = this.generation;
+          shared = this.rolling.add(
+            key,
+            first.then((rolled) => {
+              if (!('error' in rolled) && generation === this.generation && !this.shown.has(key)) this.shown.set(key, rolled);
+              return rolled;
+            }),
+          );
+        }
+        guard(shared.then(draw));
+      } else {
+        if (!('error' in first)) this.shown.set(key, first);
+        draw(first);
       }
-      state = first;
-      this.shown.set(place.key, state);
     }
-    show(state);
+
     this.onActivate(el, () => {
+      const id = turn.next();
+      const generation = this.generation;
       const next = rollNow(false);
-      if (typeof next === 'string') {
-        new Notice(tr('notice.cantRoll', { formula: roll.formula, error: next }));
-        return;
-      }
-      this.shown.set(place.key, next);
-      show(next);
-      el.removeClass('is-rolled');
-      // Restart the animation.
-      void el.offsetWidth;
-      el.addClass('is-rolled');
-      if (this.settings.logNoteRolls) this.log(roll.formula, next.outcome, next.engine, place.source || undefined);
+      const draw = (rolled: Rolled) => {
+        if (!turn.isCurrent(id) || this.unloaded) return;
+        if ('error' in rolled) {
+          new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
+          // Back to what was shown before the click.
+          if (drawn) show(drawn);
+          else this.markError(el, result, content, rolled.error);
+          return;
+        }
+        if (generation === this.generation) this.shown.set(key, rolled);
+        show(rolled);
+        el.removeClass('is-rolled');
+        // Restart the animation.
+        void el.offsetWidth;
+        el.addClass('is-rolled');
+        if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
+      };
+      if (isPromise(next)) pending();
+      guard(after(next, draw));
     });
+    return owner;
   }
 
   /**
    * A table roller: picks a row of the table the code points at and draws it
    * as Markdown, so images and links in the cells show. A click rolls again.
+   * The note is read first, so the same rules hold as for a roll: a row that arrives after a
+   * newer click, or after the roller was redrawn or removed, is dropped.
    */
   renderTable(el: HTMLElement, content: string, table: TableRoll, place: RollPlace): MarkdownRenderChild {
     const owner = new MarkdownRenderChild(el);
+    const turn = new Turn();
+    owner.register(() => turn.stop());
+    const slot = new MarkdownSlot(owner);
     el.empty();
     el.addClass('flex-dice-roller-roll', 'is-table');
     el.setAttr('role', 'button');
@@ -607,46 +827,67 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const result = el.createSpan({ cls: 'flex-dice-roller-result' });
     if (this.settings.showButton) setIcon(el.createSpan({ cls: 'flex-dice-roller-button' }), 'dices');
     const fail = (error: string) => {
+      slot.end();
+      el.removeClass('is-pending');
       el.addClass('is-error');
       el.find('.flex-dice-roller-button')?.remove();
       result.empty();
       result.setText(content);
       setTooltip(el, tr('tip.cantRoll', { error }));
     };
-    const draw = async (pick: Pick) => {
-      el.removeClass('is-error');
+    const draw = (pick: Pick) => {
+      el.removeClass('is-error', 'is-pending');
       result.empty();
+      const drawing = slot.begin();
       for (const cell of pick.cells) {
-        const holder = result.createSpan({ cls: 'flex-dice-roller-table-cell' });
-        await MarkdownRenderer.render(this.app, cell, holder, place.source, owner);
+        this.renderMarkdown(result.createSpan({ cls: 'flex-dice-roller-table-cell' }), cell, place.source, drawing);
       }
       setTooltip(el, pick.roll === null ? tr('tip.rollAgain') : tr('tip.rolled', { roll: pick.roll }));
     };
-    const roll = async (fresh: boolean) => {
+    const roll = (fresh: boolean) => {
+      const id = turn.next();
+      const generation = this.generation;
+      const done = (picked: Picked) => {
+        if (!turn.isCurrent(id) || this.unloaded) return;
+        if ('error' in picked) fail(picked.error);
+        else {
+          // A click is remembered only while it is the newest one.
+          if (fresh && generation === this.generation) this.tableShown.set(place.key, picked);
+          draw(picked);
+        }
+      };
       const remembered = fresh ? undefined : this.tableShown.get(place.key);
-      if (remembered) return draw(remembered);
-      const file = table.note
-        ? this.app.metadataCache.getFirstLinkpathDest(table.note, place.source)
-        : this.app.vault.getAbstractFileByPath(place.source);
-      if (!(file instanceof TFile)) return fail(tr('table.noNote', { name: table.note }));
-      const found = findTable(await this.app.vault.cachedRead(file), table.section);
-      if (!found) return fail(table.section ? tr('table.noTableAt', { name: table.section.name }) : tr('table.noTable'));
-      const pick = pickRow(found, table.column, Math.random);
-      if (typeof pick === 'string') return fail(pick);
-      this.tableShown.set(place.key, pick);
-      await draw(pick);
+      if (remembered) return done(remembered);
+      const running = fresh ? undefined : this.picking.find(place.key);
+      if (!running && !fresh) {
+        el.addClass('is-pending');
+        result.setText('…');
+      }
+      let work = running;
+      if (!work) {
+        work = pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random);
+        if (!fresh) {
+          const first = work.then((picked) => {
+            if (!('error' in picked) && generation === this.generation && !this.tableShown.has(place.key)) this.tableShown.set(place.key, picked);
+            return picked;
+          });
+          work = this.picking.add(place.key, first);
+        }
+      }
+      guard(work.then(done));
     };
-    void roll(false);
+    roll(false);
     this.onActivate(el, () => {
       el.removeClass('is-rolled');
       void el.offsetWidth;
       el.addClass('is-rolled');
-      void roll(true);
+      roll(true);
     });
     return owner;
   }
 
   private markError(el: HTMLElement, result: HTMLElement, content: string, error: string) {
+    el.removeClass('is-pending');
     el.addClass('is-error');
     el.find('.flex-dice-roller-button')?.remove();
     result.setText(content);
@@ -702,8 +943,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         text: () => text,
         write: info ? (replacement) => this.writeInFile(path, content, nth, replacement) : undefined,
       };
-      if ('note' in roll) ctx.addChild(this.renderTable(chip, content, roll, place));
-      else this.renderRoll(chip, content, roll, place);
+      ctx.addChild('note' in roll ? this.renderTable(chip, content, roll, place) : this.renderRoll(chip, content, roll, place));
     }
   }
 
@@ -799,7 +1039,11 @@ class RollWidget extends WidgetType {
   private roll: InlineRoll | TableRoll;
   private path: string;
   readonly epoch: number;
-  private owner: MarkdownRenderChild | null = null;
+  /**
+   * What each drawn element owns. The editor keeps an element when the note changes around it, and gives it
+   * to a new, equal widget, so the owner goes with the element and not with the widget that drew it.
+   */
+  private static owners = new WeakMap<HTMLElement, MarkdownRenderChild>();
 
   constructor(plugin: FlexDiceRollerPlugin, key: string, nth: number, content: string, raw: string, roll: InlineRoll | TableRoll, path: string, epoch: number) {
     super();
@@ -819,13 +1063,17 @@ class RollWidget extends WidgetType {
 
   toDOM(view: EditorView): HTMLElement {
     const el = createSpan();
+    const owner = this.draw(el, view);
+    owner.load();
+    RollWidget.owners.set(el, owner);
+    return el;
+  }
+
+  private draw(el: HTMLElement, view: EditorView): MarkdownRenderChild {
     if ('note' in this.roll) {
-      this.owner?.unload();
-      this.owner = this.plugin.renderTable(el, this.content, this.roll, { key: this.key, source: this.path, text: () => '' });
-      this.owner.load();
-      return el;
+      return this.plugin.renderTable(el, this.content, this.roll, { key: this.key, source: this.path, text: () => '' });
     }
-    this.plugin.renderRoll(el, this.content, this.roll, {
+    return this.plugin.renderRoll(el, this.content, this.roll, {
       key: this.key,
       source: this.path,
       text: () => view.state.doc.toString(),
@@ -839,12 +1087,11 @@ class RollWidget extends WidgetType {
         return Promise.resolve(true);
       },
     });
-    return el;
   }
 
-  destroy(): void {
-    this.owner?.unload();
-    this.owner = null;
+  destroy(el: HTMLElement): void {
+    RollWidget.owners.get(el)?.unload();
+    RollWidget.owners.delete(el);
   }
 
   ignoreEvent(): boolean {
@@ -859,6 +1106,11 @@ class RollModal extends Modal {
   private editor: Editor | null;
   private formula = '';
   private last: Outcome | null = null;
+  /** Owns what the dialog draws as Markdown; unloaded when the dialog closes. */
+  private owner = new Component();
+  private slot = new MarkdownSlot(this.owner);
+  /** Which roll may still be drawn: the newest, and none once the dialog is closed or the formula is edited. */
+  private turn = new Turn();
 
   constructor(app: App, plugin: FlexDiceRollerPlugin, editor: Editor | null) {
     super(app);
@@ -872,6 +1124,7 @@ class RollModal extends Modal {
     const { contentEl } = this;
     this.titleEl.setText(tr('dialog.title'));
     contentEl.addClass('flex-dice-roller-modal');
+    this.owner.load();
 
     const input = contentEl.createEl('input', { type: 'text', cls: 'flex-dice-roller-input', attr: { placeholder: '2d6+3', 'aria-label': tr('dialog.formula'), spellcheck: 'false' } });
     input.value = this.formula;
@@ -903,7 +1156,7 @@ class RollModal extends Modal {
         const b = row.createEl('button', { text: f });
         b.addEventListener('click', () => {
           input.value = f;
-          doRoll();
+          guard(doRoll());
         });
       }
     }
@@ -914,7 +1167,7 @@ class RollModal extends Modal {
       b
         .setButtonText(tr('dialog.roll'))
         .setCta()
-        .onClick(() => doRoll()),
+        .onClick(() => guard(doRoll())),
     );
     if (this.editor) {
       buttons.addButton((b) =>
@@ -930,11 +1183,14 @@ class RollModal extends Modal {
       );
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertResult')).onClick(() => {
-          if (!this.last) doRoll();
-          if (this.last) {
-            const total = totalText(NO_FLAGS, this.last, this.plugin.display());
-            this.insert(() => total);
-          }
+          // The result of this roll, and not a later one: the dialog waits for the tables to be read.
+          guard(
+            after(this.last ?? doRoll(), (outcome) => {
+              if (!outcome) return;
+              const total = totalText(NO_FLAGS, outcome, this.plugin.display());
+              this.insert(() => total);
+            }),
+          );
         }),
       );
     }
@@ -955,37 +1211,64 @@ class RollModal extends Modal {
       }
     };
 
-    const doRoll = () => {
+    let waiting = false;
+    /** Rolls the formula of the field. Gives the outcome, or null if it did not roll or a newer roll took its place. */
+    const doRoll = (): Maybe<Outcome | null> => {
       const f = input.value.trim();
-      if (f === '') return validate();
-      const rolled = this.plugin.rollTyped(f);
+      if (f === '') {
+        validate();
+        return null;
+      }
+      const id = this.turn.next();
+      const source = this.plugin.activeSource();
+      const rolled = this.plugin.rollTyped(f, source);
+      this.last = null;
+      if (isPromise(rolled)) {
+        resultEl.empty();
+        resultEl.createDiv({ cls: 'flex-dice-roller-total', text: '…' });
+        waiting = true;
+      }
+      return after(rolled, (done) => (this.turn.isCurrent(id) ? finish(done, source) : null));
+    };
+
+    const finish = (rolled: Typed, source: string): Outcome | null => {
+      waiting = false;
       resultEl.empty();
       if ('error' in rolled) {
         status.setText(rolled.error);
         status.addClass('is-error');
         this.last = null;
-        return;
+        return null;
       }
       this.last = rolled.outcome;
       const display = this.plugin.display();
       const total = resultEl.createDiv({ cls: 'flex-dice-roller-total' });
-      drawOutcome(total, rolled.outcome, totalText(NO_FLAGS, rolled.outcome, display), display);
+      const parts: ResultParts = { before: '', value: totalText(NO_FLAGS, rolled.outcome, display), after: '', markdown: hasText(rolled.outcome) };
+      const drawing = this.slot.begin();
+      drawOutcome(total, rolled.outcome, parts, display, (holder, text) => this.plugin.renderMarkdown(holder, text, source, drawing));
       markHighlight(total, rolled.outcome.highlight);
       const detail = rolled.outcome.breakdown;
       resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: detail === '' ? rolled.formula : `${rolled.formula} → ${detail}` });
       if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: noteTexts(rolled.outcome).join(', ') });
-      this.plugin.log(rolled.formula, rolled.outcome, rolled.engine, this.app.workspace.getActiveFile()?.path);
+      this.plugin.log(rolled.formula, rolled.outcome, rolled.engine, source || undefined);
       validate();
+      return rolled.outcome;
     };
 
     input.addEventListener('input', () => {
+      // Editing the formula drops a roll that is still waiting: its result is for another formula.
+      this.turn.next();
+      if (waiting) {
+        resultEl.empty();
+        waiting = false;
+      }
       this.last = null;
       validate();
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        doRoll();
+        guard(doRoll());
       }
     });
     validate();
@@ -995,7 +1278,8 @@ class RollModal extends Modal {
   /** Replaces the selection with the text `make` gives for the note's lines and the line where the cursor is. */
   private insert(make: (lines: string[], line: number) => string) {
     const editor = this.editor;
-    if (!editor) return;
+    // The note may have been closed while a roll waited for its tables.
+    if (!editor || !this.app.workspace.getLeavesOfType('markdown').some((leaf) => leaf.view instanceof MarkdownView && leaf.view.editor === editor)) return;
     const sel = editor.listSelections()[0];
     const a = editor.posToOffset(sel.anchor);
     const h = editor.posToOffset(sel.head);
@@ -1008,6 +1292,8 @@ class RollModal extends Modal {
   }
 
   onClose() {
+    this.turn.stop();
+    this.owner.unload();
     this.contentEl.empty();
   }
 }
@@ -1048,12 +1334,16 @@ class HistoryView extends ItemView {
     const roll = () => {
       const f = input.value.trim();
       if (f === '') return;
-      const rolled = this.plugin.rollTyped(f);
-      if ('error' in rolled) {
-        new Notice(tr('notice.cantRoll', { formula: f, error: rolled.error }));
-        return;
-      }
-      this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
+      // Each click is a roll of its own and goes to the history when it ends, even if the panel was closed meanwhile.
+      guard(
+        after(this.plugin.rollTyped(f, this.plugin.activeSource()), (rolled) => {
+          if ('error' in rolled) {
+            new Notice(tr('notice.cantRoll', { formula: f, error: rolled.error }));
+            return;
+          }
+          this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
+        }),
+      );
     };
     go.addEventListener('click', roll);
     input.addEventListener('keydown', (e) => {
@@ -1067,13 +1357,16 @@ class HistoryView extends ItemView {
     for (const faces of QUICK_DICE) {
       const b = quick.createEl('button', { text: `d${faces}`, attr: { 'aria-label': tr('dialog.rollDie', { faces }) } });
       b.addEventListener('click', () => {
-        const rolled = this.plugin.rollTyped(`1d${faces}`);
-        if ('outcome' in rolled) this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
+        guard(
+          after(this.plugin.rollTyped(`1d${faces}`, this.plugin.activeSource()), (rolled) => {
+            if ('outcome' in rolled) this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
+          }),
+        );
       });
     }
     const clear = quick.createEl('button', { cls: 'flex-dice-roller-clear', attr: { 'aria-label': tr('view.clear') } });
     setIcon(clear, 'trash-2');
-    clear.addEventListener('click', () => void this.plugin.clearHistory());
+    clear.addEventListener('click', () => guard(this.plugin.clearHistory()));
 
     this.listEl = contentEl.createDiv({ cls: 'flex-dice-roller-list' });
     this.render();
@@ -1111,7 +1404,7 @@ class HistoryView extends ItemView {
         const link = meta.createEl('a', { text: source.replace(/\.md$/, '').split('/').pop() ?? source, cls: 'flex-dice-roller-source' });
         link.addEventListener('click', (e) => {
           e.preventDefault();
-          void this.app.workspace.openLinkText(source, '', false);
+          guard(this.app.workspace.openLinkText(source, '', false));
         });
       }
       const actions = row.createDiv({ cls: 'flex-dice-roller-actions' });
@@ -1120,9 +1413,13 @@ class HistoryView extends ItemView {
       again.addEventListener('click', () => {
         // The engine of the entry, even if the selected engine changed since.
         const engine = entryEngine(entry);
-        const rolled = this.plugin.rollWith(entry.formula, engine);
-        if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: entry.formula, error: rolled.error }));
-        else this.plugin.log(entry.formula, rolled.outcome, engine, entry.source);
+        // The links of its tables start at the note of the entry.
+        guard(
+          after(this.plugin.rollWith(entry.formula, engine, entry.source || this.plugin.activeSource()), (rolled) => {
+            if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: entry.formula, error: rolled.error }));
+            else this.plugin.log(entry.formula, rolled.outcome, engine, entry.source);
+          }),
+        );
       });
       const edit = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tr('view.edit') } });
       setIcon(edit, 'pencil');
@@ -1134,7 +1431,7 @@ class HistoryView extends ItemView {
       const copy = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tr('view.copy') } });
       setIcon(copy, 'copy');
       copy.addEventListener('click', () => {
-        void navigator.clipboard.writeText(`${entry.formula} → ${entry.breakdown} → ${entry.total}`).then(() => new Notice(tr('notice.copied')));
+        guard(navigator.clipboard.writeText(`${entry.formula} → ${entry.breakdown} → ${entry.total}`).then(() => new Notice(tr('notice.copied'))));
       });
     }
   }
@@ -1238,7 +1535,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         },
         addItem: { name: TEXT.addFormula, action: () => this.addFormula() },
       },
-      { ...TEXT.import, action: () => void this.importFormulas() },
+      { ...TEXT.import, action: () => guard(this.importFormulas()) },
     ];
   }
 
@@ -1272,7 +1569,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
       new Setting(containerEl)
         .setName(text.name)
         .setDesc(text.desc)
-        .addToggle((t) => t.setValue(s[key]).onChange((v) => void this.setControlValue(key, v)));
+        .addToggle((t) => t.setValue(s[key]).onChange((v) => guard(this.setControlValue(key, v))));
     const number = (key: 'historySize', text: { name: string; desc: string }, min: number) =>
       new Setting(containerEl)
         .setName(text.name)
@@ -1280,14 +1577,14 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         .addText((t) =>
           t.setValue(String(s[key])).onChange((v) => {
             const n = Number(v);
-            if (v.trim() !== '' && Number.isInteger(n) && n >= min) void this.setControlValue(key, n);
+            if (v.trim() !== '' && Number.isInteger(n) && n >= min) guard(this.setControlValue(key, n));
           }),
         );
 
     new Setting(containerEl)
       .setName(TEXT.engine.name)
       .setDesc(TEXT.engine.desc)
-      .addDropdown((d) => d.addOptions(ENGINE_OPTIONS).setValue(s.engine).onChange((v) => void this.setControlValue('engine', v)));
+      .addDropdown((d) => d.addOptions(ENGINE_OPTIONS).setValue(s.engine).onChange((v) => guard(this.setControlValue('engine', v))));
 
     new Setting(containerEl).setName(TEXT.notes).setHeading();
     toggle('showButton', TEXT.showButton);
@@ -1295,7 +1592,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(TEXT.rounding.name)
       .setDesc(TEXT.rounding.desc)
-      .addDropdown((d) => d.addOptions(ROUNDING_OPTIONS).setValue(s.rounding).onChange((v) => void this.setControlValue('rounding', v)));
+      .addDropdown((d) => d.addOptions(ROUNDING_OPTIONS).setValue(s.rounding).onChange((v) => guard(this.setControlValue('rounding', v))));
     toggle('signed', TEXT.signed);
 
     new Setting(containerEl).setName(TEXT.mod).setHeading();
@@ -1322,7 +1619,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(TEXT.import.name)
       .setDesc(TEXT.import.desc)
-      .addButton((b) => b.setButtonText(tr('setting.import.button')).onClick(() => void this.importFormulas()));
+      .addButton((b) => b.setButtonText(tr('setting.import.button')).onClick(() => guard(this.importFormulas())));
   }
 
   /** One saved formula: its name, and its formula to edit in place. */
@@ -1343,7 +1640,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
       t.onChange((v) => {
         if (!mark(v)) return;
         s.formulas[name] = v.trim();
-        void this.plugin.saveSettings();
+        guard(this.plugin.saveSettings());
       });
     });
   }
@@ -1380,7 +1677,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   }
 
   private saveAndRedraw(): void {
-    void this.plugin.saveSettings();
+    guard(this.plugin.saveSettings());
     this.redraw();
   }
 
@@ -1420,7 +1717,7 @@ class ReviewModal extends Modal {
         const link = item.createEl('a', { text: file.path, cls: 'flex-dice-roller-review-source' });
         link.addEventListener('click', (e) => {
           e.preventDefault();
-          void this.app.workspace.getLeaf(false).openFile(file);
+          guard(this.app.workspace.getLeaf(false).openFile(file));
           this.close();
         });
       } else {

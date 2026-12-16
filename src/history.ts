@@ -4,6 +4,7 @@ import type { Engine } from 'dice-parsers';
 import { NO_NAMES, flagFor, readingEngine, splitFormula } from './engine.ts';
 import type { SelectableEngine } from './engine.ts';
 import { ENGINE_NAMES } from './messages.ts';
+import { splitFlags } from './table.ts';
 
 export interface HistoryEntry {
   /** The formula as rolled, without an engine flag. */
@@ -116,9 +117,10 @@ export function importedFormulas(raws: unknown[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [name, formula] of Object.entries(merged)) {
     if (!isName(name)) continue;
-    const flags = formula.split('|').slice(1).map((f) => f.trim().toLowerCase());
+    const [body, ...rest] = splitFlags(formula);
+    const flags = rest.map((f) => f.trim().toLowerCase());
     const marked = flags.includes('roll20') || flags.includes('diceroller');
-    out[name] = marked || isNarrative(formula.split('|')[0].trim()) ? formula : `${formula}|diceroller`;
+    out[name] = marked || isNarrative(body.trim()) ? formula : `${formula}|diceroller`;
   }
   return out;
 }

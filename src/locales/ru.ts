@@ -147,6 +147,7 @@ const ru: Messages = {
   'error.tableNotLoaded': 'Таблица «{target}» не загружена.',
   'error.tableCell': 'Таблица «{target}»: {message}',
   'error.averageTable': 'Среднее значение недоступно для таблицы.',
+  'error.tooManyTables': 'Это больше {max} таблиц в одном броске.',
   'error.tryEngine': 'Она работает в движке {engine}: добавьте {marker}.',
   'error.bothEngines': 'Используйте |roll20 или |diceroller, но не оба сразу.',
   'error.flagsHere': 'Здесь работают только |roll20 и |diceroller, а не |{flag}.',

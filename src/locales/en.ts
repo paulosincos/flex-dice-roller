@@ -158,6 +158,7 @@ const en = {
   'error.tableNotLoaded': 'The table "{target}" is not loaded.',
   'error.tableCell': 'Table "{target}": {message}',
   'error.averageTable': 'The average is not available with a table.',
+  'error.tooManyTables': 'That is more than {max} tables in one roll.',
   'error.tryEngine': 'It works in the {engine} engine: add {marker}.',
   'error.bothEngines': 'Use |roll20 or |diceroller, not both.',
   'error.flagsHere': 'Only |roll20 and |diceroller work here, not |{flag}.',

@@ -147,6 +147,7 @@ const ptBR: Messages = {
   'error.tableNotLoaded': 'A tabela "{target}" não foi carregada.',
   'error.tableCell': 'Tabela "{target}": {message}',
   'error.averageTable': 'A média não está disponível com uma tabela.',
+  'error.tooManyTables': 'São mais de {max} tabelas numa rolagem.',
   'error.tryEngine': 'Ela funciona no motor {engine}: acrescente {marker}.',
   'error.bothEngines': 'Use |roll20 ou |diceroller, não os dois.',
   'error.flagsHere': 'Aqui só funcionam |roll20 e |diceroller, não |{flag}.',
