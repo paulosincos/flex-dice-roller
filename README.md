@@ -29,7 +29,8 @@ A result is **green** when a die that counts shows its highest face, **red** whe
 - [Settings](#settings)
 - [Dice notation](#dice-notation)
 - [Savage Worlds](#savage-worlds)
-- [Legacy mode and the two engine flags](#legacy-mode-and-the-two-engine-flags)
+- [Narrative dice](#narrative-dice)
+- [The two engines](#the-two-engines)
 - [Coming from Dice Roller or Dice Rolls](#coming-from-dice-roller-or-dice-rolls)
 - [Credits](#credits)
 
@@ -47,6 +48,8 @@ A roll is inline code that starts with `dice:`. Copy any of these into a note:
 | `dice: 1d20+5 Initiative` | A roll with a comment after it. The comment does not change the result. |
 | `dice: repeat(6, 4d6dl1)` | Six ability scores at once, such as `9, 15, 6, 11, 18, 9`. |
 | `dice: each({1d20+5[Attack], 2d6+3[Damage]})` | An attack and its damage, such as `Attack: 13, Damage: 10`. |
+| `dice: 2g1y1p` | Narrative dice, as in Genesys and Star Wars: two ability dice, one proficiency die and one difficulty die. See [Narrative dice](#narrative-dice). |
+| `dice: 1d6+[[Weapons#Damage\|2]]` | A die plus a value picked from a table in your vault. See [Tables](#tables). |
 
 The notation is explained in [Dice notation](#dice-notation).
 
@@ -66,9 +69,9 @@ Add flags after the formula with `|`, such as `dice: 1d20+5|signed|nodice`.
 | `\|signed` | Shows +3 instead of 3. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Rounding of results with decimals. |
 | `\|paren` | Shows the formula in parentheses after the result. |
-| `\|legacy`, `\|nolegacy` | Choose the dice engine for this roll. See [Legacy mode](#legacy-mode-and-the-two-engine-flags). |
+| `\|roll20`, `\|diceroller` | Choose the dice engine for this roll. See [The two engines](#the-two-engines). |
 
-In the average, each die counts as the average of its faces: `dice: 2d6+3|avg` gives 10. Explosions, rerolls and matches are ignored in the average, and a formula that counts successes has no average.
+In the average, each die counts as the average of its faces: `dice: 2d6+3|avg` gives 10. Explosions, rerolls and matches are ignored in the average, and a formula that counts successes has no average. Narrative dice and tables have none either: `|avg` gives an error.
 
 In a Markdown table, write `\|` for each pipe, such as `` `dice: 2d6+1\|form` ``. The plugin takes the backslash off.
 
@@ -86,9 +89,50 @@ If the roll has a note, it is written after the result. A failed Savage Worlds t
 
 ## Tables
 
-`dice: [[Note#^table-id]]`, `dice: [[Note#Heading]]` or `dice: [[Note]]` rolls on a Markdown table: the block id names the table, the heading takes the first table under it, and a note alone takes its first table. The picked row is shown as Markdown, so images (`![[sword.png]]`) and links in the cells appear. Click to roll again. Add `|2` to show only the second column.
+A table roll picks a row of a Markdown table in a note. Use it alone, or inside a formula.
+
+### A table alone
+
+`dice: [[Note#^table-id]]`, `dice: [[Note#Heading]]` or `dice: [[Note]]` rolls on a Markdown table: the block id names the table, the heading takes the first table under it, and a note alone takes its first table. The picked row is shown as Markdown, so images (`![[sword.png]]`) and links in the cells appear. Click to roll again. Add `|2` after the code, or write the number inside the link (`dice: [[Note#Heading|2]]`), to show only the second column. A link alias that is not a whole number from 1 up, such as `[[Note|arms]]`, is ignored, and the whole row is shown.
 
 If the first header is a die (`d6`, `d100`) and the first column holds numbers or ranges (`1`, `2-3`), that die is rolled and the matching row is picked, and the column is not shown. Otherwise every row is equally likely.
+
+### A table inside a formula
+
+In the Roll20 engine, a link to a table can go in a formula where a number goes. The picked cell is used in its place:
+
+```markdown
+`dice: 1d6+[[Weapons#Damage|2]]`    a die plus the cell of the second column
+`dice: [[Weapons#Damage|2]]*2`       the cell, doubled
+`dice: repeat(3, [[Treasure]])`      three rows, each one a result
+`dice: [[#Encounters]]+1`            a table in this note
+```
+
+- **The column goes inside the link:** `[[Weapons#Damage|2]]`. Without a number, the first column is used. A column that is not a whole number from 1 up is an error. The column of the die, if the table has one, does not count.
+- **The link needs both closing brackets.** `[[fire] 1d6` is still a label, as in Roll20.
+- **A table takes the place of a value.** `1d6 [[Weapons]]` is an error: an operator is missing.
+- **Only the Roll20 engine reads it.** In the Dice Roller engine, the error tells you to add `|roll20`. There is no average of a table.
+- **At most 20 different tables in one roll.** A table that leads to another one counts for both. The same table twice counts once.
+- **The links and names inside a cell start from the note of the roll,** not from the note of the table. `[[#Heading]]` in a cell looks in the note where you rolled.
+- **While the notes are read,** the result shows `…`.
+
+#### What a cell is worth
+
+1. **A number** (`5`, `-2`, `1.5`): the number.
+2. **A whole inline code of a roll** (`` `dice: 2d6` ``, with or without a marker): its formula, rolled.
+3. **A formula of the Roll20 engine:** the whole cell reads as a formula, with at least one die, table or function, and every name in it is known. `2d6+3` is a formula. `Sword`, `attack` and `2d6 goblins` are not.
+4. **Anything else is text.** A text can be a result alone, in `repeat`, or from a saved formula used alone. In a calculation, a group, `max` or `min`, it is an error, because it is not a number.
+
+Notes on the cell:
+
+- `2g1y` loose in a cell is text. Write `` `dice: 2g1y` `` to roll it.
+- To use a saved formula in a cell, write `` `dice: attack` ``. A bare `attack` is text.
+- A formula in a cell works like a saved formula: its dice join the formula that uses it.
+- If the formula of a cell fails, the error names the table: `Table "Weapons#Damage": ...`.
+
+#### The text of a table
+
+A text from a table is drawn as Markdown in a note and in the roll dialog, so images, links and bold work. In the history it is plain text. **A link inside a result does not open when you click it,** because the click rolls again. `dice-mod:` writes the text of a table as it is, so its links keep working.
 
 ## Names and saved formulas
 
@@ -102,8 +146,8 @@ A name that does not exist is an error when the roll is made. A name after a spa
 
 ## Roll dialog and history
 
-- **Roll dice…** opens a dialog. Type a formula, or build one with the d4 to d100 buttons, and roll. In a note, insert the roll or its result at the cursor. A formula typed here can end with `|legacy` or `|nolegacy`.
-- **Open roll history** shows every roll in the right sidebar, newest first, with its dice and the note it came from. Roll again, edit or copy any of them. A roll made by the legacy engine is marked "legacy", and rolling it again uses the same engine, even if you change Legacy mode later.
+- **Roll dice…** opens a dialog. Type a formula, or build one with the d4 to d100 buttons, and roll. In a note, insert the roll or its result at the cursor. A formula typed here can end with `|roll20` or `|diceroller`.
+- **Open roll history** shows every roll in the right sidebar, newest first, with its dice and the note it came from. Roll again, edit or copy any of them. The d4 to d100 buttons of the history panel add a die to the formula, as in the dialog, and do not roll: press Enter or **Roll**. A roll made by an engine other than the selected one shows the name of its engine, and rolling it again uses the same engine, even if you change the selected one later. The trash button clears the history.
 
 ## Commands
 
@@ -114,26 +158,28 @@ A name that does not exist is an error when the roll is made. A name after a spa
 | Insert inline dice roll | Turns the selected formula into a `dice:` roll, or inserts `dice: 1d20` ready to edit. |
 | Write the results of dice-mod rolls in this note | Rolls every `dice-mod:` code in the note and writes the results, in one undo step. |
 | Reroll every dice roll in this note | Rolls everything in the note again. |
-| Check dice rolls in this vault | Lists the rolls and saved formulas that read differently, or not at all, in the current notation. See [Coming from Dice Roller or Dice Rolls](#coming-from-dice-roller-or-dice-rolls). |
+| Check dice rolls in this vault | Lists the rolls and saved formulas that the Roll20 engine reads differently from the Dice Roller one, or not at all. See [Coming from Dice Roller or Dice Rolls](#coming-from-dice-roller-or-dice-rolls). |
 
 None has a hotkey by default. Assign them in **Settings → Hotkeys**.
 
 ## Settings
 
+- **Dice engine**, the first option: Roll20 (recommended) or Dice Roller. See [The two engines](#the-two-engines).
 - **Show a dice button** next to each result.
 - **Show the formula with the result**, such as `2d6+3 → [3, 4]+3 → 10`.
 - **Rounding** of results with decimals: two decimals (the default), round, round up or round down.
 - **Plus sign on positive results.**
 - **Write the formula and the dice** with `dice-mod:`, and **Escape Markdown** in what it writes, so `[75, 20]` does not read as a link.
 - **Add rolls from notes** to the history, and how many **rolls to keep**.
-- **Legacy mode**, in the Compatibility group. See [Legacy mode](#legacy-mode-and-the-two-engine-flags).
 - **Saved formulas**, and **Import from Dice Roller or Dice Rolls**.
 
 ## Dice notation
 
-Flex Dice Roller reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula the Roll20 reference documents works here and gives the same result.** The extras of this plugin use only writings that Roll20 does not understand, so they never change what a Roll20 formula means. The extras are marked **extension** below.
+The Roll20 engine reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula the Roll20 reference documents works here and gives the same result.** The extras of this plugin use only writings that Roll20 does not understand, so they never change what a Roll20 formula means. The extras are marked **extension** below.
 
 A formula can be followed by free text, as in Roll20: `1d20+5 Initiative`. The text is not part of the roll.
+
+This section describes the Roll20 engine, which reads a formula unless you choose the Dice Roller engine. See [The two engines](#the-two-engines).
 
 The full specification, in Portuguese, is in [packages/dice-parsers/docs/syntax.md](packages/dice-parsers/docs/syntax.md).
 
@@ -253,6 +299,7 @@ Everything in the Roll20 reference works as documented. These are extensions: Ro
 | `f` apart from its success target | `3d6>2dh1f1` |
 | Several keeps or drops on the same dice | `4d6dh1dl1` |
 | Mixed groups | `{1d6, 5}kh1` |
+| A table inside a formula | `1d6+[[Weapons#Damage]]` |
 
 These are some writings that Roll20 accepts without documenting them, and that are an **error** here, because Roll20 cuts the formula and the result is not what you wrote:
 
@@ -269,7 +316,7 @@ These are some writings that Roll20 accepts without documenting them, and that a
 
 Two bugs of Roll20 are not copied: `5--2` is 7 here (0 in Roll20), and `-2**2` is -4 here (0 in Roll20).
 
-The Roll20 notation is only the dice. Things from the Roll20 tabletop, such as `[[...]]`, `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported.
+The Roll20 notation is only the dice. Things from the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. A `[[...]]` in a formula is not a Roll20 inline roll: it is a [table](#a-table-inside-a-formula).
 
 ## Savage Worlds
 
@@ -291,37 +338,70 @@ How it works:
 
 In Roll20 you can write the same test as `each({3d8!!+1d6!!}kh3)+2`. It gives the same results, without the critical failure rule. You must use `!!` there.
 
-## Legacy mode and the two engine flags
+## Narrative dice
 
-Dice Roller and Dice Rolls read some formulas differently. The old notation is still here as the **legacy engine**, so your old notes can roll as before.
+The dice of Genesys and Star Wars, written as in Dice Roller: `dice: 2g1y1p`. They work with either engine, with no marker.
 
-- **Legacy mode** (**Settings → Flex Dice Roller → Compatibility**) is off by default. When it is off, a formula without a flag is read with the new notation. When it is on, a formula without a flag is read the old way. Changing it changes how formulas roll in all notes.
-- **`|legacy`** reads that roll with the legacy engine.
-- **`|nolegacy`** reads that roll with the new notation.
+| Die | Faces | Letters | Words |
+| --- | --- | --- | --- |
+| Ability | 8 | `g`, `a` | |
+| Proficiency | 12 | `y`, `p` (see below) | `pro` |
+| Difficulty | 8 | `p`, `d` | `diff` |
+| Challenge | 12 | `r`, `c` | |
+| Boost | 6 | `b` | `boo` |
+| Setback | 6 | `s`, `k` | `sb`, `blk` |
+| Force | 12 | `w`, `f` | |
 
-The flag always wins over the setting. Write only one of them in a roll.
+- **Write a number and a letter for each die:** `2g1y1p` is two ability dice, one proficiency die and one difficulty die. Without a number, you get one die, so `ggp` is two ability dice and one difficulty die. A space between dice is fine: `3pro boo`. Letters can be upper or lower case, and words are lower case only.
+- **`p` is proficiency** when the formula has an `a`, a `c` or a `d` anywhere (the `d` of `diff` counts), and difficulty otherwise. In `2g1y1p` it is difficulty. In `1a2p` it is proficiency. In `1diff1p`, `diff` is difficulty and `p` is proficiency. This follows Dice Roller, except that `diff` is always difficulty here.
+- **One die alone needs its number:** `1w` rolls a Force die. A bare `w` is read as a name, so it is an error unless you have a name `w`.
+- **The whole formula must be dice.** `2g1y+1` is not narrative, so there is no math. `3d`, `1dS` and `4dF` are not narrative: they are read as dice.
+- **A name wins.** If the whole formula is a saved formula or a number field of the note, such as `cab`, it is that name.
+- **A marker wins.** `dice: 2g1y|roll20` is read by the Roll20 engine and gives an error.
+- **A saved formula can be narrative.** With `skill` saved as `2g1y`, `dice: skill` rolls it and `dice: repeat(3, skill)` gives three results. It cannot go inside a calculation.
+- **Zero dice** (`0g`) show "Nothing". More than 10,000 dice is an error.
+
+The result lists what is left after the symbols cancel out: a success cancels a failure, and an advantage cancels a threat. Triumph also counts as a success, and despair as a failure, and each one stays in the list. For example, `2 Success, 1 Threat, 1 Triumph`. If nothing is left, the result is "Nothing". Hover over the result to see the faces of each die, such as `[Success, Success + Advantage][–][2 Threat]`.
+
+A result with a Triumph is **green**, one with a Despair is **red**, and one with both is **blue**. A plain success does not change the color.
+
+## The two engines
+
+An engine is the notation that reads a formula. This plugin has two.
+
+| Engine | Marker | What it reads |
+| --- | --- | --- |
+| **Roll20** (recommended, the default) | `\|roll20` | The [Roll20 notation](#dice-notation), plus the extras of this plugin. Everything in this README, except where it says otherwise. |
+| **Dice Roller** | `\|diceroller` | The notation of the Dice Roller and Dice Rolls plugins, as it was. It does not get new features: it has no tables in formulas, no groups and no functions. |
+
+Which engine reads a formula is decided in this order:
+
+1. **A marker.** `dice: 1d6!|diceroller` is read by the Dice Roller engine, whatever the setting says.
+2. **Narrative dice.** A formula such as `2g1y1p` is read as [narrative dice](#narrative-dice). A name wins over this: a saved formula or a number field of the note.
+3. **The selected engine.** **Settings → Flex Dice Roller → Dice engine**, the first option. Changing it changes how every formula without a marker rolls, in all notes.
+
+Write only one marker in a roll. Two markers are an error.
 
 ```markdown
-Old and new side by side: `dice: 1d6!|legacy` explodes once, `dice: 1d6!` explodes without a limit.
+Old and new side by side: `dice: 1d6!|diceroller` explodes once, `dice: 1d6!|roll20` explodes without a limit.
 ```
 
-In a Markdown table, write the pipe as `\|`: `` `dice: 1d6!\|legacy` ``.
+In a Markdown table, write the pipe as `\|`: `` `dice: 1d6!\|diceroller` ``.
 
-The two flags also work at the end of a formula typed in the roll dialog, in the history and in saved formulas. Saved formulas without a flag follow Legacy mode.
-
-Some things work in the legacy engine only, such as `1dS` (Fantasy AGE stunt dice), `4d6u` (unique dice) and `3d6=!1`. See the [migration guide](docs/migration.md).
-
-If the new notation cannot read a formula but the legacy engine can, the error tells you to add `|legacy`. The plugin never switches engine by itself.
+- The markers also work at the end of a formula typed in the roll dialog, in the history and in saved formulas. A saved formula without a marker follows the selected engine.
+- A saved formula is read with its own engine, and a formula of one engine can use a saved formula of the other.
+- If one engine cannot read a formula but the other can, the error tells you which marker to add. It works both ways, and the plugin never switches engine by itself.
+- Some things work in the Dice Roller engine only, such as `1dS` (Fantasy AGE stunt dice), `4d6u` (unique dice) and `3d6=!1`. See the [migration guide](docs/migration.md).
 
 ## Coming from Dice Roller or Dice Rolls
 
 The plugin can import the saved formulas of both plugins, and your notes can keep working.
 
-1. **Import your saved formulas.** In **Settings → Flex Dice Roller**, press **Import** in "Import from Dice Roller or Dice Rolls". Each formula is saved with `|legacy`, so it keeps rolling the same.
-2. **Run the command "Check dice rolls in this vault".** It lists the rolls and saved formulas that need a look: the note (click it to open), the formula and the reason. These are formulas that the new notation cannot read, or reads with another meaning. For example, `3d6>3` is valid in both and rolls without an error, but it counts a 3 now and did not before. Only formulas without an engine flag are listed.
-3. **Fix them.** Rewrite each one, or add `|legacy`. The [migration guide](docs/migration.md) has the list of what changed and how to rewrite it, with before and after.
+1. **Import your saved formulas.** In **Settings → Flex Dice Roller**, press **Import** in "Import from Dice Roller or Dice Rolls". Each formula is saved with `|diceroller`, so it keeps rolling the same. The formulas of narrative dice are saved without a marker, because they would stop working with one.
+2. **Run the command "Check dice rolls in this vault".** It lists the rolls and saved formulas that need a look: the note (click it to open), the formula and the reason. These are formulas that the Roll20 engine cannot read, or reads with another meaning. For example, `3d6>3` is valid in both and rolls without an error, but the Roll20 engine counts a 3 and the Dice Roller engine does not. Only formulas without a marker are listed. A formula that you wrote for Roll20 can be listed too, such as `1d6!`: add `|roll20` to take it off the list.
+3. **Fix them.** Rewrite each one, or add `|diceroller`. The [migration guide](docs/migration.md) has the list of what changed and how to rewrite it, with before and after.
 
-Not included from Dice Roller: section, tag, line and Dataview rollers (`dice: #tag`), narrative dice and 3D dice. Those codes stay as plain code, so you can keep Dice Roller installed for them.
+Not included from Dice Roller: section, tag, line and Dataview rollers (`dice: #tag`) and 3D dice. Those codes stay as plain code, so you can keep Dice Roller installed for them. If Dice Roller stays on, both plugins draw the codes they both read, such as `dice: 2g1y` or `dice: [[Note#Heading]]`.
 
 What is new compared to Dice Roller:
 
@@ -331,4 +411,4 @@ What is new compared to Dice Roller:
 
 ## Credits
 
-Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the legacy engine keeps the notation of [Dice Roller](https://github.com/javalent/dice-roller).
+Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the Dice Roller engine keeps the notation of [Dice Roller](https://github.com/javalent/dice-roller).

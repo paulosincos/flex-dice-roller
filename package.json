@@ -1,7 +1,7 @@
 {
   "name": "flex-dice-roller",
   "version": "0.3.0",
-  "description": "Flex Dice Roller for Obsidian - Roll dice inline in your notes with the Roll20 notation, and click a result to reroll. Has a roll dialog, a roll history and a legacy engine for Dice Roller notes.",
+  "description": "Flex Dice Roller for Obsidian - Roll dice inline in your notes with the Roll20 notation, and click a result to reroll. Has a roll dialog, a roll history and a Dice Roller engine for older notes.",
   "main": "main.js",
   "workspaces": [
     "packages/*"
