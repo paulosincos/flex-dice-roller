@@ -1,8 +1,7 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
-import { check } from './dice/index.ts';
+import { check, isName } from './dice/index.ts';
 import type { Engine } from './dice/index.ts';
 import { effectiveEngine, flagFor, splitFormula } from './engine.ts';
-import { validAlias } from './inline.ts';
 
 export interface HistoryEntry {
   /** The formula as rolled, without an engine flag. */
@@ -107,7 +106,7 @@ export function importedFormulas(raws: unknown[]): Record<string, string> {
   for (const raw of raws) Object.assign(merged, readLegacyFormulas(raw));
   const out: Record<string, string> = {};
   for (const [name, formula] of Object.entries(merged)) {
-    if (!validAlias(name)) continue;
+    if (!isName(name)) continue;
     const flags = formula.split('|').slice(1).map((f) => f.trim().toLowerCase());
     out[name] = flags.includes('legacy') || flags.includes('nolegacy') ? formula : `${formula}|legacy`;
   }

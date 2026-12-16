@@ -288,26 +288,18 @@ test('readable errors', () => {
   assert.match(err('1d[1,99999999999]'), /too large/);
 });
 
-test('the fixed legacy messages follow the language', async () => {
-  const { setLocale, t } = await import('../src/i18n.ts');
-  const cases: [string, string][] = [
-    ['1d60%', 'error.zeroDigit'],
-    ['1d0', 'error.noFaces'],
-    ['1d[1,99999999999]', 'error.faceTooLarge'],
+test('the fixed legacy messages are typed, and say their English text; the plugin translates them', () => {
+  const cases: [string, string, string][] = [
+    ['1d60%', 'zeroDigit', 'A custom percent die cannot have a 0 digit.'],
+    ['1d0', 'noFaces', 'A die needs at least one face.'],
+    ['1d[1,99999999999]', 'faceTooLarge', 'A face is too large.'],
   ];
-  try {
-    for (const locale of ['en', 'pt-BR'] as const) {
-      setLocale(locale);
-      for (const [formula, key] of cases) {
-        const r = tryParse(formula);
-        assert.ok('error' in r, `${formula} should fail`);
-        assert.equal(r.error, t(key as never));
-      }
-    }
-    setLocale('pt-BR');
-    assert.equal((tryParse('1d[1,99999999999]') as { error: string }).error, 'Uma face é grande demais.');
-  } finally {
-    setLocale('en');
+  for (const [formula, code, text] of cases) {
+    assert.throws(
+      () => parseFormula(formula),
+      (e) => e instanceof DiceError && e.detail.code === code && e.detail.text === text && e.message === text,
+      formula,
+    );
   }
 });
 

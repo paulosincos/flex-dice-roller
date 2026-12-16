@@ -4,6 +4,7 @@
  */
 
 import type { RollFunction } from './functions/types.ts';
+import type { DiceMessage } from './messages.ts';
 import type { ModifierRegistry } from './modifiers/types.ts';
 
 /** Visual emphasis: is-max, is-min or both at once (is-mixed, only from the new engine on). */
@@ -36,7 +37,7 @@ export interface Outcome {
   breakdown: string;
   highlight: Highlight;
   /** Extra lines, such as stunt points. */
-  notes: string[];
+  notes: DiceMessage[];
   average: boolean;
 }
 

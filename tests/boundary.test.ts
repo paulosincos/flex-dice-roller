@@ -90,3 +90,30 @@ test('the check allows the door and everything else', () => {
   // Files inside src/dice/ are not checked: they may import each other freely.
   assert.ok(!pluginFiles().some((file) => file.startsWith(dice + sep)));
 });
+
+/** Every `.ts` under `src/dice/`. */
+function diceFiles(): string[] {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.ts')) files.push(path);
+    }
+  };
+  walk(dice);
+  return files;
+}
+
+test('nothing in src/dice/ imports a file outside it, or any package', () => {
+  const files = diceFiles();
+  assert.ok(files.length > 20, 'the engine files were not found');
+  const offences: string[] = [];
+  for (const file of files) {
+    for (const spec of specifiers(readFileSync(file, 'utf8'))) {
+      const inside = spec.startsWith('.') && (resolve(dirname(file), spec) + sep).startsWith(dice + sep);
+      if (!inside) offences.push(`${relative(root, file)} imports ${spec}`);
+    }
+  }
+  assert.deepEqual(offences, []);
+});

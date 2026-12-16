@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { setLocale } from '../src/i18n.ts';
 import { roll } from '../src/dice/index.ts';
 import type { Outcome } from '../src/dice/index.ts';
 
@@ -54,14 +53,19 @@ function seen(outcome: Outcome): Result {
     breakdown: outcome.breakdown,
     highlight: outcome.highlight,
   };
-  if (outcome.notes.length > 0) result.notes = outcome.notes;
+  if (outcome.notes.length > 0) result.notes = outcome.notes.map((note) => note.text);
   return result;
 }
 
 /** A recorded `"Infinity"` or `"NaN"` is the number the engine gives. */
 const decoded = (r: Result): Result => (typeof r.value === 'string' ? { ...r, value: Number(r.value) } : r);
 
-setLocale('en');
+/**
+ * The text a recorded error has now. The engines no longer say where a name can be
+ * found, because that depends on the program that uses them: `unknownName` is the one text that differs.
+ */
+const SAVED_OR_FIELD = /^(".*") is not a saved formula or a number field of this note\.$/;
+const expectedError = (text: string): string => text.replace(SAVED_OR_FIELD, '$1 is not a known name.');
 
 for (const [file, minimum] of Object.entries(files)) {
   const parity = read(file);
@@ -76,13 +80,13 @@ for (const [file, minimum] of Object.entries(files)) {
     test(`legacy engine: ${c.formula}`, () => {
       for (const run of c.runs) {
         const rolled = tryRoll(c.formula, { random: seeded(run.seed), resolve });
-        assert.ok('outcome' in rolled, `seed ${run.seed}: ${'error' in rolled ? rolled.error : ''}`);
+        assert.ok('outcome' in rolled, `seed ${run.seed}: ${'error' in rolled ? rolled.error.text : ''}`);
         const { seed, ...expected } = run;
         assert.deepEqual(seen(rolled.outcome), decoded(expected), `seed ${seed}`);
       }
       if (c.average) {
         const rolled = tryRoll(c.formula, { random: seeded(1), resolve, average: true });
-        assert.ok('outcome' in rolled, `average: ${'error' in rolled ? rolled.error : ''}`);
+        assert.ok('outcome' in rolled, `average: ${'error' in rolled ? rolled.error.text : ''}`);
         assert.deepEqual(seen(rolled.outcome), decoded(c.average), 'average');
       }
     });
@@ -91,7 +95,7 @@ for (const [file, minimum] of Object.entries(files)) {
   for (const c of parity.errors) {
     test(`legacy engine refuses: ${JSON.stringify(c.formula)}`, () => {
       const rolled = tryRoll(c.formula, { random: seeded(1), resolve });
-      assert.deepEqual(rolled, { error: c.error });
+      assert.deepEqual('error' in rolled ? { error: rolled.error.text } : rolled, { error: expectedError(c.error) });
     });
   }
 }

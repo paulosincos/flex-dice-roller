@@ -11,10 +11,9 @@ import {
   rollKey,
   tooltipText,
   unescapeCode,
-  validAlias,
 } from '../src/inline.ts';
 import { parseTableRoll } from '../src/table.ts';
-import { roll } from '../src/dice/index.ts';
+import { isName, roll } from '../src/dice/index.ts';
 import type { RollRequest } from '../src/dice/index.ts';
 import { faces, script } from './helpers.ts';
 
@@ -23,7 +22,7 @@ const defaults = { rounding: 'none' as const, signed: false, showFormula: false 
 /** The outcome of a formula that must roll, in the legacy engine these tests were written for. */
 function rolled(formula: string, request: Omit<RollRequest, 'engine'> = {}) {
   const result = roll(formula, { ...request, engine: 'legacy' });
-  assert.ok('outcome' in result, 'error' in result ? result.error : '');
+  assert.ok('outcome' in result, 'error' in result ? result.error.text : '');
   return result.outcome;
 }
 
@@ -291,21 +290,21 @@ test('noteFields: front matter numbers and inline fields', () => {
   assert.equal(noteFields('no fields here').size, 0);
 });
 
-test('validAlias refuses names that read as dice', () => {
-  assert.equal(validAlias('attack'), true);
-  assert.equal(validAlias('fireball_3'), true);
-  assert.equal(validAlias('d20'), false);
-  assert.equal(validAlias('d'), false);
-  assert.equal(validAlias('dF'), false);
-  assert.equal(validAlias('dex'), true);
-  assert.equal(validAlias('2d6'), false);
-  assert.equal(validAlias('my roll'), false);
-  assert.equal(validAlias(''), false);
+test('isName refuses names that read as dice', () => {
+  assert.equal(isName('attack'), true);
+  assert.equal(isName('fireball_3'), true);
+  assert.equal(isName('d20'), false);
+  assert.equal(isName('d'), false);
+  assert.equal(isName('dF'), false);
+  assert.equal(isName('dex'), true);
+  assert.equal(isName('2d6'), false);
+  assert.equal(isName('my roll'), false);
+  assert.equal(isName(''), false);
 });
 
-test('validAlias refuses every name either engine reads as a die', () => {
-  for (const name of ['d', 'D', 'df', 'dF', 'DF', 'dS', 'd20', 'd20x', 'd6fogo', 'D100', 'd2d']) assert.equal(validAlias(name), false, name);
-  for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(validAlias(name), true, name);
+test('isName refuses every name either engine reads as a die', () => {
+  for (const name of ['d', 'D', 'df', 'dF', 'DF', 'dS', 'd20', 'd20x', 'd6fogo', 'D100', 'd2d']) assert.equal(isName(name), false, name);
+  for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(isName(name), true, name);
 });
 
 test('|legacy and |nolegacy set the engine, and the two together are both', () => {

@@ -10,7 +10,7 @@
  * the groups and the functions to the parts that know them. Those parts call
  * back through `Run.evaluate`, so none of them imports this file.
  */
-import { t } from '../../i18n.ts';
+import { message, textMessage } from '../messages.ts';
 import type { Formula, Node } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import type { RolledItem } from '../functions/types.ts';
@@ -71,7 +71,7 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
   const a = left.items;
   const b = right.items;
   if (a.length !== b.length && a.length !== 1 && b.length !== 1) {
-    throw new DiceError(t('error.listSizes', { a: a.length, b: b.length }));
+    throw new DiceError(message('listSizes', { a: a.length, b: b.length }));
   }
   // A list with a number (a list of one) pairs the number with every result; two lists pair one by one.
   const items: RolledItem[] = [];
@@ -100,23 +100,23 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
 function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: boolean): Evaluated {
   const { run, rules } = scope;
   const found = run.request.resolve?.(node.name);
-  if (found === undefined) throw new DiceError(t('error.unknownName', { name: node.name }));
+  if (found === undefined) throw new DiceError(message('unknownName', { name: node.name }));
   if (typeof found === 'number') {
-    if (!Number.isFinite(found)) throw new DiceError(t('error.notFinite'));
+    if (!Number.isFinite(found)) throw new DiceError(message('notFinite'));
     addNumberSnippet(scope, node, found);
     return plainNumber(found);
   }
-  if ('error' in found) throw new DiceError(t('error.savedFormula', { name: node.name, message: found.error }));
+  if ('error' in found) throw new DiceError(message('savedFormula', { name: node.name, message: textMessage(found.error) }));
 
-  if (run.nameDepth >= MAX_NAME_DEPTH) throw new DiceError(t('error.selfRef', { name: node.name }));
+  if (run.nameDepth >= MAX_NAME_DEPTH) throw new DiceError(message('selfRef', { name: node.name }));
   // Where the rules say so, each saved formula used counts as one die.
-  if (rules.countsNames && ++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+  if (rules.countsNames && ++run.rolled > MAX_DICE) throw new DiceError(message('tooManyDice', { max: MAX_DICE }));
 
   let parsed: Formula;
   try {
     parsed = run.read(found.formula, found.engine);
   } catch (e) {
-    if (e instanceof DiceError) throw new DiceError(t('error.savedFormula', { name: node.name, message: e.message }));
+    if (e instanceof DiceError) throw new DiceError(message('savedFormula', { name: node.name, message: e.detail }));
     throw e;
   }
   // Only the formula is shown: the free text after it is dropped.
@@ -150,13 +150,12 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
 /** A finite number, and never -0. */
 function cleanValue(value: ItemValue): ItemValue {
   if (value.kind !== 'number') return value;
-  if (!Number.isFinite(value.value)) throw new DiceError(t('error.notFinite'));
+  if (!Number.isFinite(value.value)) throw new DiceError(message('notFinite'));
   return numberValue(value.value === 0 ? 0 : value.value);
 }
 
 /**
- * Rolls a formula already read into a tree. Throws a `DiceError` with the
- * message already translated; `request.random` is the only source of chance.
+ * Rolls a formula already read into a tree. Throws a `DiceError`; `request.random` is the only source of chance.
  * `text` is what the positions of the tree refer to, and `read` reads the
  * saved formulas it uses.
  */
@@ -174,7 +173,7 @@ export function evaluateFormula(formula: Formula, text: string, request: EvalReq
   const { rules } = formula;
   const scope: Scope = { run, text, snippets: [], rules, terms: [] };
   const evaluated = evaluate(formula.node, scope, true);
-  if (evaluated.items.length > MAX_RESULTS) throw new DiceError(t('error.tooManyResults', { max: MAX_RESULTS }));
+  if (evaluated.items.length > MAX_RESULTS) throw new DiceError(message('tooManyResults', { max: MAX_RESULTS }));
 
   const items: ResultItem[] = evaluated.items.map((item) => {
     const result: ResultItem = {

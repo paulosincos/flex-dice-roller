@@ -3,7 +3,7 @@
  * the modifiers keep, drop or count the pieces they gave. To the outside, the
  * group is a single piece worth its total.
  */
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { Arg, Node, Step, Target } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import type { RolledDie, RolledItem } from '../functions/types.ts';
@@ -78,7 +78,7 @@ function customize(before: Unit[], alive: Unit[], customs: GroupRules['customs']
   const live = new Set(alive);
   for (const { step, arg } of customs) {
     const refuse = (): never => {
-      throw new DiceError(t('error.modifierGroup', { name: step.name }));
+      throw new DiceError(message('modifierGroup', { name: step.name }));
     };
     runCustom<Unit>(step, arg, {
       alive: () => before.filter((unit) => live.has(unit)),
@@ -147,7 +147,7 @@ function groupOfPool(only: Evaluated, pool: Pool, rules: GroupRules): Grouped {
     // No dice of its own: only a count looks at it, and keeping or discarding does nothing.
     total = rules.counted ? hitsOf([pool.total()], rules) : pool.total();
   } else {
-    if (rules.counted && pool.terms.length > 1) throw new DiceError(t('error.groupShape'));
+    if (rules.counted && pool.terms.length > 1) throw new DiceError(message('groupShape'));
     keepAndDrop(units, rules);
     total = rules.counted ? countUnits(units, (unit) => pool.total(unit), rules) : pool.total();
   }
@@ -184,7 +184,7 @@ function groupOfElements(args: { arg: Arg; ev: Evaluated }[], rules: GroupRules)
 export function rollGroup(node: GroupNode, scope: Scope): Evaluated {
   const { run } = scope;
   const counted = node.steps.find((s): s is Count => s.type === 'count');
-  if (run.average && counted && !scope.rules.averageCounts) throw new DiceError(t('error.noAverage'));
+  if (run.average && counted && !scope.rules.averageCounts) throw new DiceError(message('noAverage'));
 
   // The modifiers leave the breakdown, like those of a die.
   if (node.modifiersAt !== null) addHiddenSnippet(scope, node.modifiersAt, node.end);
@@ -196,7 +196,7 @@ export function rollGroup(node: GroupNode, scope: Scope): Evaluated {
 
   const { total, dice, elements, highlight, parts } = only && pool ? groupOfPool(only, pool, rules) : groupOfElements(args, rules);
 
-  if (!Number.isFinite(total)) throw new DiceError(t('error.notFinite'));
+  if (!Number.isFinite(total)) throw new DiceError(message('notFinite'));
   // To the outside, the group is a single piece worth its total, and 0 if an outer group discards it.
   const whole: Unit = { value: total, kept: true, dice };
   const item: RolledItem = { value: numberValue(total), dice };

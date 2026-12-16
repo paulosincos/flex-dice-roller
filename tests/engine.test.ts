@@ -11,7 +11,7 @@ import type { Engine, Outcome, Resolved, RollRequest } from '../src/dice/index.t
 import { createRegistry } from '../src/dice/functions/registry.ts';
 import { effectiveEngine, escapeInTable, flagFor, formulaProblem, insertRollCode, splitFormula } from '../src/engine.ts';
 import { setLocale, t } from '../src/i18n.ts';
-import { faces, script } from './helpers.ts';
+import { english, faces, script } from './helpers.ts';
 
 setLocale('en');
 
@@ -124,14 +124,14 @@ const request = (engine: Engine, extra: Partial<RollRequest> = {}): RollRequest 
 
 function rolled(formula: string, req: RollRequest): Outcome {
   const result = roll(formula, req);
-  assert.ok('outcome' in result, 'error' in result ? result.error : '');
+  assert.ok('outcome' in result, 'error' in result ? result.error.text : '');
   return result.outcome;
 }
 
 function failed(formula: string, req: RollRequest): string {
   const result = roll(formula, req);
   assert.ok('error' in result, `${formula} should fail`);
-  return result.error;
+  return result.error.text;
 }
 
 const total = (outcome: Outcome): unknown => (outcome.value.kind === 'number' ? outcome.value.value : outcome.value);
@@ -147,40 +147,48 @@ test('a formula only the other engine reads gives the error of the chosen one, n
   assert.ok('error' in check('2**3d6x', request('legacy')));
 });
 
-test('the new engine suggests |legacy when the legacy one reads a formula with dice', () => {
-  const hint = ` ${t('error.tryLegacy')}`;
+test('the new engine suggests the legacy one when it reads a formula with dice', () => {
   const plain = check('3d', request('roll20'));
-  assert.ok('error' in plain && plain.error.endsWith(hint) && plain.error.length > hint.length);
+  assert.ok('error' in plain && plain.otherEngine === 'legacy' && plain.error.text.length > 0);
+  // The message is only the failure: the suggestion is a field, never part of the text.
+  assert.ok(!plain.error.text.includes('legacy'));
   const rolling = roll('3d', request('roll20'));
-  assert.ok('error' in rolling && rolling.error.endsWith(hint));
+  assert.ok('error' in rolling && rolling.otherEngine === 'legacy');
   assert.deepEqual(check('3d', request('roll20')), roll('3d', request('roll20')));
 });
 
-test('there is no hint when the legacy engine cannot read it, or the formula has no dice, or the legacy engine failed', () => {
-  const hint = t('error.tryLegacy');
-  // Neither reads it.
+test('there is no suggestion when the other engine cannot read it, or the formula has no dice or function', () => {
   const both = roll('2d', request('roll20'));
-  assert.ok('error' in both && both.error.endsWith(hint), 'the legacy engine reads 2d');
+  assert.ok('error' in both && both.otherEngine === 'legacy', 'the legacy engine reads 2d');
+  // Neither reads it.
   const neither = check('2d6+', request('roll20'));
-  assert.ok('error' in neither && !neither.error.includes(hint));
+  assert.ok('error' in neither && !('otherEngine' in neither));
   // The legacy engine reads 2^3, but it has no dice.
   const power = check('2^3', request('roll20'));
-  assert.ok('error' in power && !power.error.includes(hint));
-  // A formula the legacy engine does not read gets no hint, as the other engine never has one.
-  const legacy = check('repeat(2, 1d6)', request('legacy'));
-  assert.ok('error' in legacy && !legacy.error.includes(hint));
+  assert.ok('error' in power && !('otherEngine' in power));
   // A dice term deep in the tree counts.
   const deep = check('(2+3d)*2', request('roll20'));
-  assert.ok('error' in deep && deep.error.endsWith(hint));
+  assert.ok('error' in deep && deep.otherEngine === 'legacy');
 });
 
-test('a saved formula used by name never gets the hint, and a runtime error neither', () => {
-  const hint = t('error.tryLegacy');
+test('the legacy engine suggests the Roll20 one when it reads a formula with a die or a function', () => {
+  // A function, and a die inside a group: only the Roll20 engine reads them.
+  const call = check('repeat(2, 1d6)', request('legacy'));
+  assert.ok('error' in call && call.otherEngine === 'roll20');
+  const group = roll('{1d6, 1d8}kh1', request('legacy'));
+  assert.ok('error' in group && group.otherEngine === 'roll20');
+  // A formula neither engine reads has no suggestion.
+  const neither = check('2d6+', request('legacy'));
+  assert.ok('error' in neither && !('otherEngine' in neither));
+});
+
+test('a saved formula used by name never gets the suggestion, and a runtime error neither', () => {
   const saved = names({ ruim: '3d|nolegacy' });
-  const error = failed('ruim', request('roll20', { resolve: saved }));
-  assert.equal(error, t('error.savedFormula', { name: 'ruim', message: (check('3d', request('roll20')) as { error: string }).error.slice(0, -hint.length - 1) }));
-  assert.ok(!error.includes(hint));
-  assert.ok(!failed('1/0', request('roll20')).includes(hint));
+  const result = roll('ruim', request('roll20', { resolve: saved }));
+  assert.ok('error' in result && !('otherEngine' in result));
+  assert.equal(result.error.text, english('error.savedFormula', { name: 'ruim', message: (check('3d', request('roll20')) as { error: { text: string } }).error.text }));
+  const runtime = roll('1/0', request('roll20'));
+  assert.ok('error' in runtime && !('otherEngine' in runtime));
 });
 
 test('check gives where the formula ends in the new engine, and its length in the legacy one', () => {
@@ -207,7 +215,7 @@ test('the legacy engine still gives the same outcome through the facade', () => 
 
 test('an { error } from resolve is a saved formula error in both engines', () => {
   const resolve = (name: string): Resolved | undefined => (name === 'ruim' ? { error: 'Nope.' } : undefined);
-  const expected = t('error.savedFormula', { name: 'ruim', message: 'Nope.' });
+  const expected = english('error.savedFormula', { name: 'ruim', message: 'Nope.' });
   assert.equal(failed('ruim+1', request('roll20', { resolve })), expected);
   assert.equal(failed('ruim+1', request('legacy', { resolve })), expected);
 });
@@ -256,15 +264,15 @@ test('new → legacy: the highlight of the legacy roll enters like the one of a 
   // Without a highlight of its own, the other dice of the formula keep theirs.
   assert.equal(rolled('soma+1d20', request('roll20', { resolve: names(saved), random: script(faces(6, 3), faces(20, 20)) })).highlight, 'max');
   const stunt = rolled('stunt+1', request('roll20', { resolve, random: script(faces(6, 4, 2, 4)) }));
-  assert.deepEqual(stunt.notes, [t('result.stuntPoints', { points: 4 })]);
+  assert.deepEqual(stunt.notes.map((note) => note.text), [english('result.stuntPoints', { points: 4 })]);
   assert.equal(total(stunt), 11);
 });
 
 test('new → legacy: the average and the errors of the legacy engine pass through', () => {
   const resolve = names({ ...saved, zero: '1/0|legacy', rotto: '1d|legacy', nada: '3x|legacy' });
   assert.equal(total(rolled('soma', request('roll20', { resolve, average: true }))), 4.5);
-  assert.equal(failed('zero', request('roll20', { resolve })), t('error.divZero'));
-  assert.ok(failed('nada', request('roll20', { resolve })).startsWith(t('error.savedFormula', { name: 'nada', message: '' })));
+  assert.equal(failed('zero', request('roll20', { resolve })), english('error.divZero'));
+  assert.ok(failed('nada', request('roll20', { resolve })).startsWith(english('error.savedFormula', { name: 'nada', message: '' })));
 });
 
 test('legacy → new: a saved formula of the new engine comes back as a number', () => {
@@ -281,8 +289,8 @@ test('legacy → new: a list or a text is not a number, and the errors are reada
     { kind: 'number', value: 3 },
     { kind: 'number', value: 6 },
   ]);
-  assert.ok(failed('quebra+1', request('legacy', { resolve })).startsWith(t('error.savedFormula', { name: 'quebra', message: '' })));
-  assert.equal(failed('zero+1', request('legacy', { resolve })), t('error.divZero'));
+  assert.ok(failed('quebra+1', request('legacy', { resolve })).startsWith(english('error.savedFormula', { name: 'quebra', message: '' })));
+  assert.equal(failed('zero+1', request('legacy', { resolve })), english('error.divZero'));
 });
 
 test('new → new: a saved formula can give a list, and a number pairs with every result', () => {
@@ -299,7 +307,7 @@ test('new → new: a saved formula can give a list, and a number pairs with ever
 
 test('the cycle a → b → a, across the engines, stops with a self reference', () => {
   const resolve = names(saved);
-  const selfRef = (error: string) => error === t('error.selfRef', { name: 'a' }) || error === t('error.selfRef', { name: 'b' });
+  const selfRef = (error: string) => error === english('error.selfRef', { name: 'a' }) || error === english('error.selfRef', { name: 'b' });
   for (const engine of ['roll20', 'legacy'] as const) {
     for (const name of ['a', 'b']) assert.ok(selfRef(failed(name, request(engine, { resolve }))), `${name} from ${engine}`);
   }
@@ -320,18 +328,18 @@ function chain(first: Engine): Record<string, string> {
 test('ten names across the two engines are fine, and the eleventh is a self reference', () => {
   const resolve = names(chain('legacy'));
   assert.equal(total(rolled('n2', request('roll20', { resolve }))), 5);
-  assert.equal(failed('n1', request('roll20', { resolve })), t('error.selfRef', { name: 'n11' }));
+  assert.equal(failed('n1', request('roll20', { resolve })), english('error.selfRef', { name: 'n11' }));
   assert.equal(total(rolled('n3', request('roll20', { resolve }))), 5);
 });
 
 test('the same chain from the legacy engine counts each passage', () => {
   const resolve = names(chain('legacy'));
   // n11 is the eleventh passage: it is a self reference, as it is from the Roll20 engine.
-  assert.equal(failed('n1', request('legacy', { resolve })), t('error.selfRef', { name: 'n11' }));
+  assert.equal(failed('n1', request('legacy', { resolve })), english('error.selfRef', { name: 'n11' }));
   assert.equal(total(rolled('n2', request('legacy', { resolve }))), 5);
   // n11 calls n1 again: a loop through both engines.
   const loop = failed('n1', request('legacy', { resolve: names({ ...chain('legacy'), n11: 'n1|legacy' }) }));
-  assert.equal(loop, t('error.selfRef', { name: loop.match(/n\d+/)?.[0] ?? '' }));
+  assert.equal(loop, english('error.selfRef', { name: loop.match(/n\d+/)?.[0] ?? '' }));
 });
 
 // The dice of both engines count toward the same limit
@@ -342,11 +350,11 @@ test('the limit of dice adds up the dice of the two engines', () => {
   const resolve = names({ legado: '5000d6|legacy', novo: '5000d6|nolegacy' });
   // 4999 dice, the name (1) and 5000 dice of the other engine: exactly 10,000.
   assert.equal(total(rolled('4999d1+legado', request('roll20', { resolve, random: always(0) }))), 4999 + 5000);
-  assert.equal(failed('5000d6+legado', request('roll20', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('5000d6+legado', request('roll20', { resolve, random: always(0) })), english('error.tooManyDice', { max: 10_000 }));
   assert.equal(total(rolled('4999d1+novo', request('legacy', { resolve, random: always(0) }))), 4999 + 5000);
   // The Dice Roller engine does not count the name as a die, so 5000 dice plus `novo` is exactly 10,000 and rolls; one more die is too many.
   assert.equal(total(rolled('5000d6+novo', request('legacy', { resolve, random: always(0) }))), 5000 + 5000);
-  assert.equal(failed('5001d6+novo', request('legacy', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('5001d6+novo', request('legacy', { resolve, random: always(0) })), english('error.tooManyDice', { max: 10_000 }));
   // Each alone is within the limit.
   assert.equal(total(rolled('legado', request('roll20', { resolve, random: always(0) }))), 5000);
   assert.equal(total(rolled('novo', request('legacy', { resolve, random: always(0) }))), 5000);
@@ -357,13 +365,13 @@ test('the dice of the legacy engine are counted as it draws them, explosions inc
   // The name (1), one die and its explosion: 3 draws.
   const sixes = always(0.99);
   assert.equal(total(rolled('9997d1+explode', request('roll20', { resolve, random: sixes }))), 9997 + 12);
-  assert.equal(failed('9998d1+explode', request('roll20', { resolve, random: sixes })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('9998d1+explode', request('roll20', { resolve, random: sixes })), english('error.tooManyDice', { max: 10_000 }));
 });
 
 test('two saved formulas that call each other across engines also stop at the limit of dice', () => {
   // Each name counts as a die, so a long chain of names cannot loop forever even when the depth is not what stops it.
   const resolve = names({ muitos: '4000d6+muitos2|nolegacy', muitos2: '4000d6+muitos3|legacy', muitos3: '4000d6|nolegacy' });
-  assert.equal(failed('muitos', request('roll20', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('muitos', request('roll20', { resolve, random: always(0) })), english('error.tooManyDice', { max: 10_000 }));
 });
 
 // The Roll20 engine through the facade: what the first measurement of the tests found loose
@@ -482,16 +490,16 @@ test('among equal dice the first written is kept first, dropped first and sorted
 test('the limit of dice is reached exactly at 10,000, and every saved formula used counts as one', () => {
   const resolve = names({ x: '1+1|nolegacy' });
   assert.equal(total(roll20('9999d1+x', () => 0, { resolve })), 9999 + 2);
-  assert.equal(failed('10000d1+x', request('roll20', { resolve, random: () => 0 })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('10000d1+x', request('roll20', { resolve, random: () => 0 })), english('error.tooManyDice', { max: 10_000 }));
   assert.equal(total(roll20('10000d1', () => 0)), 10_000);
-  assert.equal(failed('10001d1', request('roll20', { random: () => 0 })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(failed('10001d1', request('roll20', { random: () => 0 })), english('error.tooManyDice', { max: 10_000 }));
 });
 
 test('the Dice Roller engine through the facade reads the fields of the note, and refuses an unknown name', () => {
   const resolve = names({ dex: 3, ataque: '1d20+5|legacy' });
   assert.equal(total(rolled('dex+1', request('legacy', { resolve }))), 4);
   assert.equal(total(rolled('ataque+dex', request('legacy', { resolve, random: script(faces(20, 7)) }))), 15);
-  assert.equal(failed('nada', request('legacy', { resolve })), t('error.unknownName', { name: 'nada' }));
+  assert.equal(failed('nada', request('legacy', { resolve })), english('error.unknownName', { name: 'nada' }));
 });
 
 test('a saved formula that is already in parentheses does not get a second pair', () => {

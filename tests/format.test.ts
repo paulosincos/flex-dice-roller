@@ -5,6 +5,7 @@ import { itemText, valueText } from '../src/format.ts';
 import type { ValueOptions } from '../src/format.ts';
 import { modReplacement, resultText, tooltipText, totalText } from '../src/inline.ts';
 import type { InlineRoll } from '../src/inline.ts';
+import { textMessage } from '../src/dice/index.ts';
 import type { ItemValue, Outcome, ResultValue } from '../src/dice/index.ts';
 
 const plain: ValueOptions = { rounding: 'none', signed: false };
@@ -118,7 +119,7 @@ const roll: InlineRoll = {
 };
 
 test('an empty breakdown leaves out the arrow and the detail', () => {
-  const o = outcome({ kind: 'text', text: 'Yes' }, { notes: ['Stunt'] });
+  const o = outcome({ kind: 'text', text: 'Yes' }, { notes: [textMessage('Stunt')] });
   assert.equal(resultText({ ...roll, showFormula: true }, o, defaults), 'oracle → Yes - Stunt');
   assert.equal(resultText(roll, o, defaults), 'Yes - Stunt');
   assert.equal(modReplacement({ ...roll, showFormula: true }, o, { ...defaults, escape: false }), 'oracle -> Yes - Stunt');

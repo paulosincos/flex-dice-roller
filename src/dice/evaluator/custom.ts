@@ -5,7 +5,7 @@
  * refuses a piece that was not given to it, and treats a failure of the
  * modifier the way a failure of an external function is treated.
  */
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { Step } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import type { ModifierArg, ModifierDice, Piece } from '../modifiers/types.ts';
@@ -27,7 +27,7 @@ export interface Host<U> {
 /** An error of the modifier: ours and the ones of `fail` are readable already, anything else is a defect of the modifier. */
 export function asDiceError(name: string, e: unknown): DiceError {
   if (e instanceof DiceError) return e;
-  return new DiceError(t('error.functionFailed', { name, message: e instanceof Error ? e.message : String(e) }));
+  return new DiceError(message('functionFailed', { name, message: e instanceof Error ? e.message : String(e) }));
 }
 
 /** The points of a die, checked: a function that throws or gives something that is not a number is a defect of the modifier. */
@@ -39,7 +39,7 @@ function checkedPoints(name: string, points: (value: number) => number): (value:
     } catch (e) {
       throw asDiceError(name, e);
     }
-    if (typeof given !== 'number' || !Number.isFinite(given)) throw new DiceError(t('error.functionResult', { name }));
+    if (typeof given !== 'number' || !Number.isFinite(given)) throw new DiceError(message('functionResult', { name }));
     return given;
   };
 }
@@ -75,8 +75,8 @@ export function runCustom<U>(step: CustomStep, arg: ModifierArg, host: Host<U>):
       host.reroll(unit);
     },
     score: (points) => host.score(checkedPoints(name, points)),
-    fail: (message) => {
-      throw new DiceError(message);
+    fail: (given) => {
+      throw new DiceError(given);
     },
   };
   let result: unknown;
@@ -88,6 +88,6 @@ export function runCustom<U>(step: CustomStep, arg: ModifierArg, host: Host<U>):
   // An async modifier gives a Promise: it is refused, and its failure must not go unhandled.
   if (typeof (result as { then?: unknown } | null)?.then === 'function') {
     (result as Promise<unknown>).then(undefined, () => undefined);
-    throw new DiceError(t('error.functionResult', { name }));
+    throw new DiceError(message('functionResult', { name }));
   }
 }

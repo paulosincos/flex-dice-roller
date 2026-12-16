@@ -1,4 +1,4 @@
-import { t } from '../i18n.ts';
+import { message } from './messages.ts';
 import type { Arg, BinaryOp, Faces, Formula, Node, Rules, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import type { RollFunction } from './functions/types.ts';
@@ -59,9 +59,9 @@ class Parser {
 
   run(): Formula {
     const s = this.r.s;
-    if (s.length > MAX_LENGTH) throw new DiceError(t('error.tooLong', { max: MAX_LENGTH }));
+    if (s.length > MAX_LENGTH) throw new DiceError(message('tooLong', { max: MAX_LENGTH }));
     this.r.skipSpaces();
-    if (this.r.i >= s.length) throw new DiceError(t('error.empty'));
+    if (this.r.i >= s.length) throw new DiceError(message('empty'));
     const node = this.expr();
     const end = this.r.i;
     this.freeText(end);
@@ -95,7 +95,7 @@ class Parser {
   private checkText(from: number): void {
     const rest = this.r.rest(from);
     if (LOOKS_LIKE_DICE.test(rest)) {
-      throw new DiceError(t('error.textLooksLikeDice', { text: /^\S+/.exec(rest)?.[0] ?? rest, pos: from + 1 }));
+      throw new DiceError(message('textLooksLikeDice', { text: /^\S+/.exec(rest)?.[0] ?? rest, pos: from + 1 }));
     }
   }
 
@@ -168,7 +168,7 @@ class Parser {
 
   private label(): void {
     const close = this.r.s.indexOf(']', this.r.i + 1);
-    if (close < 0) throw new DiceError(t('error.missingBracket'));
+    if (close < 0) throw new DiceError(message('missingBracket'));
     // The edges are trimmed, and a label of only spaces is empty; the positions do not change.
     const text = this.r.slice(this.r.i + 1, close).trim();
     this.r.i = close + 1;
@@ -178,7 +178,7 @@ class Parser {
   private primary(): Node {
     const s = this.r.s;
     const c = s[this.r.i];
-    if (c === undefined) throw new DiceError(t('error.endsEarly'));
+    if (c === undefined) throw new DiceError(message('endsEarly'));
     if (c === '(') return this.paren();
     if (c === '{') return this.group();
     if (isDigit(c) || (c === '.' && isDigit(s[this.r.i + 1]))) return this.numberOrDice();
@@ -204,7 +204,7 @@ class Parser {
     const value = this.r.numberValue(text);
     const number: Node = { type: 'number', value, start, end: this.r.i };
     if (!this.isDieStart(this.r.i, true)) return number;
-    if (text.includes('.')) throw new DiceError(t('error.wholeDice'));
+    if (text.includes('.')) throw new DiceError(message('wholeDice'));
     return this.dice(number, start);
   }
 
@@ -227,10 +227,10 @@ class Parser {
     }
     this.r.i = k + 1;
     const fn = this.functions.get(name);
-    if (!fn) throw new DiceError(t('error.unknownFunction', { name, pos: start + 1 }));
+    if (!fn) throw new DiceError(message('unknownFunction', { name, pos: start + 1 }));
     const args = this.args(')');
     const { min, max } = fn.args;
-    if (args.length < min || (max !== null && args.length > max)) throw new DiceError(t('error.functionArgs', { name }));
+    if (args.length < min || (max !== null && args.length > max)) throw new DiceError(message('functionArgs', { name }));
     return { type: 'call', name, args, start, end: this.r.i };
   }
 
@@ -291,7 +291,7 @@ class Parser {
     if (isDigit(c)) {
       const value = this.r.readInteger() ?? 0;
       const noDice = count !== null && count.type === 'number' && count.value === 0;
-      if (value === 0 && !noDice) throw new DiceError(t('error.noFaces'));
+      if (value === 0 && !noDice) throw new DiceError(message('noFaces'));
       faces = { kind: 'range', min: 1, max: value };
     } else if (c === '%') {
       this.r.i++;
@@ -306,7 +306,7 @@ class Parser {
       this.expect(')');
       faces = { kind: 'expr', expr };
     } else {
-      throw new DiceError(t('error.missingFaces', { pos: start + 1 }));
+      throw new DiceError(message('missingFaces', { pos: start + 1 }));
     }
     const parts = this.modifiers(true);
     const fate = faces.kind === 'range' && faces.min === -1;
@@ -354,21 +354,21 @@ class Parser {
       parts.first ??= start;
       this.r.i += name.length;
       if (isExternal(modifier)) {
-        if (!isDie && !modifier.groups) throw new DiceError(t('error.modifierGroup', { name: written }));
+        if (!isDie && !modifier.groups) throw new DiceError(message('modifierGroup', { name: written }));
         const arg = this.readArg(modifier, written);
         parts.custom.push({ type: 'custom', name, modifier, number: arg.number, target: arg.target });
         continue;
       }
       if (modifier.once) {
-        if (seen.has(modifier.once)) throw new DiceError(t('error.repeatedModifier', { name: written, pos: start + 1 }));
+        if (seen.has(modifier.once)) throw new DiceError(message('repeatedModifier', { name: written, pos: start + 1 }));
         seen.add(modifier.once);
       }
-      if (modifier.after === 'success' && parts.hits.length === 0) throw new DiceError(t('error.failureAlone', { pos: start + 1 }));
+      if (modifier.after === 'success' && parts.hits.length === 0) throw new DiceError(message('failureAlone', { pos: start + 1 }));
       modifier.build(parts, this.readArg(modifier, written));
     }
     if (isWord(this.r.peek())) {
       const name = /^\w+/.exec(this.r.rest())?.[0] ?? '';
-      throw new DiceError(t('error.unknownModifier', { name, pos: this.r.i + 1 }));
+      throw new DiceError(message('unknownModifier', { name, pos: this.r.i + 1 }));
     }
     return parts;
   }
@@ -399,7 +399,7 @@ class Parser {
     let number: number | null = null;
     if (takes === 'number' || takes === 'numberAndTarget') {
       number = this.r.readInteger();
-      if (number === null && required) throw new DiceError(t('error.conditionNumber', { condition: written }));
+      if (number === null && required) throw new DiceError(message('conditionNumber', { condition: written }));
     }
     const target = takes === 'target' || takes === 'numberAndTarget' ? this.modifierTarget(modifier, written) : null;
     return { number, target };
@@ -412,7 +412,7 @@ class Parser {
     if (modifier.bare) return this.target(null, written, modifier.required);
     const comparison = COMPARISONS.find((c) => this.r.startsWith(c));
     if (!comparison) {
-      if (modifier.required) throw new DiceError(t('error.conditionNumber', { condition: written }));
+      if (modifier.required) throw new DiceError(message('conditionNumber', { condition: written }));
       return null;
     }
     this.r.i += comparison.length;
@@ -446,7 +446,7 @@ class Parser {
     const value = this.targetValue();
     if (!value) {
       if (!required && !written) return null;
-      throw new DiceError(t('error.conditionNumber', { condition: name }));
+      throw new DiceError(message('conditionNumber', { condition: name }));
     }
     return { op: OPS[written ?? '='], value, start, end: this.r.i };
   }
@@ -485,21 +485,21 @@ class Parser {
   }
 
   private enter(): void {
-    if (++this.depth > MAX_DEPTH) throw new DiceError(t('error.tooDeep'));
+    if (++this.depth > MAX_DEPTH) throw new DiceError(message('tooDeep'));
   }
 
   private expect(close: ')' | '}'): void {
-    if (this.r.done) throw new DiceError(t('error.missing', { close }));
+    if (this.r.done) throw new DiceError(message('missing', { close }));
     if (this.r.peek() !== close) this.unexpected(this.r.i);
     this.r.i++;
   }
 
   private unexpected(i: number): never {
     const c = this.r.s[i];
-    if (c === undefined) throw new DiceError(t('error.endsEarly'));
-    if (c === '^') throw new DiceError(t('error.usePower', { pos: i + 1 }));
-    if (c === ')' && this.depth === 0) throw new DiceError(t('error.unmatchedClose'));
-    throw new DiceError(t('error.unexpected', { char: String.fromCodePoint(this.r.s.codePointAt(i) ?? 0), pos: i + 1 }));
+    if (c === undefined) throw new DiceError(message('endsEarly'));
+    if (c === '^') throw new DiceError(message('usePower', { pos: i + 1 }));
+    if (c === ')' && this.depth === 0) throw new DiceError(message('unmatchedClose'));
+    throw new DiceError(message('unexpected', { char: String.fromCodePoint(this.r.s.codePointAt(i) ?? 0), pos: i + 1 }));
   }
 }
 

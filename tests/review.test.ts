@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { reviewFormula } from '../src/dice/index.ts';
-import { setLocale } from '../src/i18n.ts';
 import { parseInline } from '../src/inline.ts';
 import { reviewNote, reviewSaved } from '../src/review.ts';
 
@@ -14,8 +13,6 @@ interface ParityFile {
 
 const parity = JSON.parse(readFileSync(new URL('./fixtures/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
 
-setLocale('en');
-
 test('every recorded legacy formula is reviewed as its newEngine says', () => {
   const counts = { same: 0, changed: 0, invalid: 0 };
   for (const c of parity.cases) {
@@ -25,7 +22,7 @@ test('every recorded legacy formula is reviewed as its newEngine says', () => {
     else if (c.newEngine === 'changed') assert.deepEqual(got, { reason: 'changed' }, c.formula);
     else {
       assert.equal(got?.reason, 'invalid', c.formula);
-      assert.ok(got && 'error' in got && got.error !== '', c.formula);
+      assert.ok(got && 'error' in got && got.error.text !== '', c.formula);
     }
   }
   assert.equal(counts.same + counts.changed + counts.invalid, parity.cases.length);
@@ -63,7 +60,7 @@ test('formulas that read the same are left alone', () => {
 test('a formula the new engine does not read is invalid, with its error', () => {
   const got = reviewFormula('2^3');
   assert.equal(got?.reason, 'invalid');
-  assert.ok(got && 'error' in got && got.error.includes('**'));
+  assert.ok(got && 'error' in got && got.error.text.includes('**'));
 });
 
 test('a note lists its formulas without an engine flag', () => {

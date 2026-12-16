@@ -1,4 +1,4 @@
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { Faces, Formula, Node, Op, Rules, Step, Target } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import { MAX_NUMBER, Reader, isDigit, isNameStart, isWord } from '../reader.ts';
@@ -64,11 +64,11 @@ class Parser {
   }
 
   parse(): Formula {
-    if (this.r.s.length === 0) throw new DiceError(t('error.empty'));
+    if (this.r.s.length === 0) throw new DiceError(message('empty'));
     const node = this.expr();
     if (!this.r.done) {
       const c = this.r.s[this.r.i];
-      throw new DiceError(c === ')' ? t('error.unmatchedClose') : t('error.unexpected', { char: c, pos: this.map[this.r.i] + 1 }));
+      throw new DiceError(c === ')' ? message('unmatchedClose') : message('unexpected', { char: c, pos: this.map[this.r.i] + 1 }));
     }
     // There is no free text: the formula is all of what was written.
     return { node, end: this.original.length, rules: DICEROLLER_RULES };
@@ -133,11 +133,11 @@ class Parser {
   private primary(): Node {
     const from = this.r.i;
     const c = this.r.peek();
-    if (c === undefined) throw new DiceError(t('error.endsEarly'));
+    if (c === undefined) throw new DiceError(message('endsEarly'));
     if (c === '(') {
       this.r.i++;
       const expr = this.expr();
-      if (this.r.peek() !== ')') throw new DiceError(t('error.missingClose'));
+      if (this.r.peek() !== ')') throw new DiceError(message('missingClose'));
       this.r.i++;
       const paren: Node = { type: 'paren', expr, ...this.span(from) };
       // `(1d4)d6`: the parenthesis is the number of dice.
@@ -147,7 +147,7 @@ class Parser {
     if (isDigit(c) || (c === '.' && isDigit(this.r.peek(1)))) {
       const value = this.r.readNumber();
       if (this.isD(this.r.peek())) {
-        if (!Number.isInteger(value)) throw new DiceError(t('error.wholeDice'));
+        if (!Number.isInteger(value)) throw new DiceError(message('wholeDice'));
         return this.dice(from, { type: 'number', value, ...this.span(from) });
       }
       return { type: 'number', value, ...this.span(from) };
@@ -157,8 +157,8 @@ class Parser {
       const name = this.r.readName();
       return { type: 'name', name, ...this.span(from) };
     }
-    if (c === ')') throw new DiceError(t('error.unmatchedClose'));
-    throw new DiceError(t('error.unexpected', { char: c, pos: this.map[this.r.i] + 1 }));
+    if (c === ')') throw new DiceError(message('unmatchedClose'));
+    throw new DiceError(message('unexpected', { char: c, pos: this.map[this.r.i] + 1 }));
   }
 
   private isD(c: string | undefined): boolean {
@@ -222,7 +222,7 @@ class Parser {
       } else {
         break;
       }
-      if (!regular) throw new DiceError(t('error.modifiersRegular'));
+      if (!regular) throw new DiceError(message('modifiersRegular'));
       if (step.type === 'keep' || step.type === 'drop') {
         late.push(step);
         owner = (condition) => conditions.push(condition);
@@ -237,9 +237,9 @@ class Parser {
         }
       }
     }
-    if (conditions.length > 0 && !regular) throw new DiceError(t('error.conditionsRegular'));
+    if (conditions.length > 0 && !regular) throw new DiceError(message('conditionsRegular'));
     if (isWord(this.r.peek())) {
-      throw new DiceError(t('error.unknownModifier', { name: this.r.rest().match(/^\w+/)?.[0] ?? '', pos: this.map[this.r.i] + 1 }));
+      throw new DiceError(message('unknownModifier', { name: this.r.rest().match(/^\w+/)?.[0] ?? '', pos: this.map[this.r.i] + 1 }));
     }
     steps.push(...late);
     if (conditions.length > 0) {
@@ -284,10 +284,10 @@ class Parser {
           .slice(start, this.r.i - 1)
           .split('')
           .map(Number);
-        if (digits.includes(0)) throw new DiceError(t('error.zeroDigit'));
+        if (digits.includes(0)) throw new DiceError(message('zeroDigit'));
         return { faces: { kind: 'digits', digits }, critical: false };
       }
-      if (max < 1) throw new DiceError(t('error.noFaces'));
+      if (max < 1) throw new DiceError(message('noFaces'));
       return { faces: { kind: 'range', min: 1, max }, critical: true };
     }
     if (c === '%') {
@@ -301,7 +301,7 @@ class Parser {
     if (c === 'S' && !isWord(this.r.peek(1))) {
       this.r.i++;
       if (count && !(count.type === 'number' && count.value === 1)) {
-        throw new DiceError(t('error.stuntOne'));
+        throw new DiceError(message('stuntOne'));
       }
       return { faces: { kind: 'stunt' }, critical: false };
     }
@@ -312,17 +312,17 @@ class Parser {
   /** `[3,5]` or `[3-5]`: a die from 3 to 5; `[1,3,5]`: a die with exactly those faces. */
   private customFaces(): Die {
     const close = this.r.s.indexOf(']', this.r.i);
-    if (close === -1) throw new DiceError(t('error.missingBracket'));
+    if (close === -1) throw new DiceError(message('missingBracket'));
     const inside = this.r.slice(this.r.i + 1, close);
     this.r.i = close + 1;
     const range = inside.match(/^(-?\d+)-(-?\d+)$/);
     if (range) return orderedRange(Number(range[1]), Number(range[2]));
     const parts = inside.split(',');
     if (parts.length < 2 || parts.some((p) => !/^-?\d+$/.test(p))) {
-      throw new DiceError(t('error.facesShape', { inside }));
+      throw new DiceError(message('facesShape', { inside }));
     }
     const values = parts.map(Number);
-    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceError(t('error.faceTooLarge'));
+    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceError(message('faceTooLarge'));
     if (values.length === 2) return orderedRange(values[0], values[1]);
     return { faces: { kind: 'list', values }, critical: true };
   }
@@ -342,7 +342,7 @@ class Parser {
       ['=', '='],
     ];
     const found = ops.find(([text]) => this.r.startsWith(text));
-    if (!found) throw new DiceError(t('error.unknownCondition', { pos: this.map[this.r.i] + 1 }));
+    if (!found) throw new DiceError(message('unknownCondition', { pos: this.map[this.r.i] + 1 }));
     this.r.i += found[0].length;
     const valueFrom = this.r.i;
     const n = this.r.readInteger();
@@ -364,7 +364,7 @@ class Parser {
         ...this.span(valueFrom),
       };
     } else {
-      if (n === null) throw new DiceError(t('error.conditionNumber', { condition: found[0] }));
+      if (n === null) throw new DiceError(message('conditionNumber', { condition: found[0] }));
       value = { type: 'number', value: n, ...this.span(valueFrom) };
     }
     const op = found[1];
@@ -373,6 +373,6 @@ class Parser {
 }
 
 function orderedRange(a: number, b: number): Die {
-  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceError(t('error.faceTooLarge'));
+  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceError(message('faceTooLarge'));
   return { faces: { kind: 'range', min: Math.min(a, b), max: Math.max(a, b) }, critical: true };
 }

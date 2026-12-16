@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MAX_DICE } from '../src/dice/evaluator/index.ts';
-import { roll as rollOutcome } from '../src/dice/index.ts';
+import { formatNumber, roll as rollOutcome } from '../src/dice/index.ts';
 import type { Outcome as RolledOutcome, Resolved } from '../src/dice/index.ts';
-import { formatNumber, formatTotal } from '../src/format.ts';
+import { formatTotal } from '../src/format.ts';
 import { faces, ranged, script } from './helpers.ts';
 
 interface RollOptions {
@@ -54,14 +54,14 @@ function outcomeOf(outcome: RolledOutcome): Rolled {
     dice: termsOf(outcome.breakdown),
     allMax: outcome.highlight === 'max',
     allMin: outcome.highlight === 'min',
-    notes: outcome.notes,
+    notes: outcome.notes.map((note) => note.text),
     average: outcome.average,
   };
 }
 
 const tryRoll = (formula: string, options: RollOptions = {}): { outcome: Rolled } | { error: string } => {
   const result = rollOutcome(formula, { engine: 'legacy', ...options, resolve: resolved(options.resolve) });
-  return 'error' in result ? result : { outcome: outcomeOf(result.outcome) };
+  return 'error' in result ? { error: result.error.text } : { outcome: outcomeOf(result.outcome) };
 };
 
 const rollFormula = (formula: string, options: RollOptions = {}): Rolled => {
@@ -392,8 +392,8 @@ test('names: note fields and saved formulas', () => {
   assert.equal(roll('1d6*field + field', script(faces(6, 4)), { resolve }).total, 10);
   assert.deepEqual(tryRoll('loop', { resolve }), { error: '"loop" refers to itself.' });
   assert.match((tryRoll('broken', { resolve }) as { error: string }).error, /Saved formula "broken"/);
-  assert.deepEqual(tryRoll('dex', { resolve }), { error: '"dex" is not a saved formula or a number field of this note.' });
-  assert.deepEqual(tryRoll('dex', {}), { error: '"dex" is not a saved formula or a number field of this note.' });
+  assert.deepEqual(tryRoll('dex', { resolve }), { error: '"dex" is not a known name.' });
+  assert.deepEqual(tryRoll('dex', {}), { error: '"dex" is not a known name.' });
 });
 
 test('average mode: every die shows its average', () => {

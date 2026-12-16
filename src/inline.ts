@@ -6,6 +6,7 @@ import { t } from './i18n.ts';
 import type { Engine, Outcome } from './dice/index.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
+import { noteTexts } from './messages.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -259,7 +260,7 @@ function withBreakdown(breakdown: string, arrow: string): string {
 /** The text a roll shows in the note. */
 export function resultText(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): string {
   const total = totalText(roll, outcome, defaults);
-  const stunt = outcome.notes.length > 0 ? ` - ${outcome.notes.join(', ')}` : '';
+  const stunt = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
   const showFormula = roll.showFormula ?? defaults.showFormula;
   if (showFormula) return `${roll.formula} → ${withBreakdown(outcome.breakdown, ' → ')}${total}${stunt}`;
   return total + stunt;
@@ -282,7 +283,7 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
     const detail = outcome.average ? t('tip.average', { breakdown: outcome.breakdown }) : outcome.breakdown;
     lines = [roll.formula, roll.text !== null ? `${total} = ${detail}` : detail];
   }
-  if (outcome.notes.length > 0) lines.push(outcome.notes.join(', '));
+  if (outcome.notes.length > 0) lines.push(noteTexts(outcome).join(', '));
   return lines.join('\n');
 }
 
@@ -295,7 +296,7 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
-  const notes = outcome.notes.length > 0 ? ` - ${outcome.notes.join(', ')}` : '';
+  const notes = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
   const text = (showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}${total}` : total) + notes;
   const escaped = defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
   // A bare pipe would split a table cell, so it is always escaped.
@@ -324,9 +325,4 @@ export function noteFields(text: string): Map<string, number> {
   const body = lines.slice(i).join('\n');
   for (let m = inline.exec(body); m; m = inline.exec(body)) fields.set(m[1], Number(m[2]));
   return fields;
-}
-
-/** A saved formula's name: a word that neither engine can read as a die (`d`, `dF`, `d20`, `d20x`, `d6fogo`, `dS`). */
-export function validAlias(name: string): boolean {
-  return /^[A-Za-z_]\w*$/.test(name) && !/^[dD]([fF]|S|\d\w*)?$/.test(name);
 }

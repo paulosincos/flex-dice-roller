@@ -6,6 +6,7 @@
  * the tree. Both are read in the same way and live in the same registry.
  */
 import type { DiceNode, Step, Target } from '../ast.ts';
+import type { DiceMessage } from '../messages.ts';
 
 export type Modifier = BuiltInModifier | DiceModifier;
 
@@ -98,5 +99,5 @@ export interface ModifierDice {
   /** The total becomes the sum of `points` for each die kept, in place of its value. The last call wins. */
   score(points: (value: number) => number): void;
   /** A message the user can read. */
-  fail(message: string): never;
+  fail(message: string | DiceMessage): never;
 }

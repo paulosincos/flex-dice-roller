@@ -4,10 +4,8 @@ import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
 import type { Highlight } from '../src/dice/types.ts';
-import { setLocale, t } from '../src/i18n.ts';
-import { resolver, rollFormula } from './helpers.ts';
+import { english, resolver, rollFormula } from './helpers.ts';
 
-setLocale('en');
 
 /** A roll of the Roll20 reference or of its test box: the dice that came out, the total and, sometimes, the colour. */
 interface Roll {
@@ -93,7 +91,7 @@ for (const { formula, roll20 } of parity.extensions) {
 
 /** Is `text` the message `key` with some values? Every placeholder matches anything. */
 function isMessageOf(key: string, text: string): boolean {
-  const pattern = t(key as never, {} as never)
+  const pattern = english(key, {})
     .replace(/[.*+?^$()|[\]\\]/g, (c) => `\\${c}`)
     .replace(/\\?\{\w+\\?\}/g, '.*');
   return new RegExp(`^${pattern}$`, 's').test(text);

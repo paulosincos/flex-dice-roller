@@ -4,8 +4,8 @@
  * the steps, and last the critical marks. The same random numbers must give
  * the same result.
  */
-import { formatNumber } from '../../format.ts';
-import { t } from '../../i18n.ts';
+import { formatNumber } from '../format.ts';
+import { message } from '../messages.ts';
 import type { DiceNode, Faces, Target } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import { addDiceSnippet } from './breakdown.ts';
@@ -35,7 +35,7 @@ interface Drawn {
 
 type FaceOf = (natural: number) => number;
 
-const tooMany = (): DiceError => new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+const tooMany = (): DiceError => new DiceError(message('tooManyDice', { max: MAX_DICE }));
 
 /** One more draw: it counts toward the limit of dice. */
 function spend(run: Run): void {
@@ -116,7 +116,7 @@ function contextOf(node: DiceNode, scope: Scope, min: number, max: number): Dice
 /** The errors of the quantity, before any die is drawn. */
 function checkLimits(node: DiceNode, run: Run, quantity: number, max: number): void {
   const rounds = node.quantity === 'round';
-  if (rounds && quantity > 0 && node.faces.kind === 'expr' && max < 1) throw new DiceError(t('error.noFaces'));
+  if (rounds && quantity > 0 && node.faces.kind === 'expr' && max < 1) throw new DiceError(message('noFaces'));
   if (rounds ? run.rolled + quantity > MAX_DICE : quantity > MAX_DICE) throw tooMany();
 }
 
@@ -148,7 +148,7 @@ function drawDigits(ctx: DiceContext, digits: readonly number[], quantity: numbe
 function drawStunt(ctx: DiceContext): Drawn {
   const v = ctx.average ? [3.5, 3.5, 3.5] : [ctx.draw(), ctx.draw(), ctx.draw()];
   const doubles = !ctx.average && new Set(v).size < 3;
-  if (doubles) ctx.scope.run.notes.push(t('result.stuntPoints', { points: v[2] }));
+  if (doubles) ctx.scope.run.notes.push(message('stuntPoints', { points: v[2] }));
   return { dice: v.map((x) => ctx.newDie(null, x)), shownText: `[${v[0]}, ${v[1]}], ${v[2]}${doubles ? 'S' : ''}` };
 }
 
@@ -254,7 +254,7 @@ export function rollDice(node: DiceNode, scope: Scope): Evaluated {
   const { steps } = node;
   const counting = steps.some((s) => s.type === 'count');
   const distinct = steps.some((s) => s.type === 'match' && s.distinct);
-  if (run.average && !rules.averageCounts && (counting || distinct)) throw new DiceError(t('error.noAverage'));
+  if (run.average && !rules.averageCounts && (counting || distinct)) throw new DiceError(message('noAverage'));
 
   const { quantity, negative } = quantityOf(node, scope);
   const { min, max } = rangeOf(node.faces, scope);

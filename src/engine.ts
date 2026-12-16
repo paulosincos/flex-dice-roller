@@ -6,6 +6,7 @@ import { check } from './dice/index.ts';
 import type { Engine } from './dice/index.ts';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
+import { checkText } from './messages.ts';
 import { SEPARATOR } from './table.ts';
 
 /** The engine that reads a formula: its flag, or else the "Legacy mode" setting. */
@@ -66,7 +67,7 @@ export function escapeInTable(code: string, lines: readonly string[], line: numb
 export function formulaProblem(text: string, legacyMode: boolean): string | null {
   const split = splitFormula(text);
   if ('error' in split) return split.error;
-  const checked = check(split.formula, { engine: effectiveEngine(split.flag, legacyMode) });
+  const checked = checkText(check(split.formula, { engine: effectiveEngine(split.flag, legacyMode) }));
   return 'error' in checked ? checked.error : null;
 }
 

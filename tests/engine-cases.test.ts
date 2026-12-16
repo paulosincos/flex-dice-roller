@@ -3,11 +3,10 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
+import { message } from '../src/dice/messages.ts';
+import type { DiceMessage } from '../src/dice/messages.ts';
 import type { Highlight } from '../src/dice/types.ts';
-import { setLocale, t } from '../src/i18n.ts';
-import { resolver, rollFormula } from './helpers.ts';
-
-setLocale('en');
+import { english, resolver, rollFormula } from './helpers.ts';
 
 /** The cases of the spec (tests/fixtures/engine-cases.json): every group, with nothing left out. */
 
@@ -36,13 +35,14 @@ const file = JSON.parse(fs.readFileSync(new URL('./fixtures/engine-cases.json', 
   cases: Case[];
 };
 
-const message = (key: string, vars?: Record<string, string | number>): string => t(key as never, vars as never);
+/** The message a key of the file stands for: `error.divZero` is the code `divZero`. */
+const messageOf = (key: string, vars?: Record<string, unknown>): DiceMessage => (message as (code: string, vars?: Record<string, unknown>) => DiceMessage)(key.replace(/^(error|result)\./, ''), vars);
 
-/** The text of an expected error: a `vars.message` that is a key is translated too. */
-function expectedError(key: string, vars: Record<string, string | number> = {}): string {
-  const filled = { ...vars };
-  if (typeof filled.message === 'string' && filled.message.startsWith('error.')) filled.message = message(filled.message);
-  return message(key, filled);
+/** The expected error: a `vars.message` that is a key is a message too. */
+function expectedError(key: string, vars: Record<string, string | number> = {}): DiceMessage {
+  const filled: Record<string, unknown> = { ...vars };
+  if (typeof filled.message === 'string' && filled.message.startsWith('error.')) filled.message = messageOf(filled.message);
+  return messageOf(key, filled);
 }
 
 /**
@@ -76,20 +76,20 @@ function check(c: Case): void {
   const request = { average: c.average, random, resolve: resolver(names) };
   const where = `${c.group}: ${c.formula}`;
 
-  let failure: string | null = null;
+  let failure: DiceMessage | null = null;
   let outcome: ReturnType<typeof rollFormula> | null = null;
   try {
     outcome = rollFormula(c.formula, request);
   } catch (e) {
     if (!(e instanceof DiceError)) throw new Error(`${where}: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
-    failure = e.message;
+    failure = e.detail;
   }
 
   if (c.error !== undefined) {
-    assert.equal(failure, expectedError(c.error, c.vars), `${where}: wrong error`);
+    assert.deepEqual(failure, expectedError(c.error, c.vars), `${where}: wrong error`);
     assert.equal(outcome, null, `${where}: it should fail`);
   } else {
-    assert.equal(failure, null, `${where}: failed with "${failure}"`);
+    assert.equal(failure, null, `${where}: failed with "${failure?.text}"`);
   }
   assert.equal(left(), 0, `${where}: ${left()} scripted dice were not used`);
   if (c.error !== undefined || outcome === null) return;
@@ -107,7 +107,7 @@ function check(c: Case): void {
 
   if (c.breakdown !== undefined) assert.equal(outcome.breakdown, c.breakdown, `${where}: wrong breakdown`);
   if (c.highlight !== undefined) assert.equal(outcome.highlight, c.highlight, `${where}: wrong highlight`);
-  assert.deepEqual(outcome.notes, (c.notes ?? []).map((key) => message(key)), `${where}: wrong notes`);
+  assert.deepEqual(outcome.notes, (c.notes ?? []).map((key) => messageOf(key)), `${where}: wrong notes`);
   assert.equal(outcome.average, c.average === true, `${where}: wrong average flag`);
 
   const items = outcome.value.kind === 'list' ? outcome.value.items : null;
@@ -158,7 +158,7 @@ test('a total of -0 is shown as 0', () => {
 });
 
 test('the limit of dice also holds for an average and for a calculated quantity', () => {
-  const tooMany = t('error.tooManyDice', { max: 10_000 });
+  const tooMany = english('error.tooManyDice', { max: 10_000 });
   assert.throws(() => rollFormula('10001d6', { average: true }), { message: tooMany });
   assert.throws(() => rollFormula('(5000*3)d6', { random: () => 0 }), { message: tooMany });
   assert.doesNotThrow(() => rollFormula('10000d6', { random: () => 0 }));
@@ -208,18 +208,18 @@ test('names can go ten levels deep, and the eleventh is a self reference', () =>
   for (let i = 1; i <= 11; i++) names[`n${i}`] = i === 11 ? '5' : `n${i + 1}`;
   const resolve = resolver(names);
   assert.deepEqual(rollFormula('n2', { resolve }).value, { kind: 'number', value: 5 });
-  assert.throws(() => rollFormula('n1', { resolve }), { message: t('error.selfRef', { name: 'n11' }) });
+  assert.throws(() => rollFormula('n1', { resolve }), { message: english('error.selfRef', { name: 'n11' }) });
 });
 
 test('each saved formula used counts as a die toward the limit', () => {
   const resolve = resolver({ um: '1' });
   const formula = Array.from({ length: 10_001 }, () => 'um').join('+');
-  assert.throws(() => rollFormula(formula, { resolve }), { message: t('error.tooLong', { max: 1000 }) });
+  assert.throws(() => rollFormula(formula, { resolve }), { message: english('error.tooLong', { max: 1000 }) });
   const ok = Array.from({ length: 250 }, () => 'um').join('+');
   assert.deepEqual(rollFormula(ok, { resolve }).value, { kind: 'number', value: 250 });
 });
 
 test('an error that is not in the reading of a saved formula comes out as it is', () => {
   const resolve = resolver({ zero: '1/0' });
-  assert.throws(() => rollFormula('zero', { resolve }), { message: t('error.divZero') });
+  assert.throws(() => rollFormula('zero', { resolve }), { message: english('error.divZero') });
 });

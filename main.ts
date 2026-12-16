@@ -28,7 +28,7 @@ import type { Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
-import { check as checkFormula, roll as rollFormula } from './src/dice/index.ts';
+import { check as checkFormula, isName, roll as rollFormula } from './src/dice/index.ts';
 import type { Engine, Highlight, Outcome, RollRequest } from './src/dice/index.ts';
 import { effectiveEngine, escapeInTable, formulaProblem, insertRollCode, splitFormula } from './src/engine.ts';
 import { itemText } from './src/format.ts';
@@ -44,9 +44,9 @@ import {
   tooltipText,
   totalText,
   unescapeCode,
-  validAlias,
 } from './src/inline.ts';
 import type { DisplayOptions, InlineRoll } from './src/inline.ts';
+import { checkText, messageText, noteTexts, rollText } from './src/messages.ts';
 import { reviewNote, reviewSaved } from './src/review.ts';
 import type { Finding } from './src/review.ts';
 import { findTable, parseTableRoll, pickRow } from './src/table.ts';
@@ -126,7 +126,7 @@ function drawOutcome(
     markHighlight(span, item.highlight);
     span.setText((item.label ? `${item.label}: ` : '') + itemText(item.value, outcome.average, items));
   });
-  if (outcome.notes.length > 0) el.appendText(` - ${outcome.notes.join(', ')}`);
+  if (outcome.notes.length > 0) el.appendText(` - ${noteTexts(outcome).join(', ')}`);
 }
 
 const hasOwn = (object: object, key: string): boolean => Object.prototype.hasOwnProperty.call(object, key) as boolean;
@@ -255,7 +255,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   /** Adds a roll to the history: `formula` has no flag, and `engine` is the one that rolled it. */
   log(formula: string, outcome: Outcome, engine: Engine, source?: string) {
-    const detail = `${outcome.breakdown}${outcome.notes.length ? ` (${outcome.notes.join(', ')})` : ''}`;
+    const detail = `${outcome.breakdown}${outcome.notes.length ? ` (${noteTexts(outcome).join(', ')})` : ''}`;
     const entry: HistoryEntry = {
       formula,
       engine,
@@ -314,7 +314,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const file = this.app.workspace.getActiveFile();
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     const text = () => (view && view.file === file ? view.editor.getValue() : '');
-    return rollFormula(formula, this.rollOptions(text, false, engine));
+    return rollText(rollFormula(formula, this.rollOptions(text, false, engine)));
   }
 
   /**
@@ -340,15 +340,15 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /** Validates the formula of an inline roll with its own engine. */
-  checkInline(roll: InlineRoll): ReturnType<typeof checkFormula> {
+  checkInline(roll: InlineRoll): ReturnType<typeof checkText> {
     if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    return checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll)));
+    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll))));
   }
 
   /** Rolls the formula of an inline roll with its own engine. */
-  rollInline(roll: InlineRoll, text: () => string, average: boolean): ReturnType<typeof rollFormula> {
+  rollInline(roll: InlineRoll, text: () => string, average: boolean): ReturnType<typeof rollText> {
     if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    return rollFormula(roll.formula, this.rollOptions(text, average, this.inlineEngine(roll)));
+    return rollText(rollFormula(roll.formula, this.rollOptions(text, average, this.inlineEngine(roll))));
   }
 
   /**
@@ -938,7 +938,7 @@ class RollModal extends Modal {
       markHighlight(total, rolled.outcome.highlight);
       const detail = rolled.outcome.breakdown;
       resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: detail === '' ? rolled.formula : `${rolled.formula} → ${detail}` });
-      if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: rolled.outcome.notes.join(', ') });
+      if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: noteTexts(rolled.outcome).join(', ') });
       this.plugin.log(rolled.formula, rolled.outcome, rolled.engine, this.app.workspace.getActiveFile()?.path);
       validate();
     };
@@ -1390,7 +1390,7 @@ class ReviewModal extends Modal {
         item.createSpan({ text: tr('review.saved', { name: row.name ?? '' }), cls: 'flex-dice-roller-review-source' });
       }
       item.createEl('code', { text: row.formula });
-      const reason = row.result.reason === 'invalid' ? row.result.error : tr('review.changed');
+      const reason = row.result.reason === 'invalid' ? messageText(row.result.error) : tr('review.changed');
       item.createDiv({ text: reason, cls: row.result.reason === 'invalid' ? 'flex-dice-roller-review-reason is-error' : 'flex-dice-roller-review-reason' });
     }
   }
@@ -1430,7 +1430,7 @@ class FormulaModal extends Modal {
         .setCta()
         .onClick(() => {
           error.addClass('is-error');
-          if (!validAlias(name)) {
+          if (!isName(name)) {
             error.setText(tr('formula.badName'));
             return;
           }

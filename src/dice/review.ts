@@ -5,11 +5,12 @@
 import type { Node, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import { functionsOf } from './evaluator/index.ts';
+import type { DiceMessage } from './messages.ts';
 import { parseFormula } from './legacy/notation.ts';
 import { parse } from './parser.ts';
 
 /** `null`: the formula reads the same (or never worked). */
-export type Review = { reason: 'invalid'; error: string } | { reason: 'changed' } | null;
+export type Review = { reason: 'invalid'; error: DiceMessage } | { reason: 'changed' } | null;
 
 /** A calculated count with `/` or a minus (a sign included): the Roll20 engine rounds it, or rolls no dice. */
 function countChanges(node: Node): boolean {
@@ -79,7 +80,7 @@ export function reviewFormula(formula: string): Review {
   try {
     end = parse(formula, functionsOf({})).end;
   } catch (e) {
-    if (e instanceof DiceError) return { reason: 'invalid', error: e.message };
+    if (e instanceof DiceError) return { reason: 'invalid', error: e.detail };
     throw e;
   }
   // Free text after the formula (`2d6 r`) is dropped by the Roll20 engine, but the legacy one read it.

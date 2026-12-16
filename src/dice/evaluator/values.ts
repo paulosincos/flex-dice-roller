@@ -2,7 +2,7 @@
  * The small pieces every part of the evaluator uses: numbers, the conditions
  * of the targets, and the dice of several results.
  */
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { BinaryOp, Node, Target } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import type { RolledDie, RolledItem } from '../functions/types.ts';
@@ -15,7 +15,7 @@ export const numberValue = (value: number): ItemValue => ({ kind: 'number', valu
 
 /** The number of a result; anything else cannot be used in a calculation. */
 export function numeric(item: RolledItem): number {
-  if (item.value.kind !== 'number') throw new DiceError(t('error.notNumber'));
+  if (item.value.kind !== 'number') throw new DiceError(message('notNumber'));
   return item.value.value;
 }
 
@@ -32,17 +32,17 @@ export function arith(op: BinaryOp, a: number, b: number, finite: boolean): numb
       result = a * b;
       break;
     case '/':
-      if (b === 0) throw new DiceError(t('error.divZero'));
+      if (b === 0) throw new DiceError(message('divZero'));
       result = a / b;
       break;
     case '%':
-      if (b === 0) throw new DiceError(t('error.divZero'));
+      if (b === 0) throw new DiceError(message('divZero'));
       result = a % b;
       break;
     default:
       result = Math.pow(a, b);
   }
-  if (finite && !Number.isFinite(result)) throw new DiceError(t('error.notFinite'));
+  if (finite && !Number.isFinite(result)) throw new DiceError(message('notFinite'));
   return result;
 }
 
@@ -59,7 +59,7 @@ export function plainNumber(value: number): Evaluated {
  */
 export function numberOf(node: Node, scope: Scope, record = false): number {
   const { items } = scope.run.evaluate(node, { run: scope.run, text: scope.text, snippets: [], rules: scope.rules, terms: record ? scope.terms : [] });
-  if (items.length !== 1) throw new DiceError(t('error.listHere'));
+  if (items.length !== 1) throw new DiceError(message('listHere'));
   return numeric(items[0]);
 }
 

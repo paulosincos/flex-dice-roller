@@ -9,10 +9,8 @@ import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
 import { roll } from '../src/dice/index.ts';
-import { setLocale, t } from '../src/i18n.ts';
-import { resolver, rollFormula } from './helpers.ts';
+import { english, resolver, rollFormula } from './helpers.ts';
 
-setLocale('en');
 
 interface ParityFile {
   names: Record<string, number | string>;
@@ -72,7 +70,7 @@ for (const c of same.filter((c) => c.average !== undefined)) {
   // A count has no average in the new engine (error.noAverage, as the spec and the "média" cases say); the legacy engine averages the dice.
   if (/[<>=]/.test(c.formula)) {
     test(`the new engine has no average for the count ${c.formula}`, () => {
-      assert.throws(() => rollFormula(c.formula, { average: true, resolve: resolveNew }), (e) => e instanceof DiceError && e.message === t('error.noAverage'));
+      assert.throws(() => rollFormula(c.formula, { average: true, resolve: resolveNew }), (e) => e instanceof DiceError && e.message === english('error.noAverage'));
     });
     continue;
   }

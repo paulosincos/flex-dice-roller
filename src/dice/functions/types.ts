@@ -4,6 +4,7 @@
  * tree, so the parser can change without breaking it. The contract is internal
  * and carries no promise of stability until external functions exist.
  */
+import type { DiceMessage } from '../messages.ts';
 import type { Highlight, ItemValue } from '../types.ts';
 
 export type RollFunction = ValueFunction | RollingFunction;
@@ -65,10 +66,11 @@ export interface FunctionContext {
   /** The injected random source; counts toward the limit. */
   rollDie(faces: number): number;
   /** A message the user can read. */
-  fail(message: string): never;
+  fail(message: string | DiceMessage): never;
 }
 
 export interface FunctionResult {
   items: RolledItem[];
-  notes?: string[];
+  /** Extra lines for the result. A text is the same as a message of the code `text`; equal notes show once. */
+  notes?: (string | DiceMessage)[];
 }

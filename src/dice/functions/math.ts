@@ -1,5 +1,5 @@
 /** `floor`, `ceil`, `round` and `abs`, from Roll20, and `max` and `min`. */
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { FunctionArg, FunctionContext, RollFunction, RolledItem, ValueFunction } from './types.ts';
 
 const mapping = (map: (value: number) => number): ValueFunction => ({ args: { min: 1, max: 1 }, map });
@@ -13,7 +13,7 @@ function extreme(name: string, better: (a: number, b: number) => boolean): RollF
       let bestValue = 0;
       for (const arg of args) {
         for (const item of arg.roll().items) {
-          if (item.value.kind !== 'number') ctx.fail(t('error.notNumber'));
+          if (item.value.kind !== 'number') ctx.fail(message('notNumber'));
           const value = item.value.kind === 'number' ? item.value.value : 0;
           if (best === null || better(value, bestValue)) {
             best = item;
@@ -21,7 +21,7 @@ function extreme(name: string, better: (a: number, b: number) => boolean): RollF
           }
         }
       }
-      if (best === null) ctx.fail(t('error.functionArgs', { name }));
+      if (best === null) ctx.fail(message('functionArgs', { name }));
       return { items: [best] };
     },
   };

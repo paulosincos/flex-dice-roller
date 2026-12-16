@@ -5,6 +5,7 @@
  */
 import type { DiceNode, Formula, Node, Rules, Target } from '../ast.ts';
 import type { RolledDie, RolledItem } from '../functions/types.ts';
+import type { DiceMessage } from '../messages.ts';
 import type { Term } from './highlight.ts';
 import type { Engine, RollRequest } from '../types.ts';
 
@@ -83,7 +84,7 @@ export interface Run {
   readonly evaluate: Evaluate;
   /** The dice drawn so far, saved formulas included. */
   rolled: number;
-  notes: string[];
+  notes: DiceMessage[];
   /** Saved formulas inside saved formulas. */
   nameDepth: number;
 }

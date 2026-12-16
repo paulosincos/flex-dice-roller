@@ -1,5 +1,5 @@
 /** `wild`: the Savage Worlds trait and wild die test. */
-import { t } from '../../i18n.ts';
+import { message } from '../messages.ts';
 import type { FunctionArg, FunctionContext, RollFunction, RolledItem } from './types.ts';
 
 /** A natural 1 on the die as written; the first die of a part is never an extra from an explosion. */
@@ -10,10 +10,10 @@ const wild: RollFunction = {
   evaluate([traitArg, wildArg]: FunctionArg[], ctx: FunctionContext) {
     const trait = traitArg.roll().parts;
     const wildParts = wildArg.roll().parts;
-    if (trait === null || wildParts === null) ctx.fail(t('error.notParts', { name: 'wild' }));
-    if (wildParts.length > 1) ctx.fail(t('error.oneWildDie', { name: 'wild' }));
+    if (trait === null || wildParts === null) ctx.fail(message('notParts', { name: 'wild' }));
+    if (wildParts.length > 1) ctx.fail(message('oneWildDie', { name: 'wild' }));
     if (trait.length === 0 || wildParts.length === 0 || [...trait, ...wildParts].some((part) => part.dice.length === 0)) {
-      ctx.fail(t('error.needsDice', { name: 'wild' }));
+      ctx.fail(message('needsDice', { name: 'wild' }));
     }
     const wildDie = wildParts[0];
 
@@ -27,7 +27,7 @@ const wild: RollFunction = {
     // A critical failure: more than half of the trait dice and the wild die show a natural 1. An average never fails.
     const critical = !ctx.average && trait.filter(snakeEye).length * 2 > trait.length && snakeEye(wildDie);
     const items = kept.map((item): RolledItem => ({ ...item, highlight: critical ? 'min' : null }));
-    return critical ? { items, notes: [t('result.criticalFailure')] } : { items };
+    return critical ? { items, notes: [message('criticalFailure')] } : { items };
   },
 };
 

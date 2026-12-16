@@ -4,7 +4,7 @@
  * a function for its text. The text is put together at the end, because a
  * group or a function may still discard a die after it was rolled.
  */
-import { formatNumber } from '../../format.ts';
+import { formatNumber } from '../format.ts';
 import type { Node, Span } from '../ast.ts';
 import type { Die, Scope, Snippet } from './types.ts';
 

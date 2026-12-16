@@ -1,11 +1,5 @@
-/** How a rolled number is shown. It lives outside the dice engines: they and the plugin both use it. */
+/** How a rolled number is shown in the plugin; the breakdown is written by the dice engines. */
 import type { ItemValue, Outcome } from './dice/index.ts';
-
-/** A number as shown in a breakdown: whole numbers as is, others with at most two decimals. */
-export function formatNumber(n: number): string {
-  if (Number.isInteger(n)) return String(n);
-  return String(Math.round(n * 100) / 100);
-}
 
 export type Rounding = 'none' | 'round' | 'up' | 'down';
 

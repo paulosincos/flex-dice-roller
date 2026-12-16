@@ -6,9 +6,7 @@ import type { DiceNode, Node } from '../src/dice/ast.ts';
 import { DiceError } from '../src/dice/errors.ts';
 import { BUILT_IN } from '../src/dice/functions/registry.ts';
 import { ROLL20_RULES, parse } from '../src/dice/parser.ts';
-import { setLocale, t } from '../src/i18n.ts';
-
-setLocale('en');
+import { english } from './helpers.ts';
 
 const FUNCTIONS = BUILT_IN;
 
@@ -30,7 +28,7 @@ interface Parity {
 const cases = (readJson('engine-cases.json') as { cases: Case[] }).cases;
 const parity = readJson('engine-parity-roll20.json') as Parity;
 
-const message = (key: string, vars?: Record<string, string | number>): string => t(key as never, vars as never);
+const message = (key: string, vars?: Record<string, string | number>): string => english(key, vars);
 const shown = (formula: string): string => (formula.length > 60 ? `${formula.slice(0, 57)}... (${formula.length} chars)` : formula);
 
 /** Is `text` the message `key` with some values? Every placeholder matches anything. */

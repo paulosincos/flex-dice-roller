@@ -4,7 +4,7 @@
  * character means is for each parser to say, because it depends on where it
  * is (`d` starts a die in `d20`, a drop in `4d6d1` and a name in `dex`).
  */
-import { t } from '../i18n.ts';
+import { message } from './messages.ts';
 import { DiceError } from './errors.ts';
 
 /** The largest number that can be written, to keep a typo from hanging the note. */
@@ -81,7 +81,7 @@ export class Reader {
   /** The value of a number that was read as text; a number above `MAX_NUMBER` is an error. */
   numberValue(text: string): number {
     const value = Number(text);
-    if (value > MAX_NUMBER) throw new DiceError(t('error.tooLarge', { number: text }));
+    if (value > MAX_NUMBER) throw new DiceError(message('tooLarge', { number: text }));
     return value;
   }
 

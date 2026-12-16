@@ -1,5 +1,12 @@
 import { rollFormula as rollThrough } from '../src/dice/index.ts';
 import type { Engine, Outcome, Resolved, RollRequest } from '../src/dice/index.ts';
+import { message } from '../src/dice/messages.ts';
+import type { DiceMessage } from '../src/dice/messages.ts';
+
+/** The English text the engines give for a message: `english('error.divZero')`, `english('error.tooManyDice', { max: 10000 })`. */
+export function english(key: string, vars?: Record<string, unknown>): string {
+  return (message as (code: string, vars?: Record<string, unknown>) => DiceMessage)(key.replace(/^(error|result)\./, ''), vars).text;
+}
 
 /**
  * Scripted dice. `faces(6, 3, 5)` is the random sequence that makes two d6

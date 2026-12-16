@@ -4,7 +4,8 @@
  * when, and how many times, to roll each one; what it gives back is checked,
  * and the dice it received and did not give back are discarded.
  */
-import { t } from '../../i18n.ts';
+import { isMessage, message, textMessage } from '../messages.ts';
+import type { DiceMessage } from '../messages.ts';
 import type { Node } from '../ast.ts';
 import { DiceError } from '../errors.ts';
 import { BUILT_IN } from '../functions/registry.ts';
@@ -63,14 +64,14 @@ function checkedValue(value: Partial<ItemValue> & { items?: unknown }): ItemValu
 }
 
 /** What a function may return: one number, or one to MAX_RESULTS results made of the dice it received. */
-function checked(result: unknown, received: ReadonlySet<RolledDie>): { items: RolledItem[]; notes: string[] } | null {
+function checked(result: unknown, received: ReadonlySet<RolledDie>): { items: RolledItem[]; notes: DiceMessage[] } | null {
   if (typeof result === 'number') {
     return Number.isFinite(result) ? { items: [{ value: numberValue(result), dice: [...received] }], notes: [] } : null;
   }
   if (typeof result !== 'object' || result === null) return null;
   const { items, notes = [] } = result as { items?: unknown; notes?: unknown };
   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_RESULTS) return null;
-  if (!Array.isArray(notes) || notes.some((note) => typeof note !== 'string')) return null;
+  if (!Array.isArray(notes) || notes.some((note) => typeof note !== 'string' && !isMessage(note))) return null;
   const clean: RolledItem[] = [];
   for (const raw of items as unknown[]) {
     if (typeof raw !== 'object' || raw === null) return null;
@@ -86,14 +87,14 @@ function checked(result: unknown, received: ReadonlySet<RolledDie>): { items: Ro
     if (highlight !== undefined) item.highlight = highlight;
     clean.push(item);
   }
-  return { items: clean, notes: notes as string[] };
+  return { items: clean, notes: (notes as (string | DiceMessage)[]).map((note) => (typeof note === 'string' ? textMessage(note) : note)) };
 }
 
 /** A calculation on a number: it goes on working for every result, and inside a group. */
 function callMapped(fn: ValueFunction, node: CallNode, scope: Scope): Evaluated {
   const map = (value: number): number => {
     const mapped = fn.map(value);
-    if (!Number.isFinite(mapped)) throw new DiceError(t('error.notFinite'));
+    if (!Number.isFinite(mapped)) throw new DiceError(message('notFinite'));
     return mapped;
   };
   const arg = node.args[0];
@@ -124,7 +125,7 @@ function functionArgs(node: CallNode, scope: Scope, rolling: Rolling): FunctionA
   const { name } = node;
   /** One more roll of the argument at `index`, with a list of snippets of its own. */
   const rollArg = (index: number): Evaluated => {
-    if (++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+    if (++run.rolled > MAX_DICE) throw new DiceError(message('tooManyDice', { max: MAX_DICE }));
     const snippets: Snippet[] = [];
     rolling.rollings[index].push(snippets);
     return run.evaluate(node.args[index].expr, { ...scope, snippets }, true);
@@ -143,10 +144,10 @@ function functionArgs(node: CallNode, scope: Scope, rolling: Rolling): FunctionA
       },
       integer: (min, max) => {
         const ev = rollArg(index);
-        if (ev.items.length !== 1) throw new DiceError(t('error.listHere'));
+        if (ev.items.length !== 1) throw new DiceError(message('listHere'));
         const value = run.average ? Math.round(numeric(ev.items[0])) : numeric(ev.items[0]);
         if (!Number.isInteger(value) || value < min || value > max) {
-          throw new DiceError(t('error.argInteger', { index: index + 1, name, min, max }));
+          throw new DiceError(message('argInteger', { index: index + 1, name, min, max }));
         }
         return value;
       },
@@ -162,20 +163,20 @@ function functionContext(scope: Scope, thrown: number[]): FunctionContext {
   return {
     average: run.average,
     rollDie: (faces) => {
-      if (!Number.isInteger(faces) || faces < 1) throw new DiceError(t('error.noFaces'));
-      if (++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+      if (!Number.isInteger(faces) || faces < 1) throw new DiceError(message('noFaces'));
+      if (++run.rolled > MAX_DICE) throw new DiceError(message('tooManyDice', { max: MAX_DICE }));
       const face = 1 + Math.floor(run.random() * faces);
       thrown.push(face);
       return face;
     },
-    fail: (message) => {
-      throw new DiceError(message);
+    fail: (given) => {
+      throw new DiceError(given);
     },
   };
 }
 
 /** Runs the function and checks what it gave back. */
-function runFunction(fn: RollingFunction, node: CallNode, args: FunctionArg[], ctx: FunctionContext, received: ReadonlySet<RolledDie>): { items: RolledItem[]; notes: string[] } {
+function runFunction(fn: RollingFunction, node: CallNode, args: FunctionArg[], ctx: FunctionContext, received: ReadonlySet<RolledDie>): { items: RolledItem[]; notes: DiceMessage[] } {
   const { name } = node;
   let result: unknown;
   try {
@@ -183,9 +184,9 @@ function runFunction(fn: RollingFunction, node: CallNode, args: FunctionArg[], c
   } catch (e) {
     // Our own errors, and the ones of ctx.fail, are already readable; anything else is a defect of the function.
     if (e instanceof DiceError) throw e;
-    throw new DiceError(t('error.functionFailed', { name, message: e instanceof Error ? e.message : String(e) }));
+    throw new DiceError(message('functionFailed', { name, message: e instanceof Error ? e.message : String(e) }));
   }
-  const invalid = new DiceError(t('error.functionResult', { name }));
+  const invalid = new DiceError(message('functionResult', { name }));
   // An async function gives a Promise: it is refused, and its failure must not go unhandled.
   if (typeof (result as { then?: unknown } | null)?.then === 'function') {
     (result as Promise<unknown>).then(undefined, () => undefined);
@@ -199,7 +200,7 @@ function runFunction(fn: RollingFunction, node: CallNode, args: FunctionArg[], c
 export function call(node: CallNode, scope: Scope): Evaluated {
   const { run } = scope;
   const fn = functionsOf(run.request).get(node.name);
-  if (!fn) throw new DiceError(t('error.unknownFunction', { name: node.name, pos: node.start + 1 }));
+  if (!fn) throw new DiceError(message('unknownFunction', { name: node.name, pos: node.start + 1 }));
   if ('map' in fn) return callMapped(fn, node, scope);
 
   // The arguments are not rolled yet: the function decides when, and how many times.
@@ -212,7 +213,7 @@ export function call(node: CallNode, scope: Scope): Evaluated {
   const used = new Set<RolledDie>();
   for (const item of returned.items) for (const die of item.dice) used.add(die);
   discard([...rolling.received].filter((die) => !used.has(die)) as Die[]);
-  for (const note of returned.notes) if (!run.notes.includes(note)) run.notes.push(note);
+  for (const note of returned.notes) if (!run.notes.some((known) => known.text === note.text)) run.notes.push(note);
 
   addCallSnippets(scope, node, rolling.rollings, thrown);
 
