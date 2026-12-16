@@ -2,6 +2,8 @@
 import { check, isName } from 'dice-parsers';
 import type { Engine } from 'dice-parsers';
 import { effectiveEngine, flagFor, splitFormula } from './engine.ts';
+import type { SelectableEngine } from './engine.ts';
+import { ENGINE_NAMES } from './messages.ts';
 
 export interface HistoryEntry {
   /** The formula as rolled, without an engine flag. */
@@ -54,17 +56,23 @@ export function entryEngine(entry: HistoryEntry): Engine {
   return entry.engine ?? 'diceroller';
 }
 
-/** The formula of an entry as typed back into a field: the flag appears only when it is needed. */
-export function historyFormula(entry: HistoryEntry, legacyMode: boolean): string {
-  return entry.formula + flagFor(entryEngine(entry), legacyMode);
+/** The name of the engine to show with an entry: only when it is not the selected one, otherwise null. */
+export function engineLabel(entry: HistoryEntry, selected: SelectableEngine): string | null {
+  const engine = entryEngine(entry);
+  return engine === selected ? null : ENGINE_NAMES[engine];
+}
+
+/** The formula of an entry as typed back into a field: the marker appears only when it is needed. */
+export function historyFormula(entry: HistoryEntry, selected: SelectableEngine): string {
+  return entry.formula + flagFor(entryEngine(entry), selected);
 }
 
 /** Distinct formulas, most recent first, for quick re-rolls. The same formula of two engines is two. */
-export function recentFormulas(history: HistoryEntry[], max: number, legacyMode: boolean): string[] {
+export function recentFormulas(history: HistoryEntry[], max: number, selected: SelectableEngine): string[] {
   const seen = new Set<string>();
   for (const e of history) {
     if (seen.size >= max) break;
-    seen.add(historyFormula(e, legacyMode));
+    seen.add(historyFormula(e, selected));
   }
   return [...seen];
 }
@@ -84,8 +92,8 @@ export function when(at: number, now: number): string {
   return sameDay ? time : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${time}`;
 }
 
-/** Reads Dice Roller's saved formulas (`formulas` in its data.json): name → formula. */
-export function readLegacyFormulas(raw: unknown): Record<string, string> {
+/** Reads the saved formulas of another plugin (`formulas` in its data.json): name → formula. */
+export function readOtherFormulas(raw: unknown): Record<string, string> {
   const formulas = (raw as { formulas?: unknown } | null)?.formulas;
   const out: Record<string, string> = {};
   if (typeof formulas !== 'object' || formulas === null) return out;
@@ -98,17 +106,17 @@ export function readLegacyFormulas(raw: unknown): Record<string, string> {
 /**
  * Saved formulas from other plugins' data files (Dice Roller, Dice Rolls), in the
  * order given; for a repeated name the last one wins. Each formula that has no
- * engine flag gets `|legacy`, so it keeps rolling the same with the Legacy mode off.
+ * engine marker gets `|diceroller`, so it keeps rolling the same whatever engine is selected.
  * Names that cannot be used as a name are left out.
  */
 export function importedFormulas(raws: unknown[]): Record<string, string> {
   const merged: Record<string, string> = {};
-  for (const raw of raws) Object.assign(merged, readLegacyFormulas(raw));
+  for (const raw of raws) Object.assign(merged, readOtherFormulas(raw));
   const out: Record<string, string> = {};
   for (const [name, formula] of Object.entries(merged)) {
     if (!isName(name)) continue;
     const flags = formula.split('|').slice(1).map((f) => f.trim().toLowerCase());
-    out[name] = flags.includes('legacy') || flags.includes('nolegacy') ? formula : `${formula}|legacy`;
+    out[name] = flags.includes('roll20') || flags.includes('diceroller') ? formula : `${formula}|diceroller`;
   }
   return out;
 }
@@ -133,13 +141,13 @@ export function addDie(text: string, faces: number, end = text.length): string {
   return `${f}+1d${faces}${spaces}${rest}`;
 }
 
-/** A die button on a typed field: the die goes at the end of the formula, before the flag and any free text. */
-export function dieButton(text: string, faces: number, legacyMode: boolean): string {
+/** A die button on a typed field: the die goes at the end of the formula, before the marker and any free text. */
+export function dieButton(text: string, faces: number, selected: SelectableEngine): string {
   const typed = text.trim();
   const split = splitFormula(typed);
   let end = typed.length;
   if (!('error' in split)) {
-    const checked = check(split.formula, { engine: effectiveEngine(split.flag, legacyMode) });
+    const checked = check(split.formula, { engine: effectiveEngine(split.flag, selected) });
     end = 'ok' in checked ? checked.end : split.formula.length;
   }
   return addDie(typed, faces, end);

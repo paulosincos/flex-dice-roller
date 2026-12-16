@@ -307,23 +307,34 @@ test('isName refuses every name either engine reads as a die', () => {
   for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(isName(name), true, name);
 });
 
-test('|legacy and |nolegacy set the engine, and the two together are both', () => {
+test('|roll20 and |diceroller set the engine, and the two together are both', () => {
   assert.equal(parseInline('dice: 1d6!')?.engine, null);
-  assert.equal(parseInline('dice: 1d6!|legacy')?.engine, 'diceroller');
-  assert.equal(parseInline('dice: 1d6!|LegacY')?.engine, 'diceroller');
-  assert.equal(parseInline('dice: 1d6|nolegacy')?.engine, 'roll20');
-  assert.equal(parseInline('dice: 1d6|legacy|nolegacy')?.engine, 'both');
-  assert.equal(parseInline('dice: 1d6|nolegacy|legacy')?.engine, 'both');
-  assert.equal(parseInline('dice: 1d6|legacy|legacy')?.engine, 'diceroller');
-  const mixed = parseInline('dice: 2d6|legacy|avg|noform')!;
+  assert.equal(parseInline('dice: 1d6!|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 1d6!|DiceRoller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 1d6|roll20')?.engine, 'roll20');
+  assert.equal(parseInline('dice: 1d6|ROLL20')?.engine, 'roll20');
+  assert.equal(parseInline('dice: 1d6|diceroller|roll20')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|roll20|diceroller')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|diceroller|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice-mod: 1d6|roll20')?.engine, 'roll20');
+  const mixed = parseInline('dice: 2d6|diceroller|avg|noform')!;
   assert.deepEqual([mixed.formula, mixed.engine, mixed.average, mixed.showFormula], ['2d6', 'diceroller', true, false]);
+});
+
+test('|legacy and |nolegacy are flags no version reads: the code stays code', () => {
+  for (const flag of ['legacy', 'nolegacy', 'LEGACY', 'Nolegacy']) {
+    assert.equal(parseInline(`dice: 1d6!|${flag}`), null, flag);
+    assert.equal(parseInline(`dice: 1d6|${flag}|avg`), null, flag);
+    assert.equal(parseInline(`dice: 1d6|roll20|${flag}`), null, flag);
+    assert.equal(parseInline(`dice-mod: 1d6|${flag}`), null, flag);
+  }
 });
 
 test('a saved formula written alone is a roll even when it looks like narrative dice', () => {
   assert.equal(parseInline('dice: cab'), null);
   assert.equal(parseInline('dice: cab', () => false), null);
   assert.equal(parseInline('dice: cab', (name) => name === 'cab')?.formula, 'cab');
-  assert.equal(parseInline('dice: cab|legacy', (name) => name === 'cab')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: cab|diceroller', (name) => name === 'cab')?.engine, 'diceroller');
   // Only a formula that is exactly a saved name is spared; other narrative codes stay code.
   assert.equal(parseInline('dice: 2g1y', (name) => name === 'cab'), null);
 });

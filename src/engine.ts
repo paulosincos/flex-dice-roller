@@ -1,52 +1,58 @@
 /**
- * Which dice engine reads a formula, and the flags that say so. Pure, so it
+ * Which dice engine reads a formula, and the markers that say so. Pure, so it
  * runs under plain Node; the plugin reads the setting and the code.
  */
 import { check } from 'dice-parsers';
-import type { Engine } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
 import { checkText } from './messages.ts';
 import { SEPARATOR } from './table.ts';
 
-/** The engine that reads a formula: its flag, or else the "Legacy mode" setting. */
-export function effectiveEngine(flag: Engine | null, legacyMode: boolean): Engine {
-  return flag ?? (legacyMode ? 'diceroller' : 'roll20');
+/** The engines a user can select in the settings or write as a marker (`|roll20`, `|diceroller`). */
+export type SelectableEngine = 'roll20' | 'diceroller';
+
+/** The engine of a new install, and of any saved value that is not an engine. */
+export const DEFAULT_ENGINE: SelectableEngine = 'roll20';
+
+/** The engine a saved setting holds. Anything that is not exactly one of the two engines is the default. */
+export function readEngine(raw: unknown): SelectableEngine {
+  return raw === 'roll20' || raw === 'diceroller' ? raw : DEFAULT_ENGINE;
+}
+
+/** The engine that reads a formula: its marker, or else the selected engine. */
+export function effectiveEngine(marker: SelectableEngine | null, selected: SelectableEngine): SelectableEngine {
+  return marker ?? selected;
 }
 
 /**
- * A typed formula with its engine flag taken off: `2d6|legacy` is `2d6` and
+ * A typed formula with its engine marker taken off: `2d6|diceroller` is `2d6` and
  * `'diceroller'`. Case does not matter, an empty flag (`2d6|`) is ignored, and any
  * other flag is an error, because the display flags make no sense outside a note.
  */
-export function splitFormula(text: string): { formula: string; flag: Engine | null } | { error: string } {
+export function splitFormula(text: string): { formula: string; flag: SelectableEngine | null } | { error: string } {
   const [formula, ...flags] = unescapeCode(text).split('|');
   if (formula.trim() === '') return { error: t('error.empty') };
-  let legacy = false;
-  let modern = false;
+  const found = new Set<SelectableEngine>();
   for (const raw of flags) {
     const flag = raw.trim();
     switch (flag.toLowerCase()) {
       case '':
         break;
-      case 'legacy':
-        legacy = true;
-        break;
-      case 'nolegacy':
-        modern = true;
+      case 'roll20':
+      case 'diceroller':
+        found.add(flag.toLowerCase() as SelectableEngine);
         break;
       default:
         return { error: t('error.flagsHere', { flag }) };
     }
   }
-  if (legacy && modern) return { error: t('error.bothEngines') };
-  return { formula: formula.trim(), flag: legacy ? 'diceroller' : modern ? 'roll20' : null };
+  if (found.size > 1) return { error: t('error.bothEngines') };
+  return { formula: formula.trim(), flag: [...found][0] ?? null };
 }
 
-/** The flag to write after a formula of `engine`, only when the setting alone would read it differently. */
-export function flagFor(engine: Engine, legacyMode: boolean): '|legacy' | '|nolegacy' | '' {
-  if (engine === 'diceroller') return '|legacy';
-  return legacyMode ? '|nolegacy' : '';
+/** The marker to write after a formula of `engine`, only when the selected engine would read it differently. */
+export function flagFor(engine: SelectableEngine, selected: SelectableEngine): '|roll20' | '|diceroller' | '' {
+  return engine === selected ? '' : `|${engine}`;
 }
 
 /** Is line `line` part of a Markdown table: a run of lines with `|` whose second line is the separator? */
@@ -64,10 +70,10 @@ export function escapeInTable(code: string, lines: readonly string[], line: numb
 }
 
 /** What is wrong with a typed or saved formula (flags included), read by its own engine; null when it is fine. */
-export function formulaProblem(text: string, legacyMode: boolean): string | null {
+export function formulaProblem(text: string, selected: SelectableEngine): string | null {
   const split = splitFormula(text);
   if ('error' in split) return split.error;
-  const checked = checkText(check(split.formula, { engine: effectiveEngine(split.flag, legacyMode) }));
+  const checked = checkText(check(split.formula, { engine: effectiveEngine(split.flag, selected) }));
   return 'error' in checked ? checked.error : null;
 }
 
@@ -75,6 +81,6 @@ export function formulaProblem(text: string, legacyMode: boolean): string | null
  * The inline code that "Insert roll" writes, backticks included: the formula, the
  * flag only when it is needed, and `\|` for the pipes when the line is in a table.
  */
-export function insertRollCode(formula: string, engine: Engine, legacyMode: boolean, lines: readonly string[], line: number): string {
-  return escapeInTable(`\`dice: ${formula}${flagFor(engine, legacyMode)}\``, lines, line);
+export function insertRollCode(formula: string, engine: SelectableEngine, selected: SelectableEngine, lines: readonly string[], line: number): string {
+  return escapeInTable(`\`dice: ${formula}${flagFor(engine, selected)}\``, lines, line);
 }

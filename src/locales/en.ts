@@ -17,7 +17,7 @@ const en = {
   'notice.cantRoll': 'Can\'t roll {formula}: {error}',
   'notice.noteChanged': 'The note changed; the dice-mod roll was not written.',
   'notice.copied': 'Copied.',
-  'notice.noLegacy': 'No saved formulas from Dice Roller or Dice Rolls were found in this vault.',
+  'notice.noImport': 'No saved formulas from Dice Roller or Dice Rolls were found in this vault.',
   'notice.imported': 'Formulas imported: {count}.',
 
   // Tooltips
@@ -49,7 +49,7 @@ const en = {
 
   'review.title': 'Rolls to review',
   'review.none': 'No rolls to review.',
-  'review.changed': 'Reads differently in the current notation.',
+  'review.changed': 'Rolls differently in the Roll20 and Dice Roller engines.',
   'review.saved': 'Saved formula: {name}',
 
   // History view
@@ -59,9 +59,12 @@ const en = {
   'view.again': 'Roll again',
   'view.edit': 'Edit the formula',
   'view.copy': 'Copy the result',
-  'view.legacy': 'legacy',
 
   // Settings
+  'setting.engine.name': 'Dice engine',
+  'setting.engine.desc': 'Reads every formula without a marker. Changing it changes how they roll in all notes. Override one roll with |roll20 or |diceroller.',
+  'setting.engine.roll20': 'Roll20 (recommended)',
+  'setting.engine.diceroller': 'Dice Roller',
   'setting.notes': 'Rolls in notes',
   'setting.showButton.name': 'Show a dice button',
   'setting.showButton.desc': 'Next to each result. Override one roll with |dice or |nodice.',
@@ -86,15 +89,12 @@ const en = {
   'setting.historySize.name': 'Rolls to keep',
   'setting.historySize.desc': 'Older rolls are dropped.',
   'setting.historySize.invalid': 'A whole number of 0 or more.',
-  'setting.compat': 'Compatibility',
-  'setting.legacyMode.name': 'Legacy mode',
-  'setting.legacyMode.desc': 'Reads every formula without a flag as Dice Roller does. This changes how they roll in all notes. Override one roll with |legacy or |nolegacy.',
   'setting.formulas': 'Saved formulas',
   'setting.formulasDesc': 'Use a name in place of a formula, alone (dice: attack) or inside one (dice: attack + 2).',
   'setting.addFormula': 'Add formula',
-  'setting.legacy.name': 'Import from Dice Roller or Dice Rolls',
-  'setting.legacy.desc': 'Copies the saved formulas of Dice Roller and Dice Rolls in this vault, with |legacy so they keep rolling the same. Formulas with the same name are replaced.',
-  'setting.import': 'Import',
+  'setting.import.name': 'Import from Dice Roller or Dice Rolls',
+  'setting.import.desc': 'Copies the saved formulas of Dice Roller and Dice Rolls in this vault, with |diceroller so they keep rolling the same. Formulas with the same name are replaced.',
+  'setting.import.button': 'Import',
 
   // Add-formula dialog
   'formula.name': 'Name',
@@ -152,9 +152,9 @@ const en = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'The function {name} returned an invalid result.',
   'error.modifierGroup': '{name} only works on dice, not on a group.',
-  'error.tryLegacy': 'It works in the legacy engine: add |legacy.',
-  'error.bothEngines': 'Use |legacy or |nolegacy, not both.',
-  'error.flagsHere': 'Only |legacy and |nolegacy work here, not |{flag}.',
+  'error.tryEngine': 'It works in the {engine} engine: add {marker}.',
+  'error.bothEngines': 'Use |roll20 or |diceroller, not both.',
+  'error.flagsHere': 'Only |roll20 and |diceroller work here, not |{flag}.',
   'result.stuntPoints': '{points} Stunt Points',
   'result.criticalFailure': 'Critical failure',
 } as const;

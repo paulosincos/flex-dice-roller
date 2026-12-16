@@ -3,7 +3,8 @@
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
 import { t } from './i18n.ts';
-import type { Engine, Outcome } from 'dice-parsers';
+import type { Outcome } from 'dice-parsers';
+import type { SelectableEngine } from './engine.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
@@ -29,8 +30,8 @@ export interface InlineRoll {
   rounding: Rounding | null;
   /** `|signed`: a plus sign before positive results. */
   signed: boolean | null;
-  /** `|legacy` or `|nolegacy`; `both` when the two are written (an error); null follows the setting. */
-  engine: Engine | 'both' | null;
+  /** `|roll20` or `|diceroller`; `both` when the two are written (an error); null follows the setting. */
+  engine: SelectableEngine | 'both' | null;
 }
 
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
@@ -108,12 +109,10 @@ export function parseInline(code: string, isFormula?: (name: string) => boolean)
       case 'nosigned':
         result.signed = flag === 'signed';
         break;
-      case 'legacy':
-      case 'nolegacy': {
-        const engine = flag === 'legacy' ? 'diceroller' : 'roll20';
-        result.engine = result.engine !== null && result.engine !== engine ? 'both' : engine;
+      case 'roll20':
+      case 'diceroller':
+        result.engine = result.engine !== null && result.engine !== flag ? 'both' : flag;
         break;
-      }
       case 'render':
       case 'norender':
       case '':

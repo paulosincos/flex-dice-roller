@@ -6,6 +6,7 @@
  */
 import { isMessage } from 'dice-parsers';
 import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult } from 'dice-parsers';
+import type { SelectableEngine } from './engine.ts';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';
 
@@ -89,11 +90,14 @@ export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
   return outcome.notes.map(messageText);
 }
 
-/** The error of a check or a roll as one text: the message, and the suggestion of the other engine. */
+/** The name of each engine. They are proper names, so they are not translated. */
+export const ENGINE_NAMES: Readonly<Record<SelectableEngine, string>> = { roll20: 'Roll20', diceroller: 'Dice Roller' };
+
+/** The error of a check or a roll as one text: the message, and the suggestion of the other engine, with its marker. */
 export function failureText(failure: Failure): string {
   const text = messageText(failure.error);
-  // The marker of the Roll20 engine does not exist yet, so only this direction is suggested.
-  return failure.otherEngine === 'diceroller' ? `${text} ${t('error.tryLegacy')}` : text;
+  const other = failure.otherEngine;
+  return other === undefined ? text : `${text} ${t('error.tryEngine', { engine: ENGINE_NAMES[other], marker: `|${other}` })}`;
 }
 
 /** What a check says, with the error as text. */

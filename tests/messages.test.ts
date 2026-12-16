@@ -56,10 +56,14 @@ const ROWS: Row[] = [
   { name: 'saved formula inside a saved formula', kind: 'roll', formula: 'a', names: { a: ['b+1', 'roll20'], b: ['2d6+', 'diceroller'] }, expect: { error: 'Fórmula salva "b": A fórmula termina cedo demais.' } },
   { name: 'saved formula of the other engine that does not roll', kind: 'roll', formula: 'a+1', names: { a: ['1d6/0', 'diceroller'] }, expect: { error: 'Divisão por zero.' } },
   { name: 'saved formula that refers to itself', kind: 'roll', formula: 'laco', names: { laco: ['laco+1', 'roll20'] }, expect: { error: '"laco" refere-se a si mesma.' } },
-  { name: 'the other engine reads it (roll)', kind: 'roll', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor legado: acrescente |legacy.' } },
-  { name: 'the other engine reads it (check)', kind: 'check', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor legado: acrescente |legacy.' } },
-  { name: 'the other engine reads it (power)', kind: 'check', formula: '2d6^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 4). Ela funciona no motor legado: acrescente |legacy.' } },
+  { name: 'the other engine reads it (roll)', kind: 'roll', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
+  { name: 'the other engine reads it (check)', kind: 'check', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
+  { name: 'the other engine reads it (power)', kind: 'check', formula: '2d6^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 4). Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
   { name: 'the other engine reads it, no dice', kind: 'check', formula: '2^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 2).' } },
+  { name: 'the Roll20 engine reads it (check)', kind: 'check', formula: 'floor(2d6/2)', engine: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona no motor Roll20: acrescente |roll20.' } },
+  { name: 'the Roll20 engine reads it (roll)', kind: 'roll', formula: 'floor(2d6/2)', engine: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona no motor Roll20: acrescente |roll20.' } },
+  { name: 'the Roll20 engine reads it (group)', kind: 'check', formula: '{1d6, 1d8}kh1', engine: 'diceroller', expect: { error: '"," inesperado na posição 5. Ela funciona no motor Roll20: acrescente |roll20.' } },
+  { name: 'neither engine reads it', kind: 'check', formula: '2d6+', engine: 'diceroller', expect: { error: 'A fórmula termina cedo demais.' } },
   { name: 'Dice Roller does not read it', kind: 'check', formula: '1d6!!!', engine: 'diceroller', expect: { ok: 6 } },
   { name: 'unknown function', kind: 'check', formula: 'foo(1)', expect: { error: 'Função desconhecida "foo" na posição 1.' } },
   { name: 'wrong number of arguments', kind: 'check', formula: 'floor()', expect: { error: 'Quantidade errada de argumentos para floor.' } },
@@ -81,14 +85,14 @@ const ROWS: Row[] = [
   { name: 'no faces, calculated', kind: 'roll', formula: '1d(1-1)', expect: { error: 'Um dado precisa de pelo menos uma face.' } },
   { name: 'whole dice', kind: 'check', formula: '1.5d6', expect: { error: 'O número de dados deve ser um número inteiro.' } },
   { name: 'missing bracket', kind: 'check', formula: '2d6[x', expect: { error: 'Falta "]".' } },
-  { name: 'missing close, group', kind: 'check', formula: '{1d6', expect: { error: 'Falta "}". Ela funciona no motor legado: acrescente |legacy.' } },
+  { name: 'missing close, group', kind: 'check', formula: '{1d6', expect: { error: 'Falta "}". Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
   { name: 'missing close, parenthesis', kind: 'check', formula: '(1d6', expect: { error: 'Falta ")".' } },
   { name: 'missing close, Dice Roller', kind: 'check', formula: '(1d6', engine: 'diceroller', expect: { error: 'Falta ")".' } },
   { name: 'use ** for powers', kind: 'check', formula: '2^3', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 2).' } },
-  { name: 'missing faces', kind: 'check', formula: '1d', expect: { error: 'O dado na posição 1 precisa das faces, como d6. Ela funciona no motor legado: acrescente |legacy.' } },
+  { name: 'missing faces', kind: 'check', formula: '1d', expect: { error: 'O dado na posição 1 precisa das faces, como d6. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
   { name: 'f without a success target', kind: 'check', formula: '3d6f1', expect: { error: '"f" na posição 4 só funciona com um alvo de sucesso, como 3d6>4f1.' } },
-  { name: 'repeated modifier', kind: 'check', formula: '4d6!!!', expect: { error: '"!" na posição 6 repete ou conflita com outro modificador. Ela funciona no motor legado: acrescente |legacy.' } },
-  { name: 'modifiers only on regular dice', kind: 'check', formula: '1d66%k1', engine: 'diceroller', expect: { error: 'Os modificadores só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia.' } },
+  { name: 'repeated modifier', kind: 'check', formula: '4d6!!!', expect: { error: '"!" na posição 6 repete ou conflita com outro modificador. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
+  { name: 'modifiers only on regular dice', kind: 'check', formula: '1d66%k1', engine: 'diceroller', expect: { error: 'Os modificadores só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia. Ela funciona no motor Roll20: acrescente |roll20.' } },
   { name: 'conditions only on regular dice', kind: 'check', formula: '1d66%>3', engine: 'diceroller', expect: { error: 'As condições só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia.' } },
   { name: 'stunt dice one at a time', kind: 'check', formula: '2dS', engine: 'diceroller', expect: { error: 'Os dados de acrobacia são rolados um de cada vez: escreva 1dS.' } },
   { name: 'faces shape', kind: 'check', formula: '1d[3,]', engine: 'diceroller', expect: { error: 'As faces "[3,]" devem ter a forma [3,5], [3-5] ou [1,3,5].' } },
@@ -141,7 +145,7 @@ test('the table of texts has the errors and notes of every kind', () => {
   assert.ok(ROWS.filter((row) => row.expect !== null && 'notes' in row.expect && row.expect.notes.length > 0).length >= 4);
   // The suggestion of the other engine, an error inside a saved formula, a function, a modifier and a limit.
   const texts = ROWS.map((row) => JSON.stringify(row.expect));
-  for (const word of ['legado', 'Fórmula salva', 'Função desconhecida', 'Modificador desconhecido', 'São mais de 10000 dados']) {
+  for (const word of ['acrescente |diceroller', 'acrescente |roll20', 'Fórmula salva', 'Função desconhecida', 'Modificador desconhecido', 'São mais de 10000 dados']) {
     assert.ok(
       texts.some((text) => text.includes(word)),
       word,
@@ -163,7 +167,7 @@ test('the same rows give the English texts of the plugin in English', () => {
     const request = requestOf(row);
     const failure = row.kind === 'check' ? check(row.formula, request) : roll(row.formula, request);
     assert.ok('error' in failure, row.name);
-    const hint = failure.otherEngine === 'diceroller' ? ` ${t('error.tryLegacy')}` : '';
+    const hint = failure.otherEngine === undefined ? '' : ` It works in the ${failure.otherEngine === 'roll20' ? 'Roll20' : 'Dice Roller'} engine: add |${failure.otherEngine}.`;
     assert.equal(got.error, failure.error.text.replace('is not a known name.', 'is not a saved formula or a number field of this note.') + hint, row.name);
   }
 });
@@ -285,13 +289,26 @@ test('a message inside another one is translated too, at any depth', () => {
   assert.equal(messageText(outer), outer.text);
 });
 
-test('the suggestion of the other engine only shows from the Roll20 engine, until its marker exists', () => {
+test('the suggestion of the other engine names it and its marker, in both directions', () => {
   setLocale('en');
   const error = make('endsEarly');
   assert.equal(failureText({ error }), 'The formula ends too early.');
-  assert.equal(failureText({ error, otherEngine: 'diceroller' }), `The formula ends too early. ${t('error.tryLegacy')}`);
-  assert.equal(failureText({ error, otherEngine: 'roll20' }), 'The formula ends too early.');
+  assert.equal(failureText({ error, otherEngine: 'diceroller' }), 'The formula ends too early. It works in the Dice Roller engine: add |diceroller.');
+  assert.equal(failureText({ error, otherEngine: 'roll20' }), 'The formula ends too early. It works in the Roll20 engine: add |roll20.');
+  assert.equal(failureText({ error, otherEngine: 'roll20' }), `The formula ends too early. ${t('error.tryEngine', { engine: 'Roll20', marker: '|roll20' })}`);
 });
+
+for (const locale of LOCALES) {
+  test(`${locale}: the suggestion keeps the names of the engines and the markers as they are written`, () => {
+    setLocale(locale);
+    const error = make('endsEarly');
+    const toDiceRoller = failureText({ error, otherEngine: 'diceroller' });
+    const toRoll20 = failureText({ error, otherEngine: 'roll20' });
+    assert.ok(toDiceRoller.includes('Dice Roller') && toDiceRoller.includes('|diceroller'), toDiceRoller);
+    assert.ok(toRoll20.includes('Roll20') && toRoll20.includes('|roll20'), toRoll20);
+    assert.ok(!/\{\w+\}/.test(toDiceRoller + toRoll20));
+  });
+}
 
 test('the fixed messages of the Dice Roller engine follow the language', () => {
   const cases: [string, string, string][] = [
