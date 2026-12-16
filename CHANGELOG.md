@@ -25,6 +25,7 @@ Flex Dice Roller starts from Dice Rolls 0.3.0 by Siulved54, under its own plugin
 
 ### Other changes
 
+- Dice Roller notation: `F` alone is one Fudge die, as in Dice Roller. A saved formula named `F` is no longer read in that notation (a name that only starts with `F`, such as `Foo` or `F1`, is not affected); rename it.
 - Colors: a result was green or red only when every die was at its highest or lowest face → one such die is enough, and a result with both is blue. The Dice Roller notation keeps the old rule.
 - Markdown tables: `dice: 2d6+1\|form` in a table cell gave an error → it works.
 - `dice-mod:`: the note of a roll was left out of the text written into the note → it is written after the result, such as `3 - Critical failure`. A `|` in the written text is escaped, so it cannot break a table.
