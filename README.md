@@ -41,13 +41,15 @@ Add flags after the formula with `|`, such as `dice: 1d20+5|signed|nodice`. A fl
 | --- | --- |
 | `\|nodice`, `\|dice` | Hides or shows the dice button. |
 | `\|form`, `\|noform` | Shows the formula and the dice with the result, or the total alone. |
-| `\|avg` | Starts at the average instead of a roll. |
+| `\|avg` | Starts at the average instead of a roll. A click rolls the dice. |
 | `\|none` | Shows nothing until clicked. |
 | `\|text(Dexterity save)` | Shows this text instead of the result. The result is in the tooltip. |
 | `\|signed` | Shows +3 instead of 3. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Rounding of results with decimals. |
 | `\|paren` | Shows the formula in parentheses after the result. |
 | `\|roll20`, `\|diceroller` | Chooses the [dice notation](#the-two-notations) for this roll. |
+
+To see the average of any roll, with or without `|avg`, click it with Alt held. The average does not go to the history.
 
 In the average, each die counts as the average of its faces, and explosions, rerolls and matches are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 

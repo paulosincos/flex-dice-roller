@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  clickAverage,
   findInlineCode,
   modReplacement,
   noteFields,
@@ -149,6 +150,17 @@ test('average results are floored, as in Dice Roller', () => {
   const odd = rolled('1d20', { average: true });
   assert.equal(resultText(parseInline('dice: 1d20|avg')!, odd, defaults), '10');
   assert.equal(tooltipText(parseInline('dice: 1d20|avg')!, odd, defaults), '1d20\naverage: [10.5]');
+});
+
+test('a click rolls the dice after an average, and Alt gives the average of any roll, as in Dice Roller', () => {
+  const plain = parseInline('dice: 2d6')!;
+  const average = parseInline('dice: 2d6|avg')!;
+  // Without Alt, only a roll with the flag and no result yet gives the average.
+  assert.equal(clickAverage(plain, false, false), false);
+  assert.equal(clickAverage(plain, false, true), false);
+  assert.equal(clickAverage(average, false, false), true);
+  assert.equal(clickAverage(average, false, true), false);
+  for (const roll of [plain, average]) for (const shown of [false, true]) assert.equal(clickAverage(roll, true, shown), true);
 });
 
 test('stunt points follow the total', () => {

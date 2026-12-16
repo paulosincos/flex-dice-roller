@@ -316,6 +316,14 @@ export function totalText(roll: Pick<InlineRoll, 'rounding' | 'signed'>, outcome
   return valueText(outcome, { rounding: roll.rounding ?? defaults.rounding, signed: roll.signed ?? defaults.signed });
 }
 
+/**
+ * Does a click show the average instead of rolling? `|avg` is only where a roll starts, so once there is a result
+ * (`shown`) a click rolls the dice. Alt always gives the average, with the flag or without, as in Dice Roller.
+ */
+export function clickAverage(roll: Pick<InlineRoll, 'average'>, alt: boolean, shown: boolean): boolean {
+  return alt || (roll.average && !shown);
+}
+
 /** The tooltip: the formula, then how it rolled. */
 export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults: DisplayOptions): string {
   if (!outcome) return t('tip.click', { formula: roll.formula });

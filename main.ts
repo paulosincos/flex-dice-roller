@@ -39,6 +39,7 @@ import type { SelectableNotation } from './src/notation.ts';
 import { itemText, listSeparator } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
+  clickAverage,
   findInlineCode,
   hasText,
   modReplacement,
@@ -774,12 +775,13 @@ export default class FlexDiceRollerPlugin extends Plugin {
     };
     owner.register(this.rolls.open(place.key, view, () => (roll.none ? { outcome: null } : rollNow(roll.average))));
 
-    this.onActivate(el, place.source, () => {
-      // A click rolls the dice, also after an average. A formula that has no average is an error, and a click does not change that.
-      const average = roll.average && !this.rolls.state(place.key);
+    this.onActivate(el, place.source, (alt) => {
+      // A formula that has no average is an error, and a click does not change that.
+      const average = clickAverage(roll, alt, this.rolls.state(place.key) !== undefined);
       this.rolls.roll(place.key, () => rollNow(average), (rolled) => {
         if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
-        else if (rolled.outcome && this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.notation, place.source || undefined);
+        // An average that was asked for with Alt is not a roll, so it stays out of the history.
+        else if (rolled.outcome && !alt && this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.notation, place.source || undefined);
       });
     });
     return owner;
@@ -874,8 +876,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return 'note';
   }
 
-  /** Click or Enter/Space; the editor must not move the cursor into the code on mousedown. */
-  private onActivate(el: HTMLElement, source: string, action: () => void) {
+  /** Click or Enter/Space, and whether Alt was held; the editor must not move the cursor into the code on mousedown. */
+  private onActivate(el: HTMLElement, source: string, action: (alt: boolean) => void) {
     // A link in a text that came from a table opens, and does not roll.
     el.addEventListener('auxclick', (e) => void this.followLink(e, source));
     el.addEventListener('mousedown', (e) => {
@@ -886,14 +888,14 @@ export default class FlexDiceRollerPlugin extends Plugin {
       if (this.followLink(e, source)) return;
       e.preventDefault();
       e.stopPropagation();
-      action();
+      action(e.altKey);
     });
     el.addEventListener('keydown', (e) => {
       // Enter on a link is a click on it.
       if (linkOf(e)) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        action();
+        action(e.altKey);
       }
     });
   }
