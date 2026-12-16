@@ -4,7 +4,7 @@ import test, { after as afterAll } from 'node:test';
 
 import { roll } from 'dice-parsers';
 import type { RollRequest } from 'dice-parsers';
-import { effectiveEngine, formulaProblem, splitFormula } from '../src/engine.ts';
+import { effectiveNotation, formulaProblem, splitFormula } from '../src/notation.ts';
 import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { importedFormulas } from '../src/history.ts';
 import { modReplacement, parseInline, resultParts, resultText } from '../src/inline.ts';
@@ -38,9 +38,9 @@ function vault(notes: Record<string, string>, reads: string[] = []): TableHost {
 const table = (...rows: string[]): string => ['| Item |', '| --- |', ...rows.map((r) => `| ${r} |`)].join('\n');
 
 /** Rolls `formula` as the plugin does: the tables come from the vault, and the answer is awaited whatever it is. */
-async function rolled(formula: string, host: TableHost, source = 'Here', random: () => number = Math.random, extra: Omit<RollRequest, 'engine'> = {}): Promise<Settled> {
+async function rolled(formula: string, host: TableHost, source = 'Here', random: () => number = Math.random, extra: Omit<RollRequest, 'notation'> = {}): Promise<Settled> {
   return rollWithTables(
-    (attempt) => roll(formula, { engine: 'roll20', ...extra, random: attempt.random, table: attempt.table }),
+    (attempt) => roll(formula, { notation: 'roll20', ...extra, random: attempt.random, table: attempt.table }),
     (target) => loadSource(target, source, host),
     random,
   );
@@ -66,10 +66,10 @@ test('a recorder gives the same numbers again after a rewind, and new ones past 
 // A formula without a table is rolled at once
 
 test('a formula without a table gives its result at once, not a Promise', () => {
-  const result = rollWithTables((a) => roll('2d6+3', { engine: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('no table here')), script(faces(6, 3, 4)));
+  const result = rollWithTables((a) => roll('2d6+3', { notation: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('no table here')), script(faces(6, 3, 4)));
   assert.ok(!isPromise(result));
   assert.ok('outcome' in result && result.outcome.value.kind === 'number' && result.outcome.value.value === 10);
-  const bad = rollWithTables((a) => roll('2d', { engine: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('no table here')));
+  const bad = rollWithTables((a) => roll('2d', { notation: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('no table here')));
   assert.ok(!isPromise(bad));
   assert.ok('error' in bad);
 });
@@ -79,7 +79,7 @@ test('a formula with a table gives a Promise, and the random numbers are the sam
   // 1d6 takes the first number (a 4), the row takes the second.
   const random = script(faces(6, 4), [0], faces(6, 2));
   const waiting = rollWithTables(
-    (a) => roll('1d6+[[Arms]]+1d6', { engine: 'roll20', random: a.random, table: a.table }),
+    (a) => roll('1d6+[[Arms]]+1d6', { notation: 'roll20', random: a.random, table: a.table }),
     (target) => loadSource(target, 'Here', host),
     random,
   );
@@ -163,20 +163,20 @@ test('errors of the note, the heading, the table, the row and the column are the
 test('a note that cannot be read is a note that is not found, and a failing reader never rejects', async () => {
   const host: TableHost = { readNote: () => Promise.reject(new Error('gone')), reading: () => 'roll20' };
   assert.deepEqual(await rolled('[[Arms]]', host), { error: 'The note "Arms" was not found' });
-  const broken = rollWithTables((a) => roll('[[Arms]]', { engine: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('boom')));
+  const broken = rollWithTables((a) => roll('[[Arms]]', { notation: 'roll20', random: a.random, table: a.table }), () => Promise.reject(new Error('boom')));
   assert.ok(isPromise(broken));
   assert.deepEqual(await broken, { error: 'boom' });
 });
 
-test('a table that is not a table of the plugin reads as an error, and the engine of the request is respected', async () => {
+test('a table that is not a table of the plugin reads as an error, and the notation of the request is respected', async () => {
   const host = vault({ Arms: table('1') });
   const result = await rolled('1d6+[[Arms]]', host, 'Here', Math.random, { average: true });
   assert.deepEqual(result, { error: 'The average is not available with a table.' });
-  const old = rollWithTables((a) => roll('[[Arms]]+1', { engine: 'diceroller', random: a.random, table: a.table }), () => Promise.reject(new Error('x')));
+  const old = rollWithTables((a) => roll('[[Arms]]+1', { notation: 'diceroller', random: a.random, table: a.table }), () => Promise.reject(new Error('x')));
   assert.ok(!isPromise(old) && 'error' in old);
 });
 
-test('a table of text is a result, and a text in a sum is the error of the engine', async () => {
+test('a table of text is a result, and a text in a sum is the error of the notation', async () => {
   const host = vault({ Words: table('Rope **coil**'), Nums: table('4') });
   assert.equal(text(await rolled('[[Words]]', host)), 'Rope **coil**');
   const sum = await rolled('1+[[Words]]', host);
@@ -186,11 +186,11 @@ test('a table of text is a result, and a text in a sum is the error of the engin
   assert.equal(text(await rolled('[[Nums]]*2', host)), '8');
 });
 
-test('a cell that is an inline code is that roll, with its marker or the engine that reads it', () => {
+test('a cell that is an inline code is that roll, with its marker or the notation that reads it', () => {
   const reading: TableHost['reading'] = (_f, marker) => marker ?? 'roll20';
-  assert.deepEqual(cellOf('`dice: 2d6+1`', reading), { text: '`dice: 2d6+1`', formula: { formula: '2d6+1', engine: 'roll20' } });
-  assert.deepEqual(cellOf(' `dice: 1d6!|diceroller` ', reading), { text: '`dice: 1d6!|diceroller`', formula: { formula: '1d6!', engine: 'diceroller' } });
-  assert.deepEqual(cellOf('`dice: 2g1y`', () => 'narrative'), { text: '`dice: 2g1y`', formula: { formula: '2g1y', engine: 'narrative' } });
+  assert.deepEqual(cellOf('`dice: 2d6+1`', reading), { text: '`dice: 2d6+1`', formula: { formula: '2d6+1', notation: 'roll20' } });
+  assert.deepEqual(cellOf(' `dice: 1d6!|diceroller` ', reading), { text: '`dice: 1d6!|diceroller`', formula: { formula: '1d6!', notation: 'diceroller' } });
+  assert.deepEqual(cellOf('`dice: 2g1y`', () => 'narrative'), { text: '`dice: 2g1y`', formula: { formula: '2g1y', notation: 'narrative' } });
   assert.deepEqual(cellOf('`dice: 1d6|roll20|diceroller`', reading), { error: 'Use |roll20 or |diceroller, not both.' });
   // Only a code that is the whole cell; any other code is text.
   assert.deepEqual(cellOf('see `dice: 2d6`', reading), { text: 'see `dice: 2d6`' });
@@ -282,9 +282,9 @@ test('parseInline: a table inside a formula is a roll', () => {
   assert.equal(parseInline('dice: [[A]][Name]')?.formula, '[[A]][Name]');
   assert.equal(parseInline('dice: [[fogo] 1d6')?.formula, '[[fogo] 1d6');
   const flags = parseInline('dice: 1d6+[[A|2]]|form|roll20')!;
-  assert.deepEqual([flags.formula, flags.showFormula, flags.engine], ['1d6+[[A|2]]', true, 'roll20']);
+  assert.deepEqual([flags.formula, flags.showFormula, flags.notation], ['1d6+[[A|2]]', true, 'roll20']);
   assert.equal(parseInline('dice-mod: [[A]]+1')?.mod, true);
-  assert.equal(parseInline('dice: [[A]]+1|roll20')?.engine, 'roll20');
+  assert.equal(parseInline('dice: [[A]]+1|roll20')?.notation, 'roll20');
 });
 
 test('parseInline: what stays code', () => {
@@ -345,7 +345,7 @@ test('a text from a table is Markdown: the formula and the notes stay plain', as
   assert.equal(parts.before, '[[Words]] → Rope [[Coil]] **x** → ');
   assert.equal(parts.markdown, true);
   assert.equal(resultText(form, result.outcome, defaults), '[[Words]] → Rope [[Coil]] **x** → Rope [[Coil]] **x**');
-  const number = roll('2+3', { engine: 'roll20' });
+  const number = roll('2+3', { notation: 'roll20' });
   assert.ok('outcome' in number);
   assert.equal(resultParts(parseInline('dice: 2+3')!, number.outcome, defaults).markdown, false);
 });
@@ -361,14 +361,14 @@ test('dice-mod writes the text of a table without escaping * [ ], and the formul
   assert.ok(withFormula.startsWith('\\[\\[Words\\]\\] -> '), withFormula);
   assert.ok(withFormula.endsWith(' -> See [[Coil]] and **x** \\| y'), withFormula);
   // Numbers are escaped as before.
-  const star = roll('2*3', { engine: 'roll20' });
+  const star = roll('2*3', { notation: 'roll20' });
   assert.ok('outcome' in star);
   assert.equal(modReplacement(parseInline('dice-mod: 2*3')!, star.outcome, { ...opts, showFormula: true }), '2\\*3 -> 2\\*3 -> 6');
 });
 
-test('the choice of the engine for a cell and the check of a formula with a table', () => {
-  assert.equal(effectiveEngine(null, 'roll20'), 'roll20');
+test('the choice of the notation for a cell and the check of a formula with a table', () => {
+  assert.equal(effectiveNotation(null, 'roll20'), 'roll20');
   assert.equal(formulaProblem('1d6+[[A|2]]', 'roll20'), null);
   assert.equal(formulaProblem('1d6+[[A|2]]|roll20', 'diceroller'), null);
-  assert.ok(formulaProblem('1d6+[[A|2]]', 'diceroller')?.endsWith('It works in the Roll20 engine: add |roll20.'));
+  assert.ok(formulaProblem('1d6+[[A|2]]', 'diceroller')?.endsWith('It works in the Roll20 notation: add |roll20.'));
 });

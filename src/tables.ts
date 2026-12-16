@@ -3,13 +3,13 @@
  * wait for a note to be read. Pure, so it runs under plain Node: nothing here
  * knows Obsidian. `main.ts` gives the function that reads a note, and draws.
  *
- * The dice engines are synchronous and reading a note is not, so a roll goes in
+ * The dice engine is synchronous and reading a note is not, so a roll goes in
  * two steps. The engine rolls; if it finds a table that is not read yet, it stops
  * with `tableNotLoaded`. The table is read, and the roll runs again with the same
  * random numbers (`recorder`), so waiting does not change the result. A formula
  * without a table never waits: it is rolled once, and the result is given as it is.
  */
-import type { Engine, Outcome, RollResult, SelectableEngine, TableCell, TableSource } from 'dice-parsers';
+import type { Notation, Outcome, RollResult, SelectableNotation, TableCell, TableSource } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { findInlineCode, parseInline } from './inline.ts';
 import { rollText } from './messages.ts';
@@ -137,8 +137,8 @@ export class Turn {
 export interface TableHost {
   /** The text of the note `link` names, seen from the note `source`; an empty link is `source` itself. Null when there is no such note. May throw. */
   readNote: (link: string, source: string) => Promise<string | null>;
-  /** The engine that reads the formula of a cell (`marker` is the one it names, if any), as it would read it in the note. */
-  reading: (formula: string, marker: SelectableEngine | null) => Engine;
+  /** The notation that reads the formula of a cell (`marker` is the one it names, if any), as it would read it in the note. */
+  reading: (formula: string, marker: SelectableNotation | null) => Notation;
 }
 
 /** Where a table is: the note (empty for the one the roll is in) and the heading or block in it. */
@@ -165,7 +165,7 @@ export async function loadTable(link: TableLink, source: string, readNote: Table
 
 /**
  * What a cell is for a formula: a cell that is only an inline code of a roll (`` `dice: 2d6` ``) is that formula,
- * with the engine that reads it; any other cell is its text, and the engine decides what it is worth.
+ * with the notation that reads it; any other cell is its text, and the engine decides what it is worth.
  */
 export function cellOf(text: string, reading: TableHost['reading']): TableCell | { error: string } {
   const cell = text.trim();
@@ -173,8 +173,8 @@ export function cellOf(text: string, reading: TableHost['reading']): TableCell |
   if (spans.length === 1 && spans[0].from === 0 && spans[0].to === cell.length) {
     const roll = parseInline(spans[0].content);
     if (roll) {
-      if (roll.engine === 'both') return { error: t('error.bothEngines') };
-      return { text: cell, formula: { formula: roll.formula, engine: reading(roll.formula, roll.engine) } };
+      if (roll.notation === 'both') return { error: t('error.bothNotations') };
+      return { text: cell, formula: { formula: roll.formula, notation: reading(roll.formula, roll.notation) } };
     }
   }
   return { text: cell };

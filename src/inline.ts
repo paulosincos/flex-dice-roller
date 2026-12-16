@@ -4,7 +4,7 @@
  */
 import { t } from './i18n.ts';
 import type { Outcome } from 'dice-parsers';
-import type { SelectableEngine } from './engine.ts';
+import type { SelectableNotation } from './notation.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
@@ -32,7 +32,7 @@ export interface InlineRoll {
   /** `|signed`: a plus sign before positive results. */
   signed: boolean | null;
   /** `|roll20` or `|diceroller`; `both` when the two are written (an error); null follows the setting. */
-  engine: SelectableEngine | 'both' | null;
+  notation: SelectableNotation | 'both' | null;
 }
 
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
@@ -42,13 +42,13 @@ const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
 const TABLE_LINK = /\[\[[^[\]]+\]\]/g;
 /**
  * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
- * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 engine.
+ * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 notation.
  */
 const NOT_DICE_LINK = /^(?:\[\[[^[\]]*\]\]|\d*d\[\[[^\]]*\]\])$/;
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
  * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
- * rolls: which engine reads a formula is for `readingEngine` to say. A table
+ * rolls: which notation reads a formula is for `readingNotation` to say. A table
  * inside a formula (`1d6+[[Arms#Damage]]`) is part of the roll.
  */
 export function parseInline(code: string): InlineRoll | null {
@@ -66,7 +66,7 @@ export function parseInline(code: string): InlineRoll | null {
     paren: false,
     rounding: null,
     signed: null,
-    engine: null,
+    notation: null,
   };
   const text = body.match(/\|text\((.*?)\)/);
   if (text) {
@@ -115,7 +115,7 @@ export function parseInline(code: string): InlineRoll | null {
         break;
       case 'roll20':
       case 'diceroller':
-        result.engine = result.engine !== null && result.engine !== flag ? 'both' : flag;
+        result.notation = result.notation !== null && result.notation !== flag ? 'both' : flag;
         break;
       case 'render':
       case 'norender':

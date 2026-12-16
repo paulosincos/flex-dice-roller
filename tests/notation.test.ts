@@ -1,43 +1,43 @@
-/** Which engine reads a formula: the pure choice in `src/engine.ts`. */
+/** Which notation reads a formula: the pure choice in `src/notation.ts`. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { DEFAULT_ENGINE, effectiveEngine, escapeInTable, flagFor, formulaProblem, insertRollCode, readEngine, splitFormula } from '../src/engine.ts';
-import type { SelectableEngine } from '../src/engine.ts';
+import { DEFAULT_NOTATION, effectiveNotation, escapeInTable, flagFor, formulaProblem, insertRollCode, readNotation, splitFormula } from '../src/notation.ts';
+import type { SelectableNotation } from '../src/notation.ts';
 import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
 
-const ENGINES: SelectableEngine[] = ['roll20', 'diceroller'];
+const NOTATIONS: SelectableNotation[] = ['roll20', 'diceroller'];
 
-// The choice of engine
+// The choice of notation
 
-test('the marker wins over the selected engine, and without a marker the selected engine reads the formula', () => {
-  for (const selected of ENGINES) {
-    assert.equal(effectiveEngine('diceroller', selected), 'diceroller');
-    assert.equal(effectiveEngine('roll20', selected), 'roll20');
-    assert.equal(effectiveEngine(null, selected), selected);
+test('the marker wins over the selected notation, and without a marker the selected notation reads the formula', () => {
+  for (const selected of NOTATIONS) {
+    assert.equal(effectiveNotation('diceroller', selected), 'diceroller');
+    assert.equal(effectiveNotation('roll20', selected), 'roll20');
+    assert.equal(effectiveNotation(null, selected), selected);
   }
 });
 
-test('a saved engine that is not one of the two is the default, Roll20', () => {
-  assert.equal(DEFAULT_ENGINE, 'roll20');
-  assert.equal(readEngine('roll20'), 'roll20');
-  assert.equal(readEngine('diceroller'), 'diceroller');
-  // The old name, other engines, other spellings and anything that is not a text.
+test('a saved notation that is not one of the two is the default, Roll20', () => {
+  assert.equal(DEFAULT_NOTATION, 'roll20');
+  assert.equal(readNotation('roll20'), 'roll20');
+  assert.equal(readNotation('diceroller'), 'diceroller');
+  // The old name, other notations, other spellings and anything that is not a text.
   for (const bad of ['legacy', 'nolegacy', 'narrative', 'Roll20', 'DICEROLLER', ' roll20', '', 'both', 0, 1, true, false, null, undefined, {}, [], ['roll20'], () => 'roll20']) {
-    assert.equal(readEngine(bad), 'roll20', String(bad));
+    assert.equal(readNotation(bad), 'roll20', String(bad));
   }
 });
 
-test('the marker is only written when the selected engine would read the formula differently', () => {
+test('the marker is only written when the selected notation would read the formula differently', () => {
   assert.equal(flagFor('roll20', 'roll20'), '');
   assert.equal(flagFor('diceroller', 'diceroller'), '');
   assert.equal(flagFor('roll20', 'diceroller'), '|roll20');
   assert.equal(flagFor('diceroller', 'roll20'), '|diceroller');
 });
 
-test('splitFormula takes the engine marker off the end', () => {
+test('splitFormula takes the notation marker off the end', () => {
   assert.deepEqual(splitFormula('2d6|diceroller'), { formula: '2d6', flag: 'diceroller' });
   assert.deepEqual(splitFormula('2d6 | DiceRoller'), { formula: '2d6', flag: 'diceroller' });
   assert.deepEqual(splitFormula('2d6\\|diceroller'), { formula: '2d6', flag: 'diceroller' });
@@ -51,17 +51,17 @@ test('splitFormula takes the engine marker off the end', () => {
   assert.deepEqual(splitFormula('2d6|roll20|ROLL20'), { formula: '2d6', flag: 'roll20' });
 });
 
-test('splitFormula refuses an empty formula, another flag and the two engines together', () => {
+test('splitFormula refuses an empty formula, another flag and the two notations together', () => {
   assert.deepEqual(splitFormula('|diceroller'), { error: t('error.empty') });
   assert.deepEqual(splitFormula(''), { error: t('error.empty') });
   assert.deepEqual(splitFormula('  | roll20'), { error: t('error.empty') });
   assert.deepEqual(splitFormula('2d6|avg'), { error: t('error.flagsHere', { flag: 'avg' }) });
   assert.deepEqual(splitFormula('2d6|diceroller|form'), { error: t('error.flagsHere', { flag: 'form' }) });
-  assert.deepEqual(splitFormula('2d6|diceroller|roll20'), { error: t('error.bothEngines') });
-  assert.deepEqual(splitFormula('2d6|roll20|DICEROLLER'), { error: t('error.bothEngines') });
+  assert.deepEqual(splitFormula('2d6|diceroller|roll20'), { error: t('error.bothNotations') });
+  assert.deepEqual(splitFormula('2d6|roll20|DICEROLLER'), { error: t('error.bothNotations') });
 });
 
-test('the markers of before the engines had names are a flag that does not work, and nothing converts them', () => {
+test('the markers of before the notations had names are a flag that does not work, and nothing converts them', () => {
   assert.deepEqual(splitFormula('2d6|legacy'), { error: t('error.flagsHere', { flag: 'legacy' }) });
   assert.deepEqual(splitFormula('2d6|nolegacy'), { error: t('error.flagsHere', { flag: 'nolegacy' }) });
   assert.deepEqual(splitFormula('2d6|LEGACY'), { error: t('error.flagsHere', { flag: 'LEGACY' }) });
@@ -70,36 +70,36 @@ test('the markers of before the engines had names are a flag that does not work,
   assert.equal(formulaProblem('1d6!|nolegacy', 'diceroller'), t('error.flagsHere', { flag: 'nolegacy' }));
 });
 
-test('formulaProblem checks a typed or saved formula with the engine its marker or the selected engine picks', () => {
-  for (const selected of ENGINES) {
+test('formulaProblem checks a typed or saved formula with the notation its marker or the selected notation picks', () => {
+  for (const selected of NOTATIONS) {
     assert.equal(formulaProblem('2d6+3', selected), null);
     assert.equal(formulaProblem('1d6!|diceroller', selected), null);
     assert.equal(formulaProblem('3d|diceroller', selected), null);
     assert.equal(formulaProblem('floor(2d6/2)|roll20', selected), null);
     assert.notEqual(formulaProblem('3d|roll20', selected), null);
     assert.notEqual(formulaProblem('floor(2d6/2)|diceroller', selected), null);
-    // Flags that are not about the engine, both engines at once, and nothing at all.
+    // Flags that are not about the notation, both notations at once, and nothing at all.
     assert.equal(formulaProblem('2d6|avg', selected), t('error.flagsHere', { flag: 'avg' }));
-    assert.equal(formulaProblem('2d6|diceroller|roll20', selected), t('error.bothEngines'));
+    assert.equal(formulaProblem('2d6|diceroller|roll20', selected), t('error.bothNotations'));
     assert.equal(formulaProblem('  ', selected), t('error.empty'));
     assert.equal(formulaProblem('|diceroller', selected), t('error.empty'));
   }
-  // Without a marker the selected engine decides: `3d` only reads in the Dice Roller engine, and a function only in the Roll20 one.
+  // Without a marker the selected notation decides: `3d` only reads in the Dice Roller notation, and a function only in the Roll20 one.
   assert.equal(formulaProblem('3d', 'diceroller'), null);
   assert.notEqual(formulaProblem('3d', 'roll20'), null);
   assert.equal(formulaProblem('floor(2d6/2)', 'roll20'), null);
   assert.notEqual(formulaProblem('floor(2d6/2)', 'diceroller'), null);
 });
 
-test('a formula the selected engine cannot read but the other can names the marker, in both directions', () => {
+test('a formula the selected notation cannot read but the other can names the marker, in both directions', () => {
   const toDiceRoller = formulaProblem('1d6u', 'roll20');
-  assert.ok(toDiceRoller?.endsWith(' It works in the Dice Roller engine: add |diceroller.'), String(toDiceRoller));
+  assert.ok(toDiceRoller?.endsWith(' It works in the Dice Roller notation: add |diceroller.'), String(toDiceRoller));
   const toRoll20 = formulaProblem('floor(2d6/2)', 'diceroller');
-  assert.ok(toRoll20?.endsWith(' It works in the Roll20 engine: add |roll20.'), String(toRoll20));
-  // The marker decides the engine, so the suggestion is the other one.
+  assert.ok(toRoll20?.endsWith(' It works in the Roll20 notation: add |roll20.'), String(toRoll20));
+  // The marker decides the notation, so the suggestion is the other one.
   assert.ok(formulaProblem('1d6u|roll20', 'diceroller')?.endsWith('add |diceroller.'));
   assert.ok(formulaProblem('floor(2d6/2)|diceroller', 'roll20')?.endsWith('add |roll20.'));
-  // Neither engine reads it: no suggestion.
+  // Neither notation reads it: no suggestion.
   assert.ok(!formulaProblem('2d6+', 'roll20')?.includes('It works'));
   assert.ok(!formulaProblem('2d6+', 'diceroller')?.includes('It works'));
 });

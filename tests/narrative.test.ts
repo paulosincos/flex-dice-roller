@@ -1,5 +1,5 @@
 /**
- * Narrative dice in the plugin: which engine reads a formula (one rule for the
+ * Narrative dice in the plugin: which notation reads a formula (one rule for the
  * notes, the dialog, the history, the saved formulas and the checks), how the
  * result is written in each language, and what the history keeps.
  */
@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import test, { after, beforeEach } from 'node:test';
 
 import { isNarrative, roll } from 'dice-parsers';
-import type { Engine, Outcome, Resolved, SelectableEngine } from 'dice-parsers';
-import { NO_NAMES, flagFor, formulaProblem, insertRollCode, readingEngine, splitFormula } from '../src/engine.ts';
+import type { Notation, Outcome, Resolved, SelectableNotation } from 'dice-parsers';
+import { NO_NAMES, flagFor, formulaProblem, insertRollCode, readingNotation, splitFormula } from '../src/notation.ts';
 import { itemText, listSeparator, valueText } from '../src/format.ts';
-import { addEntry, dieButton, engineLabel, entryEngine, historyFormula, importedFormulas, readHistory, recentFormulas } from '../src/history.ts';
+import { addEntry, dieButton, notationLabel, entryNotation, historyFormula, importedFormulas, readHistory, recentFormulas } from '../src/history.ts';
 import type { HistoryEntry } from '../src/history.ts';
 import { LOCALES, catalogOf, setLocale } from '../src/i18n.ts';
 import { modReplacement, noteFields, parseInline, resultText, tooltipText, totalText } from '../src/inline.ts';
@@ -21,35 +21,35 @@ import { faces, script } from './helpers.ts';
 beforeEach(() => setLocale('en'));
 after(() => setLocale('en'));
 
-const ENGINES: SelectableEngine[] = ['roll20', 'diceroller'];
+const NOTATIONS: SelectableNotation[] = ['roll20', 'diceroller'];
 const display = { rounding: 'none' as const, signed: false, showFormula: false };
 const plain = { rounding: 'none' as const, signed: false };
 
 interface Names {
   saved?: Record<string, string>;
   fields?: Record<string, number>;
-  marker?: SelectableEngine | null;
+  marker?: SelectableNotation | null;
   random?: () => number;
   average?: boolean;
 }
 
-/** The way the plugin rolls a formula: the engine that reads it, and the symbols named in the language of the user. */
-function rollFor(formula: string, selected: SelectableEngine, names: Names = {}): { outcome: Outcome; engine: Engine } | { error: string } {
+/** The way the plugin rolls a formula: the notation that reads it, and the symbols named in the language of the user. */
+function rollFor(formula: string, selected: SelectableNotation, names: Names = {}): { outcome: Outcome; notation: Notation } | { error: string } {
   const saved = names.saved ?? {};
   const fields = names.fields ?? {};
   const has = (object: object, name: string): boolean => Object.prototype.hasOwnProperty.call(object, name);
   const known = (name: string): boolean => has(saved, name) || has(fields, name);
-  const engine = readingEngine(formula, names.marker ?? null, selected, known);
+  const notation = readingNotation(formula, names.marker ?? null, selected, known);
   const resolve = (name: string): Resolved | undefined => {
     if (has(saved, name)) {
       const split = splitFormula(saved[name]);
       if ('error' in split) return { error: split.error };
-      return { formula: split.formula, engine: readingEngine(split.formula, split.flag, selected, known) };
+      return { formula: split.formula, notation: readingNotation(split.formula, split.flag, selected, known) };
     }
     return has(fields, name) ? fields[name] : undefined;
   };
-  const rolled = rollText(roll(formula, { engine, resolve, symbolName: symbolText, random: names.random, average: names.average }));
-  return 'error' in rolled ? rolled : { outcome: rolled.outcome, engine };
+  const rolled = rollText(roll(formula, { notation, resolve, symbolName: symbolText, random: names.random, average: names.average }));
+  return 'error' in rolled ? rolled : { outcome: rolled.outcome, notation };
 }
 
 function outcomeOf(result: ReturnType<typeof rollFor>): Outcome {
@@ -57,8 +57,8 @@ function outcomeOf(result: ReturnType<typeof rollFor>): Outcome {
   return result.outcome;
 }
 
-function entry(formula: string, engine?: Engine): HistoryEntry {
-  return { formula, ...(engine ? { engine } : {}), total: '1', breakdown: '', at: 1 };
+function entry(formula: string, notation?: Notation): HistoryEntry {
+  return { formula, ...(notation ? { notation } : {}), total: '1', breakdown: '', at: 1 };
 }
 
 /**
@@ -67,39 +67,39 @@ function entry(formula: string, engine?: Engine): HistoryEntry {
  */
 const SCRIPT = (): (() => number) => script(faces(8, 4), faces(8, 7), faces(12, 12), faces(8, 7));
 
-// Which engine reads a formula
+// Which notation reads a formula
 
-test('a formula of narrative dice is read as narrative dice, whatever engine is selected', () => {
-  for (const selected of ENGINES) {
+test('a formula of narrative dice is read as narrative dice, whatever notation is selected', () => {
+  for (const selected of NOTATIONS) {
     for (const formula of ['2g1y1p', 'GgPp', '3pro boo', '2g 1d', '3p', '1a2p', '1diff1p', '1sb', '1w', '10001g', '0g']) {
-      assert.equal(readingEngine(formula, null, selected, NO_NAMES), 'narrative', `${selected} ${formula}`);
+      assert.equal(readingNotation(formula, null, selected, NO_NAMES), 'narrative', `${selected} ${formula}`);
     }
   }
 });
 
-test('a formula that is not narrative dice is read by the selected engine, and a marker wins over both', () => {
-  for (const selected of ENGINES) {
+test('a formula that is not narrative dice is read by the selected notation, and a marker wins over both', () => {
+  for (const selected of NOTATIONS) {
     for (const formula of ['3d', 'w', '1dS', '4dF', 'd', '2d1g', '2g1y+1', 'Gg Boo', '2d6+3', 'ataque', '']) {
-      assert.equal(readingEngine(formula, null, selected, NO_NAMES), selected, `${selected} ${formula}`);
+      assert.equal(readingNotation(formula, null, selected, NO_NAMES), selected, `${selected} ${formula}`);
     }
     for (const formula of ['2g1y', '2d6', 'cab', 'w']) {
-      assert.equal(readingEngine(formula, 'roll20', selected, () => true), 'roll20');
-      assert.equal(readingEngine(formula, 'diceroller', selected, () => true), 'diceroller');
+      assert.equal(readingNotation(formula, 'roll20', selected, () => true), 'roll20');
+      assert.equal(readingNotation(formula, 'diceroller', selected, () => true), 'diceroller');
     }
   }
 });
 
 test('a name wins over narrative dice, but only when the whole formula is that one word', () => {
   const saved = (name: string): boolean => name === 'cab';
-  for (const selected of ENGINES) {
-    assert.equal(readingEngine('cab', null, selected, saved), selected);
-    assert.equal(readingEngine('cab', null, selected, NO_NAMES), 'narrative');
-    assert.equal(readingEngine('gd', null, selected, saved), 'narrative');
+  for (const selected of NOTATIONS) {
+    assert.equal(readingNotation('cab', null, selected, saved), selected);
+    assert.equal(readingNotation('cab', null, selected, NO_NAMES), 'narrative');
+    assert.equal(readingNotation('gd', null, selected, saved), 'narrative');
     // Not a word: a name is never asked about.
-    assert.equal(readingEngine('2g1y', null, selected, () => true), 'narrative');
-    assert.equal(readingEngine('3pro boo', null, selected, () => true), 'narrative');
-    assert.equal(readingEngine('1w', null, selected, () => true), 'narrative');
-    assert.equal(readingEngine('GgPp', null, selected, (name) => name === 'GgPp'), selected);
+    assert.equal(readingNotation('2g1y', null, selected, () => true), 'narrative');
+    assert.equal(readingNotation('3pro boo', null, selected, () => true), 'narrative');
+    assert.equal(readingNotation('1w', null, selected, () => true), 'narrative');
+    assert.equal(readingNotation('GgPp', null, selected, (name) => name === 'GgPp'), selected);
   }
 });
 
@@ -109,37 +109,37 @@ test('the names are only asked about when the formula is one word that looks lik
     asked.push(name);
     return false;
   };
-  for (const formula of ['2g1y', '2d6+3', 'ataque', '1w', '3pro boo', 'x+1', '', 'dex+gg', 'w', '1dS']) readingEngine(formula, null, 'roll20', known);
+  for (const formula of ['2g1y', '2d6+3', 'ataque', '1w', '3pro boo', 'x+1', '', 'dex+gg', 'w', '1dS']) readingNotation(formula, null, 'roll20', known);
   assert.deepEqual(asked, []);
-  readingEngine('cab', null, 'roll20', known);
-  readingEngine('diff1p', null, 'diceroller', known);
+  readingNotation('cab', null, 'roll20', known);
+  readingNotation('diff1p', null, 'diceroller', known);
   assert.deepEqual(asked, ['cab', 'diff1p']);
   // A marker decides before anything is asked.
-  readingEngine('cab', 'roll20', 'diceroller', known);
+  readingNotation('cab', 'roll20', 'diceroller', known);
   assert.deepEqual(asked, ['cab', 'diff1p']);
 });
 
 test('the same word as a saved formula, as a number field of the note, and as neither', () => {
   assert.deepEqual([...noteFields('---\ncab: 3\n---\n')], [['cab', 3]]);
-  for (const selected of ENGINES) {
+  for (const selected of NOTATIONS) {
     assert.deepEqual(outcomeOf(rollFor('cab', selected, { saved: { cab: '4' } })).value, { kind: 'number', value: 4 });
     assert.deepEqual(outcomeOf(rollFor('cab', selected, { fields: { cab: 3 } })).value, { kind: 'number', value: 3 });
     const neither = rollFor('cab', selected, { random: () => 0 });
     assert.ok('outcome' in neither);
-    assert.equal(neither.engine, 'narrative');
+    assert.equal(neither.notation, 'narrative');
     assert.equal(neither.outcome.value.kind, 'tally');
   }
 });
 
-test('no text of the dice alphabet that is narrative rolls with the engine that was selected, even by name', () => {
+test('no text of the dice alphabet that is narrative rolls with the notation that was selected, even by name', () => {
   // The package tries every text against its parsers. This is the same check through the door, with the names unknown.
   const alphabet = [...'gypdbswfAc1 0o'];
   const rolled: string[] = [];
   const walk = (prefix: string, left: number): void => {
     if (prefix !== '' && isNarrative(prefix)) {
-      for (const engine of ENGINES) {
-        const result = roll(prefix, { engine, resolve: () => undefined, random: () => 0 });
-        if ('outcome' in result) rolled.push(`${engine}: ${prefix}`);
+      for (const notation of NOTATIONS) {
+        const result = roll(prefix, { notation, resolve: () => undefined, random: () => 0 });
+        if ('outcome' in result) rolled.push(`${notation}: ${prefix}`);
       }
     }
     if (left > 0) for (const c of alphabet) walk(prefix + c, left - 1);
@@ -150,9 +150,9 @@ test('no text of the dice alphabet that is narrative rolls with the engine that 
 
 // The markers
 
-test('a marker makes the engine read narrative dice, and it is an error there', () => {
-  for (const selected of ENGINES) {
-    for (const marker of ENGINES) {
+test('a marker makes the notation read narrative dice, and it is an error there', () => {
+  for (const selected of NOTATIONS) {
+    for (const marker of NOTATIONS) {
       const rolled = rollFor('2g1y', selected, { marker });
       assert.deepEqual(rolled, { error: 'Unexpected "g" at position 2.' }, `${selected} ${marker}`);
       assert.equal(formulaProblem(`2g1y|${marker}`, selected), 'Unexpected "g" at position 2.');
@@ -165,21 +165,21 @@ test('a marker makes the engine read narrative dice, and it is an error there', 
 });
 
 test('the inline code `dice: 2g1y` is a roll, with a marker or without one', () => {
-  assert.equal(parseInline('dice: 2g1y|roll20')?.engine, 'roll20');
-  assert.equal(parseInline('dice: 2g1y|diceroller')?.engine, 'diceroller');
-  assert.equal(parseInline('dice: 2g1y')?.engine, null);
+  assert.equal(parseInline('dice: 2g1y|roll20')?.notation, 'roll20');
+  assert.equal(parseInline('dice: 2g1y|diceroller')?.notation, 'diceroller');
+  assert.equal(parseInline('dice: 2g1y')?.notation, null);
   assert.equal(parseInline('dice-mod: 2g1y')?.mod, true);
   assert.equal(parseInline('dice-mod: 2g1y|avg')?.average, true);
 });
 
 test('narrative dice never need a marker: none is written, in any place', () => {
-  for (const selected of ENGINES) {
+  for (const selected of NOTATIONS) {
     assert.equal(flagFor('narrative', selected), '');
     assert.equal(insertRollCode('2g1y', 'narrative', selected, [], 0), '`dice: 2g1y`');
     assert.equal(historyFormula(entry('2g1y', 'narrative'), selected), '2g1y');
   }
   assert.equal(insertRollCode('2g1y', 'narrative', 'roll20', ['a | b', '- | -', 'c | d'], 2), '`dice: 2g1y`');
-  // The markers of the other engines are still written when they are needed.
+  // The markers of the other notations are still written when they are needed.
   assert.equal(flagFor('diceroller', 'roll20'), '|diceroller');
 });
 
@@ -187,13 +187,13 @@ test('narrative dice never need a marker: none is written, in any place', () => 
 
 test('the history keeps narrative dice, never names them, and writes them back without a marker', () => {
   const kept = readHistory([entry('2g1y', 'narrative'), entry('2d6', 'roll20')], 10);
-  assert.deepEqual(kept.map((e) => e.engine), ['narrative', 'roll20']);
-  assert.equal(entryEngine(kept[0]), 'narrative');
-  for (const selected of ENGINES) {
-    assert.equal(engineLabel(kept[0], selected), null);
+  assert.deepEqual(kept.map((e) => e.notation), ['narrative', 'roll20']);
+  assert.equal(entryNotation(kept[0]), 'narrative');
+  for (const selected of NOTATIONS) {
+    assert.equal(notationLabel(kept[0], selected), null);
     assert.equal(historyFormula(kept[0], selected), '2g1y');
   }
-  assert.equal(addEntry([], entry('2g1y', 'narrative'), 5)[0].engine, 'narrative');
+  assert.equal(addEntry([], entry('2g1y', 'narrative'), 5)[0].notation, 'narrative');
 });
 
 test('the recent formulas give narrative dice without a marker, once', () => {
@@ -203,7 +203,7 @@ test('the recent formulas give narrative dice without a marker, once', () => {
 });
 
 test('a die button adds a die after narrative dice, and keeps the marker of the formula', () => {
-  for (const selected of ENGINES) {
+  for (const selected of NOTATIONS) {
     assert.equal(dieButton('2g1y', 20, selected), '2g1y+1d20');
     assert.equal(dieButton('3pro boo', 6, selected), '3pro boo+1d6');
     assert.equal(dieButton('2g1y|roll20', 6, selected), '2g1y+1d6|roll20');
@@ -221,7 +221,7 @@ test('an imported formula of narrative dice has no marker, and the others get th
     marcada: '2d6|roll20',
     cab: 'cab',
   });
-  for (const selected of ENGINES) {
+  for (const selected of NOTATIONS) {
     for (const name of ['pericia', 'dificil', 'um']) assert.equal(formulaProblem(imported[name], selected), null, name);
   }
 });
@@ -303,8 +303,8 @@ test('the errors of narrative dice are in the language of the user', () => {
   setLocale('en');
   assert.deepEqual(rollFor('2g1y', 'diceroller', { average: true }), { error: 'The average is not available for narrative dice.' });
   assert.deepEqual(rollFor('10001g', 'diceroller'), { error: 'That is more than 10000 dice.' });
-  // There is no other engine to suggest for narrative dice.
-  const failed = roll('3d', { engine: 'narrative' });
+  // There is no other notation to suggest for narrative dice.
+  const failed = roll('3d', { notation: 'narrative' });
   assert.ok('error' in failed);
   assert.equal(failureText(failed), 'Unexpected "d" at position 2.');
 });
@@ -364,9 +364,9 @@ test('a narrative saved formula alone, in repeat, and in a sum', () => {
   assert.equal(many.highlight, null);
 
   assert.deepEqual(rollFor('pericia+1', 'roll20', { saved, random: () => 0 }), { error: 'Este resultado não é um número e não pode ser usado aqui.' });
-  // A marker of its own makes another engine read it, and it fails there.
+  // A marker of its own makes another notation read it, and it fails there.
   assert.deepEqual(rollFor('pericia', 'roll20', { saved: { pericia: '2g1y|roll20' } }), { error: 'Fórmula salva "pericia": "g" inesperado na posição 2.' });
-  // A saved formula that is not narrative is read by the selected engine.
+  // A saved formula that is not narrative is read by the selected notation.
   assert.ok('outcome' in rollFor('forte', 'roll20', { saved: { forte: '1d6+1' }, random: () => 0 }));
 });
 

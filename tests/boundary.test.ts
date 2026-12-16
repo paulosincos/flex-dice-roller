@@ -1,7 +1,7 @@
 /**
- * The dice engines are the package `dice-parsers` (`packages/dice-parsers/`).
+ * The dice engine is the package `dice-parsers` (`packages/dice-parsers/`).
  * Nothing in the plugin (`main.ts` and `src/`) may reach into it: it imports
- * the package by its name and nothing else, so the engines can change, or be
+ * the package by its name and nothing else, so the engine can change, or be
  * replaced by a package from the npm registry, without touching the plugin.
  */
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 
 const root = resolve(import.meta.dirname, '..');
-const engines = join(root, 'packages');
+const packages = join(root, 'packages');
 const PACKAGE = 'dice-parsers';
 
 /** Every module specifier a source imports or re-exports, static or dynamic. */
@@ -33,7 +33,7 @@ function forbidden(file: string, source: string): string[] {
   return specifiers(source).filter((spec) => {
     if (spec.startsWith('.')) {
       const target = resolve(dirname(file), spec);
-      return target === engines || target.startsWith(engines + sep);
+      return target === packages || target.startsWith(packages + sep);
     }
     return spec.startsWith(`${PACKAGE}/`) || (spec.includes(PACKAGE) && spec !== PACKAGE);
   });
@@ -53,7 +53,7 @@ function pluginFiles(): string[] {
   return files;
 }
 
-test('the plugin only imports the dice engines through the name of the package', () => {
+test('the plugin only imports the dice engine through the name of the package', () => {
   const files = pluginFiles();
   assert.ok(files.length > 5, 'the plugin files were not found');
   const offences: string[] = [];
@@ -90,6 +90,6 @@ test('the check allows the name of the package and everything else', () => {
   assert.deepEqual(forbidden(file, "import { formatTotal } from './format.ts';"), []);
   assert.deepEqual(forbidden(file, "import { Plugin } from 'obsidian';"), []);
   assert.deepEqual(forbidden(join(root, 'main.ts'), "import { roll } from 'dice-parsers';"), []);
-  // The engines are not part of the plugin files.
-  assert.ok(!pluginFiles().some((file) => file.startsWith(engines + sep)));
+  // The engine is not part of the plugin files.
+  assert.ok(!pluginFiles().some((file) => file.startsWith(packages + sep)));
 });

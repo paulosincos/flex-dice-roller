@@ -49,7 +49,7 @@ const en = {
 
   'review.title': 'Rolls to review',
   'review.none': 'No rolls to review.',
-  'review.changed': 'Rolls differently in the Roll20 and Dice Roller engines.',
+  'review.changed': 'Rolls differently in the Roll20 and Dice Roller notations.',
   'review.saved': 'Saved formula: {name}',
 
   // History view
@@ -61,10 +61,10 @@ const en = {
   'view.copy': 'Copy the result',
 
   // Settings
-  'setting.engine.name': 'Dice engine',
-  'setting.engine.desc': 'Reads every formula without a marker. Changing it changes how they roll in all notes. Override one roll with |roll20 or |diceroller.',
-  'setting.engine.roll20': 'Roll20 (recommended)',
-  'setting.engine.diceroller': 'Dice Roller',
+  'setting.notation.name': 'Dice notation',
+  'setting.notation.desc': 'How every formula without a marker is read. Changing it changes how they roll in all notes. Override one roll with |roll20 or |diceroller.',
+  'setting.notation.roll20': 'Roll20 (recommended)',
+  'setting.notation.diceroller': 'Dice Roller',
   'setting.notes': 'Rolls in notes',
   'setting.showButton.name': 'Show a dice button',
   'setting.showButton.desc': 'Next to each result. Override one roll with |dice or |nodice.',
@@ -159,8 +159,8 @@ const en = {
   'error.tableCell': 'Table "{target}": {message}',
   'error.averageTable': 'The average is not available with a table.',
   'error.tooManyTables': 'That is more than {max} tables in one roll.',
-  'error.tryEngine': 'It works in the {engine} engine: add {marker}.',
-  'error.bothEngines': 'Use |roll20 or |diceroller, not both.',
+  'error.tryNotation': 'It works in the {notation} notation: add {marker}.',
+  'error.bothNotations': 'Use |roll20 or |diceroller, not both.',
   'error.flagsHere': 'Only |roll20 and |diceroller work here, not |{flag}.',
   'result.stuntPoints': '{points} Stunt Points',
   'result.criticalFailure': 'Critical failure',

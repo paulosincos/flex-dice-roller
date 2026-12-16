@@ -1,15 +1,15 @@
 /**
- * The messages of the dice engines in the language of the user. The engines
+ * The messages of the dice engine in the language of the user. The engine
  * give a code, its values and the English text; `src/messages.ts` chooses the
  * words. The texts the user sees must be the ones the plugin showed before
- * the engines stopped translating.
+ * the engine stopped translating.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 
 import { check, createRegistry, message, reviewFormula, roll, textMessage } from 'dice-parsers';
-import type { DiceMessage, Engine, FunctionResult, RollFunction, RollRequest } from 'dice-parsers';
+import type { DiceMessage, Notation, FunctionResult, RollFunction, RollRequest } from 'dice-parsers';
 import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { MESSAGE_KEYS, checkText, failureText, messageText, noteTexts, rollText } from '../src/messages.ts';
 
@@ -18,15 +18,15 @@ after(() => setLocale('en'));
 /** A message of any code, from the values that a test writes down. */
 const make = (code: string, vars: Record<string, unknown> = {}): DiceMessage => (message as (code: string, vars: Record<string, unknown>) => DiceMessage)(code, vars);
 
-// What the user sees, in Brazilian Portuguese, as recorded before the engines gave typed messages.
+// What the user sees, in Brazilian Portuguese, as recorded before the engine gave typed messages.
 
-type Names = Record<string, number | [string, Engine] | { error: string }>;
+type Names = Record<string, number | [string, Notation] | { error: string }>;
 
 interface Row {
   name: string;
   kind: 'check' | 'roll' | 'review';
   formula: string;
-  engine?: Engine;
+  notation?: Notation;
   names?: Names;
   average?: boolean;
   random?: 'zero' | 'half';
@@ -35,36 +35,36 @@ interface Row {
 
 const ROWS: Row[] = [
   { name: 'empty', kind: 'check', formula: '', expect: { error: 'A fórmula está vazia.' } },
-  { name: 'empty, Dice Roller', kind: 'check', formula: '', engine: 'diceroller', expect: { error: 'A fórmula está vazia.' } },
+  { name: 'empty, Dice Roller', kind: 'check', formula: '', notation: 'diceroller', expect: { error: 'A fórmula está vazia.' } },
   { name: 'ends early', kind: 'check', formula: '2d6+', expect: { error: 'A fórmula termina cedo demais.' } },
-  { name: 'ends early, Dice Roller', kind: 'check', formula: '2d6+', engine: 'diceroller', expect: { error: 'A fórmula termina cedo demais.' } },
+  { name: 'ends early, Dice Roller', kind: 'check', formula: '2d6+', notation: 'diceroller', expect: { error: 'A fórmula termina cedo demais.' } },
   { name: 'unmatched close', kind: 'check', formula: '2d6)', expect: { error: '")" sem o "(" correspondente.' } },
-  { name: 'unmatched close, Dice Roller', kind: 'check', formula: '2d6)', engine: 'diceroller', expect: { error: '")" sem o "(" correspondente.' } },
+  { name: 'unmatched close, Dice Roller', kind: 'check', formula: '2d6)', notation: 'diceroller', expect: { error: '")" sem o "(" correspondente.' } },
   { name: 'unexpected', kind: 'check', formula: '2d6$', expect: { error: '"$" inesperado na posição 4.' } },
-  { name: 'unexpected, Dice Roller', kind: 'check', formula: '2d6$', engine: 'diceroller', expect: { error: '"$" inesperado na posição 4.' } },
+  { name: 'unexpected, Dice Roller', kind: 'check', formula: '2d6$', notation: 'diceroller', expect: { error: '"$" inesperado na posição 4.' } },
   { name: 'text looks like dice', kind: 'check', formula: '1d6 5d6', expect: { error: '"5d6" na posição 5 está depois de um espaço e não entra na rolagem. Junte à fórmula, ou escreva \\ antes se for um comentário.' } },
   { name: 'unknown modifier', kind: 'check', formula: '4d6zz', expect: { error: 'Modificador desconhecido "zz" na posição 4.' } },
-  { name: 'unknown modifier, Dice Roller', kind: 'check', formula: '4d6zz', engine: 'diceroller', expect: { error: 'Modificador desconhecido "zz" na posição 4.' } },
+  { name: 'unknown modifier, Dice Roller', kind: 'check', formula: '4d6zz', notation: 'diceroller', expect: { error: 'Modificador desconhecido "zz" na posição 4.' } },
   { name: 'condition needs a number', kind: 'check', formula: '3d6>', expect: { error: 'A condição ">" precisa de um número.' } },
-  { name: 'condition needs a number, Dice Roller', kind: 'check', formula: '3d6>', engine: 'diceroller', expect: { error: 'A condição ">" precisa de um número.' } },
+  { name: 'condition needs a number, Dice Roller', kind: 'check', formula: '3d6>', notation: 'diceroller', expect: { error: 'A condição ">" precisa de um número.' } },
   { name: 'division by zero', kind: 'roll', formula: '1d6/0', expect: { error: 'Divisão por zero.' } },
-  { name: 'division by zero, Dice Roller', kind: 'roll', formula: '1d6/0', engine: 'diceroller', expect: { error: 'Divisão por zero.' } },
+  { name: 'division by zero, Dice Roller', kind: 'roll', formula: '1d6/0', notation: 'diceroller', expect: { error: 'Divisão por zero.' } },
   { name: 'unknown name', kind: 'roll', formula: 'foo+1', expect: { error: '"foo" não é uma fórmula salva nem um campo numérico desta nota.' } },
-  { name: 'unknown name, Dice Roller', kind: 'roll', formula: 'foo+1', engine: 'diceroller', expect: { error: '"foo" não é uma fórmula salva nem um campo numérico desta nota.' } },
+  { name: 'unknown name, Dice Roller', kind: 'roll', formula: 'foo+1', notation: 'diceroller', expect: { error: '"foo" não é uma fórmula salva nem um campo numérico desta nota.' } },
   { name: 'saved formula with a text error', kind: 'roll', formula: 'ruim+1', names: { ruim: { error: 'Fórmula salva inválida.' } }, expect: { error: 'Fórmula salva "ruim": Fórmula salva inválida.' } },
   { name: 'saved formula that does not read', kind: 'roll', formula: 'quebrada*2', names: { quebrada: ['2d6+', 'roll20'] }, expect: { error: 'Fórmula salva "quebrada": A fórmula termina cedo demais.' } },
   { name: 'saved formula inside a saved formula', kind: 'roll', formula: 'a', names: { a: ['b+1', 'roll20'], b: ['2d6+', 'diceroller'] }, expect: { error: 'Fórmula salva "b": A fórmula termina cedo demais.' } },
-  { name: 'saved formula of the other engine that does not roll', kind: 'roll', formula: 'a+1', names: { a: ['1d6/0', 'diceroller'] }, expect: { error: 'Divisão por zero.' } },
+  { name: 'saved formula of the other notation that does not roll', kind: 'roll', formula: 'a+1', names: { a: ['1d6/0', 'diceroller'] }, expect: { error: 'Divisão por zero.' } },
   { name: 'saved formula that refers to itself', kind: 'roll', formula: 'laco', names: { laco: ['laco+1', 'roll20'] }, expect: { error: '"laco" refere-se a si mesma.' } },
-  { name: 'the other engine reads it (roll)', kind: 'roll', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
-  { name: 'the other engine reads it (check)', kind: 'check', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
-  { name: 'the other engine reads it (power)', kind: 'check', formula: '2d6^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 4). Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
-  { name: 'the other engine reads it, no dice', kind: 'check', formula: '2^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 2).' } },
-  { name: 'the Roll20 engine reads it (check)', kind: 'check', formula: 'floor(2d6/2)', engine: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona no motor Roll20: acrescente |roll20.' } },
-  { name: 'the Roll20 engine reads it (roll)', kind: 'roll', formula: 'floor(2d6/2)', engine: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona no motor Roll20: acrescente |roll20.' } },
-  { name: 'the Roll20 engine reads it (group)', kind: 'check', formula: '{1d6, 1d8}kh1', engine: 'diceroller', expect: { error: '"," inesperado na posição 5. Ela funciona no motor Roll20: acrescente |roll20.' } },
-  { name: 'neither engine reads it', kind: 'check', formula: '2d6+', engine: 'diceroller', expect: { error: 'A fórmula termina cedo demais.' } },
-  { name: 'Dice Roller does not read it', kind: 'check', formula: '1d6!!!', engine: 'diceroller', expect: { ok: 6 } },
+  { name: 'the other notation reads it (roll)', kind: 'roll', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
+  { name: 'the other notation reads it (check)', kind: 'check', formula: '1d6u', expect: { error: 'Modificador desconhecido "u" na posição 4. Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
+  { name: 'the other notation reads it (power)', kind: 'check', formula: '2d6^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 4). Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
+  { name: 'the other notation reads it, no dice', kind: 'check', formula: '2^2', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 2).' } },
+  { name: 'the Roll20 notation reads it (check)', kind: 'check', formula: 'floor(2d6/2)', notation: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona na notação Roll20: acrescente |roll20.' } },
+  { name: 'the Roll20 notation reads it (roll)', kind: 'roll', formula: 'floor(2d6/2)', notation: 'diceroller', expect: { error: '"(" inesperado na posição 6. Ela funciona na notação Roll20: acrescente |roll20.' } },
+  { name: 'the Roll20 notation reads it (group)', kind: 'check', formula: '{1d6, 1d8}kh1', notation: 'diceroller', expect: { error: '"," inesperado na posição 5. Ela funciona na notação Roll20: acrescente |roll20.' } },
+  { name: 'neither notation reads it', kind: 'check', formula: '2d6+', notation: 'diceroller', expect: { error: 'A fórmula termina cedo demais.' } },
+  { name: 'Dice Roller does not read it', kind: 'check', formula: '1d6!!!', notation: 'diceroller', expect: { ok: 6 } },
   { name: 'unknown function', kind: 'check', formula: 'foo(1)', expect: { error: 'Função desconhecida "foo" na posição 1.' } },
   { name: 'wrong number of arguments', kind: 'check', formula: 'floor()', expect: { error: 'Quantidade errada de argumentos para floor.' } },
   { name: 'not parts', kind: 'roll', formula: 'each(1d6+1)', expect: { error: 'each precisa de dados sem bônus: escreva o bônus depois da função.' } },
@@ -75,7 +75,7 @@ const ROWS: Row[] = [
   { name: 'list sizes', kind: 'roll', formula: 'repeat(2, 1d6)+repeat(3, 1d6)', expect: { error: 'Não dá para combinar listas de tamanhos diferentes: 2 e 3 resultados.' } },
   { name: 'list where one number fits', kind: 'roll', formula: 'repeat(repeat(2, 1d6), 1d6)', expect: { error: 'Não cabem vários resultados aqui, só um número.' } },
   { name: 'too many dice', kind: 'roll', formula: '10001d6', expect: { error: 'São mais de 10000 dados.' } },
-  { name: 'too many dice, Dice Roller', kind: 'roll', formula: '10001d6', engine: 'diceroller', expect: { error: 'São mais de 10000 dados.' } },
+  { name: 'too many dice, Dice Roller', kind: 'roll', formula: '10001d6', notation: 'diceroller', expect: { error: 'São mais de 10000 dados.' } },
   { name: 'too long', kind: 'check', formula: `1${'+1'.repeat(600)}`, expect: { error: 'A fórmula passa de 1000 caracteres.' } },
   { name: 'too deep', kind: 'check', formula: `${'('.repeat(101)}1${')'.repeat(101)}`, expect: { error: 'A fórmula tem níveis demais de parênteses.' } },
   { name: 'too large', kind: 'check', formula: '9999999999+1', expect: { error: '9999999999 é grande demais.' } },
@@ -85,23 +85,23 @@ const ROWS: Row[] = [
   { name: 'no faces, calculated', kind: 'roll', formula: '1d(1-1)', expect: { error: 'Um dado precisa de pelo menos uma face.' } },
   { name: 'whole dice', kind: 'check', formula: '1.5d6', expect: { error: 'O número de dados deve ser um número inteiro.' } },
   { name: 'missing bracket', kind: 'check', formula: '2d6[x', expect: { error: 'Falta "]".' } },
-  { name: 'missing close, group', kind: 'check', formula: '{1d6', expect: { error: 'Falta "}". Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
+  { name: 'missing close, group', kind: 'check', formula: '{1d6', expect: { error: 'Falta "}". Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
   { name: 'missing close, parenthesis', kind: 'check', formula: '(1d6', expect: { error: 'Falta ")".' } },
-  { name: 'missing close, Dice Roller', kind: 'check', formula: '(1d6', engine: 'diceroller', expect: { error: 'Falta ")".' } },
+  { name: 'missing close, Dice Roller', kind: 'check', formula: '(1d6', notation: 'diceroller', expect: { error: 'Falta ")".' } },
   { name: 'use ** for powers', kind: 'check', formula: '2^3', expect: { error: 'Para potência, escreva ** em vez de ^ (posição 2).' } },
-  { name: 'missing faces', kind: 'check', formula: '1d', expect: { error: 'O dado na posição 1 precisa das faces, como d6. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
+  { name: 'missing faces', kind: 'check', formula: '1d', expect: { error: 'O dado na posição 1 precisa das faces, como d6. Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
   { name: 'f without a success target', kind: 'check', formula: '3d6f1', expect: { error: '"f" na posição 4 só funciona com um alvo de sucesso, como 3d6>4f1.' } },
-  { name: 'repeated modifier', kind: 'check', formula: '4d6!!!', expect: { error: '"!" na posição 6 repete ou conflita com outro modificador. Ela funciona no motor Dice Roller: acrescente |diceroller.' } },
-  { name: 'modifiers only on regular dice', kind: 'check', formula: '1d66%k1', engine: 'diceroller', expect: { error: 'Os modificadores só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia. Ela funciona no motor Roll20: acrescente |roll20.' } },
-  { name: 'conditions only on regular dice', kind: 'check', formula: '1d66%>3', engine: 'diceroller', expect: { error: 'As condições só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia.' } },
-  { name: 'stunt dice one at a time', kind: 'check', formula: '2dS', engine: 'diceroller', expect: { error: 'Os dados de acrobacia são rolados um de cada vez: escreva 1dS.' } },
-  { name: 'faces shape', kind: 'check', formula: '1d[3,]', engine: 'diceroller', expect: { error: 'As faces "[3,]" devem ter a forma [3,5], [3-5] ou [1,3,5].' } },
-  { name: 'face too large', kind: 'check', formula: '1d[1,99999999999]', engine: 'diceroller', expect: { error: 'Uma face é grande demais.' } },
-  { name: 'zero digit', kind: 'check', formula: '1d60%', engine: 'diceroller', expect: { error: 'Um dado de porcentagem personalizado não pode ter o dígito 0.' } },
-  { name: 'unknown condition', kind: 'check', formula: '1d6r<>', engine: 'diceroller', expect: { error: 'A condição "<" precisa de um número.' } },
+  { name: 'repeated modifier', kind: 'check', formula: '4d6!!!', expect: { error: '"!" na posição 6 repete ou conflita com outro modificador. Ela funciona na notação Dice Roller: acrescente |diceroller.' } },
+  { name: 'modifiers only on regular dice', kind: 'check', formula: '1d66%k1', notation: 'diceroller', expect: { error: 'Os modificadores só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia. Ela funciona na notação Roll20: acrescente |roll20.' } },
+  { name: 'conditions only on regular dice', kind: 'check', formula: '1d66%>3', notation: 'diceroller', expect: { error: 'As condições só funcionam em dados comuns, não em dados de porcentagem nem de acrobacia.' } },
+  { name: 'stunt dice one at a time', kind: 'check', formula: '2dS', notation: 'diceroller', expect: { error: 'Os dados de acrobacia são rolados um de cada vez: escreva 1dS.' } },
+  { name: 'faces shape', kind: 'check', formula: '1d[3,]', notation: 'diceroller', expect: { error: 'As faces "[3,]" devem ter a forma [3,5], [3-5] ou [1,3,5].' } },
+  { name: 'face too large', kind: 'check', formula: '1d[1,99999999999]', notation: 'diceroller', expect: { error: 'Uma face é grande demais.' } },
+  { name: 'zero digit', kind: 'check', formula: '1d60%', notation: 'diceroller', expect: { error: 'Um dado de porcentagem personalizado não pode ter o dígito 0.' } },
+  { name: 'unknown condition', kind: 'check', formula: '1d6r<>', notation: 'diceroller', expect: { error: 'A condição "<" precisa de um número.' } },
   { name: 'the result is not a number', kind: 'roll', formula: '2**10000', expect: { error: 'O resultado não é um número válido.' } },
-  { name: 'note: stunt points', kind: 'roll', formula: '1dS', engine: 'diceroller', random: 'half', expect: { notes: ['4 pontos de acrobacia'] } },
-  { name: 'notes: two stunt dice', kind: 'roll', formula: '1dS+1dS', engine: 'diceroller', random: 'half', expect: { notes: ['4 pontos de acrobacia', '4 pontos de acrobacia'] } },
+  { name: 'note: stunt points', kind: 'roll', formula: '1dS', notation: 'diceroller', random: 'half', expect: { notes: ['4 pontos de acrobacia'] } },
+  { name: 'notes: two stunt dice', kind: 'roll', formula: '1dS+1dS', notation: 'diceroller', random: 'half', expect: { notes: ['4 pontos de acrobacia', '4 pontos de acrobacia'] } },
   { name: 'note: critical failure', kind: 'roll', formula: 'wild(1d6, 1d6)', random: 'zero', expect: { notes: ['Falha crítica'] } },
   { name: 'note: critical failure twice', kind: 'roll', formula: 'wild(1d6, 1d6)+wild(1d6, 1d6)', random: 'zero', expect: { notes: ['Falha crítica'] } },
   { name: 'review: invalid', kind: 'review', formula: '1d6u', expect: { invalid: 'Modificador desconhecido "u" na posição 4.' } },
@@ -113,12 +113,12 @@ const ROWS: Row[] = [
 function requestOf(row: Row): RollRequest {
   const names: Names = row.names ?? {};
   return {
-    engine: row.engine ?? 'roll20',
+    notation: row.notation ?? 'roll20',
     average: row.average ?? false,
     random: row.random === 'zero' ? () => 0 : row.random === 'half' ? () => 0.5 : undefined,
     resolve: (name) => {
       const found = Object.prototype.hasOwnProperty.call(names, name) ? names[name] : undefined;
-      return Array.isArray(found) ? { formula: found[0], engine: found[1] } : found;
+      return Array.isArray(found) ? { formula: found[0], notation: found[1] } : found;
     },
   };
 }
@@ -143,7 +143,7 @@ test('the table of texts has the errors and notes of every kind', () => {
   assert.ok(ROWS.length >= 60);
   assert.ok(ROWS.filter((row) => row.expect !== null && 'error' in row.expect).length >= 50);
   assert.ok(ROWS.filter((row) => row.expect !== null && 'notes' in row.expect && row.expect.notes.length > 0).length >= 4);
-  // The suggestion of the other engine, an error inside a saved formula, a function, a modifier and a limit.
+  // The suggestion of the other notation, an error inside a saved formula, a function, a modifier and a limit.
   const texts = ROWS.map((row) => JSON.stringify(row.expect));
   for (const word of ['acrescente |diceroller', 'acrescente |roll20', 'Fórmula salva', 'Função desconhecida', 'Modificador desconhecido', 'São mais de 10000 dados']) {
     assert.ok(
@@ -153,7 +153,7 @@ test('the table of texts has the errors and notes of every kind', () => {
   }
 });
 
-test('in Brazilian Portuguese the user sees the same texts as before the engines gave typed messages', () => {
+test('in Brazilian Portuguese the user sees the same texts as before the engine gave typed messages', () => {
   setLocale('pt-BR');
   for (const row of ROWS) assert.deepEqual(shown(row), row.expect, row.name);
 });
@@ -167,7 +167,7 @@ test('the same rows give the English texts of the plugin in English', () => {
     const request = requestOf(row);
     const failure = row.kind === 'check' ? check(row.formula, request) : roll(row.formula, request);
     assert.ok('error' in failure, row.name);
-    const hint = failure.otherEngine === undefined ? '' : ` It works in the ${failure.otherEngine === 'roll20' ? 'Roll20' : 'Dice Roller'} engine: add |${failure.otherEngine}.`;
+    const hint = failure.otherNotation === undefined ? '' : ` It works in the ${failure.otherNotation === 'roll20' ? 'Roll20' : 'Dice Roller'} notation: add |${failure.otherNotation}.`;
     assert.equal(got.error, failure.error.text.replace('is not a known name.', 'is not a saved formula or a number field of this note.') + hint, row.name);
   }
 });
@@ -235,7 +235,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
 
 const placeholders = (text: string): string[] => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 
-test('the plugin has a text for every code of the engines, and the table of samples has them all', () => {
+test('the plugin has a text for every code of the engine, and the table of samples has them all', () => {
   const source = readFileSync(new URL('./messages.ts', import.meta.resolve('dice-parsers')), 'utf8');
   const block = /export interface MessageVars \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? '';
   const codes = [...block.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]).sort();
@@ -296,28 +296,28 @@ test('a message inside another one is translated too, at any depth', () => {
   assert.equal(messageText(outer), outer.text);
 });
 
-test('the suggestion of the other engine names it and its marker, in both directions', () => {
+test('the suggestion of the other notation names it and its marker, in both directions', () => {
   setLocale('en');
   const error = make('endsEarly');
   assert.equal(failureText({ error }), 'The formula ends too early.');
-  assert.equal(failureText({ error, otherEngine: 'diceroller' }), 'The formula ends too early. It works in the Dice Roller engine: add |diceroller.');
-  assert.equal(failureText({ error, otherEngine: 'roll20' }), 'The formula ends too early. It works in the Roll20 engine: add |roll20.');
-  assert.equal(failureText({ error, otherEngine: 'roll20' }), `The formula ends too early. ${t('error.tryEngine', { engine: 'Roll20', marker: '|roll20' })}`);
+  assert.equal(failureText({ error, otherNotation: 'diceroller' }), 'The formula ends too early. It works in the Dice Roller notation: add |diceroller.');
+  assert.equal(failureText({ error, otherNotation: 'roll20' }), 'The formula ends too early. It works in the Roll20 notation: add |roll20.');
+  assert.equal(failureText({ error, otherNotation: 'roll20' }), `The formula ends too early. ${t('error.tryNotation', { notation: 'Roll20', marker: '|roll20' })}`);
 });
 
 for (const locale of LOCALES) {
-  test(`${locale}: the suggestion keeps the names of the engines and the markers as they are written`, () => {
+  test(`${locale}: the suggestion keeps the names of the notations and the markers as they are written`, () => {
     setLocale(locale);
     const error = make('endsEarly');
-    const toDiceRoller = failureText({ error, otherEngine: 'diceroller' });
-    const toRoll20 = failureText({ error, otherEngine: 'roll20' });
+    const toDiceRoller = failureText({ error, otherNotation: 'diceroller' });
+    const toRoll20 = failureText({ error, otherNotation: 'roll20' });
     assert.ok(toDiceRoller.includes('Dice Roller') && toDiceRoller.includes('|diceroller'), toDiceRoller);
     assert.ok(toRoll20.includes('Roll20') && toRoll20.includes('|roll20'), toRoll20);
     assert.ok(!/\{\w+\}/.test(toDiceRoller + toRoll20));
   });
 }
 
-test('the fixed messages of the Dice Roller engine follow the language', () => {
+test('the fixed messages of the Dice Roller notation follow the language', () => {
   const cases: [string, string, string][] = [
     ['1d60%', 'A custom percent die cannot have a 0 digit.', 'Um dado de porcentagem personalizado não pode ter o dígito 0.'],
     ['1d0', 'A die needs at least one face.', 'Um dado precisa de pelo menos uma face.'],
@@ -325,9 +325,9 @@ test('the fixed messages of the Dice Roller engine follow the language', () => {
   ];
   for (const [formula, english, portuguese] of cases) {
     setLocale('en');
-    assert.deepEqual(checkText(check(formula, { engine: 'diceroller' })), { error: english });
+    assert.deepEqual(checkText(check(formula, { notation: 'diceroller' })), { error: english });
     setLocale('pt-BR');
-    assert.deepEqual(checkText(check(formula, { engine: 'diceroller' })), { error: portuguese });
+    assert.deepEqual(checkText(check(formula, { notation: 'diceroller' })), { error: portuguese });
   }
 });
 
@@ -345,7 +345,7 @@ const FUNCTIONS: ReadonlyMap<string, RollFunction> = createRegistry([
 
 test('an external function that fails with a text shows the text, and one with a message shows it in the language', () => {
   const error = (formula: string): string => {
-    const rolled = rollText(roll(formula, { engine: 'roll20', functions: FUNCTIONS }));
+    const rolled = rollText(roll(formula, { notation: 'roll20', functions: FUNCTIONS }));
     assert.ok('error' in rolled, formula);
     return rolled.error;
   };
@@ -359,7 +359,7 @@ test('an external function that fails with a text shows the text, and one with a
 
 test('the notes of an external function are shown in the language, and equal notes show once', () => {
   const notes = (formula: string): string[] => {
-    const rolled = rollText(roll(formula, { engine: 'roll20', functions: FUNCTIONS }));
+    const rolled = rollText(roll(formula, { notation: 'roll20', functions: FUNCTIONS }));
     assert.ok('outcome' in rolled, formula);
     return noteTexts(rolled.outcome);
   };

@@ -47,7 +47,7 @@ Add flags after the formula with `|`, such as `dice: 1d20+5|signed|nodice`. A fl
 | `\|signed` | Shows +3 instead of 3. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Rounding of results with decimals. |
 | `\|paren` | Shows the formula in parentheses after the result. |
-| `\|roll20`, `\|diceroller` | Chooses the [dice engine](#the-two-engines) for this roll. |
+| `\|roll20`, `\|diceroller` | Chooses the [dice notation](#the-two-notations) for this roll. |
 
 In the average, each die counts as the average of its faces, and explosions, rerolls and matches are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 
@@ -86,7 +86,7 @@ If the first header is a die (`d6`, `d100`) and the first column holds numbers o
 
 ### A table inside a formula
 
-In the Roll20 engine, a table can go where a number goes, and the picked cell is used in its place. Without a column number, it is the first column.
+In the Roll20 notation, a table can go where a number goes, and the picked cell is used in its place. Without a column number, it is the first column.
 
 ```markdown
 `dice: 1d6+[[Weapons#Damage|2]]`    a die plus the cell of the second column
@@ -218,11 +218,11 @@ The dice of Genesys and Star Wars, written as in Dice Roller: `dice: 2g1y1p` is 
 
 The result lists what is left after the symbols cancel out, such as `2 Success, 1 Threat, 1 Triumph`, or "Nothing". Triumph also counts as a success, and despair as a failure. A result with a triumph is green, one with a despair is red, and one with both is blue.
 
-## The two engines
+## The two notations
 
-An engine is the notation that reads a formula. Choose one in **Settings → Flex Dice Roller → Dice engine**, or mark a single roll.
+The notation decides what a formula means. Choose it in **Settings → Flex Dice Roller → Dice notation**, or mark a single roll.
 
-| Engine | Marker | What it reads |
+| Notation | Marker | What it is |
 | --- | --- | --- |
 | **Roll20** (the default) | `\|roll20` | The [notation above](#dice-notation). |
 | **Dice Roller** | `\|diceroller` | The notation of the Dice Roller and Dice Rolls plugins, as it was, with no groups, functions or tables in formulas. |
@@ -232,8 +232,8 @@ An engine is the notation that reads a formula. Choose one in **Settings → Fle
 ```
 
 - A marker wins over the setting. It also works in saved formulas, in the roll dialog and in the history.
-- Narrative dice work with either engine and need no marker.
-- If one engine cannot read a formula but the other can, the error tells you which marker to add.
+- Narrative dice work with either notation and need no marker.
+- If a formula is not valid in one notation but is in the other, the error tells you which marker to add.
 
 ## Coming from Dice Roller or Dice Rolls
 
@@ -243,4 +243,4 @@ Section, tag, line and Dataview rollers (`dice: #tag`) and 3D dice are not inclu
 
 ## Credits
 
-Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the Dice Roller engine keeps the notation of [Dice Roller](https://github.com/javalent/dice-roller).
+Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller).

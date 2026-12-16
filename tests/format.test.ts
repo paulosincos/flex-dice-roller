@@ -10,7 +10,7 @@ import type { ItemValue, Outcome, ResultValue } from 'dice-parsers';
 
 const plain: ValueOptions = { rounding: 'none', signed: false };
 
-/** An outcome built by hand: the Dice Roller engine only rolls numbers. */
+/** An outcome built by hand: the Dice Roller notation only rolls numbers. */
 function outcome(value: ResultValue, extra: Partial<Outcome> = {}): Outcome {
   return { value, breakdown: '', highlight: null, notes: [], average: false, ...extra };
 }

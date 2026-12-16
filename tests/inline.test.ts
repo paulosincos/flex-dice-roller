@@ -19,9 +19,9 @@ import { faces, script } from './helpers.ts';
 
 const defaults = { rounding: 'none' as const, signed: false, showFormula: false };
 
-/** The outcome of a formula that must roll, in the Dice Roller engine these tests were written for. */
-function rolled(formula: string, request: Omit<RollRequest, 'engine'> = {}) {
-  const result = roll(formula, { ...request, engine: 'diceroller' });
+/** The outcome of a formula that must roll, in the Dice Roller notation these tests were written for. */
+function rolled(formula: string, request: Omit<RollRequest, 'notation'> = {}) {
+  const result = roll(formula, { ...request, notation: 'diceroller' });
   assert.ok('outcome' in result, 'error' in result ? result.error.text : '');
   return result.outcome;
 }
@@ -56,7 +56,7 @@ test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: 1d20|xy'), null);
 });
 
-test('narrative dice are rolls now: the engine that reads them is not for parseInline to say', () => {
+test('narrative dice are rolls now: the notation that reads them is not for parseInline to say', () => {
   assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
   assert.equal(parseInline('dice: GgPpYy')?.formula, 'GgPpYy');
   assert.equal(parseInline('dice: 3pro boo')?.formula, '3pro boo');
@@ -305,23 +305,23 @@ test('isName refuses names that read as dice', () => {
   assert.equal(isName(''), false);
 });
 
-test('isName refuses every name either engine reads as a die', () => {
+test('isName refuses every name either notation reads as a die', () => {
   for (const name of ['d', 'D', 'df', 'dF', 'DF', 'dS', 'd20', 'd20x', 'd6fogo', 'D100', 'd2d']) assert.equal(isName(name), false, name);
   for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(isName(name), true, name);
 });
 
-test('|roll20 and |diceroller set the engine, and the two together are both', () => {
-  assert.equal(parseInline('dice: 1d6!')?.engine, null);
-  assert.equal(parseInline('dice: 1d6!|diceroller')?.engine, 'diceroller');
-  assert.equal(parseInline('dice: 1d6!|DiceRoller')?.engine, 'diceroller');
-  assert.equal(parseInline('dice: 1d6|roll20')?.engine, 'roll20');
-  assert.equal(parseInline('dice: 1d6|ROLL20')?.engine, 'roll20');
-  assert.equal(parseInline('dice: 1d6|diceroller|roll20')?.engine, 'both');
-  assert.equal(parseInline('dice: 1d6|roll20|diceroller')?.engine, 'both');
-  assert.equal(parseInline('dice: 1d6|diceroller|diceroller')?.engine, 'diceroller');
-  assert.equal(parseInline('dice-mod: 1d6|roll20')?.engine, 'roll20');
+test('|roll20 and |diceroller set the notation, and the two together are both', () => {
+  assert.equal(parseInline('dice: 1d6!')?.notation, null);
+  assert.equal(parseInline('dice: 1d6!|diceroller')?.notation, 'diceroller');
+  assert.equal(parseInline('dice: 1d6!|DiceRoller')?.notation, 'diceroller');
+  assert.equal(parseInline('dice: 1d6|roll20')?.notation, 'roll20');
+  assert.equal(parseInline('dice: 1d6|ROLL20')?.notation, 'roll20');
+  assert.equal(parseInline('dice: 1d6|diceroller|roll20')?.notation, 'both');
+  assert.equal(parseInline('dice: 1d6|roll20|diceroller')?.notation, 'both');
+  assert.equal(parseInline('dice: 1d6|diceroller|diceroller')?.notation, 'diceroller');
+  assert.equal(parseInline('dice-mod: 1d6|roll20')?.notation, 'roll20');
   const mixed = parseInline('dice: 2d6|diceroller|avg|noform')!;
-  assert.deepEqual([mixed.formula, mixed.engine, mixed.average, mixed.showFormula], ['2d6', 'diceroller', true, false]);
+  assert.deepEqual([mixed.formula, mixed.notation, mixed.average, mixed.showFormula], ['2d6', 'diceroller', true, false]);
 });
 
 test('|legacy and |nolegacy are flags no version reads: the code stays code', () => {
@@ -334,9 +334,9 @@ test('|legacy and |nolegacy are flags no version reads: the code stays code', ()
 });
 
 test('a word that looks like narrative dice is a roll, and so is the name it may be', () => {
-  // A name wins over the dice where the formula is read (see `readingEngine`), not here.
+  // A name wins over the dice where the formula is read (see `readingNotation`), not here.
   assert.equal(parseInline('dice: cab')?.formula, 'cab');
-  assert.equal(parseInline('dice: cab|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: cab|diceroller')?.notation, 'diceroller');
   assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
 });
 
