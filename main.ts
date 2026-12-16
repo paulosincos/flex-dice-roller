@@ -31,11 +31,11 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
 import { check as checkFormula, isName, roll as rollFormula } from 'dice-parsers';
-import type { Engine, Highlight, Outcome, RollRequest } from 'dice-parsers';
+import type { Notation, Highlight, Outcome, RollRequest } from 'dice-parsers';
 import { Board } from './src/board.ts';
 import type { View } from './src/board.ts';
-import { DEFAULT_ENGINE, escapeInTable, formulaProblem, insertRollCode, readEngine, readingEngine, splitFormula } from './src/engine.ts';
-import type { SelectableEngine } from './src/engine.ts';
+import { DEFAULT_NOTATION, escapeInTable, formulaProblem, insertRollCode, readNotation, readingNotation, splitFormula } from './src/notation.ts';
+import type { SelectableNotation } from './src/notation.ts';
 import { itemText, listSeparator } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
@@ -59,7 +59,7 @@ import { parseTableRoll } from './src/table.ts';
 import type { Pick, TableRoll } from './src/table.ts';
 import { Turn, after, all, isPromise, loadSource, pickAlone, rollWithTables } from './src/tables.ts';
 import type { Maybe, Settled, TableHost } from './src/tables.ts';
-import { addEntry, dieButton, engineLabel, entryEngine, historyFormula, importedFormulas, pickKnown, readHistory, recentFormulas, renameSource, when } from './src/history.ts';
+import { addEntry, dieButton, notationLabel, entryNotation, historyFormula, importedFormulas, pickKnown, readHistory, recentFormulas, renameSource, when } from './src/history.ts';
 import type { HistoryEntry } from './src/history.ts';
 
 interface FlexDiceRollerSettings {
@@ -74,8 +74,8 @@ interface FlexDiceRollerSettings {
   /** Clicking a roll in a note adds it to the history. */
   logNoteRolls: boolean;
   historySize: number;
-  /** The engine that reads the formulas without a marker. */
-  engine: SelectableEngine;
+  /** The notation that reads the formulas without a marker. */
+  notation: SelectableNotation;
   /** Saved formulas by name, as in Dice Roller. */
   formulas: Record<string, string>;
 }
@@ -89,7 +89,7 @@ const DEFAULT_SETTINGS: FlexDiceRollerSettings = {
   escapeMod: true,
   logNoteRolls: true,
   historySize: 100,
-  engine: DEFAULT_ENGINE,
+  notation: DEFAULT_NOTATION,
   formulas: {},
 };
 
@@ -202,13 +202,13 @@ class MarkdownSlot {
 const hasOwn = (object: object, key: string): boolean => Object.prototype.hasOwnProperty.call(object, key) as boolean;
 
 /** What a roll in a note last showed; kept so redrawing a note does not reroll it. */
-type Shown = { outcome: Outcome; engine: Engine } | { outcome: null };
+type Shown = { outcome: Outcome; notation: Notation } | { outcome: null };
 
-/** An inline roll, rolled: the outcome and the engine that read it, or why it could not be. */
-type Rolled = { outcome: Outcome; engine: Engine } | { error: string };
+/** An inline roll, rolled: the outcome and the notation that read it, or why it could not be. */
+type Rolled = { outcome: Outcome; notation: Notation } | { error: string };
 
-/** A roll typed in the dialog or the history: the formula without its marker, and the engine that read it. */
-type Typed = { outcome: Outcome; formula: string; engine: Engine } | { error: string };
+/** A roll typed in the dialog or the history: the formula without its marker, and the notation that read it. */
+type Typed = { outcome: Outcome; formula: string; notation: Notation } | { error: string };
 
 /** Where a roll in a note sits, so it can find its fields and, for `dice-mod:`, write its result. */
 interface RollPlace {
@@ -310,8 +310,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const { history, ...rest } = pickKnown(stored, { ...DEFAULT_SETTINGS, history: undefined });
     this.settings = { ...DEFAULT_SETTINGS, ...rest, formulas: { ...(rest.formulas ?? {}) } };
     if (!Number.isInteger(this.settings.historySize) || this.settings.historySize < 0) this.settings.historySize = 100;
-    // A value that is not one of the two engines (edited by hand, or from another version) is the default.
-    this.settings.engine = readEngine(this.settings.engine);
+    // A value that is not one of the two notations (edited by hand, or from another version) is the default.
+    this.settings.notation = readNotation(this.settings.notation);
     this.history = readHistory(history, this.settings.historySize);
   }
 
@@ -335,14 +335,14 @@ export default class FlexDiceRollerPlugin extends Plugin {
     }
   }
 
-  /** Adds a roll to the history: `formula` has no flag, and `engine` is the one that rolled it. */
-  log(formula: string, outcome: Outcome, engine: Engine, source?: string) {
+  /** Adds a roll to the history: `formula` has no flag, and `notation` is the one it was rolled with. */
+  log(formula: string, outcome: Outcome, notation: Notation, source?: string) {
     // A roll that ends after the plugin unloaded must not save: it would overwrite the data of the next load.
     if (this.unloaded) return;
     const detail = `${outcome.breakdown}${outcome.notes.length ? ` (${noteTexts(outcome).join(', ')})` : ''}`;
     const entry: HistoryEntry = {
       formula,
-      engine,
+      notation,
       total: totalText(NO_FLAGS, outcome, this.display()),
       breakdown: outcome.average ? tr('tip.average', { breakdown: detail }) : detail,
       at: Date.now(),
@@ -361,9 +361,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return { rounding: this.settings.rounding, signed: this.settings.signed, showFormula: this.settings.showFormula };
   }
 
-  /** The engine that reads a formula without a marker, when it is not narrative dice (see `readingEngine`). */
-  defaultEngine(): SelectableEngine {
-    return this.settings.engine;
+  /** The notation that reads a formula without a marker, when it is not narrative dice (see `readingNotation`). */
+  defaultNotation(): SelectableNotation {
+    return this.settings.notation;
   }
 
   /**
@@ -386,19 +386,19 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return () => (view && view.file === file ? view.editor.getValue() : '');
   }
 
-  /** The request to validate a formula, which needs the engine but not the note. */
-  checkOptions(engine: Engine = this.defaultEngine()): RollRequest {
-    return { engine };
+  /** The request to validate a formula, which needs the notation but not the note. */
+  checkOptions(notation: Notation = this.defaultNotation()): RollRequest {
+    return { notation };
   }
 
   /**
    * Roll options for a formula in `text` (a note, or empty outside notes), read
-   * by `engine`. A saved formula carries its own flag, or follows the setting.
+   * by `notation`. A saved formula carries its own flag, or follows the setting.
    */
-  rollOptions(text: () => string, average = false, engine: Engine = this.defaultEngine()): RollRequest {
+  rollOptions(text: () => string, average = false, notation: Notation = this.defaultNotation()): RollRequest {
     const names = this.names(text);
     return {
-      engine,
+      notation,
       average,
       symbolName: symbolText,
       resolve: (name) => {
@@ -406,7 +406,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         if (hasOwn(formulas, name)) {
           const split = splitFormula(formulas[name]);
           if ('error' in split) return { error: split.error };
-          return { formula: split.formula, engine: readingEngine(split.formula, split.flag, this.settings.engine, names.known) };
+          return { formula: split.formula, notation: readingNotation(split.formula, split.flag, this.settings.notation, names.known) };
         }
         return names.field(name);
       },
@@ -432,7 +432,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const { known } = this.names(text);
     const host: TableHost = {
       readNote: (link, from) => this.readNote(link, from),
-      reading: (cell, marker) => readingEngine(cell, marker, this.settings.engine, known),
+      reading: (cell, marker) => readingNotation(cell, marker, this.settings.notation, known),
     };
     return rollWithTables(
       ({ random, table }) => rollFormula(formula, { ...request, random, table }),
@@ -440,22 +440,22 @@ export default class FlexDiceRollerPlugin extends Plugin {
     );
   }
 
-  /** Rolls a formula without a flag with `engine`: a saved formula's name rolls that formula. `source` is the note its tables are found from. */
-  rollWith(formula: string, engine: Engine, source: string): Maybe<Settled> {
+  /** Rolls a formula without a flag with `notation`: a saved formula's name rolls that formula. `source` is the note its tables are found from. */
+  rollWith(formula: string, notation: Notation, source: string): Maybe<Settled> {
     const text = this.activeText();
-    return this.rollTables(formula, this.rollOptions(text, false, engine), source, text);
+    return this.rollTables(formula, this.rollOptions(text, false, notation), source, text);
   }
 
   /**
    * Rolls a formula typed in the dialog or the history, which may end in
-   * `|roll20` or `|diceroller`. The formula comes back without the marker, with the engine that rolled it.
+   * `|roll20` or `|diceroller`. The formula comes back without the marker, with the notation it was rolled with.
    * Narrative dice (`2g1y`) need no marker.
    */
   rollTyped(typed: string, source: string): Maybe<Typed> {
     const split = splitFormula(typed.trim());
     if ('error' in split) return split;
-    const engine = readingEngine(split.formula, split.flag, this.settings.engine, this.names(this.activeText()).known);
-    return after(this.rollWith(split.formula, engine, source), (rolled): Typed => ('error' in rolled ? rolled : { outcome: rolled.outcome, formula: split.formula, engine }));
+    const notation = readingNotation(split.formula, split.flag, this.settings.notation, this.names(this.activeText()).known);
+    return after(this.rollWith(split.formula, notation, source), (rolled): Typed => ('error' in rolled ? rolled : { outcome: rolled.outcome, formula: split.formula, notation }));
   }
 
   /** Reads an inline code. */
@@ -464,34 +464,34 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /**
-   * The engine of an inline roll that does not have both markers: its marker,
-   * or narrative dice, or the selected engine. `text` is the note, for its number fields.
+   * The notation of an inline roll that does not have both markers: its marker,
+   * or narrative dice, or the selected notation. `text` is the note, for its number fields.
    */
-  inlineEngine(roll: InlineRoll, text: () => string): Engine {
-    return readingEngine(roll.formula, roll.engine === 'both' ? null : roll.engine, this.settings.engine, this.names(text).known);
+  inlineNotation(roll: InlineRoll, text: () => string): Notation {
+    return readingNotation(roll.formula, roll.notation === 'both' ? null : roll.notation, this.settings.notation, this.names(text).known);
   }
 
-  /** Validates the formula of an inline roll with its own engine. */
+  /** Validates the formula of an inline roll with its own notation. */
   checkInline(roll: InlineRoll, text: () => string): ReturnType<typeof checkText> {
-    if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll, text))));
+    if (roll.notation === 'both') return { error: tr('error.bothNotations') };
+    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineNotation(roll, text))));
   }
 
-  /** Rolls the formula of an inline roll with its own engine, and says which engine it was. The tables of the formula are found from the note `source`. */
+  /** Rolls the formula of an inline roll with its own notation, and says which notation it was. The tables of the formula are found from the note `source`. */
   rollInline(roll: InlineRoll, text: () => string, average: boolean, source: string): Maybe<Rolled> {
-    if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    const engine = this.inlineEngine(roll, text);
-    return after(this.rollTables(roll.formula, this.rollOptions(text, average, engine), source, text), (rolled): Rolled => ('error' in rolled ? rolled : { outcome: rolled.outcome, engine }));
+    if (roll.notation === 'both') return { error: tr('error.bothNotations') };
+    const notation = this.inlineNotation(roll, text);
+    return after(this.rollTables(roll.formula, this.rollOptions(text, average, notation), source, text), (rolled): Rolled => ('error' in rolled ? rolled : { outcome: rolled.outcome, notation }));
   }
 
   /**
-   * The selected engine changed: the results shown in notes were rolled by the
-   * other engine, so they are forgotten, every open note is drawn again, and so
-   * is the history, which names the engines that are not the selected one.
+   * The selected notation changed: the results shown in notes were rolled with the
+   * other notation, so they are forgotten, every open note is drawn again, and so
+   * is the history, which names the notations that are not the selected one.
    */
-  async setEngine(engine: SelectableEngine): Promise<void> {
-    if (engine === this.settings.engine) return;
-    this.settings.engine = engine;
+  async setNotation(notation: SelectableNotation): Promise<void> {
+    if (notation === this.settings.notation) return;
+    this.settings.notation = notation;
     this.forgetAll();
     await this.saveSettings();
     this.refreshNotes();
@@ -562,7 +562,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /**
-   * Lists the rolls without an engine marker that are invalid in the Roll20 engine
+   * Lists the rolls without a notation marker that are invalid in the Roll20 notation
    * or mean something else there than in the Dice Roller one. It only reads: no note is changed. The notes
    * are read one at a time, and one that cannot be read is skipped.
    */
@@ -626,7 +626,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         to: editor.offsetToPos(to),
         text: modReplacement(roll, result.outcome, { ...this.modOptions() }),
       });
-      if (this.settings.logNoteRolls) this.log(roll.formula, result.outcome, result.engine, source || undefined);
+      if (this.settings.logNoteRolls) this.log(roll.formula, result.outcome, result.notation, source || undefined);
     });
     if (changes.length > 0) editor.transaction({ changes });
     if (changes.length === 0 && failed === 0) new Notice(tr('notice.noMod'));
@@ -697,7 +697,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
             guard(
               place.write(replacement).then((ok) => {
                 if (!ok) new Notice(tr('notice.noteChanged'));
-                else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
+                else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.notation, place.source || undefined);
               }),
             );
           }),
@@ -753,7 +753,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       const average = roll.average && !this.rolls.state(place.key);
       this.rolls.roll(place.key, () => rollNow(average), (rolled) => {
         if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
-        else if (rolled.outcome && this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
+        else if (rolled.outcome && this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.notation, place.source || undefined);
       });
     });
     return owner;
@@ -1078,7 +1078,7 @@ class RollModal extends Modal {
     this.plugin = plugin;
     this.editor = editor;
     const last = plugin.history[0];
-    this.formula = last ? historyFormula(last, plugin.settings.engine) : '1d20';
+    this.formula = last ? historyFormula(last, plugin.settings.notation) : '1d20';
   }
 
   onOpen() {
@@ -1096,7 +1096,7 @@ class RollModal extends Modal {
     for (const faces of QUICK_DICE) {
       const b = quick.createEl('button', { text: `d${faces}` });
       b.addEventListener('click', () => {
-        input.value = dieButton(input.value, faces, this.plugin.settings.engine, known);
+        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known);
         validate();
         input.focus();
       });
@@ -1109,7 +1109,7 @@ class RollModal extends Modal {
       input.focus();
     });
 
-    const recent = recentFormulas(this.plugin.history, 8, this.plugin.settings.engine);
+    const recent = recentFormulas(this.plugin.history, 8, this.plugin.settings.notation);
     if (recent.length > 0) {
       const row = contentEl.createDiv({ cls: 'flex-dice-roller-recent' });
       row.createSpan({ text: tr('dialog.recent'), cls: 'flex-dice-roller-label' });
@@ -1140,12 +1140,12 @@ class RollModal extends Modal {
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertRoll')).onClick(() => {
           const split = splitFormula(input.value.trim());
-          if ('error' in split || formulaProblem(input.value, this.plugin.settings.engine, known) !== null) {
+          if ('error' in split || formulaProblem(input.value, this.plugin.settings.notation, known) !== null) {
             validate();
             return;
           }
-          const engine = readingEngine(split.formula, split.flag, this.plugin.settings.engine, known);
-          this.insert((lines, line) => insertRollCode(split.formula, engine, this.plugin.settings.engine, lines, line));
+          const notation = readingNotation(split.formula, split.flag, this.plugin.settings.notation, known);
+          this.insert((lines, line) => insertRollCode(split.formula, notation, this.plugin.settings.notation, lines, line));
         }),
       );
       buttons.addButton((b) =>
@@ -1169,7 +1169,7 @@ class RollModal extends Modal {
         status.setText(tr('dialog.hintEmpty'));
         return;
       }
-      const problem = formulaProblem(f, this.plugin.settings.engine, known);
+      const problem = formulaProblem(f, this.plugin.settings.notation, known);
       if (problem !== null) {
         status.setText(problem);
         status.addClass('is-error');
@@ -1218,7 +1218,7 @@ class RollModal extends Modal {
       const detail = rolled.outcome.breakdown;
       resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: detail === '' ? rolled.formula : `${rolled.formula} → ${detail}` });
       if (rolled.outcome.notes.length) resultEl.createDiv({ cls: 'flex-dice-roller-breakdown', text: noteTexts(rolled.outcome).join(', ') });
-      this.plugin.log(rolled.formula, rolled.outcome, rolled.engine, source || undefined);
+      this.plugin.log(rolled.formula, rolled.outcome, rolled.notation, source || undefined);
       validate();
       return rolled.outcome;
     };
@@ -1309,7 +1309,7 @@ class HistoryView extends ItemView {
             new Notice(tr('notice.cantRoll', { formula: f, error: rolled.error }));
             return;
           }
-          this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
+          this.plugin.log(rolled.formula, rolled.outcome, rolled.notation);
         }),
       );
     };
@@ -1328,7 +1328,7 @@ class HistoryView extends ItemView {
       b.addEventListener('click', () => {
         // The panel stays open while the active note changes, so the known names are read at each click.
         const { known } = this.plugin.names(this.plugin.activeText());
-        input.value = dieButton(input.value, faces, this.plugin.settings.engine, known);
+        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known);
         input.focus();
       });
     }
@@ -1364,7 +1364,7 @@ class HistoryView extends ItemView {
       if (entry.breakdown && entry.breakdown !== entry.total) body.createDiv({ cls: 'flex-dice-roller-breakdown', text: entry.breakdown });
       const meta = body.createDiv({ cls: 'flex-dice-roller-meta' });
       meta.createSpan({ text: when(entry.at, now) });
-      const label = engineLabel(entry, this.plugin.settings.engine);
+      const label = notationLabel(entry, this.plugin.settings.notation);
       if (label !== null) meta.createSpan({ text: ` · ${label}` });
       const source = entry.source;
       if (source) {
@@ -1379,13 +1379,13 @@ class HistoryView extends ItemView {
       const again = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tr('view.again') } });
       setIcon(again, 'rotate-ccw');
       again.addEventListener('click', () => {
-        // The engine of the entry, even if the selected engine changed since.
-        const engine = entryEngine(entry);
+        // The notation of the entry, even if the selected notation changed since.
+        const notation = entryNotation(entry);
         // The links of its tables start at the note of the entry.
         guard(
-          after(this.plugin.rollWith(entry.formula, engine, entry.source || this.plugin.activeSource()), (rolled) => {
+          after(this.plugin.rollWith(entry.formula, notation, entry.source || this.plugin.activeSource()), (rolled) => {
             if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: entry.formula, error: rolled.error }));
-            else this.plugin.log(entry.formula, rolled.outcome, engine, entry.source);
+            else this.plugin.log(entry.formula, rolled.outcome, notation, entry.source);
           }),
         );
       });
@@ -1393,7 +1393,7 @@ class HistoryView extends ItemView {
       setIcon(edit, 'pencil');
       edit.addEventListener('click', () => {
         if (!this.input) return;
-        this.input.value = historyFormula(entry, this.plugin.settings.engine);
+        this.input.value = historyFormula(entry, this.plugin.settings.notation);
         this.input.focus();
       });
       const copy = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tr('view.copy') } });
@@ -1409,7 +1409,7 @@ class HistoryView extends ItemView {
 
 /** Names and descriptions shared by the declarative tab (1.13+) and the older one. */
 const TEXT = {
-  engine: { name: tr('setting.engine.name'), desc: tr('setting.engine.desc') },
+  notation: { name: tr('setting.notation.name'), desc: tr('setting.notation.desc') },
   notes: tr('setting.notes'),
   showButton: { name: tr('setting.showButton.name'), desc: tr('setting.showButton.desc') },
   showFormula: { name: tr('setting.showFormula.name'), desc: tr('setting.showFormula.desc') },
@@ -1427,11 +1427,11 @@ const TEXT = {
   import: { name: tr('setting.import.name'), desc: tr('setting.import.desc') },
 };
 
-const ENGINE_OPTIONS: Record<SelectableEngine, string> = { roll20: tr('setting.engine.roll20'), diceroller: tr('setting.engine.diceroller') };
+const NOTATION_OPTIONS: Record<SelectableNotation, string> = { roll20: tr('setting.notation.roll20'), diceroller: tr('setting.notation.diceroller') };
 
 const ROUNDING_OPTIONS: Record<Rounding, string> = { none: tr('setting.rounding.none'), round: tr('setting.rounding.round'), up: tr('setting.rounding.up'), down: tr('setting.rounding.down') };
 
-type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize' | 'engine';
+type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize' | 'notation';
 
 class FlexDiceRollerSettingTab extends PluginSettingTab {
   private plugin: FlexDiceRollerPlugin;
@@ -1451,7 +1451,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   getSettingDefinitions(): SettingDefinitionItem[] {
     const s = this.plugin.settings;
     return [
-      { ...TEXT.engine, control: { type: 'dropdown', key: 'engine', options: ENGINE_OPTIONS, defaultValue: DEFAULT_SETTINGS.engine } },
+      { ...TEXT.notation, control: { type: 'dropdown', key: 'notation', options: NOTATION_OPTIONS, defaultValue: DEFAULT_SETTINGS.notation } },
       {
         type: 'group',
         heading: TEXT.notes,
@@ -1512,9 +1512,9 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (key === 'engine') {
-      await this.plugin.setEngine(readEngine(value));
-      // The saved formulas without a marker are read by the other engine now: mark the ones that no longer work.
+    if (key === 'notation') {
+      await this.plugin.setNotation(readNotation(value));
+      // The saved formulas without a marker are read by the other notation now: mark the ones that no longer work.
       this.redraw();
       return;
     }
@@ -1550,9 +1550,9 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         );
 
     new Setting(containerEl)
-      .setName(TEXT.engine.name)
-      .setDesc(TEXT.engine.desc)
-      .addDropdown((d) => d.addOptions(ENGINE_OPTIONS).setValue(s.engine).onChange((v) => guard(this.setControlValue('engine', v))));
+      .setName(TEXT.notation.name)
+      .setDesc(TEXT.notation.desc)
+      .addDropdown((d) => d.addOptions(NOTATION_OPTIONS).setValue(s.notation).onChange((v) => guard(this.setControlValue('notation', v))));
 
     new Setting(containerEl).setName(TEXT.notes).setHeading();
     toggle('showButton', TEXT.showButton);
@@ -1598,12 +1598,12 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     row.setName(name);
     row.addText((t) => {
       const mark = (v: string) => {
-        const ok = formulaProblem(v, s.engine, known) === null;
+        const ok = formulaProblem(v, s.notation, known) === null;
         t.inputEl.toggleClass('flex-dice-roller-invalid', !ok);
         return ok;
       };
       t.setValue(s.formulas[name] ?? '');
-      // Opening the tab, or changing the engine, shows the saved formulas that do not work.
+      // Opening the tab, or changing the notation, shows the saved formulas that do not work.
       mark(t.getValue());
       t.onChange((v) => {
         if (!mark(v)) return;
@@ -1738,7 +1738,7 @@ class FormulaModal extends Modal {
             error.setText(tr('formula.badName'));
             return;
           }
-          const problem = formulaProblem(formula, this.settings.engine, this.known);
+          const problem = formulaProblem(formula, this.settings.notation, this.known);
           if (problem !== null) {
             error.setText(problem);
             return;

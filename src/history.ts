@@ -1,16 +1,16 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
 import { check, isName, isNarrative } from 'dice-parsers';
-import type { Engine } from 'dice-parsers';
-import { NO_NAMES, flagFor, readingEngine, splitFormula } from './engine.ts';
-import type { SelectableEngine } from './engine.ts';
-import { ENGINE_NAMES } from './messages.ts';
+import type { Notation } from 'dice-parsers';
+import { NO_NAMES, flagFor, readingNotation, splitFormula } from './notation.ts';
+import type { SelectableNotation } from './notation.ts';
+import { NOTATION_NAMES } from './messages.ts';
 import { splitFlags } from './table.ts';
 
 export interface HistoryEntry {
-  /** The formula as rolled, without an engine flag. */
+  /** The formula as rolled, without a notation flag. */
   formula: string;
-  /** The engine that rolled it (`narrative` for narrative dice); an entry without it was rolled by the Dice Roller engine. */
-  engine?: Engine;
+  /** The notation it was rolled with (`narrative` for narrative dice); an entry without it was rolled with the Dice Roller one. */
+  notation?: Notation;
   /** The total as shown. */
   total: string;
   breakdown: string;
@@ -43,7 +43,7 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
     out.push({
       formula: e.formula,
       total: e.total,
-      ...(e.engine === 'roll20' || e.engine === 'diceroller' || e.engine === 'narrative' ? { engine: e.engine } : {}),
+      ...(e.notation === 'roll20' || e.notation === 'diceroller' || e.notation === 'narrative' ? { notation: e.notation } : {}),
       breakdown: typeof e.breakdown === 'string' ? e.breakdown : '',
       at: e.at,
       ...(typeof e.source === 'string' ? { source: e.source } : {}),
@@ -52,24 +52,24 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
   return out.slice(0, Math.max(0, limit));
 }
 
-/** The engine that rolled an entry: entries without the field are the Dice Roller engine's. */
-export function entryEngine(entry: HistoryEntry): Engine {
-  return entry.engine ?? 'diceroller';
+/** The notation an entry was rolled with: the Dice Roller one when it has no such field. */
+export function entryNotation(entry: HistoryEntry): Notation {
+  return entry.notation ?? 'diceroller';
 }
 
-/** The name of the engine to show with an entry: only when it is not the selected one, otherwise null. Narrative dice have no engine to name. */
-export function engineLabel(entry: HistoryEntry, selected: SelectableEngine): string | null {
-  const engine = entryEngine(entry);
-  return engine === selected || engine === 'narrative' ? null : ENGINE_NAMES[engine];
+/** The name of the notation to show with an entry: only when it is not the selected one, otherwise null. Narrative dice have no notation to name. */
+export function notationLabel(entry: HistoryEntry, selected: SelectableNotation): string | null {
+  const notation = entryNotation(entry);
+  return notation === selected || notation === 'narrative' ? null : NOTATION_NAMES[notation];
 }
 
 /** The formula of an entry as typed back into a field: the marker appears only when it is needed. */
-export function historyFormula(entry: HistoryEntry, selected: SelectableEngine): string {
-  return entry.formula + flagFor(entryEngine(entry), selected);
+export function historyFormula(entry: HistoryEntry, selected: SelectableNotation): string {
+  return entry.formula + flagFor(entryNotation(entry), selected);
 }
 
-/** Distinct formulas, most recent first, for quick re-rolls. The same formula of two engines is two. */
-export function recentFormulas(history: HistoryEntry[], max: number, selected: SelectableEngine): string[] {
+/** Distinct formulas, most recent first, for quick re-rolls. The same formula of two notations is two. */
+export function recentFormulas(history: HistoryEntry[], max: number, selected: SelectableNotation): string[] {
   const seen = new Set<string>();
   for (const e of history) {
     if (seen.size >= max) break;
@@ -107,7 +107,7 @@ export function readOtherFormulas(raw: unknown): Record<string, string> {
 /**
  * Saved formulas from other plugins' data files (Dice Roller, Dice Rolls), in the
  * order given; for a repeated name the last one wins. Each formula that has no
- * engine marker gets `|diceroller`, so it keeps rolling the same whatever engine is selected;
+ * notation marker gets `|diceroller`, so it keeps rolling the same whatever notation is selected;
  * a formula of narrative dice is the exception, because it would stop working with a marker.
  * Names that cannot be used as a name are left out.
  */
@@ -146,12 +146,12 @@ export function addDie(text: string, faces: number, end = text.length): string {
 }
 
 /** A die button on a typed field: the die goes at the end of the formula, before the marker and any free text. */
-export function dieButton(text: string, faces: number, selected: SelectableEngine, isKnownName: (name: string) => boolean = NO_NAMES): string {
+export function dieButton(text: string, faces: number, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES): string {
   const typed = text.trim();
   const split = splitFormula(typed);
   let end = typed.length;
   if (!('error' in split)) {
-    const checked = check(split.formula, { engine: readingEngine(split.formula, split.flag, selected, isKnownName) });
+    const checked = check(split.formula, { notation: readingNotation(split.formula, split.flag, selected, isKnownName) });
     end = 'ok' in checked ? checked.end : split.formula.length;
   }
   return addDie(typed, faces, end);

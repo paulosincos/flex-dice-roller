@@ -1,12 +1,12 @@
 /**
- * The messages of the dice engines, in the language of the user. The engines
- * only give a code, its values and the English text (`DiceMessage`); here each
+ * The messages of the dice engine, in the language of the user. The engine
+ * only gives a code, its values and the English text (`DiceMessage`); here each
  * code has the key of its text in `src/locales/`. The map has to be complete:
  * a code without a key is a type error, so it cannot ship without a translation.
  */
 import { isMessage } from 'dice-parsers';
 import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult, SymbolId } from 'dice-parsers';
-import type { SelectableEngine } from './engine.ts';
+import type { SelectableNotation } from './notation.ts';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';
 
@@ -116,14 +116,14 @@ export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
   return outcome.notes.map(messageText);
 }
 
-/** The name of each engine. They are proper names, so they are not translated. */
-export const ENGINE_NAMES: Readonly<Record<SelectableEngine, string>> = { roll20: 'Roll20', diceroller: 'Dice Roller' };
+/** The name of each notation. They are proper names, so they are not translated. */
+export const NOTATION_NAMES: Readonly<Record<SelectableNotation, string>> = { roll20: 'Roll20', diceroller: 'Dice Roller' };
 
-/** The error of a check or a roll as one text: the message, and the suggestion of the other engine, with its marker. */
+/** The error of a check or a roll as one text: the message, and the suggestion of the other notation, with its marker. */
 export function failureText(failure: Failure): string {
   const text = messageText(failure.error);
-  const other = failure.otherEngine;
-  return other === undefined ? text : `${text} ${t('error.tryEngine', { engine: ENGINE_NAMES[other], marker: `|${other}` })}`;
+  const other = failure.otherNotation;
+  return other === undefined ? text : `${text} ${t('error.tryNotation', { notation: NOTATION_NAMES[other], marker: `|${other}` })}`;
 }
 
 /** What a check says, with the error as text. */

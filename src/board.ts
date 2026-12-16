@@ -44,7 +44,7 @@ export class Board<T extends object> {
     const views = this.views.get(key) ?? new Set<View<T>>();
     this.views.set(key, views.add(view));
     const state = this.states.get(key);
-    // A roll that was forgotten is for something that is gone (another engine), so it is not waited for.
+    // A roll that was forgotten is for something that is gone (another notation), so it is not waited for.
     if (this.running.get(key)?.kept) view.pending();
     else if (state) view.show(state, false);
     else this.start(key, first, false);

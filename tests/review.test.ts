@@ -4,7 +4,7 @@ import test from 'node:test';
 import { parseInline } from '../src/inline.ts';
 import { reviewNote, reviewSaved } from '../src/review.ts';
 
-test('a note lists its formulas without an engine flag', () => {
+test('a note lists its formulas without a notation flag', () => {
   const note = [
     '---',
     'str: 3',

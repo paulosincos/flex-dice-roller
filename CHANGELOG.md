@@ -11,26 +11,26 @@ Flex Dice Roller starts from Dice Rolls 0.3.0 by Siulved54, under its own plugin
 ### Dice notation
 
 - Formulas are now read with the Roll20 notation, plus a few extensions. Some old formulas roll differently or need another writing, such as `1d6!`, `3d6>3`, `2d8r`, `2^3` and `1d66%`: the [migration guide](https://github.com/paulosincos/flex-dice-roller/blob/main/docs/migration.md) lists them.
-- The old notation stays available as the Dice Roller engine. Choose the engine in the new **Dice engine** setting, or for one roll with `|roll20` or `|diceroller`. If one engine cannot read a formula and the other can, the error tells you which marker to add.
-- New command **Check dice rolls in this vault**: lists the rolls and saved formulas that the Roll20 engine cannot read, or reads with another meaning.
+- The old notation stays available, with the name Dice Roller. Choose the notation in the new **Dice notation** setting, or for one roll with `|roll20` or `|diceroller`. If a formula is not valid in one notation but is in the other, the error tells you which marker to add.
+- New command **Check dice rolls in this vault**: lists the rolls and saved formulas that the Roll20 notation cannot read, or reads with another meaning.
 - New: groups that keep, drop and count (`{4d6+2d8, 3d20+3}kh1`), penetrating explosions `!p`, `ro`, `cs` and `cf`, `f`, `m` and `mt`, `%`, `**`, `floor`, `ceil`, `round`, `abs`, labels such as `1d20+5[Attack]`, and text after the formula.
 - New, ours: `max`, `min`, `each` and `repeat`. A formula can give a list of results, such as `repeat(6, 4d6dl1)`, each one with its own color.
 - Savage Worlds tests: `wild(1d8!, 1d6!)+2`, with the critical failure rule.
 
 ### Narrative dice and tables
 
-- Narrative dice, as in Genesys and Star Wars: `dice: 2g1y1p` rolls, with either engine.
+- Narrative dice, as in Genesys and Star Wars: `dice: 2g1y1p` rolls, with either notation.
 - Tables in formulas: `1d6+[[Weapons#Damage|2]]` rolls a die and adds the cell picked from the table.
 - `dice: [[Weapons#Damage|2]]` showed the whole row → it shows the second column, as `dice: [[Weapons#Damage]]|2` does.
 
 ### Other changes
 
-- Colors: a result was green or red only when every die was at its highest or lowest face → one such die is enough, and a result with both is blue. The Dice Roller engine keeps the old rule.
+- Colors: a result was green or red only when every die was at its highest or lowest face → one such die is enough, and a result with both is blue. The Dice Roller notation keeps the old rule.
 - Markdown tables: `dice: 2d6+1\|form` in a table cell gave an error → it works.
 - `dice-mod:`: the note of a roll was left out of the text written into the note → it is written after the result, such as `3 - Critical failure`. A `|` in the written text is escaped, so it cannot break a table.
-- The option **Faces of a die written without them** is gone: `3d` is an error in the Roll20 engine, and rolls 100-sided dice in the Dice Roller one.
+- The option **Faces of a die written without them** is gone: `3d` is an error in the Roll20 notation, and rolls 100-sided dice in the Dice Roller one.
 - **Import from Dice Roller** → **Import from Dice Roller or Dice Rolls**. Each formula is saved with `|diceroller`, so it keeps rolling the same.
-- History: a roll remembers its engine and is rolled again with it. The d4 to d100 buttons rolled at once → they add the die to the formula, as in the roll dialog.
+- History: a roll remembers its notation and is rolled again with it. The d4 to d100 buttons rolled at once → they add the die to the formula, as in the roll dialog.
 
 ## 0.3.0
 

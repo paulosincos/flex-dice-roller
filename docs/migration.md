@@ -2,7 +2,7 @@
 
 Flex Dice Roller reads formulas with the [Roll20 notation](../README.md#dice-notation). Most simple formulas (`2d6+3`, `4d6kh3`, `3d6>=3`) roll the same as before. Some do not.
 
-The old notation is still here as the **Dice Roller engine**. Add `|diceroller` to a roll to keep it as it was: `` `dice: 1d6!|diceroller` ``.
+The old notation is still here, with the name **Dice Roller**. Add `|diceroller` to a roll to keep it as it was: `` `dice: 1d6!|diceroller` ``.
 
 ## Step by step
 
@@ -11,7 +11,7 @@ The old notation is still here as the **Dice Roller engine**. Add `|diceroller` 
 3. **Fix each item:** rewrite it with the tables below, or add `|diceroller`. If a formula is already written for the new notation, such as `1d6!`, add `|roll20` to take it off the list.
 4. **Run the command again** until it says "No rolls to review".
 
-To take it slowly, select **Dice Roller** in **Settings → Flex Dice Roller → Dice engine** while you review. Your old notes roll as before. Mark the formulas already written in the new notation with `|roll20`: the Dice Roller engine ignores braces, so it can read `{4d6+5d8}k4` with another result and no error.
+To take it slowly, select **Dice Roller** in **Settings → Flex Dice Roller → Dice notation** while you review. Your old notes roll as before. Mark the formulas already written in the new notation with `|roll20`: the Dice Roller notation ignores braces, so it can read `{4d6+5d8}k4` with another result and no error.
 
 ## Same writing, different meaning
 
@@ -52,7 +52,7 @@ The new notation refuses these formulas and has another way to write each one, w
 | `1d6!i` | `1d6!` | An explosion with no limit is the normal one now. |
 | `2d6ri` | `2d6r` | A reroll until it stops is the normal one now. |
 
-## Only in the Dice Roller engine
+## Only in the Dice Roller notation
 
 These have no equivalent in the new notation. Add `|diceroller` to keep them.
 
@@ -64,7 +64,7 @@ These have no equivalent in the new notation. Add `|diceroller` to keep them.
 
 ## What else is different
 
-- **Colors.** One die on its top or bottom face is enough to color a result. Before, every die had to be there. The Dice Roller engine keeps the old rule.
+- **Colors.** One die on its top or bottom face is enough to color a result. Before, every die had to be there. The Dice Roller notation keeps the old rule.
 - **Text after a space** is a comment, as in `1d20+5 Initiative`. Text that looks like dice notation (`4d6 kh3`) is an error.
-- **[Narrative dice](../README.md#narrative-dice)** (`2g1y1p`) roll with either engine. `diff` is always a difficulty die, while a defect of Dice Roller turns it into a proficiency die in some formulas.
+- **[Narrative dice](../README.md#narrative-dice)** (`2g1y1p`) roll with either notation. `diff` is always a difficulty die, while a defect of Dice Roller turns it into a proficiency die in some formulas.
 - **Function names.** A name followed by `(` is a function. A saved formula named like one of them, such as `max`, still works when you write the name alone.

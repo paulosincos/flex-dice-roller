@@ -1,4 +1,4 @@
-/** How a rolled number is shown in the plugin; the breakdown is written by the dice engines. */
+/** How a rolled number is shown in the plugin; the breakdown is written by the dice engine. */
 import type { ItemValue, Outcome, ResultItem } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { symbolText } from './messages.ts';
