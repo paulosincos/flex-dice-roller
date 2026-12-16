@@ -742,7 +742,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
     owner.register(this.rolls.open(place.key, view, () => (roll.none ? { outcome: null } : rollNow(roll.average))));
 
     this.onActivate(el, () => {
-      this.rolls.roll(place.key, () => rollNow(false), (rolled) => {
+      // A click rolls the dice, also after an average. A formula that has no average is an error, and a click does not change that.
+      const average = roll.average && !this.rolls.state(place.key);
+      this.rolls.roll(place.key, () => rollNow(average), (rolled) => {
         if ('error' in rolled) new Notice(tr('notice.cantRoll', { formula: roll.formula, error: rolled.error }));
         else if (rolled.outcome && this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
       });

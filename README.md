@@ -71,7 +71,7 @@ Add flags after the formula with `|`, such as `dice: 1d20+5|signed|nodice`.
 | `\|paren` | Shows the formula in parentheses after the result. |
 | `\|roll20`, `\|diceroller` | Choose the dice engine for this roll. See [The two engines](#the-two-engines). |
 
-In the average, each die counts as the average of its faces: `dice: 2d6+3|avg` gives 10. Explosions, rerolls and matches are ignored in the average, and a formula that counts successes has no average. Narrative dice and tables have none either: `|avg` gives an error.
+In the average, each die counts as the average of its faces: `dice: 2d6+3|avg` gives 10. Explosions, rerolls and matches are ignored in the average, and a formula that counts successes has no average. Narrative dice and tables have none either. Where there is no average, `|avg` is an error, and a click does not roll it: take the `|avg` off.
 
 In a Markdown table, write `\|` for each pipe, such as `` `dice: 2d6+1\|form` ``. The plugin takes the backslash off.
 

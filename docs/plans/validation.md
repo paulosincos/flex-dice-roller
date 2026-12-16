@@ -114,7 +114,7 @@ Confira cada item na **Leitura** e na **visualização dinâmica** (Live Preview
 ### Dados narrativos
 
 - [ ] **Linha 4.** As três primeiras mostram símbolos, como "2 Sucesso, 1 Ameaça" (ou "Nada", se tudo se anular), e a dica mostra as faces de cada dado. `0g` mostra "Nada". Um triunfo deixa o resultado verde, e um desespero, vermelho. O desespero só sai no dado de desafio (`1r1g`).
-- [ ] **Linha 5.** `cab` mostra 9, o campo da nota. As outras três são erros.
+- [ ] **Linha 5.** `cab` mostra 9, o campo da nota. As outras três são erros, e continuam sendo erros depois de um clique.
 - [ ] **Linha 6.** Clique. O código vira o texto com os símbolos. Ctrl+Z desfaz.
 - [ ] **Janela e histórico.** Role `2g1y1p` na janela e pelo painel. O histórico mostra os símbolos, sem nome de motor.
 - [ ] **Fórmula salva.** Salve `pericia` como `2g1y` e role `repeat(3, pericia)`. São três resultados, separados por ponto e vírgula quando um deles tem mais de um símbolo.
