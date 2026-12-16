@@ -114,7 +114,6 @@ const fr: Messages = {
   'error.selfRef': '« {name} » se référence elle-même.',
   'error.savedFormula': 'Formule enregistrée « {name} » : {message}',
   'error.tooManyDice': 'Cela fait plus de {max} dés.',
-  'error.zeroDigit': 'Un dé de pourcentage personnalisé ne peut pas avoir de chiffre 0.',
   'error.noFaces': 'Un dé doit avoir au moins une face.',
   'error.faceTooLarge': 'Une face est trop grande.',
   'error.missing': '« {close} » manquant.',

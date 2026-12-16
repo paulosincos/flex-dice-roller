@@ -114,7 +114,6 @@ const ko: Messages = {
   'error.selfRef': '"{name}"이(가) 자기 자신을 참조합니다.',
   'error.savedFormula': '저장된 수식 "{name}": {message}',
   'error.tooManyDice': '주사위가 {max}개를 넘습니다.',
-  'error.zeroDigit': '사용자 지정 백분율 주사위에는 0 자릿수를 쓸 수 없습니다.',
   'error.noFaces': '주사위에는 면이 최소 하나 필요합니다.',
   'error.faceTooLarge': '면의 값이 너무 큽니다.',
   'error.missing': '"{close}"이(가) 없습니다.',

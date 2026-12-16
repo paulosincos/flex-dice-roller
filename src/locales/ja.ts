@@ -114,7 +114,6 @@ const ja: Messages = {
   'error.selfRef': '「{name}」が自分自身を参照しています。',
   'error.savedFormula': '保存済みの式「{name}」: {message}',
   'error.tooManyDice': 'ダイスが {max} 個を超えています。',
-  'error.zeroDigit': 'カスタムのパーセントダイスに 0 の桁は使えません。',
   'error.noFaces': 'ダイスには少なくとも 1 つの面が必要です。',
   'error.faceTooLarge': '面の値が大きすぎます。',
   'error.missing': '「{close}」がありません。',

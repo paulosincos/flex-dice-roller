@@ -97,7 +97,6 @@ const ROWS: Row[] = [
   { name: 'stunt dice one at a time', kind: 'check', formula: '2dS', notation: 'diceroller', expect: { error: 'Os dados de acrobacia são rolados um de cada vez: escreva 1dS.' } },
   { name: 'faces shape', kind: 'check', formula: '1d[3,]', notation: 'diceroller', expect: { error: 'As faces "[3,]" devem ter a forma [3,5], [3-5] ou [1,3,5].' } },
   { name: 'face too large', kind: 'check', formula: '1d[1,99999999999]', notation: 'diceroller', expect: { error: 'Uma face é grande demais.' } },
-  { name: 'zero digit', kind: 'check', formula: '1d60%', notation: 'diceroller', expect: { error: 'Um dado de porcentagem personalizado não pode ter o dígito 0.' } },
   { name: 'unknown condition', kind: 'check', formula: '1d6r<>', notation: 'diceroller', expect: { error: 'A condição "<" precisa de um número.' } },
   { name: 'the result is not a number', kind: 'roll', formula: '2**10000', expect: { error: 'O resultado não é um número válido.' } },
   { name: 'note: stunt points', kind: 'roll', formula: '1dS', notation: 'diceroller', random: 'half', expect: { notes: ['4 pontos de acrobacia'] } },
@@ -195,7 +194,6 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   selfRef: { name: 'laco' },
   savedFormula: { name: 'ataque', message: make('divZero') },
   tooManyDice: { max: 10000 },
-  zeroDigit: {},
   noFaces: {},
   faceTooLarge: {},
   missing: { close: '}' },
@@ -319,7 +317,6 @@ for (const locale of LOCALES) {
 
 test('the fixed messages of the Dice Roller notation follow the language', () => {
   const cases: [string, string, string][] = [
-    ['1d60%', 'A custom percent die cannot have a 0 digit.', 'Um dado de porcentagem personalizado não pode ter o dígito 0.'],
     ['1d0', 'A die needs at least one face.', 'Um dado precisa de pelo menos uma face.'],
     ['1d[1,99999999999]', 'A face is too large.', 'Uma face é grande demais.'],
   ];

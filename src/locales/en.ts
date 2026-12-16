@@ -125,7 +125,6 @@ const en = {
   'error.selfRef': '"{name}" refers to itself.',
   'error.savedFormula': 'Saved formula "{name}": {message}',
   'error.tooManyDice': 'That is more than {max} dice.',
-  'error.zeroDigit': 'A custom percent die cannot have a 0 digit.',
   'error.noFaces': 'A die needs at least one face.',
   'error.faceTooLarge': 'A face is too large.',
   'error.missing': 'Missing "{close}".',
