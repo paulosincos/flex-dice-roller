@@ -59,6 +59,9 @@ test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
 test('an inline roll of the Roll20 notation is a roll, and a table link alone or after the faces is not', () => {
   assert.equal(parseInline('dice: [[2d6]]')?.formula, '[[2d6]]');
   assert.equal(parseInline('dice: [[5+3]]')?.formula, '[[5+3]]');
+  assert.equal(parseInline('dice: [[2d6]]|avg')?.average, true);
+  // A column after the link is a table, which `parseTableRoll` reads.
+  assert.equal(parseInline('dice: [[2d6]]|2'), null);
   assert.equal(parseInline('dice: [[2d6]]d5')?.formula, '[[2d6]]d5');
   assert.equal(parseInline('dice: 1d[[2d4]]')?.formula, '1d[[2d4]]');
   assert.equal(parseInline('dice: 3d6>[[1+3]]')?.formula, '3d6>[[1+3]]');

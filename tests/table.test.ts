@@ -68,10 +68,13 @@ test('a die with a gap reports the uncovered roll', () => {
 });
 
 test('an inline roll is not a table roller, and a text with no dice or calculation still is', () => {
-  for (const code of ['dice: [[2d6]]', 'dice: [[5+3]]', 'dice: [[1d6[fire]]]', 'dice: [[2d6]]|2']) assert.equal(parseTableRoll(code), null, code);
+  for (const code of ['dice: [[2d6]]', 'dice: [[5+3]]', 'dice: [[1d6[fire]]]']) assert.equal(parseTableRoll(code), null, code);
   assert.deepEqual(parseTableRoll('dice: [[Note]]'), { note: 'Note', section: null, column: null });
   assert.deepEqual(parseTableRoll('dice: [[Note]]|2'), { note: 'Note', section: null, column: 2 });
   for (const note of ['5', '2026-12-16', '10/12', 'dex', 'Armas + Escudos']) assert.deepEqual(parseTableRoll(`dice: [[${note}]]`), { note, section: null, column: null }, note);
+  // A column after the link means a table, as a | inside it does.
+  assert.deepEqual(parseTableRoll('dice: [[2d6]]|2'), { note: '2d6', section: null, column: 2 });
+  assert.equal(parseTableRoll('dice: [[2d6]]|avg'), null);
   assert.deepEqual(parseTableRoll('dice: [[1d6|1]]'), { note: '1d6', section: null, column: 1 });
   assert.deepEqual(parseTableRoll('dice: [[Note#Heading]]'), { note: 'Note', section: { kind: 'heading', name: 'Heading' }, column: null });
   assert.equal(parseTableRoll('dice: 3d[[Note]]'), null);

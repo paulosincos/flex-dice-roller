@@ -52,8 +52,8 @@ function columnOf(text: string | undefined): number | null {
 export function parseTableRoll(code: string): TableRoll | null {
   const m = code.match(TABLE_CODE);
   if (!m) return null;
-  // `[[2d6]]` and `[[5+3]]` are rolls of the formula, and only what has no `#` or `|` can be one.
-  if (m[3] === undefined && m[4] === undefined && isInlineRoll(m[1])) return null;
+  // `[[2d6]]` and `[[5+3]]` are rolls of the formula, and only what has no `#` or `|`, inside or after the link, can be one.
+  if (m[3] === undefined && m[4] === undefined && m[5] === undefined && isInlineRoll(m[1])) return null;
   const flag = m[5] ? Number(m[5]) : null;
   if (flag !== null && flag < 1) return null;
   return {
