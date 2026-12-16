@@ -60,6 +60,11 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   functionFailed: 'error.functionFailed',
   functionResult: 'error.functionResult',
   modifierGroup: 'error.modifierGroup',
+  tableShape: 'error.tableShape',
+  noTables: 'error.noTables',
+  tableNotLoaded: 'error.tableNotLoaded',
+  tableCell: 'error.tableCell',
+  averageTable: 'error.averageTable',
   stuntPoints: 'result.stuntPoints',
   criticalFailure: 'result.criticalFailure',
 };

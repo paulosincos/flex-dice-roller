@@ -223,6 +223,11 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   functionFailed: { name: 'attack', message: 'x is not a thing' },
   functionResult: { name: 'attack' },
   modifierGroup: { name: 'top' },
+  tableShape: { target: 'Armas#Dano|x' },
+  noTables: {},
+  tableNotLoaded: { target: 'Armas#Dano' },
+  tableCell: { target: 'Armas#Dano', message: make('divZero') },
+  averageTable: {},
   text: { text: 'Free text' },
   stuntPoints: { points: 4 },
   criticalFailure: {},
@@ -261,7 +266,8 @@ test('the English text of the package and the one of the plugin are the same, bu
   for (const [code, key] of Object.entries(MESSAGE_KEYS)) {
     const given = make(code, SAMPLES[code]);
     const translate = t as (key: string, vars: Record<string, unknown>) => string;
-    const vars = { ...SAMPLES[code], ...(code === 'savedFormula' ? { message: (SAMPLES[code].message as DiceMessage).text } : {}) };
+    // A message inside another one is its English text in the key of the plugin.
+    const vars = { ...SAMPLES[code], ...(code === 'savedFormula' || code === 'tableCell' ? { message: (SAMPLES[code].message as DiceMessage).text } : {}) };
     if (code === 'unknownName') {
       assert.equal(given.text, '"forca" is not a known name.');
       assert.equal(messageText(given), '"forca" is not a saved formula or a number field of this note.');
