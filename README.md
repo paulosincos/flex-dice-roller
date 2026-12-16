@@ -102,6 +102,16 @@ In the Roll20 notation, a table can go where a number goes, and the picked cell 
 
 The links and names inside a cell start from the note of the roll, not from the note of the table. One roll reads at most 20 different tables.
 
+### Table or inline roll
+
+In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [[2d6]]` rolls 2d6. The text inside decides which one it is.
+
+- **It is a roll** when it has another `[[` inside, or when all of it reads as a Roll20 formula that has a die or a function (`[[2d6]]`, `[[d20]]`), or is a calculation of numbers with `+`, `*`, `%` or `**` (`[[5+3]]`).
+- **It is a table** in every other case: `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. So is anything with a `|` or a `#` inside, such as `[[Weapons#Damage|2]]`, and so is a link followed by a column, such as `dice: [[2d6]]|2`.
+- **A note named like a roll:** to read a note called `1d6`, write a column: `[[1d6|1]]`. Without it, `[[1d6]]` rolls a d6. Notes with a name such as `d20` or `5+3` change meaning the same way.
+
+An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two numbers. It shows in parentheses with its dice, such as `([3, 4])`. Its dice do not color the result around it: see the [specification](packages/dice-parsers/docs/syntax.md#rolagem-inline).
+
 ## Commands
 
 | Command | What it does |
@@ -115,7 +125,7 @@ The links and names inside a cell start from the note of the roll, not from the 
 
 ## Dice notation
 
-The plugin reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result.** The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro`, `/roll` and inline rolls in `[[...]]`, are not supported.
+The plugin reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result.** The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. Inline rolls in `[[...]]` are: see [Table or inline roll](#table-or-inline-roll).
 
 The [full specification](packages/dice-parsers/docs/syntax.md), in Portuguese, has every rule, extension and difference.
 
@@ -127,6 +137,7 @@ The [full specification](packages/dice-parsers/docs/syntax.md), in Portuguese, h
 | `4dF` | Fate dice: -1, 0 or +1 each. |
 | `2d%` | Percentile dice, the same as `2d100`. Extension. |
 | `(1d4)d6` | Roll 1d4 to decide how many d6 to roll. |
+| `[[2d6]]d5` | An inline roll: roll 2d6 to decide how many d5 to roll. It can also be the faces (`1d[[2d4]]`) or the target (`3d6>[[1+3]]`). |
 | `+ - * /` | The usual operations. `7/2` is 3.5: nothing is rounded for you. |
 | `%`, `**` | Remainder and power. `2**3` is 8. |
 | `floor(x)`, `ceil(x)`, `round(x)`, `abs(x)` | Rounding and absolute value. `floor(7/2)` is 3. |
@@ -225,7 +236,7 @@ The notation decides what a formula means. Choose it in **Settings → Flex Dice
 | Notation | Marker | What it is |
 | --- | --- | --- |
 | **Roll20** (the default) | `\|roll20` | The [notation above](#dice-notation). |
-| **Dice Roller** | `\|diceroller` | The notation of the Dice Roller and Dice Rolls plugins, as it was, with no groups, functions or tables in formulas. |
+| **Dice Roller** | `\|diceroller` | The notation of the Dice Roller plugin, with no groups, functions or tables in formulas. It follows Dice Roller 11.4.2, with [a few differences](docs/migration.md#different-from-dice-roller). |
 
 ```markdown
 `dice: 1d6!|diceroller` explodes once, and `dice: 1d6!|roll20` explodes without a limit.
@@ -233,11 +244,12 @@ The notation decides what a formula means. Choose it in **Settings → Flex Dice
 
 - A marker wins over the setting. It also works in saved formulas, in the roll dialog and in the history.
 - Narrative dice work with either notation and need no marker.
+- **Default number of dice** and **Default number of faces**, in the same settings, are what a die of the Dice Roller notation has when it omits them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation never reads them, and `3d` is an error there.
 - If a formula is not valid in one notation but is in the other, the error tells you which marker to add.
 
 ## Coming from Dice Roller or Dice Rolls
 
-The plugin imports the saved formulas of both plugins, and a command lists the rolls that read differently now. Follow the [migration guide](docs/migration.md).
+The plugin imports the saved formulas of both plugins, and from Dice Roller the default number of dice and of faces, unless you changed them here. A command lists the rolls that read differently now. Follow the [migration guide](docs/migration.md).
 
 Section, tag, line and Dataview rollers (`dice: #tag`) and 3D dice are not included. Those codes stay as plain code, so you can keep Dice Roller installed for them. If you do, both plugins draw the codes they both read.
 

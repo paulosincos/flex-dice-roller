@@ -1,12 +1,19 @@
 # Pontos em aberto
 
-Escolhas feitas durante a execução de [dice-parity.md](dice-parity.md), para o dono do projeto confirmar no final.
+O que o dono do projeto precisa decidir ou conferir depois de executar [dice-parity.md](dice-parity.md). O resto está nos documentos e nos testes.
 
-## T14: rolagem embutida `[[...]]`
+## Conferir no Roll20
 
-- **Destaque de um crítico dentro da rolagem embutida (conferir no Roll20).** A referência não diz se um `1d20` que tira 20 dentro de `[[...]]` colore o total de fora. Escolhi o padrão do plano: **não colore**, porque a rolagem embutida vale como um número pronto (`[[1d1]]+1d20` só é colorida pelo d20 de fora). Uma fórmula que é só uma rolagem embutida (`[[1d20]]`) colore como `1d20`, porque não há "fora". Para conferir: no Roll20, `/roll [[1d1]]+1d20` com um 20 no d20, e `/roll [[1d20]]+1` com um 20 no d20 de dentro. A decisão está numa função só, `coloringDice` (`packages/dice-parsers/src/evaluator/highlight.ts`), com o teste "the dice of an inline roll do not color the formula around it" em `tests/inline.test.ts` do pacote. Se o Roll20 colorir, é trocar essa função.
-- **Quais textos entre `[[ ]]` passam a ser rolagem.** Segui o plano à letra: com outro `[[` dentro é rolagem; com `|` ou `#` é tabela; senão é rolagem só se tudo for lido como fórmula do Roll20, sem sobra, e tiver um dado ou uma função, ou for conta só de números com `+`, `*`, `%` ou `**` e ao menos um operador. Escolhas minhas onde o plano é omisso, sempre pelo lado que mantém a tabela: um sinal sozinho (`[[-5]]`, `[[+5]]`), uma conta com `-` ou `/` (`[[1-3]]`, `[[10/12]]`, `[[2026-12-16]]`), um grupo só de números (`[[{1,2}kh1]]`) e texto livre ou comentário depois da fórmula (`[[1d6 fogo]]`, `[[1d6 \ nota]]`) continuam tabela. **Muda de sentido** uma nota cujo nome já é uma fórmula com dado ou conta de `+ * % **`: `[[d20]]`, `[[1d6]]`, `[[2d6+3]]`, `[[5+3]]`, `[[2*3]]`, `[[3%2]]`, `[[max(1,2)]]`. Antes eram tabela da nota com esse nome; agora rolam. Para ler a nota, escreva a coluna: `[[1d6|1]]`. Nenhuma fixture ou teste existente usava um desses textos.
-- **Funções próprias.** O plugin decide entre tabela e rolagem (em `src/table.ts` e `src/inline.ts`) só com as funções e modificadores que vêm com o pacote, porque o plugin não registra outros. O motor, quando recebe `functions` ou `modifiers` no pedido, usa os dele.
-- **Ordem do sorteio de um alvo.** `3d6>[[1d4]]` sorteia o alvo antes dos dados, como `5d6>(1d6)` já fazia (um alvo calculado vem antes). Os dados de `[[2d6]]d5` e `1d[[2d4]]` saem na ordem em que aparecem.
-- **`[[...]]` com colchetes que não fecham.** Segui a regra de hoje: `[[fogo] 1d6` e `1d6 [[fogo]` continuam rótulos. Um `[[` fechado só pela contagem de colchetes e com colchetes simples dentro que não é fórmula (`[[a[b]c]]`) também não é tabela nem rolagem: os colchetes são rótulos, como antes.
-- **Seção "Inline Rolls" nas fixtures.** As seis fórmulas novas de `documented` em `parity-roll20.json` usam `"section": "Inline Rolls"`, nome que escolhi. Os dados e os totais são nossos, não gravados no Roll20; vale conferir o nome da seção na página da referência.
+- **Destaque de um crítico dentro da rolagem embutida.** A referência não diz se um `1d20` que tira 20 dentro de `[[...]]` colore o total de fora. Escolhi o padrão do plano: não colore, porque a rolagem embutida vale como um número pronto. `[[1d1]]+1d20` só é colorida pelo d20 de fora, e `[[1d20]]` sozinha é colorida como `1d20`, porque não há "fora". Para conferir, no Roll20: `/roll [[1d1]]+1d20` com um 20 no d20, e `/roll [[1d20]]+1` com um 20 no d20 de dentro. Se o Roll20 colorir, é trocar a função `coloringDice`, em `packages/dice-parsers/src/evaluator/highlight.ts`, e o teste "the dice of an inline roll do not color the formula around it", em `tests/inline.test.ts` do pacote.
+
+## Nunca visto rodando no Obsidian
+
+Tudo passa nos testes, mas nada disto foi aberto no Obsidian:
+
+- Os dois campos novos (**Default number of dice** e **Default number of faces**) nas duas telas de configurações: a de `getSettingDefinitions` e a de `draw`. Mudar um valor deve redesenhar as notas.
+- A importação dos padrões: `defaultRoll` e `defaultFace` do `data.json` do Dice Roller, sem sobrescrever um valor já mudado aqui, e o aviso "Defaults imported".
+- Uma rolagem inline numa nota, no Live Preview e no Reading view: `` `dice: [[2d6]]` ``, `` `dice: [[2d6]]d5` `` e `` `dice: [[2d6]]|2` `` (tabela, coluna 2 da nota `2d6`), com o `|` dentro do `[[...]]` sem cortar as flags.
+
+## Muda de sentido
+
+Uma nota cujo nome já é uma fórmula com dado, ou uma conta de `+ * % **`, agora rola em vez de ser lida como tabela: `[[d20]]`, `[[1d6]]`, `[[2d6+3]]`, `[[5+3]]`, `[[2*3]]`, `[[3%2]]`, `[[max(1,2)]]`. Para ler a nota, escreva a coluna: `[[1d6|1]]`. Nenhuma fixture ou teste usava um desses textos. O dono decide se aceita; o CHANGELOG e o README já dizem isso.

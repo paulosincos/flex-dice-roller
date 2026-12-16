@@ -22,15 +22,32 @@ Flex Dice Roller starts from Dice Rolls 0.3.0 by Siulved54, under its own plugin
 - Narrative dice, as in Genesys and Star Wars: `dice: 2g1y1p` rolls, with either notation.
 - Tables in formulas: `1d6+[[Weapons#Damage|2]]` rolls a die and adds the cell picked from the table.
 - `dice: [[Weapons#Damage|2]]` showed the whole row → it shows the second column, as `dice: [[Weapons#Damage]]|2` does.
+- Inline rolls of the Roll20 notation: `[[2d6]]d5`, `1d[[2d4]]` and `3d6>[[1+3]]` were errors → they roll. `dice: [[2d6]]` showed the table of a note named `2d6` → it rolls 2d6, and so do `[[5+3]]` and `[[d20]]`. A link followed by a column (`dice: [[2d6]]|2`) is still that table, and `[[1d6|1]]` reads a note named `1d6`.
+
+### Dice Roller notation
+
+The Dice Roller notation follows Dice Roller 11.4.2 now, and not only what Dice Rolls did. The [differences that stay](https://github.com/paulosincos/flex-dice-roller/blob/main/docs/migration.md#different-from-dice-roller) are listed in the migration guide.
+
+- `5d6>1d6` rolled the d6 once for all the dice → it is rolled again for each die. The target of `!` and `r` is rolled again at each check.
+- `3d6>1d` and `3d6>1d[1,3]` were errors → they use a target of 100 faces, or of those faces.
+- `1d20dl1` gave 0 → it gives the value of the die, because keep and drop do nothing to a lone die. `1d6!dl1` with a 6 and a 2 still drops the 2. **Check dice rolls in this vault** lists `1d6dl1`, because the Roll20 notation gives 0.
+- `1d6!3!1` exploded twice in a row → a repeated `!`, `!!`, `r`, `u` or `s` replaces the earlier one, so it explodes once. In `4d6r<2r>5` only the `r>5` counts.
+- `4dFkh2`, `4dFr`, `4dFs`, `4dFu` and `4dFdl1` were errors → they roll.
+- `1d20%` and `1d100%` were errors → they give 10 or 20, and 100: a 0 digit is always 0. Zeros in front are ignored, so `1d06%` is a d6, and `d06%` and `d60%` roll too.
+- `(4d6)kh3` and `(4d6!)kh3` were errors → they read as `4d6kh3` and `4d6!kh3`. `(4d6+1)kh3` is still an error.
+- `4d6rikh3` and `4d6!idl1` were errors → they roll: the `i` can come before another modifier.
+- `F` alone is one Fudge die, as in Dice Roller. A saved formula named `F` is no longer read in that notation (a name that only starts with `F`, such as `Foo` or `F1`, is not affected); rename it.
+- `2^1024` and `(-8)^(1/3)` gave Infinity and NaN → an error, as in the Roll20 notation.
+- `2d20kh1` and `2d20dl1` with a 7 and a 7 showed the first die as dropped → they show the second: of equal dice, the first one stays. The total is the same.
+- `d6` and `3d` always rolled 1 die and 100 faces → the new settings **Default number of dice** and **Default number of faces** change them, for this notation only.
 
 ### Other changes
 
-- Dice Roller notation: `F` alone is one Fudge die, as in Dice Roller. A saved formula named `F` is no longer read in that notation (a name that only starts with `F`, such as `Foo` or `F1`, is not affected); rename it.
 - Colors: a result was green or red only when every die was at its highest or lowest face → one such die is enough, and a result with both is blue. The Dice Roller notation keeps the old rule.
 - Markdown tables: `dice: 2d6+1\|form` in a table cell gave an error → it works.
 - `dice-mod:`: the note of a roll was left out of the text written into the note → it is written after the result, such as `3 - Critical failure`. A `|` in the written text is escaped, so it cannot break a table.
-- The option **Faces of a die written without them** is gone: `3d` is an error in the Roll20 notation, and rolls 100-sided dice in the Dice Roller one.
-- **Import from Dice Roller** → **Import from Dice Roller or Dice Rolls**. Each formula is saved with `|diceroller`, so it keeps rolling the same.
+- The option **Faces of a die written without them** → **Default number of faces**, with the new **Default number of dice**, for the Dice Roller notation only. `3d` is an error in the Roll20 notation.
+- **Import from Dice Roller** → **Import from Dice Roller or Dice Rolls**. Each formula is saved with `|diceroller`, so it keeps the Dice Roller notation. The import also brings the two default numbers from Dice Roller, unless you changed them here.
 - History: a roll remembers its notation and is rolled again with it. The d4 to d100 buttons rolled at once → they add the die to the formula, as in the roll dialog.
 
 ## 0.3.0
