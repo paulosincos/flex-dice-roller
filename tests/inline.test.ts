@@ -56,6 +56,27 @@ test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: 1d20|xy'), null);
 });
 
+test('an inline roll of the Roll20 notation is a roll, and a table link alone or after the faces is not', () => {
+  assert.equal(parseInline('dice: [[2d6]]')?.formula, '[[2d6]]');
+  assert.equal(parseInline('dice: [[5+3]]')?.formula, '[[5+3]]');
+  assert.equal(parseInline('dice: [[2d6]]d5')?.formula, '[[2d6]]d5');
+  assert.equal(parseInline('dice: 1d[[2d4]]')?.formula, '1d[[2d4]]');
+  assert.equal(parseInline('dice: 3d6>[[1+3]]')?.formula, '3d6>[[1+3]]');
+  const spaced = parseInline('dice: [[ 3d6>[[1+3]] ]]|form');
+  assert.equal(spaced?.formula, '[[ 3d6>[[1+3]] ]]');
+  assert.equal(spaced?.showFormula, true);
+  const table = parseInline('dice: 1d6+[[Arms#Damage|2]]|form');
+  assert.equal(table?.formula, '1d6+[[Arms#Damage|2]]');
+  assert.equal(table?.showFormula, true);
+  assert.equal(parseInline('dice: [[1d6[fire]]]|avg')?.average, true);
+  // A `#` or a `|` inside an inline roll is not a tag or a flag.
+  assert.equal(parseInline('dice: [[ 1d6 + [[Arms#Damage]] ]]')?.formula, '[[ 1d6 + [[Arms#Damage]] ]]');
+  // Still table rollers and codes, as before.
+  for (const code of ['dice: [[Note]]', 'dice: [[Note]]|2', 'dice: 3d[[Note]]', 'dice: [[5]]', 'dice: [[2026-12-16]]', 'dice: [[Note#Heading]]', 'dice: [[1d6|1]]', 'dice: 3d[[Note|2]]']) {
+    assert.equal(parseInline(code), null, code);
+  }
+});
+
 test('narrative dice are rolls now: the notation that reads them is not for parseInline to say', () => {
   assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
   assert.equal(parseInline('dice: GgPpYy')?.formula, 'GgPpYy');

@@ -2,8 +2,9 @@
  * Inline code such as `dice: 2d6+3|noform`: which codes are rolls, their
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
-import { t } from './i18n.ts';
+import { findLinks, isInlineRoll } from 'dice-parsers';
 import type { Outcome } from 'dice-parsers';
+import { t } from './i18n.ts';
 import type { SelectableNotation } from './notation.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
@@ -38,18 +39,37 @@ export interface InlineRoll {
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
 /** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. A `[[...]]` is looked at apart (see `NOT_DICE_LINK`). */
 const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
-/** A table link of a formula; a `#` inside one is a heading, not a tag. */
-const TABLE_LINK = /\[\[[^[\]]+\]\]/g;
 /**
  * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
- * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 notation.
+ * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 notation,
+ * or an inline roll (`[[2d6]]`, `1d[[2d4]]`), which is a dice roll like any other.
  */
-const NOT_DICE_LINK = /^(?:\[\[[^[\]]*\]\]|\d*d\[\[[^\]]*\]\])$/;
+const NOT_DICE_LINK = /^(?:\[\[([^[\]]*)\]\]|\d*d\[\[([^\]]*)\]\])$/;
+
+/** Is the formula only a table link, alone or after the faces `3d`? */
+function isTableLink(formula: string): boolean {
+  const m = NOT_DICE_LINK.exec(formula);
+  if (!m) return false;
+  const inside = m[1] ?? m[2];
+  return inside.includes('[') || !isInlineRoll(inside);
+}
+
+/** The formula with each `[[...]]` replaced by a space; a `#` inside one is a heading, not a tag. */
+function withoutLinks(formula: string): string {
+  let out = '';
+  let from = 0;
+  for (const link of findLinks(formula)) {
+    out += formula.slice(from, link.start) + ' ';
+    from = link.end;
+  }
+  return out + formula.slice(from);
+}
+
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
  * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
  * rolls: which notation reads a formula is for `readingNotation` to say. A table
- * inside a formula (`1d6+[[Arms#Damage]]`) is part of the roll.
+ * inside a formula (`1d6+[[Arms#Damage]]`) and an inline roll (`[[2d6]]d5`) are part of the roll.
  */
 export function parseInline(code: string): InlineRoll | null {
   const m = code.match(PREFIX);
@@ -127,7 +147,7 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || NOT_DICE_LINK.test(result.formula) || NOT_DICE.test(result.formula.replace(TABLE_LINK, ' '))) return null;
+  if (result.formula === '' || isTableLink(result.formula) || NOT_DICE.test(withoutLinks(result.formula))) return null;
   return result;
 }
 

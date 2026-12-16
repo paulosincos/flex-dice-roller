@@ -3,6 +3,7 @@
  * points at, how a table is read out of the note's text, and which row a roll
  * picks. Pure, so it runs under plain Node; main.ts reads the note and draws.
  */
+import { findLinks, isInlineRoll } from 'dice-parsers';
 import { t } from './i18n.ts';
 
 export interface TableRoll {
@@ -16,24 +17,21 @@ export interface TableRoll {
 
 const TABLE_CODE = /^dice:\s*\[\[([^\]|#^]*)(?:#(\^?)([^\]|]+))?(?:\|([^\]]*))?\]\]\s*(?:\|\s*(\d+)\s*)?$/;
 
-/** A table link in a formula: `[[Note#Heading]]` or `[[Note#Heading|2]]`, with nothing but text between the brackets. */
-const LINK = /\[\[[^[\]]+\]\]/y;
-
 /** What is written inside the link of a table, before the `|`: the note, and the heading or block id. */
 const TARGET = /^([^\]|#^]*)(?:#(\^?)([^\]|]+))?$/;
 
 /**
- * Splits a formula and its flags at the `|`, but not at the one inside a table link:
+ * Splits a formula and its flags at the `|`, but not at the one inside a `[[...]]`, a table link or an inline roll:
  * `1d6+[[Arms#Damage|2]]|form` is two parts.
  */
 export function splitFlags(text: string): string[] {
   const parts: string[] = [];
+  const ends = new Map(findLinks(text).map((link) => [link.start, link.end]));
   let from = 0;
   for (let i = 0; i < text.length; i++) {
     if (text[i] === '[') {
-      LINK.lastIndex = i;
-      const link = LINK.exec(text);
-      if (link) i += link[0].length - 1;
+      const end = ends.get(i);
+      if (end !== undefined) i = end - 1;
     } else if (text[i] === '|') {
       parts.push(text.slice(from, i));
       from = i + 1;
@@ -54,6 +52,8 @@ function columnOf(text: string | undefined): number | null {
 export function parseTableRoll(code: string): TableRoll | null {
   const m = code.match(TABLE_CODE);
   if (!m) return null;
+  // `[[2d6]]` and `[[5+3]]` are rolls of the formula, and only what has no `#` or `|` can be one.
+  if (m[3] === undefined && m[4] === undefined && isInlineRoll(m[1])) return null;
   const flag = m[5] ? Number(m[5]) : null;
   if (flag !== null && flag < 1) return null;
   return {

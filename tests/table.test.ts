@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { findTable, parseTableRoll, pickRow } from '../src/table.ts';
+import { findTable, parseTableRoll, pickRow, splitFlags } from '../src/table.ts';
 
 const note = [
   '# Loot',
@@ -65,4 +65,29 @@ test('without a die every row is equally likely and a column can be chosen', () 
 test('a die with a gap reports the uncovered roll', () => {
   const table = findTable('| d6 | x |\n|---|---|\n| 1-3 | a |\n| 5-6 | b |', null)!;
   assert.equal(pickRow(table, null, () => 0.6), 'No row covers a roll of 4');
+});
+
+test('an inline roll is not a table roller, and a text with no dice or calculation still is', () => {
+  for (const code of ['dice: [[2d6]]', 'dice: [[5+3]]', 'dice: [[1d6[fire]]]', 'dice: [[2d6]]|2']) assert.equal(parseTableRoll(code), null, code);
+  assert.deepEqual(parseTableRoll('dice: [[Note]]'), { note: 'Note', section: null, column: null });
+  assert.deepEqual(parseTableRoll('dice: [[Note]]|2'), { note: 'Note', section: null, column: 2 });
+  for (const note of ['5', '2026-12-16', '10/12', 'dex', 'Armas + Escudos']) assert.deepEqual(parseTableRoll(`dice: [[${note}]]`), { note, section: null, column: null }, note);
+  assert.deepEqual(parseTableRoll('dice: [[1d6|1]]'), { note: '1d6', section: null, column: 1 });
+  assert.deepEqual(parseTableRoll('dice: [[Note#Heading]]'), { note: 'Note', section: { kind: 'heading', name: 'Heading' }, column: null });
+  assert.equal(parseTableRoll('dice: 3d[[Note]]'), null);
+});
+
+test('the flags are split at the | outside the [[...]], table or inline roll', () => {
+  assert.deepEqual(splitFlags('2d6|form'), ['2d6', 'form']);
+  assert.deepEqual(splitFlags('[[2d6]]'), ['[[2d6]]']);
+  assert.deepEqual(splitFlags('[[2d6]]d5|form|avg'), ['[[2d6]]d5', 'form', 'avg']);
+  assert.deepEqual(splitFlags('1d[[2d4]]|diceroller'), ['1d[[2d4]]', 'diceroller']);
+  assert.deepEqual(splitFlags('[[ 3d6>[[1+3]] ]]|form'), ['[[ 3d6>[[1+3]] ]]', 'form']);
+  assert.deepEqual(splitFlags('[[3d6>[[1+3]]]]|form'), ['[[3d6>[[1+3]]]]', 'form']);
+  assert.deepEqual(splitFlags('1d6+[[Arms#Damage|2]]|form'), ['1d6+[[Arms#Damage|2]]', 'form']);
+  assert.deepEqual(splitFlags('[[1d6[fire]]]|avg'), ['[[1d6[fire]]]', 'avg']);
+  assert.deepEqual(splitFlags('[[Note]]|2'), ['[[Note]]', '2']);
+  assert.deepEqual(splitFlags('3d[[Note]]'), ['3d[[Note]]']);
+  // Not closed: the | is a flag.
+  assert.deepEqual(splitFlags('[[fogo] 1d6|form'), ['[[fogo] 1d6', 'form']);
 });
