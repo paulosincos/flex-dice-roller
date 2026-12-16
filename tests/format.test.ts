@@ -45,8 +45,8 @@ test('a tally shows count and label, separated by commas', () => {
   const tally: ResultValue = {
     kind: 'tally',
     items: [
-      { label: 'Successes', count: 2 },
-      { label: 'Threat', count: 1 },
+      { symbol: 'Successes', count: 2 },
+      { symbol: 'Threat', count: 1 },
     ],
   };
   assert.equal(valueText(outcome(tally), { rounding: 'round', signed: true }), '2 Successes, 1 Threat');
@@ -78,7 +78,7 @@ test('a list applies rounding and sign to its numbers only', () => {
     items: [
       { label: 'Hit', value: num(2.5), highlight: null },
       { label: 'Note', value: { kind: 'text', text: 'Crit 2.5' }, highlight: null },
-      { label: 'Gain', value: { kind: 'tally', items: [{ label: 'Success', count: 1 }] }, highlight: null },
+      { label: 'Gain', value: { kind: 'tally', items: [{ symbol: 'Success', count: 1 }] }, highlight: null },
     ],
   };
   assert.equal(valueText(outcome(list), { rounding: 'round', signed: true }), 'Hit: +3, Note: Crit 2.5, Gain: 1 Success');
@@ -88,7 +88,7 @@ test('a list applies rounding and sign to its numbers only', () => {
 test('itemText shows one value', () => {
   assert.equal(itemText(num(7), false, plain), '7');
   assert.equal(itemText({ kind: 'text', text: 'Maybe' }, true, plain), 'Maybe');
-  assert.equal(itemText({ kind: 'tally', items: [{ label: 'Advantage', count: 3 }] }, false, plain), '3 Advantage');
+  assert.equal(itemText({ kind: 'tally', items: [{ symbol: 'Advantage', count: 3 }] }, false, plain), '3 Advantage');
 });
 
 test('totalText resolves the flags and shows every kind', () => {

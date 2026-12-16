@@ -134,6 +134,7 @@ const ru: Messages = {
   'error.tooManyResults': 'Это больше {max} результатов.',
   'error.groupShape': 'Группа может считать успехи только для одного набора костей. Остальные разделите запятыми.',
   'error.noAverage': 'Среднее недоступно при подсчёте успехов или совпадений.',
+  'error.averageSymbols': 'Среднее значение недоступно для нарративных кубиков.',
   'error.argInteger': 'Аргумент {index} функции {name} должен быть целым числом от {min} до {max}.',
   'error.notParts': '{name} нужны кости без бонуса: напишите бонус после функции.',
   'error.oneWildDie': '{name} принимает ровно одну дикую кость.',
@@ -146,6 +147,17 @@ const ru: Messages = {
   'error.flagsHere': 'Здесь работают только |roll20 и |diceroller, а не |{flag}.',
   'result.stuntPoints': 'Трюковых очков: {points}',
   'result.criticalFailure': 'Критический провал',
+
+  // Narrative dice
+  'symbol.success': 'Успех',
+  'symbol.failure': 'Провал',
+  'symbol.advantage': 'Преимущество',
+  'symbol.threat': 'Угроза',
+  'symbol.triumph': 'Триумф',
+  'symbol.despair': 'Отчаяние',
+  'symbol.light': 'Свет',
+  'symbol.dark': 'Тьма',
+  'symbol.none': 'Ничего',
 };
 
 export default ru;

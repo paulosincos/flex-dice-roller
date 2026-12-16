@@ -44,7 +44,7 @@ test('ignores other code', () => {
   assert.equal(parseInline(' dice: 1d6'), null);
 });
 
-test('leaves Dice Roller link, table, tag, Dataview and narrative rollers alone', () => {
+test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: [[Note]]'), null);
   assert.equal(parseInline('dice: 3d[[Note]]'), null);
   assert.equal(parseInline('dice: [[Note^table]]|Header 2'), null);
@@ -54,9 +54,12 @@ test('leaves Dice Roller link, table, tag, Dataview and narrative rollers alone'
   assert.equal(parseInline('dice: #tag|-'), null);
   assert.equal(parseInline('dice: dv(#tag)'), null);
   assert.equal(parseInline('dice: 1d20|xy'), null);
-  assert.equal(parseInline('dice: 2g1y'), null);
-  assert.equal(parseInline('dice: GgPpYy'), null);
-  assert.equal(parseInline('dice: 3pro boo'), null);
+});
+
+test('narrative dice are rolls now: the engine that reads them is not for parseInline to say', () => {
+  assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
+  assert.equal(parseInline('dice: GgPpYy')?.formula, 'GgPpYy');
+  assert.equal(parseInline('dice: 3pro boo')?.formula, '3pro boo');
 });
 
 test('narrative look-alikes that are real dice still roll', () => {
@@ -330,13 +333,11 @@ test('|legacy and |nolegacy are flags no version reads: the code stays code', ()
   }
 });
 
-test('a saved formula written alone is a roll even when it looks like narrative dice', () => {
-  assert.equal(parseInline('dice: cab'), null);
-  assert.equal(parseInline('dice: cab', () => false), null);
-  assert.equal(parseInline('dice: cab', (name) => name === 'cab')?.formula, 'cab');
-  assert.equal(parseInline('dice: cab|diceroller', (name) => name === 'cab')?.engine, 'diceroller');
-  // Only a formula that is exactly a saved name is spared; other narrative codes stay code.
-  assert.equal(parseInline('dice: 2g1y', (name) => name === 'cab'), null);
+test('a word that looks like narrative dice is a roll, and so is the name it may be', () => {
+  // A name wins over the dice where the formula is read (see `readingEngine`), not here.
+  assert.equal(parseInline('dice: cab')?.formula, 'cab');
+  assert.equal(parseInline('dice: cab|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
 });
 
 test('dice-mod writes the notes after the result, as the inline roll does', () => {

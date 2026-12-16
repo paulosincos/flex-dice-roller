@@ -30,9 +30,9 @@ import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
 import { check as checkFormula, isName, roll as rollFormula } from 'dice-parsers';
 import type { Engine, Highlight, Outcome, RollRequest } from 'dice-parsers';
-import { DEFAULT_ENGINE, effectiveEngine, escapeInTable, formulaProblem, insertRollCode, readEngine, splitFormula } from './src/engine.ts';
+import { DEFAULT_ENGINE, escapeInTable, formulaProblem, insertRollCode, readEngine, readingEngine, splitFormula } from './src/engine.ts';
 import type { SelectableEngine } from './src/engine.ts';
-import { itemText } from './src/format.ts';
+import { itemText, listSeparator } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
 import {
   findInlineCode,
@@ -47,7 +47,7 @@ import {
   unescapeCode,
 } from './src/inline.ts';
 import type { DisplayOptions, InlineRoll } from './src/inline.ts';
-import { checkText, messageText, noteTexts, rollText } from './src/messages.ts';
+import { checkText, messageText, noteTexts, rollText, symbolText } from './src/messages.ts';
 import { reviewNote, reviewSaved } from './src/review.ts';
 import type { Finding } from './src/review.ts';
 import { findTable, parseTableRoll, pickRow } from './src/table.ts';
@@ -121,8 +121,9 @@ function drawOutcome(
     el.setText(text);
     return;
   }
+  const separator = listSeparator(outcome.value.items);
   outcome.value.items.forEach((item, i) => {
-    if (i > 0) el.appendText(', ');
+    if (i > 0) el.appendText(separator);
     const span = el.createSpan({ cls: 'flex-dice-roller-item' });
     markHighlight(span, item.highlight);
     span.setText((item.label ? `${item.label}: ` : '') + itemText(item.value, outcome.average, items));
@@ -283,9 +284,29 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return { rounding: this.settings.rounding, signed: this.settings.signed, showFormula: this.settings.showFormula };
   }
 
-  /** The engine that reads a formula without a marker. */
+  /** The engine that reads a formula without a marker, when it is not narrative dice (see `readingEngine`). */
   defaultEngine(): SelectableEngine {
-    return effectiveEngine(null, this.settings.engine);
+    return this.settings.engine;
+  }
+
+  /**
+   * What a name can be in a formula: a saved formula, or a number field of the
+   * note whose text `text` gives. The note is only read when a name is not a saved formula.
+   */
+  names(text: () => string): { known: (name: string) => boolean; field: (name: string) => number | undefined } {
+    let fields: Map<string, number> | null = null;
+    const read = (): Map<string, number> => (fields ??= noteFields(text()));
+    return {
+      known: (name) => hasOwn(this.settings.formulas, name) || read().has(name),
+      field: (name) => read().get(name),
+    };
+  }
+
+  /** The text of the note that is active now, or nothing outside a note. */
+  activeText(): () => string {
+    const file = this.app.workspace.getActiveFile();
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    return () => (view && view.file === file ? view.editor.getValue() : '');
   }
 
   /** The request to validate a formula, which needs the engine but not the note. */
@@ -298,63 +319,66 @@ export default class FlexDiceRollerPlugin extends Plugin {
    * by `engine`. A saved formula carries its own flag, or follows the setting.
    */
   rollOptions(text: () => string, average = false, engine: Engine = this.defaultEngine()): RollRequest {
-    let fields: Map<string, number> | null = null;
+    const names = this.names(text);
     return {
       engine,
       average,
+      symbolName: symbolText,
       resolve: (name) => {
         const formulas = this.settings.formulas;
         if (hasOwn(formulas, name)) {
           const split = splitFormula(formulas[name]);
           if ('error' in split) return { error: split.error };
-          return { formula: split.formula, engine: effectiveEngine(split.flag, this.settings.engine) };
+          return { formula: split.formula, engine: readingEngine(split.formula, split.flag, this.settings.engine, names.known) };
         }
-        fields ??= noteFields(text());
-        return fields.get(name);
+        return names.field(name);
       },
     };
   }
 
   /** Rolls a formula without a flag with `engine`: a saved formula's name rolls that formula. */
   rollWith(formula: string, engine: Engine): { outcome: Outcome } | { error: string } {
-    const file = this.app.workspace.getActiveFile();
-    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-    const text = () => (view && view.file === file ? view.editor.getValue() : '');
-    return rollText(rollFormula(formula, this.rollOptions(text, false, engine)));
+    return rollText(rollFormula(formula, this.rollOptions(this.activeText(), false, engine)));
   }
 
   /**
    * Rolls a formula typed in the dialog or the history, which may end in
    * `|roll20` or `|diceroller`. The formula comes back without the marker, with the engine that rolled it.
+   * Narrative dice (`2g1y`) need no marker.
    */
   rollTyped(typed: string): { outcome: Outcome; formula: string; engine: Engine } | { error: string } {
     const split = splitFormula(typed.trim());
     if ('error' in split) return split;
-    const engine = effectiveEngine(split.flag, this.settings.engine);
+    const engine = readingEngine(split.formula, split.flag, this.settings.engine, this.names(this.activeText()).known);
     const rolled = this.rollWith(split.formula, engine);
     return 'error' in rolled ? rolled : { outcome: rolled.outcome, formula: split.formula, engine };
   }
 
-  /** Reads an inline code; a name that is a saved formula is a roll even if it looks like narrative dice. */
+  /** Reads an inline code. */
   readInline(code: string): InlineRoll | null {
-    return parseInline(code, (name) => hasOwn(this.settings.formulas, name));
+    return parseInline(code);
   }
 
-  /** The engine of an inline roll that does not have both markers: its marker, or the selected engine. */
-  inlineEngine(roll: InlineRoll): SelectableEngine {
-    return effectiveEngine(roll.engine === 'both' ? null : roll.engine, this.settings.engine);
+  /**
+   * The engine of an inline roll that does not have both markers: its marker,
+   * or narrative dice, or the selected engine. `text` is the note, for its number fields.
+   */
+  inlineEngine(roll: InlineRoll, text: () => string): Engine {
+    return readingEngine(roll.formula, roll.engine === 'both' ? null : roll.engine, this.settings.engine, this.names(text).known);
   }
 
   /** Validates the formula of an inline roll with its own engine. */
-  checkInline(roll: InlineRoll): ReturnType<typeof checkText> {
+  checkInline(roll: InlineRoll, text: () => string): ReturnType<typeof checkText> {
     if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll))));
+    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineEngine(roll, text))));
   }
 
-  /** Rolls the formula of an inline roll with its own engine. */
-  rollInline(roll: InlineRoll, text: () => string, average: boolean): ReturnType<typeof rollText> {
+  /** Rolls the formula of an inline roll with its own engine, and says which engine it was. */
+  rollInline(roll: InlineRoll, text: () => string, average: boolean): { outcome: Outcome; engine: Engine } | { error: string } {
     if (roll.engine === 'both') return { error: tr('error.bothEngines') };
-    return rollText(rollFormula(roll.formula, this.rollOptions(text, average, this.inlineEngine(roll))));
+    const engine = this.inlineEngine(roll, text);
+    const rolled = rollText(rollFormula(roll.formula, this.rollOptions(text, average, engine)));
+    return 'error' in rolled ? rolled : { outcome: rolled.outcome, engine };
   }
 
   /**
@@ -470,7 +494,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         to: editor.offsetToPos(span.to),
         text: modReplacement(roll, result.outcome, { ...this.modOptions() }),
       });
-      if (this.settings.logNoteRolls) this.log(roll.formula, result.outcome, this.inlineEngine(roll), source || undefined);
+      if (this.settings.logNoteRolls) this.log(roll.formula, result.outcome, result.engine, source || undefined);
     }
     if (changes.length > 0) editor.transaction({ changes });
     if (changes.length === 0 && failed === 0) new Notice(tr('notice.noMod'));
@@ -502,7 +526,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       el.addClass('is-mod');
       result.setText(roll.formula);
       setTooltip(el, tr('tip.modRoll', { formula: roll.formula }));
-      const check = this.checkInline(roll);
+      const check = this.checkInline(roll, place.text);
       if ('error' in check) this.markError(el, result, content, check.error);
       this.onActivate(el, () => {
         const rolled = this.rollInline(roll, place.text, roll.average);
@@ -514,7 +538,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
         const replacement = modReplacement(roll, rolled.outcome, this.modOptions());
         void place.write(replacement).then((ok) => {
           if (!ok) new Notice(tr('notice.noteChanged'));
-          else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, this.inlineEngine(roll), place.source || undefined);
+          else if (this.settings.logNoteRolls) this.log(roll.formula, rolled.outcome, rolled.engine, place.source || undefined);
         });
       });
       return;
@@ -538,9 +562,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
       }
       setTooltip(el, tooltipText(roll, state.outcome, this.display()));
     };
-    const rollNow = (average: boolean): Shown | string => {
+    const rollNow = (average: boolean): { outcome: Outcome; engine: Engine } | string => {
       const rolled = this.rollInline(roll, place.text, average);
-      return 'error' in rolled ? rolled.error : { outcome: rolled.outcome };
+      return 'error' in rolled ? rolled.error : rolled;
     };
 
     let state = this.shown.get(place.key);
@@ -566,7 +590,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       // Restart the animation.
       void el.offsetWidth;
       el.addClass('is-rolled');
-      if (this.settings.logNoteRolls && next.outcome) this.log(roll.formula, next.outcome, this.inlineEngine(roll), place.source || undefined);
+      if (this.settings.logNoteRolls) this.log(roll.formula, next.outcome, next.engine, place.source || undefined);
     });
   }
 
@@ -851,12 +875,14 @@ class RollModal extends Modal {
 
     const input = contentEl.createEl('input', { type: 'text', cls: 'flex-dice-roller-input', attr: { placeholder: '2d6+3', 'aria-label': tr('dialog.formula'), spellcheck: 'false' } });
     input.value = this.formula;
+    // The names a formula may use: the saved formulas and the number fields of the active note.
+    const { known } = this.plugin.names(this.plugin.activeText());
     const status = contentEl.createDiv({ cls: 'flex-dice-roller-status' });
     const quick = contentEl.createDiv({ cls: 'flex-dice-roller-quick' });
     for (const faces of QUICK_DICE) {
       const b = quick.createEl('button', { text: `d${faces}` });
       b.addEventListener('click', () => {
-        input.value = dieButton(input.value, faces, this.plugin.settings.engine);
+        input.value = dieButton(input.value, faces, this.plugin.settings.engine, known);
         validate();
         input.focus();
       });
@@ -894,11 +920,11 @@ class RollModal extends Modal {
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertRoll')).onClick(() => {
           const split = splitFormula(input.value.trim());
-          if ('error' in split || formulaProblem(input.value, this.plugin.settings.engine) !== null) {
+          if ('error' in split || formulaProblem(input.value, this.plugin.settings.engine, known) !== null) {
             validate();
             return;
           }
-          const engine = effectiveEngine(split.flag, this.plugin.settings.engine);
+          const engine = readingEngine(split.formula, split.flag, this.plugin.settings.engine, known);
           this.insert((lines, line) => insertRollCode(split.formula, engine, this.plugin.settings.engine, lines, line));
         }),
       );
@@ -920,7 +946,7 @@ class RollModal extends Modal {
         status.setText(tr('dialog.hintEmpty'));
         return;
       }
-      const problem = formulaProblem(f, this.plugin.settings.engine);
+      const problem = formulaProblem(f, this.plugin.settings.engine, known);
       if (problem !== null) {
         status.setText(problem);
         status.addClass('is-error');
@@ -1302,10 +1328,12 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   /** One saved formula: its name, and its formula to edit in place. */
   private formulaRow(row: Setting, name: string): void {
     const s = this.plugin.settings;
+    // There is no note here: a name is a saved formula.
+    const { known } = this.plugin.names(() => '');
     row.setName(name);
     row.addText((t) => {
       const mark = (v: string) => {
-        const ok = formulaProblem(v, s.engine) === null;
+        const ok = formulaProblem(v, s.engine, known) === null;
         t.inputEl.toggleClass('flex-dice-roller-invalid', !ok);
         return ok;
       };
@@ -1321,7 +1349,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
   }
 
   private addFormula(): void {
-    new FormulaModal(this.app, this.plugin.settings, (name, formula) => {
+    new FormulaModal(this.app, this.plugin.settings, this.plugin.names(() => '').known, (name, formula) => {
       this.plugin.settings.formulas[name] = formula;
       this.saveAndRedraw();
     }).open();
@@ -1412,11 +1440,13 @@ class ReviewModal extends Modal {
 /** Asks for a new saved formula's name and formula. */
 class FormulaModal extends Modal {
   private settings: FlexDiceRollerSettings;
+  private known: (name: string) => boolean;
   private done: (name: string, formula: string) => void;
 
-  constructor(app: App, settings: FlexDiceRollerSettings, done: (name: string, formula: string) => void) {
+  constructor(app: App, settings: FlexDiceRollerSettings, known: (name: string) => boolean, done: (name: string, formula: string) => void) {
     super(app);
     this.settings = settings;
+    this.known = known;
     this.done = done;
   }
 
@@ -1443,7 +1473,7 @@ class FormulaModal extends Modal {
             error.setText(tr('formula.badName'));
             return;
           }
-          const problem = formulaProblem(formula, this.settings.engine);
+          const problem = formulaProblem(formula, this.settings.engine, this.known);
           if (problem !== null) {
             error.setText(problem);
             return;

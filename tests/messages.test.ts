@@ -215,6 +215,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   tooManyResults: { max: 100 },
   groupShape: {},
   noAverage: {},
+  averageSymbols: {},
   argInteger: { index: 2, name: 'repeat', min: 1, max: 100 },
   notParts: { name: 'each' },
   oneWildDie: { name: 'wild' },

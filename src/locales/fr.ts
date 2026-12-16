@@ -134,6 +134,7 @@ const fr: Messages = {
   'error.tooManyResults': 'Cela fait plus de {max} résultats.',
   'error.groupShape': 'Un groupe ne peut compter les réussites que pour un seul ensemble de dés. Séparez les autres par des virgules.',
   'error.noAverage': 'La moyenne n\'est pas disponible quand on compte des réussites ou des égalités.',
+  'error.averageSymbols': 'La moyenne n\'est pas disponible pour les dés narratifs.',
   'error.argInteger': 'L\'argument {index} de {name} doit être un nombre entier de {min} à {max}.',
   'error.notParts': '{name} nécessite des dés sans bonus : écrivez le bonus après la fonction.',
   'error.oneWildDie': '{name} reçoit exactement un dé sauvage.',
@@ -146,6 +147,17 @@ const fr: Messages = {
   'error.flagsHere': 'Ici, seuls |roll20 et |diceroller fonctionnent, pas |{flag}.',
   'result.stuntPoints': '{points} points de cascade',
   'result.criticalFailure': 'Échec critique',
+
+  // Narrative dice
+  'symbol.success': 'Succès',
+  'symbol.failure': 'Échec',
+  'symbol.advantage': 'Avantage',
+  'symbol.threat': 'Menace',
+  'symbol.triumph': 'Triomphe',
+  'symbol.despair': 'Désespoir',
+  'symbol.light': 'Lumière',
+  'symbol.dark': 'Obscurité',
+  'symbol.none': 'Rien',
 };
 
 export default fr;

@@ -37,17 +37,12 @@ export interface InlineRoll {
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
 /** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. */
 const NOT_DICE = /\[\[|\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
-/** Dice Roller's Genesys narrative dice (`2g1y`, `3pro boo`): left as code. */
-const NARRATIVE =
-  /^(?:\d*(?:[GgYyBbRrPpSsWw]|[AaPpCcBbSsFf]|pro|boo|blk|k|sb|diff))(?: ?\d*(?:[GgYyBbRrPpSsWw]|[AaPpDdCcBbSsFf]|pro|boo|blk|k|sb|diff))+$/u;
-
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
- * plugin handles; such codes stay plain code. `isFormula` tells which names
- * are saved formulas: one of them written alone (`dice: cab`) is a roll even
- * if it looks like a narrative dice code.
+ * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
+ * rolls: which engine reads a formula is for `readingEngine` to say.
  */
-export function parseInline(code: string, isFormula?: (name: string) => boolean): InlineRoll | null {
+export function parseInline(code: string): InlineRoll | null {
   const m = code.match(PREFIX);
   if (!m) return null;
   let body = m[2];
@@ -124,7 +119,6 @@ export function parseInline(code: string, isFormula?: (name: string) => boolean)
   }
   result.formula = formula.trim();
   if (result.formula === '' || NOT_DICE.test(result.formula)) return null;
-  if (NARRATIVE.test(result.formula) && !isFormula?.(result.formula)) return null;
   return result;
 }
 

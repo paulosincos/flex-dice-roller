@@ -1,5 +1,7 @@
 /** How a rolled number is shown in the plugin; the breakdown is written by the dice engines. */
-import type { ItemValue, Outcome } from 'dice-parsers';
+import type { ItemValue, Outcome, ResultItem } from 'dice-parsers';
+import { t } from './i18n.ts';
+import { symbolText } from './messages.ts';
 
 export type Rounding = 'none' | 'round' | 'up' | 'down';
 
@@ -36,8 +38,17 @@ export function itemText(value: ItemValue, average: boolean, options: ValueOptio
     case 'text':
       return value.text;
     case 'tally':
-      return value.items.map((item) => `${item.count} ${item.label}`).join(', ');
+      // Nothing is left when every symbol cancels out, or no die was rolled.
+      return value.items.length === 0 ? t('symbol.none') : value.items.map((item) => `${item.count} ${symbolText(item.symbol)}`).join(', ');
   }
+}
+
+/**
+ * What goes between the results of a list: a comma, or a semicolon when a result
+ * has several symbols itself (`2 Success, 1 Threat; Nothing`), so a reader can tell them apart.
+ */
+export function listSeparator(items: readonly ResultItem[]): string {
+  return items.some((item) => item.value.kind === 'tally' && item.value.items.length > 1) ? '; ' : ', ';
 }
 
 /** The result as text; a list joins `label: value` (or just `value`) with commas. */
@@ -49,5 +60,5 @@ export function valueText(outcome: Outcome, options: ValueOptions): string {
       const text = itemText(item.value, outcome.average, options);
       return item.label ? `${item.label}: ${text}` : text;
     })
-    .join(', ');
+    .join(listSeparator(value.items));
 }

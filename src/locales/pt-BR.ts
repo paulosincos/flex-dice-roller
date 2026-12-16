@@ -134,6 +134,7 @@ const ptBR: Messages = {
   'error.tooManyResults': 'São mais de {max} resultados.',
   'error.groupShape': 'Um grupo só conta sucessos de um conjunto de dados. Separe os outros por vírgula.',
   'error.noAverage': 'A média não está disponível ao contar sucessos ou iguais.',
+  'error.averageSymbols': 'A média não está disponível para dados narrativos.',
   'error.argInteger': 'O argumento {index} de {name} deve ser um número inteiro de {min} a {max}.',
   'error.notParts': '{name} precisa de dados sem bônus: escreva o bônus depois da função.',
   'error.oneWildDie': '{name} recebe exatamente um dado selvagem.',
@@ -146,6 +147,17 @@ const ptBR: Messages = {
   'error.flagsHere': 'Aqui só funcionam |roll20 e |diceroller, não |{flag}.',
   'result.stuntPoints': '{points} pontos de acrobacia',
   'result.criticalFailure': 'Falha crítica',
+
+  // Narrative dice
+  'symbol.success': 'Sucesso',
+  'symbol.failure': 'Falha',
+  'symbol.advantage': 'Vantagem',
+  'symbol.threat': 'Ameaça',
+  'symbol.triumph': 'Triunfo',
+  'symbol.despair': 'Desespero',
+  'symbol.light': 'Luz',
+  'symbol.dark': 'Escuridão',
+  'symbol.none': 'Nada',
 };
 
 export default ptBR;

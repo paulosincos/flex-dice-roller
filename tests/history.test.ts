@@ -36,7 +36,7 @@ test('readHistory drops malformed entries', () => {
   assert.equal(readHistory([entry('a'), entry('b')], 1).length, 1);
 });
 
-test('readHistory keeps the engine of an entry and ignores any other value', () => {
+test('readHistory keeps the engine of an entry, narrative dice included, and ignores any other value', () => {
   const raw = [
     { ...entry('1d6'), engine: 'roll20' },
     { ...entry('1d6'), engine: 'diceroller' },
@@ -50,7 +50,7 @@ test('readHistory keeps the engine of an entry and ignores any other value', () 
   const h = readHistory(raw, 10);
   assert.deepEqual(
     h.map((e) => e.engine),
-    ['roll20', 'diceroller', undefined, undefined, undefined, undefined, undefined, undefined],
+    ['roll20', 'diceroller', undefined, undefined, 'narrative', undefined, undefined, undefined],
   );
   assert.equal('engine' in h[2], false);
 });

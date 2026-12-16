@@ -134,6 +134,7 @@ const de: Messages = {
   'error.tooManyResults': 'Das sind mehr als {max} Ergebnisse.',
   'error.groupShape': 'Eine Gruppe kann Erfolge nur für eine Gruppe von Würfeln zählen. Die übrigen durch Kommas trennen.',
   'error.noAverage': 'Der Durchschnitt ist beim Zählen von Erfolgen oder Paaren nicht verfügbar.',
+  'error.averageSymbols': 'Der Durchschnitt ist für narrative Würfel nicht verfügbar.',
   'error.argInteger': 'Argument {index} von {name} muss eine ganze Zahl von {min} bis {max} sein.',
   'error.notParts': '{name} braucht Würfel ohne Bonus: den Bonus nach der Funktion schreiben.',
   'error.oneWildDie': '{name} erwartet genau einen Wild Die.',
@@ -146,6 +147,17 @@ const de: Messages = {
   'error.flagsHere': 'Hier funktionieren nur |roll20 und |diceroller, nicht |{flag}.',
   'result.stuntPoints': '{points} Stunt-Punkte',
   'result.criticalFailure': 'Kritischer Fehlschlag',
+
+  // Narrative dice
+  'symbol.success': 'Erfolg',
+  'symbol.failure': 'Fehlschlag',
+  'symbol.advantage': 'Vorteil',
+  'symbol.threat': 'Bedrohung',
+  'symbol.triumph': 'Triumph',
+  'symbol.despair': 'Verzweiflung',
+  'symbol.light': 'Helle Seite',
+  'symbol.dark': 'Dunkle Seite',
+  'symbol.none': 'Nichts',
 };
 
 export default de;

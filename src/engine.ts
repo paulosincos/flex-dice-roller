@@ -2,14 +2,15 @@
  * Which dice engine reads a formula, and the markers that say so. Pure, so it
  * runs under plain Node; the plugin reads the setting and the code.
  */
-import { check } from 'dice-parsers';
+import { check, isName, isNarrative } from 'dice-parsers';
+import type { Engine, SelectableEngine } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
 import { checkText } from './messages.ts';
 import { SEPARATOR } from './table.ts';
 
 /** The engines a user can select in the settings or write as a marker (`|roll20`, `|diceroller`). */
-export type SelectableEngine = 'roll20' | 'diceroller';
+export type { SelectableEngine };
 
 /** The engine of a new install, and of any saved value that is not an engine. */
 export const DEFAULT_ENGINE: SelectableEngine = 'roll20';
@@ -19,9 +20,30 @@ export function readEngine(raw: unknown): SelectableEngine {
   return raw === 'roll20' || raw === 'diceroller' ? raw : DEFAULT_ENGINE;
 }
 
-/** The engine that reads a formula: its marker, or else the selected engine. */
+/** The engine of a formula once the narrative dice are left out: its marker, or else the selected engine. */
 export function effectiveEngine(marker: SelectableEngine | null, selected: SelectableEngine): SelectableEngine {
   return marker ?? selected;
+}
+
+/** Nothing is a known name. */
+export const NO_NAMES = (): boolean => false;
+
+/**
+ * The engine that reads `formula`, the one rule for the notes, the dialog, the
+ * history, the saved formulas and the checks:
+ *
+ * 1. a marker (`|roll20`, `|diceroller`) wins;
+ * 2. else a formula of narrative dice (`2g1y`) is read as narrative dice, unless the
+ *    whole formula is one word that is a known name (a saved formula, or a number
+ *    field of the note): the name wins;
+ * 3. else the selected engine reads it.
+ *
+ * `isKnownName` is only asked about a formula that is one word and looks like
+ * narrative dice, so a program may read the fields of a note only then.
+ */
+export function readingEngine(formula: string, marker: SelectableEngine | null, selected: SelectableEngine, isKnownName: (name: string) => boolean): Engine {
+  if (marker === null && isNarrative(formula) && !(isName(formula) && isKnownName(formula))) return 'narrative';
+  return effectiveEngine(marker, selected);
 }
 
 /**
@@ -50,9 +72,9 @@ export function splitFormula(text: string): { formula: string; flag: SelectableE
   return { formula: formula.trim(), flag: [...found][0] ?? null };
 }
 
-/** The marker to write after a formula of `engine`, only when the selected engine would read it differently. */
-export function flagFor(engine: SelectableEngine, selected: SelectableEngine): '|roll20' | '|diceroller' | '' {
-  return engine === selected ? '' : `|${engine}`;
+/** The marker to write after a formula of `engine`, only when the selected engine would read it differently. Narrative dice need none. */
+export function flagFor(engine: Engine, selected: SelectableEngine): '|roll20' | '|diceroller' | '' {
+  return engine === selected || engine === 'narrative' ? '' : `|${engine}`;
 }
 
 /** Is line `line` part of a Markdown table: a run of lines with `|` whose second line is the separator? */
@@ -70,10 +92,10 @@ export function escapeInTable(code: string, lines: readonly string[], line: numb
 }
 
 /** What is wrong with a typed or saved formula (flags included), read by its own engine; null when it is fine. */
-export function formulaProblem(text: string, selected: SelectableEngine): string | null {
+export function formulaProblem(text: string, selected: SelectableEngine, isKnownName: (name: string) => boolean = NO_NAMES): string | null {
   const split = splitFormula(text);
   if ('error' in split) return split.error;
-  const checked = checkText(check(split.formula, { engine: effectiveEngine(split.flag, selected) }));
+  const checked = checkText(check(split.formula, { engine: readingEngine(split.formula, split.flag, selected, isKnownName) }));
   return 'error' in checked ? checked.error : null;
 }
 
@@ -81,6 +103,6 @@ export function formulaProblem(text: string, selected: SelectableEngine): string
  * The inline code that "Insert roll" writes, backticks included: the formula, the
  * flag only when it is needed, and `\|` for the pipes when the line is in a table.
  */
-export function insertRollCode(formula: string, engine: SelectableEngine, selected: SelectableEngine, lines: readonly string[], line: number): string {
+export function insertRollCode(formula: string, engine: Engine, selected: SelectableEngine, lines: readonly string[], line: number): string {
   return escapeInTable(`\`dice: ${formula}${flagFor(engine, selected)}\``, lines, line);
 }

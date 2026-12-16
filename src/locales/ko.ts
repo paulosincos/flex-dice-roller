@@ -134,6 +134,7 @@ const ko: Messages = {
   'error.tooManyResults': '결과가 {max}개를 넘습니다.',
   'error.groupShape': '그룹은 한 묶음의 주사위에 대해서만 성공 횟수를 셀 수 있습니다. 나머지는 쉼표로 구분하세요.',
   'error.noAverage': '성공이나 같은 눈을 셀 때는 평균을 쓸 수 없습니다.',
+  'error.averageSymbols': '내러티브 주사위에서는 평균을 사용할 수 없습니다.',
   'error.argInteger': '{name}의 인수 {index}는 {min}에서 {max} 사이의 정수여야 합니다.',
   'error.notParts': '{name}에는 보너스가 없는 주사위가 필요합니다. 보너스는 함수 뒤에 쓰세요.',
   'error.oneWildDie': '{name}에는 와일드 다이스가 정확히 하나 필요합니다.',
@@ -146,6 +147,17 @@ const ko: Messages = {
   'error.flagsHere': '여기서는 |roll20, |diceroller만 쓸 수 있습니다. 쓸 수 없는 것: |{flag}',
   'result.stuntPoints': '스턴트 포인트 {points}',
   'result.criticalFailure': '치명적 실패',
+
+  // Narrative dice
+  'symbol.success': '성공',
+  'symbol.failure': '실패',
+  'symbol.advantage': '이점',
+  'symbol.threat': '위협',
+  'symbol.triumph': '승리',
+  'symbol.despair': '절망',
+  'symbol.light': '빛',
+  'symbol.dark': '어둠',
+  'symbol.none': '없음',
 };
 
 export default ko;

@@ -5,7 +5,7 @@
  * a code without a key is a type error, so it cannot ship without a translation.
  */
 import { isMessage } from 'dice-parsers';
-import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult } from 'dice-parsers';
+import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult, SymbolId } from 'dice-parsers';
 import type { SelectableEngine } from './engine.ts';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';
@@ -52,6 +52,7 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   tooManyResults: 'error.tooManyResults',
   groupShape: 'error.groupShape',
   noAverage: 'error.noAverage',
+  averageSymbols: 'error.averageSymbols',
   argInteger: 'error.argInteger',
   notParts: 'error.notParts',
   oneWildDie: 'error.oneWildDie',
@@ -83,6 +84,26 @@ export function messageText(message: DiceMessage): string {
     vars[name] = isMessage(value) ? messageText(value) : (value as string | number);
   }
   return translate(key, vars);
+}
+
+/** The key of the name of each symbol of the narrative dice. */
+const SYMBOL_KEYS: Record<SymbolId, MessageKey> = {
+  success: 'symbol.success',
+  failure: 'symbol.failure',
+  advantage: 'symbol.advantage',
+  threat: 'symbol.threat',
+  triumph: 'symbol.triumph',
+  despair: 'symbol.despair',
+  light: 'symbol.light',
+  dark: 'symbol.dark',
+};
+
+/** The symbols the plugin has a name for. */
+export const SYMBOLS: readonly SymbolId[] = Object.keys(SYMBOL_KEYS) as SymbolId[];
+
+/** A symbol of the narrative dice in the language of the user. A symbol the plugin does not know, from an external function, shows as it came. */
+export function symbolText(symbol: string): string {
+  return Object.prototype.hasOwnProperty.call(SYMBOL_KEYS, symbol) ? translate(SYMBOL_KEYS[symbol as SymbolId]) : symbol;
 }
 
 /** The notes of a result, one text for each, in the language of the user. */

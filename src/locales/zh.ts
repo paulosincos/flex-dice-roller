@@ -134,6 +134,7 @@ const zh: Messages = {
   'error.tooManyResults': '结果超过了 {max} 个。',
   'error.groupShape': '一个分组只能统计一组骰子的成功数。其余的请用逗号分隔。',
   'error.noAverage': '统计成功数或相同点数时无法使用平均值。',
+  'error.averageSymbols': '叙事骰子不支持平均值。',
   'error.argInteger': '{name} 的第 {index} 个参数必须是 {min} 到 {max} 之间的整数。',
   'error.notParts': '{name} 需要不带加值的骰子：请把加值写在函数后面。',
   'error.oneWildDie': '{name} 只接受一个狂野骰。',
@@ -146,6 +147,17 @@ const zh: Messages = {
   'error.flagsHere': '这里只能使用 |roll20 和 |diceroller，不能使用 |{flag}。',
   'result.stuntPoints': '{points} 点特技点数',
   'result.criticalFailure': '大失败',
+
+  // Narrative dice
+  'symbol.success': '成功',
+  'symbol.failure': '失败',
+  'symbol.advantage': '优势',
+  'symbol.threat': '威胁',
+  'symbol.triumph': '胜利',
+  'symbol.despair': '绝望',
+  'symbol.light': '光明',
+  'symbol.dark': '黑暗',
+  'symbol.none': '无',
 };
 
 export default zh;

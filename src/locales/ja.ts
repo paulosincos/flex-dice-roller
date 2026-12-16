@@ -134,6 +134,7 @@ const ja: Messages = {
   'error.tooManyResults': '結果が {max} 個を超えています。',
   'error.groupShape': 'グループで成功を数えられるのは 1 組のダイスだけです。ほかはカンマで区切ってください。',
   'error.noAverage': '成功数や同じ目を数えるときは平均を使えません。',
+  'error.averageSymbols': 'ナラティブダイスでは平均値は使えません。',
   'error.argInteger': '{name} の引数 {index} は {min} から {max} までの整数にしてください。',
   'error.notParts': '{name} にはボーナスなしのダイスが必要です。ボーナスは関数のあとに書いてください。',
   'error.oneWildDie': '{name} はワイルドダイスをちょうど 1 つ受け取ります。',
@@ -146,6 +147,17 @@ const ja: Messages = {
   'error.flagsHere': 'ここでは |roll20 と |diceroller だけが使えます。|{flag} は使えません。',
   'result.stuntPoints': 'スタントポイント {points}',
   'result.criticalFailure': 'クリティカル失敗',
+
+  // Narrative dice
+  'symbol.success': '成功',
+  'symbol.failure': '失敗',
+  'symbol.advantage': '利点',
+  'symbol.threat': '脅威',
+  'symbol.triumph': '勝利',
+  'symbol.despair': '絶望',
+  'symbol.light': '光',
+  'symbol.dark': '闇',
+  'symbol.none': 'なし',
 };
 
 export default ja;

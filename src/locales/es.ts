@@ -134,6 +134,7 @@ const es: Messages = {
   'error.tooManyResults': 'Son más de {max} resultados.',
   'error.groupShape': 'Un grupo solo puede contar éxitos de un conjunto de dados. Separa los demás con comas.',
   'error.noAverage': 'El promedio no está disponible al contar éxitos o iguales.',
+  'error.averageSymbols': 'El promedio no está disponible para los dados narrativos.',
   'error.argInteger': 'El argumento {index} de {name} debe ser un número entero de {min} a {max}.',
   'error.notParts': '{name} necesita dados sin bonificador: escribe el bonificador después de la función.',
   'error.oneWildDie': '{name} recibe exactamente un dado salvaje.',
@@ -146,6 +147,17 @@ const es: Messages = {
   'error.flagsHere': 'Aquí solo funcionan |roll20 y |diceroller, no |{flag}.',
   'result.stuntPoints': '{points} puntos de acrobacia',
   'result.criticalFailure': 'Fallo crítico',
+
+  // Narrative dice
+  'symbol.success': 'Éxito',
+  'symbol.failure': 'Fracaso',
+  'symbol.advantage': 'Ventaja',
+  'symbol.threat': 'Amenaza',
+  'symbol.triumph': 'Triunfo',
+  'symbol.despair': 'Desesperación',
+  'symbol.light': 'Luz',
+  'symbol.dark': 'Oscuridad',
+  'symbol.none': 'Nada',
 };
 
 export default es;

@@ -145,6 +145,7 @@ const en = {
   'error.tooManyResults': 'That is more than {max} results.',
   'error.groupShape': 'A group can only count successes for one set of dice. Separate the others with commas.',
   'error.noAverage': 'The average is not available when counting successes or matches.',
+  'error.averageSymbols': 'The average is not available for narrative dice.',
   'error.argInteger': 'Argument {index} of {name} must be a whole number from {min} to {max}.',
   'error.notParts': '{name} needs dice without a bonus: write the bonus after the function.',
   'error.oneWildDie': '{name} takes exactly one wild die.',
@@ -157,6 +158,17 @@ const en = {
   'error.flagsHere': 'Only |roll20 and |diceroller work here, not |{flag}.',
   'result.stuntPoints': '{points} Stunt Points',
   'result.criticalFailure': 'Critical failure',
+
+  // Narrative dice
+  'symbol.success': 'Success',
+  'symbol.failure': 'Failure',
+  'symbol.advantage': 'Advantage',
+  'symbol.threat': 'Threat',
+  'symbol.triumph': 'Triumph',
+  'symbol.despair': 'Despair',
+  'symbol.light': 'Light',
+  'symbol.dark': 'Dark',
+  'symbol.none': 'Nothing',
 } as const;
 
 export default en;
