@@ -517,3 +517,73 @@ test('floor and the others pass the dice and the highlight through', () => {
   assert.equal(highlight, 'max');
   assert.equal(breakdown, 'floor([6]/2)');
 });
+
+test('rollDie may use every die of the limit of 10,000 left by the argument, and no more', () => {
+  const dice = withFunctions({
+    some: rolling(1, 1, ([arg], ctx) => {
+      const n = arg.integer(0, 20_000);
+      for (let i = 0; i < n; i++) ctx.rollDie(2);
+      return 1;
+    }),
+  });
+  assert.deepEqual(roll('some(9999)', dice, { random: () => 0 }).value, number(1));
+  assert.throws(() => roll('some(10000)', dice, { random: () => 0 }), { message: t('error.tooManyDice', { max: 10_000 }) });
+  assert.deepEqual(roll('some(9998)+1d1', dice, { random: () => 0 }).value, number(2));
+  assert.throws(() => roll('some(9999)+1d1', dice, { random: () => 0 }), { message: t('error.tooManyDice', { max: 10_000 }) });
+});
+
+test('a tally is checked entry by entry, and a good one comes back as it is', () => {
+  const returns = (value: unknown): ReadonlyMap<string, RollFunction> => withFunctions({ bad: rolling(0, 0, () => value as never) });
+  const tally = (entries: unknown) => ({ items: [{ value: { kind: 'tally', items: entries }, dice: [] }] });
+  for (const entry of [5, null, 'a', { label: 'a' }, { label: 1, count: 2 }, { label: 'a', count: NaN }, { label: 'a', count: Infinity }, { count: 2 }]) {
+    assert.throws(() => roll('bad()', returns(tally([entry]))), { message: 'The function bad returned an invalid result.' }, JSON.stringify(entry));
+  }
+  assert.throws(() => roll('bad()', returns(tally([{ label: 'a', count: 1 }, 5]))), { message: 'The function bad returned an invalid result.' });
+  const good = [
+    { label: 'Success', count: 2 },
+    { label: 'Threat', count: 0 },
+  ];
+  assert.deepEqual(roll('bad()', returns(tally(good))).value, { kind: 'tally', items: good });
+  assert.deepEqual(roll('bad()', returns(tally([]))).value, { kind: 'tally', items: [] });
+});
+
+test('the highlights two functions set join as a table: only a max, only a min, or both make it mixed', () => {
+  const marked = (highlight: 'max' | 'min' | 'mixed' | null | undefined) =>
+    rolling(0, 0, (): FunctionResult => (highlight === undefined ? { items: [{ value: number(1), dice: [] }] } : { items: [{ value: number(1), dice: [], highlight }] }));
+  const states = { unset: undefined, none: null, high: 'max', low: 'min', both: 'mixed' } as const;
+  const functions = withFunctions(Object.fromEntries(Object.entries(states).map(([name, highlight]) => [name, marked(highlight)])));
+  for (const a of Object.keys(states)) {
+    for (const b of Object.keys(states)) {
+      const high = a === 'high' || a === 'both' || b === 'high' || b === 'both';
+      const low = a === 'low' || a === 'both' || b === 'low' || b === 'both';
+      const set = a !== 'unset' || b !== 'unset';
+      const expected = high && low ? 'mixed' : high ? 'max' : low ? 'min' : null;
+      const got = roll(`${a}()+${b}()`, functions);
+      assert.equal(got.highlight, set ? expected : null, `${a} and ${b}`);
+    }
+  }
+});
+
+test('the items of a list keep the highlight a function set for them, even without dice', () => {
+  const marked = (highlight: 'max' | 'min' | 'mixed' | null | undefined) =>
+    rolling(0, 0, (): FunctionResult => (highlight === undefined ? { items: [{ value: number(1), dice: [] }] } : { items: [{ value: number(1), dice: [], highlight }] }));
+  const functions = withFunctions({ high: marked('max'), low: marked('min'), both: marked('mixed'), none: marked(null), unset: marked(undefined) });
+  const highlights = (formula: string) => {
+    const { value } = roll(formula, functions);
+    return value.kind === 'list' ? value.items.map((item) => item.highlight) : [];
+  };
+  assert.deepEqual(highlights('each({high(), low(), both(), none(), unset()})'), ['max', 'min', 'mixed', null, null]);
+  assert.deepEqual(highlights('each({low(), unset()})'), ['min', null]);
+});
+
+test('the rolls of an argument use the dice of the limit one by one, up to exactly 10,000', () => {
+  const rollsOf = (times: number) =>
+    withFunctions({
+      times: rolling(1, 1, ([arg]) => {
+        for (let i = 0; i < times; i++) arg.roll();
+        return 1;
+      }),
+    });
+  assert.deepEqual(roll('times(1)', rollsOf(10_000)).value, number(1));
+  assert.throws(() => roll('times(1)', rollsOf(10_001)), { message: t('error.tooManyDice', { max: 10_000 }) });
+});

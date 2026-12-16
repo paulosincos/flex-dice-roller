@@ -1,7 +1,8 @@
 /**
- * Pins the legacy engine to what it did at commit 9f1cc26, recorded in
- * tests/fixtures/engine-parity-legacy.json. It stays green in every task: the
- * legacy engine is frozen.
+ * Pins the legacy engine to what it did, recorded in
+ * tests/fixtures/engine-parity-legacy.json (commit 9f1cc26) and
+ * engine-parity-legacy-more.json (commit 9839e54). It stays green in every
+ * task: the legacy engine is frozen.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,8 @@ import { tryRoll } from '../src/dice/legacy/roll.ts';
 import type { Outcome } from '../src/dice/legacy/roll.ts';
 
 interface Result {
-  value: number;
+  /** Infinity and NaN are recorded as text, since JSON has no such numbers. */
+  value: number | string;
   breakdown: string;
   highlight: 'max' | 'min' | null;
   notes?: string[];
@@ -20,11 +22,12 @@ interface Result {
 
 interface ParityFile {
   names: Record<string, number | string>;
-  cases: { formula: string; newEngine: 'same' | 'changed' | 'invalid'; runs: (Result & { seed: number })[]; average?: Result }[];
+  cases: { formula: string; newEngine?: 'same' | 'changed' | 'invalid'; runs: (Result & { seed: number })[]; average?: Result }[];
   errors: { formula: string; error: string }[];
 }
 
-const parity = JSON.parse(readFileSync(new URL('./fixtures/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
+const files: Record<string, number> = { 'engine-parity-legacy.json': 90, 'engine-parity-legacy-more.json': 450 };
+const read = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as ParityFile;
 
 /** The random source each recorded run was made with. */
 const seeded = (seed: number) => () => {
@@ -33,8 +36,6 @@ const seeded = (seed: number) => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-
-const resolve = (name: string) => parity.names[name];
 
 function seen(outcome: Outcome): Result {
   const result: Result = {
@@ -47,32 +48,40 @@ function seen(outcome: Outcome): Result {
   return result;
 }
 
+/** A recorded `"Infinity"` or `"NaN"` is the number the engine gives. */
+const decoded = (r: Result): Result => (typeof r.value === 'string' ? { ...r, value: Number(r.value) } : r);
+
 setLocale('en');
 
-test('the recorded file has the cases and errors it should', () => {
-  assert.ok(parity.cases.length > 0);
-  assert.ok(parity.errors.length > 0);
-});
+for (const [file, minimum] of Object.entries(files)) {
+  const parity = read(file);
+  const resolve = (name: string) => parity.names[name];
 
-for (const c of parity.cases) {
-  test(`legacy engine: ${c.formula}`, () => {
-    for (const run of c.runs) {
-      const rolled = tryRoll(c.formula, { random: seeded(run.seed), resolve });
-      assert.ok('outcome' in rolled, `seed ${run.seed}: ${'error' in rolled ? rolled.error : ''}`);
-      const { seed, ...expected } = run;
-      assert.deepEqual(seen(rolled.outcome), expected, `seed ${seed}`);
-    }
-    if (c.average) {
-      const rolled = tryRoll(c.formula, { random: seeded(1), resolve, average: true });
-      assert.ok('outcome' in rolled, `average: ${'error' in rolled ? rolled.error : ''}`);
-      assert.deepEqual(seen(rolled.outcome), c.average, 'average');
-    }
+  test(`${file} has the cases and errors it should`, () => {
+    assert.ok(parity.cases.length >= minimum);
+    assert.ok(parity.errors.length > 0);
   });
-}
 
-for (const c of parity.errors) {
-  test(`legacy engine refuses: ${JSON.stringify(c.formula)}`, () => {
-    const rolled = tryRoll(c.formula, { random: seeded(1), resolve });
-    assert.deepEqual(rolled, { error: c.error });
-  });
+  for (const c of parity.cases) {
+    test(`legacy engine: ${c.formula}`, () => {
+      for (const run of c.runs) {
+        const rolled = tryRoll(c.formula, { random: seeded(run.seed), resolve });
+        assert.ok('outcome' in rolled, `seed ${run.seed}: ${'error' in rolled ? rolled.error : ''}`);
+        const { seed, ...expected } = run;
+        assert.deepEqual(seen(rolled.outcome), decoded(expected), `seed ${seed}`);
+      }
+      if (c.average) {
+        const rolled = tryRoll(c.formula, { random: seeded(1), resolve, average: true });
+        assert.ok('outcome' in rolled, `average: ${'error' in rolled ? rolled.error : ''}`);
+        assert.deepEqual(seen(rolled.outcome), decoded(c.average), 'average');
+      }
+    });
+  }
+
+  for (const c of parity.errors) {
+    test(`legacy engine refuses: ${JSON.stringify(c.formula)}`, () => {
+      const rolled = tryRoll(c.formula, { random: seeded(1), resolve });
+      assert.deepEqual(rolled, { error: c.error });
+    });
+  }
 }

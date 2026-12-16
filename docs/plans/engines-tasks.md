@@ -388,3 +388,5 @@ Uma linha por decisão que o plano não trazia, no commit da tarefa. Vazio até 
 
 | Tarefa | Decisão | Por quê |
 | --- | --- | --- |
+| 1 | O arquivo novo (`engine-parity-legacy-more.json`) grava `Infinity` e `NaN` como texto (`"Infinity"`), e o teste converte de volta. Os casos ficam um por linha. Os casos enormes (`10000d1`, `2500d1111%`) só têm a semente 1. | O JSON não tem esses números (regra 5, item 1: o teste lê os dois arquivos com o mesmo código). Os dois casos de 10.000 dados ocupam muito espaço por semente. |
+| 1 | Os testes novos do Roll20 ficam em `parser.test.ts`, `engine.test.ts` (só comportamento que não muda na tarefa 2: dois dados, nomes do Roll20, funções), `functions.test.ts` e `notation.test.ts`. O que depende da ligação entre os motores (`index.ts`, profundidade de nomes entre motores) ficou sem teste novo. | A tarefa 2 apaga essa ligação e muda a contagem (D13); um teste novo ali quebraria sem ser um defeito (regra 5, item 2). |

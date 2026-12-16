@@ -67,3 +67,5 @@ const seeded = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 ```
+
+[engine-parity-legacy-more.json](engine-parity-legacy-more.json) tem o mesmo formato, sem o campo `newEngine`, e foi gerado pelo motor antigo no commit `9839e54`, com as sementes 1, 2 e 3 e, para a média, a semente 1. Cada caso fica numa linha. Cobre cada modificador, os pares de modificadores, cada condição, cada tipo de dado, quantidades calculadas, nomes, resultados infinitos e os limites. Um `value` que é `"Infinity"` ou `"NaN"` está escrito como texto, porque o JSON não tem esses números. O mesmo teste, `tests/parity-legacy.test.ts`, lê os dois arquivos.

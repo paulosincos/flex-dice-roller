@@ -288,3 +288,14 @@ test('the fixed legacy messages follow the language', async () => {
     setLocale('en');
   }
 });
+
+test('a condition keeps the text it was written with, spaces inside included', () => {
+  const texts = (formula: string) => {
+    const node = parseFormula(formula);
+    assert.ok(node.type === 'dice');
+    return [node.conditions.map((c) => c.text), node.modifiers.map((m) => ('conditions' in m ? m.conditions.map((c) => c.text) : []))];
+  };
+  assert.deepEqual(texts('3d6>=4'), [['>=4'], []]);
+  assert.deepEqual(texts('3d6 >= 4  !  > 1d6'), [['>= 4'], [['> 1d6']]]);
+  assert.deepEqual(texts('3d6 -= 2 r =! 3'), [['-= 2'], [['=! 3']]]);
+});

@@ -390,3 +390,22 @@ test('formatNumber: whole numbers as is, others with two decimals', () => {
   assert.equal(formatNumber(3.5), '3.5');
   assert.equal(formatNumber(1 / 3), '0.33');
 });
+
+test('a die that fails a condition is not kept, and one that passes counts for 1', () => {
+  const r = roll('3d6>3', script(faces(6, 5, 2, 4)));
+  assert.deepEqual(r.dice[0].rolls.map((d) => [d.value, d.kept, d.counts]), [
+    [5, true, 1],
+    [2, false, 0],
+    [4, true, 1],
+  ]);
+  assert.equal(r.total, 2);
+});
+
+test('unique tries 100 times to separate equal dice, and then keeps what it has', () => {
+  let drawn = 0;
+  const r = roll('3d6u', () => (drawn++, 0));
+  assert.equal(r.breakdown, '[1, 1u, 1u]');
+  assert.equal(r.total, 3);
+  // The three dice, then two rerolls (the two that match the first) in each of the 100 attempts.
+  assert.equal(drawn, 3 + 2 * 100);
+});

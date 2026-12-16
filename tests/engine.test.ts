@@ -355,3 +355,170 @@ test('two saved formulas that call each other across engines also stop at the li
   const resolve = names({ muitos: '4000d6+muitos2|nolegacy', muitos2: '4000d6+muitos3|legacy', muitos3: '4000d6|nolegacy' });
   assert.equal(failed('muitos', request('roll20', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
 });
+
+// The Roll20 engine through the facade: what the first measurement of the tests found loose
+
+const roll20 = (formula: string, random: () => number, extra: Partial<RollRequest> = {}): Outcome => rolled(formula, request('roll20', { random, ...extra }));
+const oneNumber = (outcome: Outcome): { total: unknown; breakdown: string } => ({ total: total(outcome), breakdown: outcome.breakdown });
+
+test('a target that starts with a point counts, and k and d alone work on one die', () => {
+  const dice = () => script(faces(6, 4, 3, 1, 5));
+  assert.deepEqual(oneNumber(roll20('3d6>.5', script(faces(6, 4, 3, 1)))), { total: 3, breakdown: '[4*, 3*, 1*]' });
+  assert.deepEqual(oneNumber(roll20('4d6k', dice())), { total: 5, breakdown: '[4d, 3d, 1d, 5]' });
+  assert.deepEqual(oneNumber(roll20('4d6d', dice())), { total: 12, breakdown: '[4, 3, 1d, 5]' });
+  assert.deepEqual(oneNumber(roll20('4d6k', dice())), oneNumber(roll20('4d6kh1', dice())));
+  assert.deepEqual(oneNumber(roll20('4d6d', dice())), oneNumber(roll20('4d6dl1', dice())));
+});
+
+test('the text after a separator stays out of the roll', () => {
+  assert.deepEqual(oneNumber(roll20('1d6, ', script(faces(6, 4)))), { total: 4, breakdown: '[4],' });
+});
+
+test('the targets of a match and of a success roll in the order they were written, whichever comes first', () => {
+  const dice = faces(6, 4, 4, 1, 5, 2);
+  // The first target takes the 0.99 and the second the 0: a 1d4 of 4 and a 1d6 of 1, or the 1d6 of 6 and the 1d4 of 1.
+  const match = oneNumber(roll20('5d6m2>(1d4)>(1d6)', script(dice, [0.99, 0])));
+  assert.deepEqual(match, oneNumber(roll20('5d6m2>4>1', script(dice))));
+  assert.notDeepEqual(match, oneNumber(roll20('5d6m2>1>6', script(dice))));
+  const success = oneNumber(roll20('5d6>(1d6)m2>(1d4)', script(dice, [0.99, 0])));
+  assert.deepEqual(success, oneNumber(roll20('5d6>6m2>1', script(dice))));
+  assert.notDeepEqual(success, oneNumber(roll20('5d6>1m2>4', script(dice))));
+});
+
+test('a sum of two functions is mixed when one is at its highest and the other at its lowest', () => {
+  const both = roll20('max(1d20)+max(1d20)', script(faces(20, 20, 1)));
+  assert.equal(both.highlight, 'mixed');
+  assert.equal(roll20('floor(1d20)+floor(1d20)', script(faces(20, 20, 1))).highlight, 'mixed');
+  assert.equal(roll20('max(1d20)+max(1d20)', script(faces(20, 20, 20))).highlight, 'max');
+  assert.equal(roll20('max(1d20)+max(1d20)', script(faces(20, 1, 1))).highlight, 'min');
+  assert.equal(roll20('max(1d20)+max(1d20)', script(faces(20, 7, 1))).highlight, 'min');
+  assert.equal(roll20('max(1d20)+max(1d20)', script(faces(20, 7, 8))).highlight, null);
+});
+
+test('a saved formula of the Roll20 engine keeps its parentheses in the breakdown unless it stands alone', () => {
+  const resolve = names({ x: '2d6+1|nolegacy', fixo: '2+3|nolegacy', um: '1d6|nolegacy', neg: '-1d6|nolegacy' });
+  const dice = () => script(faces(6, 3, 4));
+  assert.deepEqual(oneNumber(roll20('x', dice(), { resolve })), { total: 8, breakdown: '[3, 4]+1' });
+  assert.deepEqual(oneNumber(roll20('x*2', dice(), { resolve })), { total: 16, breakdown: '([3, 4]+1)*2' });
+  assert.deepEqual(oneNumber(roll20('-x', dice(), { resolve })), { total: -8, breakdown: '-([3, 4]+1)' });
+  assert.deepEqual(oneNumber(roll20('fixo*2', dice(), { resolve })), { total: 10, breakdown: '(2+3)*2' });
+  assert.deepEqual(oneNumber(roll20('um*2', dice(), { resolve })), { total: 6, breakdown: '[3]*2' });
+  assert.deepEqual(oneNumber(roll20('neg*2', dice(), { resolve })), { total: -6, breakdown: '(-[3])*2' });
+});
+
+test('a die with explosions inside each stays one item, with the highlight of its own faces', () => {
+  const items = (formula: string, ...values: number[]) => {
+    const outcome = roll20(formula, script(faces(6, ...values)));
+    assert.ok(outcome.value.kind === 'list');
+    return { breakdown: outcome.breakdown, items: outcome.value.items.map((i) => [i.value, i.highlight]) };
+  };
+  assert.deepEqual(items('each(3d6!)', 6, 2, 3, 1), {
+    breakdown: 'each([6!, 2, 3, 1])',
+    items: [[{ kind: 'number', value: 8 }, 'max'], [{ kind: 'number', value: 3 }, null], [{ kind: 'number', value: 1 }, 'min']],
+  });
+  assert.deepEqual(items('each(3d6!!)', 6, 2, 3, 1), {
+    breakdown: 'each([8!, 3, 1])',
+    items: [[{ kind: 'number', value: 8 }, null], [{ kind: 'number', value: 3 }, null], [{ kind: 'number', value: 1 }, 'min']],
+  });
+  assert.deepEqual(items('each(3d6!p)', 6, 2, 3, 1), {
+    breakdown: 'each([6!, 1, 3, 1])',
+    items: [[{ kind: 'number', value: 7 }, 'mixed'], [{ kind: 'number', value: 3 }, null], [{ kind: 'number', value: 1 }, 'min']],
+  });
+  assert.deepEqual(items('each(2d6!s)', 6, 2, 3, 1), {
+    breakdown: 'each([2, 3, 6!])',
+    items: [[{ kind: 'number', value: 8 }, 'max'], [{ kind: 'number', value: 3 }, null]],
+  });
+});
+
+test('the highlight of two functions joins as a table: only a max, only a min, or both make it mixed', () => {
+  const states = {
+    none: ['floor(1d20)', faces(20, 10)],
+    max: ['floor(1d20)', faces(20, 20)],
+    min: ['floor(1d20)', faces(20, 1)],
+    mixed: ['floor(2d20cs20cf1)', faces(20, 20, 1)],
+  } as const;
+  for (const [a, [fa, da]] of Object.entries(states)) {
+    for (const [b, [fb, db]] of Object.entries(states)) {
+      const high = a === 'max' || a === 'mixed' || b === 'max' || b === 'mixed';
+      const low = a === 'min' || a === 'mixed' || b === 'min' || b === 'mixed';
+      const expected = high && low ? 'mixed' : high ? 'max' : low ? 'min' : null;
+      assert.equal(roll20(`${fa}+${fb}`, script(da, db)).highlight, expected, `${a} and ${b}`);
+    }
+  }
+});
+
+test('the items of a list keep the highlight a function gave them', () => {
+  const highlights = (formula: string) => {
+    const outcome = roll20(formula, script(faces(20, 20), faces(6, 3)));
+    assert.ok(outcome.value.kind === 'list');
+    return outcome.value.items.map((i) => i.highlight);
+  };
+  assert.deepEqual(highlights('each({max(1d20), 1d6})'), ['max', null]);
+  assert.deepEqual(highlights('each({floor(1d20), 2})'), ['max', null]);
+});
+
+test('among equal dice the first written is kept first, dropped first and sorted first', () => {
+  const same = (formula: string, ...values: number[]) => oneNumber(roll20(formula, script(faces(6, ...values)))).breakdown;
+  assert.equal(same('4d6kh2', 3, 3, 3, 3), '[3, 3, 3d, 3d]');
+  assert.equal(same('4d6kl2', 3, 3, 3, 3), '[3, 3, 3d, 3d]');
+  assert.equal(same('4d6dh2', 3, 3, 3, 3), '[3d, 3d, 3, 3]');
+  assert.equal(same('4d6dl2', 3, 3, 3, 3), '[3d, 3d, 3, 3]');
+  assert.equal(same('4d6r1kh2', 3, 1, 3, 3, 3), '[3, 3r, 3d, 3d]');
+  assert.equal(same('4d6r1dl2', 3, 1, 3, 3, 3), '[3d, 3rd, 3, 3]');
+  assert.equal(same('4d6r1s', 3, 1, 3, 3, 3), '[3, 3r, 3, 3]');
+  assert.equal(same('4d6r1sd', 3, 1, 3, 3, 3), '[3, 3r, 3, 3]');
+});
+
+test('the limit of dice is reached exactly at 10,000, and every saved formula used counts as one', () => {
+  const resolve = names({ x: '1+1|nolegacy' });
+  assert.equal(total(roll20('9999d1+x', () => 0, { resolve })), 9999 + 2);
+  assert.equal(failed('10000d1+x', request('roll20', { resolve, random: () => 0 })), t('error.tooManyDice', { max: 10_000 }));
+  assert.equal(total(roll20('10000d1', () => 0)), 10_000);
+  assert.equal(failed('10001d1', request('roll20', { random: () => 0 })), t('error.tooManyDice', { max: 10_000 }));
+});
+
+test('the Dice Roller engine through the facade reads the fields of the note, and refuses an unknown name', () => {
+  const resolve = names({ dex: 3, ataque: '1d20+5|legacy' });
+  assert.equal(total(rolled('dex+1', request('legacy', { resolve }))), 4);
+  assert.equal(total(rolled('ataque+dex', request('legacy', { resolve, random: script(faces(20, 7)) }))), 15);
+  assert.equal(failed('nada', request('legacy', { resolve })), t('error.unknownName', { name: 'nada' }));
+});
+
+test('a saved formula that is already in parentheses does not get a second pair', () => {
+  const resolve = names({ fixo: '(2+3)|nolegacy', um: '(1d6)|nolegacy', dois: '(1d6+1d6)|nolegacy' });
+  assert.deepEqual(oneNumber(roll20('fixo*2', script(), { resolve })), { total: 10, breakdown: '(2+3)*2' });
+  assert.deepEqual(oneNumber(roll20('um*2', script(faces(6, 3)), { resolve })), { total: 6, breakdown: '([3])*2' });
+  assert.deepEqual(oneNumber(roll20('dois*2', script(faces(6, 3, 4)), { resolve })), { total: 14, breakdown: '([3]+[4])*2' });
+});
+
+test('a calculation function keeps the labels of the results it was given', () => {
+  const labels = (formula: string) => {
+    const outcome = roll20(formula, script(faces(20, 10), faces(6, 3, 4)));
+    assert.ok(outcome.value.kind === 'list');
+    return outcome.value.items.map((item) => [item.label, item.value]);
+  };
+  const expected = [
+    ['Atk', { kind: 'number', value: 10 }],
+    ['Dano', { kind: 'number', value: 7 }],
+  ];
+  assert.deepEqual(labels('floor(each({1d20[Atk], 2d6[Dano]}))'), expected);
+  assert.deepEqual(labels('each({floor(1d20[Atk]), ceil(2d6[Dano])})'), expected);
+});
+
+test('k and d on a group without a number keep the highest and drop the lowest one', () => {
+  const group = (suffix: string) => oneNumber(roll20(`{1d6, 1d8, 1d4}${suffix}`, script(faces(6, 4), faces(8, 7), faces(4, 2))));
+  assert.deepEqual(group('k'), { total: 7, breakdown: '{[4d], [7], [2d]}' });
+  assert.deepEqual(group('kh'), { total: 7, breakdown: '{[4d], [7], [2d]}' });
+  assert.deepEqual(group('kl'), { total: 2, breakdown: '{[4d], [7d], [2]}' });
+  assert.deepEqual(group('d'), { total: 11, breakdown: '{[4], [7], [2d]}' });
+  assert.deepEqual(group('dl'), { total: 11, breakdown: '{[4], [7], [2d]}' });
+  assert.deepEqual(group('dh'), { total: 6, breakdown: '{[4], [7d], [2]}' });
+});
+
+test('a saved calculation with a function in it still goes in parentheses', () => {
+  const resolve = names({ a: 'max(1d6, 2)+1|nolegacy', b: '1+max(1d6, 2)|nolegacy', c: 'floor(1d6)+floor(1d6)|nolegacy' });
+  assert.deepEqual(oneNumber(roll20('a*2', script(faces(6, 3)), { resolve })), { total: 8, breakdown: '(max([3], 2)+1)*2' });
+  assert.deepEqual(oneNumber(roll20('b*2', script(faces(6, 3)), { resolve })), { total: 8, breakdown: '(1+max([3], 2))*2' });
+  assert.deepEqual(oneNumber(roll20('c*2', script(faces(6, 3, 4)), { resolve })), { total: 14, breakdown: '(floor([3])+floor([4]))*2' });
+  assert.deepEqual(oneNumber(roll20('a', script(faces(6, 3)), { resolve })), { total: 4, breakdown: 'max([3], 2)+1' });
+});

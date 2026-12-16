@@ -364,3 +364,59 @@ test('repeated modifiers: once only for explosion, success, sort and match', () 
   assert.equal(failure('3d6>2dh1f1'), null);
   assert.equal(failure('3d6f1>3'), message('error.failureAlone', { pos: 4 }));
 });
+
+// Writings the first measurement of the tests found loose
+
+test('a failure needs a target, and a target may start with a point', () => {
+  assert.equal(failure('3d6>3f'), message('error.conditionNumber', { condition: 'f' }));
+  assert.equal(failure('3d6>.5f'), message('error.conditionNumber', { condition: 'f' }));
+  const { node, end } = p('3d6>.5');
+  assert.equal(end, 6);
+  assert.ok(node.type === 'dice');
+  assert.deepEqual(node.modifiers, [{ type: 'success', target: { op: '>', value: num(0.5, 4, 6), start: 3, end: 6 }, start: 3, end: 6 }]);
+});
+
+test('two operators in a row, and a function name with a point, are errors with a position', () => {
+  assert.equal(failure('2* *3'), message('error.unexpected', { char: '*', pos: 4 }));
+  assert.equal(failure('a.b(1)'), message('error.unknownFunction', { name: 'a.b', pos: 1 }));
+  assert.equal(failure('a.b'), message('error.unexpected', { char: '.', pos: 2 }));
+});
+
+test('a separator ends the formula only when text follows it', () => {
+  assert.equal(p('1d6, ').end, 3);
+  assert.equal(failure('1d6,'), message('error.unexpected', { char: ',', pos: 4 }));
+  assert.equal(failure('5d6m|avg'), message('error.unexpected', { char: '|', pos: 5 }));
+});
+
+test('k and d without a number have no count, and keep the highest and drop the lowest', () => {
+  const kinds = (formula: string) => {
+    const { node } = p(formula);
+    assert.ok(node.type === 'dice');
+    return node.modifiers;
+  };
+  assert.deepEqual(kinds('4d6k'), [{ type: 'keep', which: 'high', count: null, start: 3, end: 4 }]);
+  assert.deepEqual(kinds('4d6d'), [{ type: 'drop', which: 'low', count: null, start: 3, end: 4 }]);
+});
+
+test('a parenthesis is a count of dice when a die follows it directly, and Fate takes the count as a sign of a die', () => {
+  assert.equal(failure('(2)dFx'), message('error.unknownModifier', { name: 'x', pos: 6 }));
+  assert.equal(failure('2dFx'), message('error.unknownModifier', { name: 'x', pos: 4 }));
+  assert.equal(p('(2)dF').node.type, 'dice');
+  // After a space it is a plain parenthesis, and the rest is text.
+  const spaced = p('(2) dFx');
+  assert.equal(spaced.node.type, 'paren');
+  assert.equal(spaced.end, 3);
+});
+
+test('a star after a division or a remainder is an unexpected character, not the start of a text', () => {
+  assert.equal(failure('2/*3'), message('error.unexpected', { char: '*', pos: 3 }));
+  assert.equal(failure('2%*3'), message('error.unexpected', { char: '*', pos: 3 }));
+  assert.equal(failure('2 % * 3'), message('error.unexpected', { char: '*', pos: 5 }));
+});
+
+test('a number of 1,000,000,000 is read, and one more is too large', () => {
+  for (const formula of ['1000000000', '1d1000000000', '3d6>1000000000', '3d6kh1000000000', '1000000000d1']) assert.equal(failure(formula), null, formula);
+  assert.equal(failure('3d6>1000000001'), message('error.tooLarge', { number: '1000000001' }));
+  assert.equal(failure('3d6kh1000000001'), message('error.tooLarge', { number: '1000000001' }));
+  assert.equal(failure('1000000001d1'), message('error.tooLarge', { number: '1000000001' }));
+});
