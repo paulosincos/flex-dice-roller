@@ -2,7 +2,7 @@
 
 Os casos que os testes leem, e o formato de cada arquivo.
 
-- **Não altere um resultado esperado para fazer um teste passar.** Os dois arquivos de paridade registram o que o Roll20 e o motor antigo fazem de verdade.
+- **Não altere um resultado esperado para fazer um teste passar.** Os dois arquivos de paridade registram o que o Roll20 e o Dice Roller fazem de verdade.
 - `engine-cases.json` é a versão executável de [docs/syntax.md](../../docs/syntax.md). Se um caso e o texto divergirem, pergunte antes de escolher um lado.
 
 ## Casos da especificação
@@ -45,17 +45,17 @@ Detalhes do teste:
 - Compare o total com tolerância de `1e-9`.
 - As fórmulas de `recorded` foram, em boa parte, geradas ao acaso. Se uma falhar, reduza-a até o menor trecho que ainda falha antes de mexer no código.
 
-## Paridade com o motor antigo
+## Paridade com o motor Dice Roller
 
-[engine-parity-legacy.json](engine-parity-legacy.json) foi gerado pelo motor do Dice Rolls 0.3.0, no commit `9f1cc26`, antes de ele mudar de pasta.
+[engine-parity-diceroller.json](engine-parity-diceroller.json) foi gerado pelo motor do Dice Rolls 0.3.0, no commit `9f1cc26`, antes de ele mudar de pasta.
 
 | Campo | Significado |
 | --- | --- |
 | `names` | o que `resolve` devolve |
 | `cases[].runs` | uma rolagem por semente: `value`, `breakdown`, `highlight` (`allMax` é `max`, `allMin` é `min`) e `notes`, quando há |
 | `cases[].average` | o resultado com `average: true`, quando há, com a semente 1 |
-| `cases[].newEngine` | no motor novo: `same` (mesmo total), `changed` (pode mudar) ou `invalid` (erro) |
-| `errors` | fórmulas que o legado recusa, com a mensagem em inglês. Use a semente 1. |
+| `cases[].roll20` | no motor Roll20: `same` (mesmo total), `changed` (pode mudar) ou `invalid` (erro) |
+| `errors` | fórmulas que o motor Dice Roller recusa, com a mensagem em inglês. Use a semente 1. |
 
 O sorteio de cada semente:
 
@@ -68,4 +68,4 @@ const seeded = (seed: number) => () => {
 };
 ```
 
-[engine-parity-legacy-more.json](engine-parity-legacy-more.json) tem o mesmo formato, sem o campo `newEngine`, e foi gerado pelo motor antigo no commit `9839e54`, com as sementes 1, 2 e 3 e, para a média, a semente 1. Cada caso fica numa linha. Cobre cada modificador, os pares de modificadores, cada condição, cada tipo de dado, quantidades calculadas, nomes, resultados infinitos e os limites. Um `value` que é `"Infinity"` ou `"NaN"` está escrito como texto, porque o JSON não tem esses números. O mesmo teste, `tests/parity-legacy.test.ts`, lê os dois arquivos.
+[engine-parity-diceroller-more.json](engine-parity-diceroller-more.json) tem o mesmo formato, sem o campo `roll20`, e foi gerado pelo motor Dice Roller no commit `9839e54`, com as sementes 1, 2 e 3 e, para a média, a semente 1. Cada caso fica numa linha. Cobre cada modificador, os pares de modificadores, cada condição, cada tipo de dado, quantidades calculadas, nomes, resultados infinitos e os limites. Um `value` que é `"Infinity"` ou `"NaN"` está escrito como texto, porque o JSON não tem esses números. O mesmo teste, `parity-diceroller.test.ts`, lê os dois arquivos.

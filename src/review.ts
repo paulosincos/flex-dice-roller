@@ -3,8 +3,8 @@
  * saved ones, read differently in the new notation. Pure, so it runs under
  * plain Node; the plugin reads the notes and shows the result.
  */
-import { reviewFormula } from './dice/index.ts';
-import type { Review } from './dice/index.ts';
+import { reviewFormula } from 'dice-parsers';
+import type { Review } from 'dice-parsers';
 import { splitFormula } from './engine.ts';
 import { findInlineCode } from './inline.ts';
 import type { InlineRoll } from './inline.ts';

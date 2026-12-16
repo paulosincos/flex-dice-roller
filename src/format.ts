@@ -1,5 +1,5 @@
 /** How a rolled number is shown in the plugin; the breakdown is written by the dice engines. */
-import type { ItemValue, Outcome } from './dice/index.ts';
+import type { ItemValue, Outcome } from 'dice-parsers';
 
 export type Rounding = 'none' | 'round' | 'up' | 'down';
 

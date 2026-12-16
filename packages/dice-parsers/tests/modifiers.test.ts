@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { DiceNode } from '../src/dice/ast.ts';
-import { DiceError } from '../src/dice/errors.ts';
-import { BUILT_IN } from '../src/dice/functions/registry.ts';
-import { check, createModifiers, message } from '../src/dice/index.ts';
+import type { DiceNode } from '../src/ast.ts';
+import { DiceError } from '../src/errors.ts';
+import { BUILT_IN } from '../src/functions/registry.ts';
+import { check, createModifiers, message } from '../src/index.ts';
 // The modifiers of these tests see nothing but the contract, as an external one would.
-import type { DiceModifier, ModifierArg, ModifierDice, ModifierRegistry, Piece } from '../src/dice/index.ts';
-import { parse } from '../src/dice/parser.ts';
+import type { DiceModifier, ModifierArg, ModifierDice, ModifierRegistry, Piece } from '../src/index.ts';
+import { parse } from '../src/roll20/parser.ts';
 import { english, faces, ranged, rollFormula, script } from './helpers.ts';
 
 
@@ -353,8 +353,8 @@ test('a request without a registry reads only the modifiers of the notation, and
 });
 
 test('the Dice Roller engine does not use the registry: top stays unknown', () => {
-  assert.throws(() => roll('4d6top', {}, 'legacy'), { message: english('error.unknownModifier', { name: 'top', pos: 4 }) });
-  assert.deepEqual(roll('4d6kh3', { random: seeded(4) }, 'legacy'), roll('4d6k3', { random: seeded(4) }, 'legacy'));
+  assert.throws(() => roll('4d6top', {}, 'diceroller'), { message: english('error.unknownModifier', { name: 'top', pos: 4 }) });
+  assert.deepEqual(roll('4d6kh3', { random: seeded(4) }, 'diceroller'), roll('4d6k3', { random: seeded(4) }, 'diceroller'));
 });
 
 test('a saved formula is read with the registry of the request', () => {

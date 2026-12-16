@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { itemText, valueText } from '../src/format.ts';
+import { formatTotal, itemText, valueText } from '../src/format.ts';
 import type { ValueOptions } from '../src/format.ts';
 import { modReplacement, resultText, tooltipText, totalText } from '../src/inline.ts';
 import type { InlineRoll } from '../src/inline.ts';
-import { textMessage } from '../src/dice/index.ts';
-import type { ItemValue, Outcome, ResultValue } from '../src/dice/index.ts';
+import { textMessage } from 'dice-parsers';
+import type { ItemValue, Outcome, ResultValue } from 'dice-parsers';
 
 const plain: ValueOptions = { rounding: 'none', signed: false };
 
-/** An outcome built by hand: the legacy engine only rolls numbers. */
+/** An outcome built by hand: the Dice Roller engine only rolls numbers. */
 function outcome(value: ResultValue, extra: Partial<Outcome> = {}): Outcome {
   return { value, breakdown: '', highlight: null, notes: [], average: false, ...extra };
 }
@@ -131,4 +131,16 @@ test('a breakdown still shows when there is one', () => {
   assert.equal(resultText({ ...roll, showFormula: true }, o, defaults), 'oracle → [2, 3] → 5');
   assert.equal(modReplacement({ ...roll, showFormula: true }, o, { ...defaults, escape: false }), 'oracle -> [2, 3] -> 5');
   assert.equal(tooltipText(roll, o, defaults), 'oracle\n[2, 3]');
+});
+
+test('formatTotal: truncation by default, rounding modes, and signs', () => {
+  assert.equal(formatTotal(3.14159, 'none'), '3.14');
+  assert.equal(formatTotal(3.5, 'round'), '4');
+  assert.equal(formatTotal(3.2, 'up'), '4');
+  assert.equal(formatTotal(3.8, 'down'), '3');
+  assert.equal(formatTotal(-3.5, 'down'), '-4');
+  assert.equal(formatTotal(-0.001, 'none'), '0');
+  assert.equal(formatTotal(5, 'none', true), '+5');
+  assert.equal(formatTotal(0, 'none', true), '0');
+  assert.equal(formatTotal(-2, 'none', true), '-2');
 });

@@ -14,7 +14,7 @@ O plugin tem dois motores de dados. Este plano dá nome aos dois, junta o avalia
 
 | Motor | Marcador | Id no código | Notação |
 | --- | --- | --- | --- |
-| **Roll20** (padrão, recomendado) | `\|roll20` | `roll20` | a do Roll20, mais as extensões deste plugin ([syntax.md](../syntax.md)) |
+| **Roll20** (padrão, recomendado) | `\|roll20` | `roll20` | a do Roll20, mais as extensões deste plugin ([syntax.md](../../packages/dice-parsers/docs/syntax.md)) |
 | **Dice Roller** | `\|diceroller` | `diceroller` | a dos plugins Dice Roller e Dice Rolls |
 
 | Ponto | O que muda |

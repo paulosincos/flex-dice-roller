@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { DiceError } from '../src/dice/errors.ts';
-import { message, textMessage } from '../src/dice/messages.ts';
-import { parse } from '../src/dice/parser.ts';
-import { BUILT_IN, createRegistry } from '../src/dice/functions/registry.ts';
+import { DiceError } from '../src/errors.ts';
+import { message, textMessage } from '../src/messages.ts';
+import { parse } from '../src/roll20/parser.ts';
+import { BUILT_IN, createRegistry } from '../src/functions/registry.ts';
 // The functions of these tests see nothing but the contract, as an external one would.
-import type { FunctionArg, FunctionContext, FunctionResult, RollFunction } from '../src/dice/functions/types.ts';
+import type { FunctionArg, FunctionContext, FunctionResult, RollFunction } from '../src/functions/types.ts';
 import { english, faces, resolver, rollFormula, script } from './helpers.ts';
 
 
-/** The registry of the plugin plus the functions of one test. */
+/** The built-in registry plus the functions of one test. */
 const withFunctions = (extra: Record<string, RollFunction>): ReadonlyMap<string, RollFunction> => createRegistry([...BUILT_IN, ...Object.entries(extra)]);
 
 const rolling = (min: number, max: number | null, evaluate: (args: FunctionArg[], ctx: FunctionContext) => number | FunctionResult): RollFunction => ({

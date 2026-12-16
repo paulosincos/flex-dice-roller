@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MAX_DICE } from '../src/dice/evaluator/index.ts';
-import { formatNumber, roll as rollOutcome } from '../src/dice/index.ts';
-import type { Outcome as RolledOutcome, Resolved } from '../src/dice/index.ts';
-import { formatTotal } from '../src/format.ts';
+import { MAX_DICE } from '../src/evaluator/index.ts';
+import { formatNumber, roll as rollOutcome } from '../src/index.ts';
+import type { Outcome as RolledOutcome, Resolved } from '../src/index.ts';
 import { faces, ranged, script } from './helpers.ts';
 
 interface RollOptions {
@@ -36,7 +35,7 @@ const resolved = (resolve: RollOptions['resolve']): ((name: string) => Resolved 
   resolve &&
   ((name) => {
     const found = resolve(name);
-    return typeof found === 'string' ? { formula: found, engine: 'legacy' } : found;
+    return typeof found === 'string' ? { formula: found, engine: 'diceroller' } : found;
   });
 
 /** The terms of a breakdown, such as `[6, 1d, 4, 5]`, as dice with their marks. */
@@ -60,7 +59,7 @@ function outcomeOf(outcome: RolledOutcome): Rolled {
 }
 
 const tryRoll = (formula: string, options: RollOptions = {}): { outcome: Rolled } | { error: string } => {
-  const result = rollOutcome(formula, { engine: 'legacy', ...options, resolve: resolved(options.resolve) });
+  const result = rollOutcome(formula, { engine: 'diceroller', ...options, resolve: resolved(options.resolve) });
   return 'error' in result ? { error: result.error.text } : { outcome: outcomeOf(result.outcome) };
 };
 
@@ -434,18 +433,6 @@ test('too many dice is refused before rolling them', () => {
 
 test('syntax errors come back as errors from tryRoll', () => {
   assert.deepEqual(tryRoll('1d'.repeat(0) + '(1'), { error: 'Missing ")".' });
-});
-
-test('formatTotal: truncation by default, rounding modes, and signs', () => {
-  assert.equal(formatTotal(3.14159, 'none'), '3.14');
-  assert.equal(formatTotal(3.5, 'round'), '4');
-  assert.equal(formatTotal(3.2, 'up'), '4');
-  assert.equal(formatTotal(3.8, 'down'), '3');
-  assert.equal(formatTotal(-3.5, 'down'), '-4');
-  assert.equal(formatTotal(-0.001, 'none'), '0');
-  assert.equal(formatTotal(5, 'none', true), '+5');
-  assert.equal(formatTotal(0, 'none', true), '0');
-  assert.equal(formatTotal(-2, 'none', true), '-2');
 });
 
 test('formatNumber: whole numbers as is, others with two decimals', () => {

@@ -1,12 +1,12 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
-import { check, isName } from './dice/index.ts';
-import type { Engine } from './dice/index.ts';
+import { check, isName } from 'dice-parsers';
+import type { Engine } from 'dice-parsers';
 import { effectiveEngine, flagFor, splitFormula } from './engine.ts';
 
 export interface HistoryEntry {
   /** The formula as rolled, without an engine flag. */
   formula: string;
-  /** The engine that rolled it; an old entry without it was rolled by the legacy engine. */
+  /** The engine that rolled it; an entry without it was rolled by the Dice Roller engine. */
   engine?: Engine;
   /** The total as shown. */
   total: string;
@@ -40,7 +40,7 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
     out.push({
       formula: e.formula,
       total: e.total,
-      ...(e.engine === 'roll20' || e.engine === 'legacy' ? { engine: e.engine } : {}),
+      ...(e.engine === 'roll20' || e.engine === 'diceroller' ? { engine: e.engine } : {}),
       breakdown: typeof e.breakdown === 'string' ? e.breakdown : '',
       at: e.at,
       ...(typeof e.source === 'string' ? { source: e.source } : {}),
@@ -49,9 +49,9 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
   return out.slice(0, Math.max(0, limit));
 }
 
-/** The engine that rolled an entry: entries from before the field existed are the legacy engine's. */
+/** The engine that rolled an entry: entries without the field are the Dice Roller engine's. */
 export function entryEngine(entry: HistoryEntry): Engine {
-  return entry.engine ?? 'legacy';
+  return entry.engine ?? 'diceroller';
 }
 
 /** The formula of an entry as typed back into a field: the flag appears only when it is needed. */

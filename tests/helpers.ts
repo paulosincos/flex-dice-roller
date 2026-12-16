@@ -1,24 +1,9 @@
-import { rollFormula as rollThrough } from '../src/dice/index.ts';
-import type { Engine, Outcome, Resolved, RollRequest } from '../src/dice/index.ts';
-import { message } from '../src/dice/messages.ts';
-import type { DiceMessage } from '../src/dice/messages.ts';
-
-/** The English text the engines give for a message: `english('error.divZero')`, `english('error.tooManyDice', { max: 10000 })`. */
-export function english(key: string, vars?: Record<string, unknown>): string {
-  return (message as (code: string, vars?: Record<string, unknown>) => DiceMessage)(key.replace(/^(error|result)\./, ''), vars).text;
-}
-
 /**
  * Scripted dice. `faces(6, 3, 5)` is the random sequence that makes two d6
  * show 3 and 5; join several with `script(...)` for formulas with mixed dice.
  */
 export function faces(sides: number, ...values: number[]): number[] {
   return values.map((v) => (v - 0.5) / sides);
-}
-
-/** For dice whose faces run from `min` to `max` (custom ranges, Fudge from -1 to 1). */
-export function ranged(min: number, max: number, ...values: number[]): number[] {
-  return values.map((v) => (v - min + 0.5) / (max - min + 1));
 }
 
 /** A random source that returns `values` in order and fails if it runs out. */
@@ -28,21 +13,5 @@ export function script(...parts: number[][]): () => number {
   return () => {
     if (i >= values.length) throw new Error(`The scripted dice ran out after ${values.length} rolls.`);
     return values[i++];
-  };
-}
-
-/**
- * Rolls `formula` with an engine (Roll20 unless told otherwise) and throws the `DiceError`
- * the engine gives, without the hint of the facade: the plain failure of the engine.
- */
-export function rollFormula(formula: string, request: Omit<RollRequest, 'engine'> = {}, engine: Engine = 'roll20'): Outcome {
-  return rollThrough(formula, { engine, ...request });
-}
-
-/** A `resolve` for the new engine: numbers are note fields, and text is a saved formula of that engine. */
-export function resolver(names: Record<string, number | string>): (name: string) => Resolved | undefined {
-  return (name) => {
-    const found = Object.prototype.hasOwnProperty.call(names, name) ? names[name] : undefined;
-    return typeof found === 'string' ? { formula: found, engine: 'roll20' } : found;
   };
 }

@@ -28,5 +28,5 @@ export function createRegistry(entries: Iterable<readonly [string, RollFunction]
   return registry;
 }
 
-/** The functions that come with the plugin. */
+/** The functions that come with the package. */
 export const BUILT_IN: ReadonlyMap<string, RollFunction> = createRegistry([...MATH, ...LISTS, ...SAVAGE]);

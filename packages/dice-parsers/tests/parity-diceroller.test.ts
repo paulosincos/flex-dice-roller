@@ -1,15 +1,15 @@
 /**
- * Pins the legacy engine to what it did, recorded in
- * tests/fixtures/engine-parity-legacy.json (commit 9f1cc26) and
- * engine-parity-legacy-more.json (commit 9839e54). It stays green in every
- * task: the legacy engine is frozen.
+ * Pins the Dice Roller engine to what it did, recorded in
+ * fixtures/engine-parity-diceroller.json (commit 9f1cc26) and
+ * fixtures/engine-parity-diceroller-more.json (commit 9839e54). It stays green in every
+ * task: the Dice Roller engine is frozen.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { roll } from '../src/dice/index.ts';
-import type { Outcome } from '../src/dice/index.ts';
+import { roll } from '../src/index.ts';
+import type { Outcome } from '../src/index.ts';
 
 interface Result {
   /** Infinity and NaN are recorded as text, since JSON has no such numbers. */
@@ -21,11 +21,11 @@ interface Result {
 
 interface ParityFile {
   names: Record<string, number | string>;
-  cases: { formula: string; newEngine?: 'same' | 'changed' | 'invalid'; runs: (Result & { seed: number })[]; average?: Result }[];
+  cases: { formula: string; roll20?: 'same' | 'changed' | 'invalid'; runs: (Result & { seed: number })[]; average?: Result }[];
   errors: { formula: string; error: string }[];
 }
 
-const files: Record<string, number> = { 'engine-parity-legacy.json': 90, 'engine-parity-legacy-more.json': 450 };
+const files: Record<string, number> = { 'engine-parity-diceroller.json': 90, 'engine-parity-diceroller-more.json': 450 };
 const read = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as ParityFile;
 
 /** The random source each recorded run was made with. */
@@ -36,13 +36,13 @@ const seeded = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-/** The legacy engine as the plugin runs it, with a text name read as a saved formula of its own engine. */
+/** The Dice Roller engine, with a text name read as a saved formula of its own engine. */
 function tryRoll(formula: string, options: { random: () => number; resolve: (name: string) => number | string | undefined; average?: boolean }) {
   const resolve = (name: string) => {
     const found = options.resolve(name);
-    return typeof found === 'string' ? { formula: found, engine: 'legacy' as const } : found;
+    return typeof found === 'string' ? { formula: found, engine: 'diceroller' as const } : found;
   };
-  return roll(formula, { engine: 'legacy', random: options.random, resolve, average: options.average });
+  return roll(formula, { engine: 'diceroller', random: options.random, resolve, average: options.average });
 }
 
 function seen(outcome: Outcome): Result {
@@ -77,7 +77,7 @@ for (const [file, minimum] of Object.entries(files)) {
   });
 
   for (const c of parity.cases) {
-    test(`legacy engine: ${c.formula}`, () => {
+    test(`Dice Roller engine: ${c.formula}`, () => {
       for (const run of c.runs) {
         const rolled = tryRoll(c.formula, { random: seeded(run.seed), resolve });
         assert.ok('outcome' in rolled, `seed ${run.seed}: ${'error' in rolled ? rolled.error.text : ''}`);
@@ -93,7 +93,7 @@ for (const [file, minimum] of Object.entries(files)) {
   }
 
   for (const c of parity.errors) {
-    test(`legacy engine refuses: ${JSON.stringify(c.formula)}`, () => {
+    test(`Dice Roller engine refuses: ${JSON.stringify(c.formula)}`, () => {
       const rolled = tryRoll(c.formula, { random: seeded(1), resolve });
       assert.deepEqual('error' in rolled ? { error: rolled.error.text } : rolled, { error: expectedError(c.error) });
     });

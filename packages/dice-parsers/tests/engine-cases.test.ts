@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { DiceError } from '../src/dice/errors.ts';
-import { message } from '../src/dice/messages.ts';
-import type { DiceMessage } from '../src/dice/messages.ts';
-import type { Highlight } from '../src/dice/types.ts';
+import { DiceError } from '../src/errors.ts';
+import { message } from '../src/messages.ts';
+import type { DiceMessage } from '../src/messages.ts';
+import type { Highlight } from '../src/types.ts';
 import { english, resolver, rollFormula } from './helpers.ts';
 
-/** The cases of the spec (tests/fixtures/engine-cases.json): every group, with nothing left out. */
+/** The cases of the spec (fixtures/engine-cases.json): every group, with nothing left out. */
 
 interface Case {
   group: string;

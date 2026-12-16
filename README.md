@@ -135,7 +135,7 @@ Flex Dice Roller reads the notation of the [Roll20 Dice Reference](https://help.
 
 A formula can be followed by free text, as in Roll20: `1d20+5 Initiative`. The text is not part of the roll.
 
-The full specification, in Portuguese, is in [docs/syntax.md](docs/syntax.md).
+The full specification, in Portuguese, is in [packages/dice-parsers/docs/syntax.md](packages/dice-parsers/docs/syntax.md).
 
 ### Dice
 

@@ -4,8 +4,8 @@
  * code has the key of its text in `src/locales/`. The map has to be complete:
  * a code without a key is a type error, so it cannot ship without a translation.
  */
-import { isMessage } from './dice/index.ts';
-import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult } from './dice/index.ts';
+import { isMessage } from 'dice-parsers';
+import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult } from 'dice-parsers';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';
 
@@ -93,7 +93,7 @@ export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
 export function failureText(failure: Failure): string {
   const text = messageText(failure.error);
   // The marker of the Roll20 engine does not exist yet, so only this direction is suggested.
-  return failure.otherEngine === 'legacy' ? `${text} ${t('error.tryLegacy')}` : text;
+  return failure.otherEngine === 'diceroller' ? `${text} ${t('error.tryLegacy')}` : text;
 }
 
 /** What a check says, with the error as text. */

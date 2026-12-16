@@ -28,8 +28,8 @@ import type { Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
-import { check as checkFormula, isName, roll as rollFormula } from './src/dice/index.ts';
-import type { Engine, Highlight, Outcome, RollRequest } from './src/dice/index.ts';
+import { check as checkFormula, isName, roll as rollFormula } from 'dice-parsers';
+import type { Engine, Highlight, Outcome, RollRequest } from 'dice-parsers';
 import { effectiveEngine, escapeInTable, formulaProblem, insertRollCode, splitFormula } from './src/engine.ts';
 import { itemText } from './src/format.ts';
 import type { Rounding } from './src/format.ts';
@@ -1068,7 +1068,7 @@ class HistoryView extends ItemView {
       if (entry.breakdown && entry.breakdown !== entry.total) body.createDiv({ cls: 'flex-dice-roller-breakdown', text: entry.breakdown });
       const meta = body.createDiv({ cls: 'flex-dice-roller-meta' });
       meta.createSpan({ text: when(entry.at, now) });
-      if (entryEngine(entry) === 'legacy') meta.createSpan({ text: ` · ${tr('view.legacy')}` });
+      if (entryEngine(entry) === 'diceroller') meta.createSpan({ text: ` · ${tr('view.legacy')}` });
       const source = entry.source;
       if (source) {
         meta.createSpan({ text: ' · ' });

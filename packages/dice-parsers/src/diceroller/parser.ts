@@ -8,7 +8,7 @@ import { MAX_NUMBER, Reader, isDigit, isNameStart, isWord } from '../reader.ts';
  * rollers": arithmetic, standard, percentile, custom-range, Fudge, stunt and
  * custom-percent dice, every modifier and condition) into the tree that every
  * notation shares, with the meaning of this one already written in it. Pure:
- * no randomness and no Obsidian here.
+ * no randomness here.
  *
  * Grammar, after spaces and `{}` are removed (as Dice Roller does):
  *

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { DiceError } from '../src/dice/errors.ts';
-import { INFINITE, parseFormula as parseTree } from '../src/dice/legacy/notation.ts';
-import type { Node, Target } from '../src/dice/ast.ts';
+import { DiceError } from '../src/errors.ts';
+import { INFINITE, parseFormula as parseTree } from '../src/diceroller/parser.ts';
+import type { Node, Target } from '../src/ast.ts';
 
 const parseFormula = (formula: string): Node => parseTree(formula).node;
 /** Like `parseFormula`, but gives the reason instead of throwing. */
@@ -288,7 +288,7 @@ test('readable errors', () => {
   assert.match(err('1d[1,99999999999]'), /too large/);
 });
 
-test('the fixed legacy messages are typed, and say their English text; the plugin translates them', () => {
+test('the fixed Dice Roller messages are typed, and say their English text; the program that calls translates them', () => {
   const cases: [string, string, string][] = [
     ['1d60%', 'zeroDigit', 'A custom percent die cannot have a 0 digit.'],
     ['1d0', 'noFaces', 'A die needs at least one face.'],

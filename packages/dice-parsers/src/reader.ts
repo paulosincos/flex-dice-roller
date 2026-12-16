@@ -7,7 +7,7 @@
 import { message } from './messages.ts';
 import { DiceError } from './errors.ts';
 
-/** The largest number that can be written, to keep a typo from hanging the note. */
+/** The largest number that can be written, to keep a typo from hanging the program. */
 export const MAX_NUMBER = 1_000_000_000;
 
 export const isDigit = (c: string | undefined): boolean => c !== undefined && c >= '0' && c <= '9';

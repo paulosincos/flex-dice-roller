@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { DiceError } from '../src/dice/errors.ts';
-import type { Highlight } from '../src/dice/types.ts';
+import { DiceError } from '../src/errors.ts';
+import type { Highlight } from '../src/types.ts';
 import { english, resolver, rollFormula } from './helpers.ts';
 
 

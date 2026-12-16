@@ -1,9 +1,9 @@
 /**
- * The only door into the dice engines. The plugin checks and rolls formulas
- * here and reads the result types from here; nothing outside `src/dice/`
- * imports an engine directly (`tests/boundary.test.ts` enforces it).
+ * The only door into the dice engines. A program checks and rolls formulas
+ * here and reads the result types from here; nothing outside `src/` imports
+ * an engine directly (`tests/boundary.test.ts` enforces it).
  *
- * The plugin decides which engine reads a formula (`RollRequest.engine`).
+ * The caller decides which engine reads a formula (`RollRequest.engine`).
  * This file reads the formula with the parser of that engine, and the
  * evaluator rolls the tree; a saved formula is read with the parser of its own
  * engine, so one engine can use the saved formulas of the other.
@@ -19,8 +19,8 @@ import type { RollFunction } from './functions/types.ts';
 import type { DiceMessage } from './messages.ts';
 import { modifiersOf } from './modifiers/registry.ts';
 import type { ModifierRegistry } from './modifiers/types.ts';
-import { parseFormula } from './legacy/notation.ts';
-import { parse } from './parser.ts';
+import { parseFormula } from './diceroller/parser.ts';
+import { parse } from './roll20/parser.ts';
 import type { Engine, Outcome, RollRequest } from './types.ts';
 
 export { DiceError } from './errors.ts';
@@ -61,7 +61,7 @@ export type RollResult = { outcome: Outcome } | Failure;
 
 /** Reads `formula` with the parser of `engine`. Throws a `DiceError`. */
 export function readFormula(formula: string, engine: Engine, functions: ReadonlyMap<string, RollFunction>, modifiers: ModifierRegistry): Formula {
-  return engine === 'legacy' ? parseFormula(formula) : parse(formula, functions, modifiers);
+  return engine === 'diceroller' ? parseFormula(formula) : parse(formula, functions, modifiers);
 }
 
 /** Does the tree have a die or a function call anywhere? */
@@ -84,7 +84,7 @@ function hasDiceOrCall(node: Node): boolean {
 
 /** The failure of `formula` with the engine of the request, and the other engine if it reads the formula and the formula has dice or a function. */
 function failure(error: DiceError, formula: string, request: RollRequest): Failure {
-  const other: Engine = request.engine === 'legacy' ? 'roll20' : 'legacy';
+  const other: Engine = request.engine === 'diceroller' ? 'roll20' : 'diceroller';
   try {
     const read = readFormula(formula, other, functionsOf(request), modifiersOf(request));
     if (hasDiceOrCall(read.node)) return { error: error.detail, otherEngine: other };
@@ -96,7 +96,7 @@ function failure(error: DiceError, formula: string, request: RollRequest): Failu
 
 /**
  * Validates `formula` without rolling it. `end` is where the formula ends and
- * free text begins; the legacy engine has no free text, so it is the length
+ * free text begins; the Dice Roller engine has no free text, so it is the length
  * of the formula.
  */
 export function check(formula: string, request: RollRequest): CheckResult {

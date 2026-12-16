@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import type { DiceNode, Node } from '../src/dice/ast.ts';
-import { DiceError } from '../src/dice/errors.ts';
-import { BUILT_IN } from '../src/dice/functions/registry.ts';
-import { ROLL20_RULES, parse } from '../src/dice/parser.ts';
+import type { DiceNode, Node } from '../src/ast.ts';
+import { DiceError } from '../src/errors.ts';
+import { BUILT_IN } from '../src/functions/registry.ts';
+import { ROLL20_RULES, parse } from '../src/roll20/parser.ts';
 import { english } from './helpers.ts';
 
 const FUNCTIONS = BUILT_IN;

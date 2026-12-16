@@ -1,12 +1,12 @@
-import { message } from './messages.ts';
-import type { Arg, BinaryOp, Faces, Formula, Node, Rules, Step, Target } from './ast.ts';
-import { DiceError } from './errors.ts';
-import type { RollFunction } from './functions/types.ts';
-import { BUILT_IN_MODIFIERS, isExternal, lookupOf } from './modifiers/registry.ts';
-import type { Lookup } from './modifiers/registry.ts';
-import { COMPARISONS, OPS } from './modifiers/roll20.ts';
-import type { Comparison, DiceParts, Modifier, ModifierClass, ModifierRegistry } from './modifiers/types.ts';
-import { Reader, isDigit, isNameStart, isSpace, isWord } from './reader.ts';
+import { message } from '../messages.ts';
+import type { Arg, BinaryOp, Faces, Formula, Node, Rules, Step, Target } from '../ast.ts';
+import { DiceError } from '../errors.ts';
+import type { RollFunction } from '../functions/types.ts';
+import { BUILT_IN_MODIFIERS, isExternal, lookupOf } from '../modifiers/registry.ts';
+import type { Lookup } from '../modifiers/registry.ts';
+import { COMPARISONS, OPS } from '../modifiers/roll20.ts';
+import type { Comparison, DiceParts, Modifier, ModifierClass, ModifierRegistry } from '../modifiers/types.ts';
+import { Reader, isDigit, isNameStart, isSpace, isWord } from '../reader.ts';
 
 export const MAX_LENGTH = 1000;
 /** Expressions inside expressions, counting signs. */

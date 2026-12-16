@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { addDie, addEntry, dieButton, entryEngine, historyFormula, importedFormulas, pickKnown, readHistory, readLegacyFormulas, recentFormulas, renameSource, when } from '../src/history.ts';
 import type { HistoryEntry } from '../src/history.ts';
-import type { Engine } from '../src/dice/index.ts';
+import type { Engine } from 'dice-parsers';
 
 const entry = (formula: string, at = 1, source?: string, engine?: Engine): HistoryEntry => ({
   formula,
@@ -38,6 +38,7 @@ test('readHistory drops malformed entries', () => {
 test('readHistory keeps the engine of an entry and ignores any other value', () => {
   const raw = [
     { ...entry('1d6'), engine: 'roll20' },
+    { ...entry('1d6'), engine: 'diceroller' },
     { ...entry('1d6'), engine: 'legacy' },
     { ...entry('1d6'), engine: 'other' },
     { ...entry('1d6'), engine: 3 },
@@ -46,7 +47,7 @@ test('readHistory keeps the engine of an entry and ignores any other value', () 
   const h = readHistory(raw, 10);
   assert.deepEqual(
     h.map((e) => e.engine),
-    ['roll20', 'legacy', undefined, undefined, undefined],
+    ['roll20', 'diceroller', undefined, undefined, undefined, undefined],
   );
   assert.equal('engine' in h[2], false);
 });
@@ -57,17 +58,17 @@ test('pickKnown drops what a version no longer uses', () => {
   assert.deepEqual(pickKnown({}, { a: 1 }), {});
 });
 
-test('an entry without the engine field was rolled by the legacy engine', () => {
-  assert.equal(entryEngine(entry('1d6')), 'legacy');
-  assert.equal(entryEngine(entry('1d6', 1, undefined, 'legacy')), 'legacy');
+test('an entry without the engine field was rolled by the Dice Roller engine', () => {
+  assert.equal(entryEngine(entry('1d6')), 'diceroller');
+  assert.equal(entryEngine(entry('1d6', 1, undefined, 'diceroller')), 'diceroller');
   assert.equal(entryEngine(entry('1d6', 1, undefined, 'roll20')), 'roll20');
 });
 
 test('historyFormula writes the flag only when it is needed', () => {
   assert.equal(historyFormula(entry('1d6', 1, undefined, 'roll20'), false), '1d6');
   assert.equal(historyFormula(entry('1d6', 1, undefined, 'roll20'), true), '1d6|nolegacy');
-  assert.equal(historyFormula(entry('1d6', 1, undefined, 'legacy'), false), '1d6|legacy');
-  assert.equal(historyFormula(entry('1d6', 1, undefined, 'legacy'), true), '1d6|legacy');
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'diceroller'), false), '1d6|legacy');
+  assert.equal(historyFormula(entry('1d6', 1, undefined, 'diceroller'), true), '1d6|legacy');
   assert.equal(historyFormula(entry('1d6'), false), '1d6|legacy');
 });
 
@@ -78,7 +79,7 @@ test('recentFormulas lists distinct formulas, newest first', () => {
 });
 
 test('recentFormulas keeps the same formula of two engines apart, each with the flag it needs', () => {
-  const h = [entry('2d6!', 1, undefined, 'legacy'), entry('2d6!', 1, undefined, 'roll20'), entry('1d4'), entry('2d6!', 1, undefined, 'legacy')];
+  const h = [entry('2d6!', 1, undefined, 'diceroller'), entry('2d6!', 1, undefined, 'roll20'), entry('1d4'), entry('2d6!', 1, undefined, 'diceroller')];
   assert.deepEqual(recentFormulas(h, 8, false), ['2d6!|legacy', '2d6!', '1d4|legacy']);
   assert.deepEqual(recentFormulas(h, 8, true), ['2d6!|legacy', '2d6!|nolegacy', '1d4|legacy']);
   assert.deepEqual(recentFormulas(h, 2, false), ['2d6!|legacy', '2d6!']);

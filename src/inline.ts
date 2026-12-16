@@ -3,7 +3,7 @@
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
 import { t } from './i18n.ts';
-import type { Engine, Outcome } from './dice/index.ts';
+import type { Engine, Outcome } from 'dice-parsers';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
@@ -110,7 +110,7 @@ export function parseInline(code: string, isFormula?: (name: string) => boolean)
         break;
       case 'legacy':
       case 'nolegacy': {
-        const engine = flag === 'legacy' ? 'legacy' : 'roll20';
+        const engine = flag === 'legacy' ? 'diceroller' : 'roll20';
         result.engine = result.engine !== null && result.engine !== engine ? 'both' : engine;
         break;
       }

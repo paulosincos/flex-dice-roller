@@ -1,13 +1,13 @@
 /**
- * What the dice engines hand to the plugin: the shape of a result and of a
- * roll request. The plugin reads these through `index.ts`, never an engine.
+ * What the dice engines hand to a program: the shape of a result and of a
+ * roll request. A program reads these through `index.ts`, never an engine.
  */
 
 import type { RollFunction } from './functions/types.ts';
 import type { DiceMessage } from './messages.ts';
 import type { ModifierRegistry } from './modifiers/types.ts';
 
-/** Visual emphasis: is-max, is-min or both at once (is-mixed, only from the new engine on). */
+/** Visual emphasis: is-max, is-min or both at once (is-mixed, only from the Roll20 engine on). */
 export type Highlight = 'max' | 'min' | 'mixed' | null;
 
 /** The value of a single result. */
@@ -42,7 +42,7 @@ export interface Outcome {
 }
 
 /** Which engine reads a formula: the Roll20 notation, or the frozen Dice Roller one. */
-export type Engine = 'roll20' | 'legacy';
+export type Engine = 'roll20' | 'diceroller';
 
 /** What `resolve` knows about a name. */
 export type Resolved =
@@ -54,7 +54,7 @@ export type Resolved =
   | { error: string };
 
 export interface RollRequest {
-  /** Which engine reads the formula; the plugin decides it (the flag, or the "Legacy mode" setting). */
+  /** Which engine reads the formula; the program that calls decides it. */
   engine: Engine;
   /** Every die shows its average instead of being rolled (`|avg`). */
   average?: boolean;
@@ -62,7 +62,7 @@ export interface RollRequest {
   resolve?: (name: string) => Resolved | undefined;
   /** Returns a number in [0, 1), like `Math.random`; for tests. */
   random?: () => number;
-  /** The functions the new engine knows; the built-in ones when absent. */
+  /** The functions the Roll20 engine knows; the built-in ones when absent. */
   functions?: ReadonlyMap<string, RollFunction>;
   /** The modifiers the Roll20 engine knows; the ones of the notation when absent. Build it with `createModifiers`. */
   modifiers?: ModifierRegistry;
