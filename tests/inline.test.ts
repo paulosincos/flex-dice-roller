@@ -10,12 +10,21 @@ import {
   resultText,
   rollKey,
   tooltipText,
-  validAlias,
+  unescapeCode,
 } from '../src/inline.ts';
-import { rollFormula } from '../src/roll.ts';
+import { parseTableRoll } from '../src/table.ts';
+import { isName, roll } from 'dice-parsers';
+import type { RollRequest } from 'dice-parsers';
 import { faces, script } from './helpers.ts';
 
 const defaults = { rounding: 'none' as const, signed: false, showFormula: false };
+
+/** The outcome of a formula that must roll, in the Dice Roller engine these tests were written for. */
+function rolled(formula: string, request: Omit<RollRequest, 'engine'> = {}) {
+  const result = roll(formula, { ...request, engine: 'diceroller' });
+  assert.ok('outcome' in result, 'error' in result ? result.error.text : '');
+  return result.outcome;
+}
 
 test('recognises dice, dice+, dice- and dice-mod codes', () => {
   assert.equal(parseInline('dice: 2d6+3')?.formula, '2d6+3');
@@ -35,7 +44,7 @@ test('ignores other code', () => {
   assert.equal(parseInline(' dice: 1d6'), null);
 });
 
-test('leaves Dice Roller link, table, tag, Dataview and narrative rollers alone', () => {
+test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: [[Note]]'), null);
   assert.equal(parseInline('dice: 3d[[Note]]'), null);
   assert.equal(parseInline('dice: [[Note^table]]|Header 2'), null);
@@ -45,9 +54,12 @@ test('leaves Dice Roller link, table, tag, Dataview and narrative rollers alone'
   assert.equal(parseInline('dice: #tag|-'), null);
   assert.equal(parseInline('dice: dv(#tag)'), null);
   assert.equal(parseInline('dice: 1d20|xy'), null);
-  assert.equal(parseInline('dice: 2g1y'), null);
-  assert.equal(parseInline('dice: GgPpYy'), null);
-  assert.equal(parseInline('dice: 3pro boo'), null);
+});
+
+test('narrative dice are rolls now: the engine that reads them is not for parseInline to say', () => {
+  assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
+  assert.equal(parseInline('dice: GgPpYy')?.formula, 'GgPpYy');
+  assert.equal(parseInline('dice: 3pro boo')?.formula, '3pro boo');
 });
 
 test('narrative look-alikes that are real dice still roll', () => {
@@ -90,7 +102,7 @@ test('text(...) can hold spaces, signs and pipes-free text', () => {
 });
 
 test('the result text follows flags first, then settings', () => {
-  const outcome = rollFormula('2d6+3', { random: script(faces(6, 3, 4)) });
+  const outcome = rolled('2d6+3', { random: script(faces(6, 3, 4)) });
   const r = parseInline('dice: 2d6+3')!;
   assert.equal(resultText(r, outcome, defaults), '10');
   assert.equal(resultText(r, outcome, { ...defaults, showFormula: true }), '2d6+3 → [3, 4]+3 → 10');
@@ -100,7 +112,7 @@ test('the result text follows flags first, then settings', () => {
 });
 
 test('rounding of divided results', () => {
-  const outcome = rollFormula('1d6/4', { random: script(faces(6, 5)) });
+  const outcome = rolled('1d6/4', { random: script(faces(6, 5)) });
   const r = parseInline('dice: 1d6/4')!;
   assert.equal(resultText(r, outcome, defaults), '1.25');
   assert.equal(resultText(r, outcome, { ...defaults, rounding: 'round' }), '1');
@@ -108,34 +120,34 @@ test('rounding of divided results', () => {
 });
 
 test('average results are floored, as in Dice Roller', () => {
-  const outcome = rollFormula('2d6+3', { average: true });
+  const outcome = rolled('2d6+3', { average: true });
   assert.equal(resultText(parseInline('dice: 2d6+3|avg')!, outcome, defaults), '10');
-  const odd = rollFormula('1d20', { average: true });
+  const odd = rolled('1d20', { average: true });
   assert.equal(resultText(parseInline('dice: 1d20|avg')!, odd, defaults), '10');
   assert.equal(tooltipText(parseInline('dice: 1d20|avg')!, odd, defaults), '1d20\naverage: [10.5]');
 });
 
 test('stunt points follow the total', () => {
-  const outcome = rollFormula('1dS', { random: script(faces(6, 4, 2, 4)) });
+  const outcome = rolled('1dS', { random: script(faces(6, 4, 2, 4)) });
   assert.equal(resultText(parseInline('dice: 1dS')!, outcome, defaults), '10 - 4 Stunt Points');
 });
 
 test('tooltips show the formula and how it rolled', () => {
-  const outcome = rollFormula('2d6+3', { random: script(faces(6, 3, 4)) });
+  const outcome = rolled('2d6+3', { random: script(faces(6, 3, 4)) });
   assert.equal(tooltipText(parseInline('dice: 2d6+3')!, outcome, defaults), '2d6+3\n[3, 4]+3');
   assert.equal(tooltipText(parseInline('dice: 2d6+3|text(Hit)')!, outcome, defaults), '2d6+3\n10 = [3, 4]+3');
   assert.equal(tooltipText(parseInline('dice: 2d6+3|none')!, null, defaults), '2d6+3\nClick to roll');
 });
 
 test('dice-mod text matches Dice Roller, escaped by default', () => {
-  const outcome = rollFormula('3d100 + 12', { random: script(faces(100, 75, 20, 75)) });
+  const outcome = rolled('3d100 + 12', { random: script(faces(100, 75, 20, 75)) });
   const r = parseInline('dice-mod: 3d100 + 12')!;
   const opts = { ...defaults, showFormula: true, escape: false };
   assert.equal(modReplacement(r, outcome, opts), '3d100 + 12 -> [75, 20, 75] + 12 -> 182');
   assert.equal(modReplacement(r, outcome, { ...opts, escape: true }), '3d100 + 12 -> \\[75, 20, 75\\] + 12 -> 182');
   assert.equal(modReplacement(parseInline('dice-mod: 3d100 + 12|noform')!, outcome, opts), '182');
   assert.equal(modReplacement(r, outcome, { ...opts, showFormula: false }), '182');
-  const star = rollFormula('2*3', {});
+  const star = rolled('2*3', {});
   assert.equal(modReplacement(parseInline('dice-mod: 2*3')!, star, { ...opts, escape: true }), '2\\*3 -> 2\\*3 -> 6');
 });
 
@@ -148,6 +160,68 @@ test('findInlineCode: spans, double backticks and escapes', () => {
   );
   assert.equal(text.slice(spans[0].from, spans[0].to), '`dice: 1d6`');
   assert.equal(text.slice(spans[1].from, spans[1].to), '``dice: 2d6``');
+});
+
+test('a table cell: `\\|` becomes the flag separator', () => {
+  const text = '| Arma | Dano |\n| --- | --- |\n| Colt | `dice: 2d6+1\\|form` |';
+  const spans = findInlineCode(text);
+  assert.equal(spans.length, 1);
+  assert.equal(spans[0].content, 'dice: 2d6+1|form');
+  const roll = parseInline(spans[0].content)!;
+  assert.equal(roll.formula, '2d6+1');
+  assert.equal(roll.showFormula, true);
+});
+
+test('`\\|` inside |text(...)', () => {
+  const [span] = findInlineCode('| a |\n| --- |\n| `dice: 1d6\\|text(a\\|b)` |');
+  const roll = parseInline(span.content)!;
+  assert.equal(roll.formula, '1d6');
+  assert.equal(roll.text, 'a|b');
+});
+
+test('`\\|` outside a table is unescaped too', () => {
+  const [span] = findInlineCode('Roll `dice: 1d20\\|noform` here.');
+  assert.equal(span.content, 'dice: 1d20|noform');
+  assert.equal(parseInline(span.content)?.showFormula, false);
+});
+
+test('unescapeCode only touches `\\|`: `\\\\` and `\\*` stay', () => {
+  assert.equal(unescapeCode('dice: 2\\*3'), 'dice: 2\\*3');
+  assert.equal(unescapeCode('a\\\\b'), 'a\\\\b');
+  assert.equal(unescapeCode('1d6\\|form\\|avg'), '1d6|form|avg');
+  assert.equal(unescapeCode('plain'), 'plain');
+  const [span] = findInlineCode('`dice: 2\\*3` `dice: 1d6 \\\\ 2`');
+  assert.equal(span.content, 'dice: 2\\*3');
+});
+
+test('findInlineCode: from and to stay on the raw text, only content is clean', () => {
+  const text = 'a `dice-mod: 1d6\\|form` b';
+  const [span] = findInlineCode(text);
+  assert.equal(text.slice(span.from, span.to), '`dice-mod: 1d6\\|form`');
+  assert.equal(span.content, 'dice-mod: 1d6|form');
+});
+
+test('identical twins with `\\|` are numbered and keyed alike', () => {
+  const spans = findInlineCode('`dice: 1d6\\|form` `dice: 1d6\\|form`');
+  assert.equal(occurrence(spans, 1), 1);
+  assert.equal(rollKey('n.md', spans[0].content, 0), rollKey('n.md', unescapeCode('dice: 1d6\\|form'), 0));
+});
+
+test('a table roller with `\\|` in a cell', () => {
+  const [span] = findInlineCode('| x |\n| --- |\n| `dice: [[Nota\\|apelido]]\\|2` |');
+  assert.deepEqual(parseTableRoll(span.content), { note: 'Nota', section: null, column: 2 });
+});
+
+test('dice-mod escapes `|` with escape on and off', () => {
+  const outcome = rolled('2d66%', { random: script(faces(10, 1, 3, 6, 2)) });
+  const r = parseInline('dice-mod: 2d66%')!;
+  const opts = { ...defaults, showFormula: true, escape: false };
+  assert.ok(outcome.breakdown.includes('|'));
+  for (const escape of [false, true]) {
+    const text = modReplacement(r, outcome, { ...opts, escape });
+    assert.ok(!/(^|[^\\])\|/.test(text), text);
+    assert.ok(text.includes('\\|'));
+  }
 });
 
 test('findInlineCode: one space of padding is stripped, as in Markdown', () => {
@@ -219,14 +293,58 @@ test('noteFields: front matter numbers and inline fields', () => {
   assert.equal(noteFields('no fields here').size, 0);
 });
 
-test('validAlias refuses names that read as dice', () => {
-  assert.equal(validAlias('attack'), true);
-  assert.equal(validAlias('fireball_3'), true);
-  assert.equal(validAlias('d20'), false);
-  assert.equal(validAlias('d'), false);
-  assert.equal(validAlias('dF'), false);
-  assert.equal(validAlias('dex'), true);
-  assert.equal(validAlias('2d6'), false);
-  assert.equal(validAlias('my roll'), false);
-  assert.equal(validAlias(''), false);
+test('isName refuses names that read as dice', () => {
+  assert.equal(isName('attack'), true);
+  assert.equal(isName('fireball_3'), true);
+  assert.equal(isName('d20'), false);
+  assert.equal(isName('d'), false);
+  assert.equal(isName('dF'), false);
+  assert.equal(isName('dex'), true);
+  assert.equal(isName('2d6'), false);
+  assert.equal(isName('my roll'), false);
+  assert.equal(isName(''), false);
+});
+
+test('isName refuses every name either engine reads as a die', () => {
+  for (const name of ['d', 'D', 'df', 'dF', 'DF', 'dS', 'd20', 'd20x', 'd6fogo', 'D100', 'd2d']) assert.equal(isName(name), false, name);
+  for (const name of ['ds', 'dex', 'dd', 'dano', 'da', 'x2', 'cab']) assert.equal(isName(name), true, name);
+});
+
+test('|roll20 and |diceroller set the engine, and the two together are both', () => {
+  assert.equal(parseInline('dice: 1d6!')?.engine, null);
+  assert.equal(parseInline('dice: 1d6!|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 1d6!|DiceRoller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 1d6|roll20')?.engine, 'roll20');
+  assert.equal(parseInline('dice: 1d6|ROLL20')?.engine, 'roll20');
+  assert.equal(parseInline('dice: 1d6|diceroller|roll20')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|roll20|diceroller')?.engine, 'both');
+  assert.equal(parseInline('dice: 1d6|diceroller|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice-mod: 1d6|roll20')?.engine, 'roll20');
+  const mixed = parseInline('dice: 2d6|diceroller|avg|noform')!;
+  assert.deepEqual([mixed.formula, mixed.engine, mixed.average, mixed.showFormula], ['2d6', 'diceroller', true, false]);
+});
+
+test('|legacy and |nolegacy are flags no version reads: the code stays code', () => {
+  for (const flag of ['legacy', 'nolegacy', 'LEGACY', 'Nolegacy']) {
+    assert.equal(parseInline(`dice: 1d6!|${flag}`), null, flag);
+    assert.equal(parseInline(`dice: 1d6|${flag}|avg`), null, flag);
+    assert.equal(parseInline(`dice: 1d6|roll20|${flag}`), null, flag);
+    assert.equal(parseInline(`dice-mod: 1d6|${flag}`), null, flag);
+  }
+});
+
+test('a word that looks like narrative dice is a roll, and so is the name it may be', () => {
+  // A name wins over the dice where the formula is read (see `readingEngine`), not here.
+  assert.equal(parseInline('dice: cab')?.formula, 'cab');
+  assert.equal(parseInline('dice: cab|diceroller')?.engine, 'diceroller');
+  assert.equal(parseInline('dice: 2g1y')?.formula, '2g1y');
+});
+
+test('dice-mod writes the notes after the result, as the inline roll does', () => {
+  const outcome = rolled('1dS', { random: script(faces(6, 4, 2, 4)) });
+  const r = parseInline('dice-mod: 1dS')!;
+  const opts = { ...defaults, showFormula: false, escape: false };
+  assert.equal(modReplacement(r, outcome, opts), '10 - 4 Stunt Points');
+  assert.equal(modReplacement(r, outcome, { ...opts, showFormula: true }), '1dS -> [4, 2], 4S -> 10 - 4 Stunt Points');
+  assert.equal(modReplacement(r, rolled('1d6', { random: script(faces(6, 4)) }), opts), '4');
 });

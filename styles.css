@@ -27,6 +27,22 @@
   color: var(--color-red);
 }
 
+.flex-dice-roller-roll.is-mixed .flex-dice-roller-result {
+  color: var(--color-blue);
+}
+
+.flex-dice-roller-item.is-max {
+  color: var(--color-green);
+}
+
+.flex-dice-roller-item.is-min {
+  color: var(--color-red);
+}
+
+.flex-dice-roller-item.is-mixed {
+  color: var(--color-blue);
+}
+
 .flex-dice-roller-roll.is-mod .flex-dice-roller-result {
   font-family: var(--font-monospace);
   font-weight: var(--font-normal);
@@ -131,6 +147,10 @@
   color: var(--color-red);
 }
 
+.flex-dice-roller-total.is-mixed {
+  color: var(--color-blue);
+}
+
 .flex-dice-roller-breakdown {
   color: var(--text-muted);
   font-family: var(--font-monospace);
@@ -218,4 +238,40 @@ body.is-mobile .flex-dice-roller-actions {
 .flex-dice-roller-table-cell img {
   max-height: 8em;
   vertical-align: middle;
+}
+
+.flex-dice-roller-review {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.flex-dice-roller-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-review-item:last-child {
+  border-bottom: none;
+}
+
+.flex-dice-roller-review-source {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+a.flex-dice-roller-review-source {
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.flex-dice-roller-review-reason {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-review-reason.is-error {
+  color: var(--text-error);
 }

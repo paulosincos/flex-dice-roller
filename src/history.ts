@@ -1,7 +1,16 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
+import { check, isName, isNarrative } from 'dice-parsers';
+import type { Engine } from 'dice-parsers';
+import { NO_NAMES, flagFor, readingEngine, splitFormula } from './engine.ts';
+import type { SelectableEngine } from './engine.ts';
+import { ENGINE_NAMES } from './messages.ts';
+import { splitFlags } from './table.ts';
 
 export interface HistoryEntry {
+  /** The formula as rolled, without an engine flag. */
   formula: string;
+  /** The engine that rolled it (`narrative` for narrative dice); an entry without it was rolled by the Dice Roller engine. */
+  engine?: Engine;
   /** The total as shown. */
   total: string;
   breakdown: string;
@@ -16,6 +25,13 @@ export function addEntry(history: HistoryEntry[], entry: HistoryEntry, limit: nu
   return [entry, ...history].slice(0, Math.max(0, limit));
 }
 
+/** The stored values whose names `known` has; anything else a version no longer uses is left out, so it is not saved again. */
+export function pickKnown<T extends object>(stored: object, known: T): Partial<T> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(known)) if (Object.prototype.hasOwnProperty.call(stored, key)) out[key] = (stored as Record<string, unknown>)[key];
+  return out as Partial<T>;
+}
+
 /** Reads history from stored data, dropping anything malformed. */
 export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
   if (!Array.isArray(raw)) return [];
@@ -27,6 +43,7 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
     out.push({
       formula: e.formula,
       total: e.total,
+      ...(e.engine === 'roll20' || e.engine === 'diceroller' || e.engine === 'narrative' ? { engine: e.engine } : {}),
       breakdown: typeof e.breakdown === 'string' ? e.breakdown : '',
       at: e.at,
       ...(typeof e.source === 'string' ? { source: e.source } : {}),
@@ -35,12 +52,28 @@ export function readHistory(raw: unknown, limit: number): HistoryEntry[] {
   return out.slice(0, Math.max(0, limit));
 }
 
-/** Distinct formulas, most recent first, for quick re-rolls. */
-export function recentFormulas(history: HistoryEntry[], max: number): string[] {
+/** The engine that rolled an entry: entries without the field are the Dice Roller engine's. */
+export function entryEngine(entry: HistoryEntry): Engine {
+  return entry.engine ?? 'diceroller';
+}
+
+/** The name of the engine to show with an entry: only when it is not the selected one, otherwise null. Narrative dice have no engine to name. */
+export function engineLabel(entry: HistoryEntry, selected: SelectableEngine): string | null {
+  const engine = entryEngine(entry);
+  return engine === selected || engine === 'narrative' ? null : ENGINE_NAMES[engine];
+}
+
+/** The formula of an entry as typed back into a field: the marker appears only when it is needed. */
+export function historyFormula(entry: HistoryEntry, selected: SelectableEngine): string {
+  return entry.formula + flagFor(entryEngine(entry), selected);
+}
+
+/** Distinct formulas, most recent first, for quick re-rolls. The same formula of two engines is two. */
+export function recentFormulas(history: HistoryEntry[], max: number, selected: SelectableEngine): string[] {
   const seen = new Set<string>();
   for (const e of history) {
     if (seen.size >= max) break;
-    seen.add(e.formula);
+    seen.add(historyFormula(e, selected));
   }
   return [...seen];
 }
@@ -60,8 +93,8 @@ export function when(at: number, now: number): string {
   return sameDay ? time : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${time}`;
 }
 
-/** Reads Dice Roller's saved formulas (`formulas` in its data.json): name → formula. */
-export function readLegacyFormulas(raw: unknown): Record<string, string> {
+/** Reads the saved formulas of another plugin (`formulas` in its data.json): name → formula. */
+export function readOtherFormulas(raw: unknown): Record<string, string> {
   const formulas = (raw as { formulas?: unknown } | null)?.formulas;
   const out: Record<string, string> = {};
   if (typeof formulas !== 'object' || formulas === null) return out;
@@ -72,16 +105,54 @@ export function readLegacyFormulas(raw: unknown): Record<string, string> {
 }
 
 /**
- * The formula after clicking a die button: `1d20` then `2d20`, and a
- * different die is added on (`2d20+1d6`).
+ * Saved formulas from other plugins' data files (Dice Roller, Dice Rolls), in the
+ * order given; for a repeated name the last one wins. Each formula that has no
+ * engine marker gets `|diceroller`, so it keeps rolling the same whatever engine is selected;
+ * a formula of narrative dice is the exception, because it would stop working with a marker.
+ * Names that cannot be used as a name are left out.
  */
-export function addDie(formula: string, faces: number): string {
-  const f = formula.trim();
-  if (f === '') return `1d${faces}`;
+export function importedFormulas(raws: unknown[]): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const raw of raws) Object.assign(merged, readOtherFormulas(raw));
+  const out: Record<string, string> = {};
+  for (const [name, formula] of Object.entries(merged)) {
+    if (!isName(name)) continue;
+    const [body, ...rest] = splitFlags(formula);
+    const flags = rest.map((f) => f.trim().toLowerCase());
+    const marked = flags.includes('roll20') || flags.includes('diceroller');
+    out[name] = marked || isNarrative(body.trim()) ? formula : `${formula}|diceroller`;
+  }
+  return out;
+}
+
+/**
+ * The formula after clicking a die button: `1d20` then `2d20`, and a
+ * different die is added on (`2d20+1d6`). `end` is where the formula ends in
+ * `text`: the die goes there, and what follows (a flag, free text) stays.
+ */
+export function addDie(text: string, faces: number, end = text.length): string {
+  const cut = Math.max(0, Math.min(end, text.length));
+  const head = text.slice(0, cut);
+  const f = head.trim();
+  const rest = text.slice(cut);
+  if (f === '') return `1d${faces}${rest}`;
+  const spaces = head.slice(head.replace(/\s+$/, '').length);
   const last = f.match(new RegExp(`(^|[+\\-*/(\\s])(\\d*)d${faces}$`));
   if (last) {
     const n = last[2] === '' ? 1 : Number(last[2]);
-    return `${f.slice(0, f.length - last[0].length)}${last[1]}${n + 1}d${faces}`;
+    return `${f.slice(0, f.length - last[0].length)}${last[1]}${n + 1}d${faces}${spaces}${rest}`;
   }
-  return `${f}+1d${faces}`;
+  return `${f}+1d${faces}${spaces}${rest}`;
+}
+
+/** A die button on a typed field: the die goes at the end of the formula, before the marker and any free text. */
+export function dieButton(text: string, faces: number, selected: SelectableEngine, isKnownName: (name: string) => boolean = NO_NAMES): string {
+  const typed = text.trim();
+  const split = splitFormula(typed);
+  let end = typed.length;
+  if (!('error' in split)) {
+    const checked = check(split.formula, { engine: readingEngine(split.formula, split.flag, selected, isKnownName) });
+    end = 'ok' in checked ? checked.end : split.formula.length;
+  }
+  return addDie(typed, faces, end);
 }

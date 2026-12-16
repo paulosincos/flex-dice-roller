@@ -1,0 +1,137 @@
+/**
+ * The messages of the dice engines, in the language of the user. The engines
+ * only give a code, its values and the English text (`DiceMessage`); here each
+ * code has the key of its text in `src/locales/`. The map has to be complete:
+ * a code without a key is a type error, so it cannot ship without a translation.
+ */
+import { isMessage } from 'dice-parsers';
+import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult, SymbolId } from 'dice-parsers';
+import type { SelectableEngine } from './engine.ts';
+import { t } from './i18n.ts';
+import type { MessageKey } from './i18n.ts';
+
+/** The key of the text of each message. `text` has none: it is shown as it is. */
+const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
+  empty: 'error.empty',
+  unmatchedClose: 'error.unmatchedClose',
+  unexpected: 'error.unexpected',
+  endsEarly: 'error.endsEarly',
+  missingClose: 'error.missingClose',
+  wholeDice: 'error.wholeDice',
+  tooLarge: 'error.tooLarge',
+  modifiersRegular: 'error.modifiersRegular',
+  conditionsRegular: 'error.conditionsRegular',
+  unknownModifier: 'error.unknownModifier',
+  stuntOne: 'error.stuntOne',
+  missingBracket: 'error.missingBracket',
+  facesShape: 'error.facesShape',
+  unknownCondition: 'error.unknownCondition',
+  conditionNumber: 'error.conditionNumber',
+  divZero: 'error.divZero',
+  unknownName: 'error.unknownName',
+  selfRef: 'error.selfRef',
+  savedFormula: 'error.savedFormula',
+  tooManyDice: 'error.tooManyDice',
+  zeroDigit: 'error.zeroDigit',
+  noFaces: 'error.noFaces',
+  faceTooLarge: 'error.faceTooLarge',
+  missing: 'error.missing',
+  missingFaces: 'error.missingFaces',
+  usePower: 'error.usePower',
+  repeatedModifier: 'error.repeatedModifier',
+  failureAlone: 'error.failureAlone',
+  textLooksLikeDice: 'error.textLooksLikeDice',
+  unknownFunction: 'error.unknownFunction',
+  functionArgs: 'error.functionArgs',
+  tooDeep: 'error.tooDeep',
+  tooLong: 'error.tooLong',
+  notFinite: 'error.notFinite',
+  notNumber: 'error.notNumber',
+  listHere: 'error.listHere',
+  listSizes: 'error.listSizes',
+  tooManyResults: 'error.tooManyResults',
+  groupShape: 'error.groupShape',
+  noAverage: 'error.noAverage',
+  averageSymbols: 'error.averageSymbols',
+  argInteger: 'error.argInteger',
+  notParts: 'error.notParts',
+  oneWildDie: 'error.oneWildDie',
+  needsDice: 'error.needsDice',
+  functionFailed: 'error.functionFailed',
+  functionResult: 'error.functionResult',
+  modifierGroup: 'error.modifierGroup',
+  tableShape: 'error.tableShape',
+  noTables: 'error.noTables',
+  tableNotLoaded: 'error.tableNotLoaded',
+  tableCell: 'error.tableCell',
+  averageTable: 'error.averageTable',
+  stuntPoints: 'result.stuntPoints',
+  criticalFailure: 'result.criticalFailure',
+};
+
+/** `t` for a key that is only known at run time; the values are checked by `tests/messages.test.ts`. */
+const translate: (key: MessageKey, vars?: Record<string, string | number>) => string = t;
+
+/** The codes that have a text of their own in the plugin. */
+export const MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = KEYS;
+
+/**
+ * A message in the language of the user. A message inside another one is
+ * translated too. A code this plugin does not know, from an external function,
+ * keeps its English text.
+ */
+export function messageText(message: DiceMessage): string {
+  if (message.code === 'text') return message.vars.text;
+  const key: MessageKey | undefined = KEYS[message.code];
+  if (key === undefined) return message.text;
+  const vars: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(message.vars as Record<string, unknown>)) {
+    vars[name] = isMessage(value) ? messageText(value) : (value as string | number);
+  }
+  return translate(key, vars);
+}
+
+/** The key of the name of each symbol of the narrative dice. */
+const SYMBOL_KEYS: Record<SymbolId, MessageKey> = {
+  success: 'symbol.success',
+  failure: 'symbol.failure',
+  advantage: 'symbol.advantage',
+  threat: 'symbol.threat',
+  triumph: 'symbol.triumph',
+  despair: 'symbol.despair',
+  light: 'symbol.light',
+  dark: 'symbol.dark',
+};
+
+/** The symbols the plugin has a name for. */
+export const SYMBOLS: readonly SymbolId[] = Object.keys(SYMBOL_KEYS) as SymbolId[];
+
+/** A symbol of the narrative dice in the language of the user. A symbol the plugin does not know, from an external function, shows as it came. */
+export function symbolText(symbol: string): string {
+  return Object.prototype.hasOwnProperty.call(SYMBOL_KEYS, symbol) ? translate(SYMBOL_KEYS[symbol as SymbolId]) : symbol;
+}
+
+/** The notes of a result, one text for each, in the language of the user. */
+export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
+  return outcome.notes.map(messageText);
+}
+
+/** The name of each engine. They are proper names, so they are not translated. */
+export const ENGINE_NAMES: Readonly<Record<SelectableEngine, string>> = { roll20: 'Roll20', diceroller: 'Dice Roller' };
+
+/** The error of a check or a roll as one text: the message, and the suggestion of the other engine, with its marker. */
+export function failureText(failure: Failure): string {
+  const text = messageText(failure.error);
+  const other = failure.otherEngine;
+  return other === undefined ? text : `${text} ${t('error.tryEngine', { engine: ENGINE_NAMES[other], marker: `|${other}` })}`;
+}
+
+/** What a check says, with the error as text. */
+export function checkText(result: CheckResult): { ok: true; end: number } | { error: string } {
+  return 'error' in result ? { error: failureText(result) } : result;
+}
+
+/** What a roll gives, with the error as text. */
+export function rollText(result: RollResult): { outcome: Outcome } | { error: string } {
+  return 'error' in result ? { error: failureText(result) } : result;
+}

@@ -6,11 +6,6 @@ export function faces(sides: number, ...values: number[]): number[] {
   return values.map((v) => (v - 0.5) / sides);
 }
 
-/** For dice whose faces run from `min` to `max` (custom ranges, Fudge from -1 to 1). */
-export function ranged(min: number, max: number, ...values: number[]): number[] {
-  return values.map((v) => (v - min + 0.5) / (max - min + 1));
-}
-
 /** A random source that returns `values` in order and fails if it runs out. */
 export function script(...parts: number[][]): () => number {
   const values = parts.flat();

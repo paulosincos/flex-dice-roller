@@ -3,8 +3,12 @@
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
 import { t } from './i18n.ts';
-import { formatTotal } from './roll.ts';
-import type { Outcome, Rounding } from './roll.ts';
+import type { Outcome } from 'dice-parsers';
+import type { SelectableEngine } from './engine.ts';
+import { valueText } from './format.ts';
+import type { Rounding } from './format.ts';
+import { noteTexts } from './messages.ts';
+import { splitFlags } from './table.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -27,18 +31,25 @@ export interface InlineRoll {
   rounding: Rounding | null;
   /** `|signed`: a plus sign before positive results. */
   signed: boolean | null;
+  /** `|roll20` or `|diceroller`; `both` when the two are written (an error); null follows the setting. */
+  engine: SelectableEngine | 'both' | null;
 }
 
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
-/** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. */
-const NOT_DICE = /\[\[|\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
-/** Dice Roller's Genesys narrative dice (`2g1y`, `3pro boo`): left as code. */
-const NARRATIVE =
-  /^(?:\d*(?:[GgYyBbRrPpSsWw]|[AaPpCcBbSsFf]|pro|boo|blk|k|sb|diff))(?: ?\d*(?:[GgYyBbRrPpSsWw]|[AaPpDdCcBbSsFf]|pro|boo|blk|k|sb|diff))+$/u;
-
+/** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. A `[[...]]` is looked at apart (see `NOT_DICE_LINK`). */
+const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
+/** A table link of a formula; a `#` inside one is a heading, not a tag. */
+const TABLE_LINK = /\[\[[^[\]]+\]\]/g;
+/**
+ * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
+ * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 engine.
+ */
+const NOT_DICE_LINK = /^(?:\[\[[^[\]]*\]\]|\d*d\[\[[^\]]*\]\])$/;
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
- * plugin handles; such codes stay plain code.
+ * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
+ * rolls: which engine reads a formula is for `readingEngine` to say. A table
+ * inside a formula (`1d6+[[Arms#Damage]]`) is part of the roll.
  */
 export function parseInline(code: string): InlineRoll | null {
   const m = code.match(PREFIX);
@@ -55,13 +66,14 @@ export function parseInline(code: string): InlineRoll | null {
     paren: false,
     rounding: null,
     signed: null,
+    engine: null,
   };
   const text = body.match(/\|text\((.*?)\)/);
   if (text) {
     result.text = text[1];
     body = body.replace(text[0], '');
   }
-  const [formula, ...flags] = body.split('|');
+  const [formula, ...flags] = splitFlags(body);
   for (const raw of flags) {
     const flag = raw.trim().toLowerCase();
     switch (flag) {
@@ -101,6 +113,10 @@ export function parseInline(code: string): InlineRoll | null {
       case 'nosigned':
         result.signed = flag === 'signed';
         break;
+      case 'roll20':
+      case 'diceroller':
+        result.engine = result.engine !== null && result.engine !== flag ? 'both' : flag;
+        break;
       case 'render':
       case 'norender':
       case '':
@@ -111,8 +127,17 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || NOT_DICE.test(result.formula) || NARRATIVE.test(result.formula)) return null;
+  if (result.formula === '' || NOT_DICE_LINK.test(result.formula) || NOT_DICE.test(result.formula.replace(TABLE_LINK, ' '))) return null;
   return result;
+}
+
+/**
+ * A Markdown table needs `\|` for a pipe inside a cell, even inside inline
+ * code, and Obsidian leaves the backslash in. Only that escape is removed:
+ * everywhere else code is literal, so `\*` and `\\` stay as they are.
+ */
+export function unescapeCode(content: string): string {
+  return content.replace(/\\\|/g, '|');
 }
 
 export interface CodeSpan {
@@ -206,7 +231,7 @@ function scanParagraph(text: string, base: number, out: CodeSpan[]): void {
     }
     let content = text.slice(start + run, closed).replace(/\n/g, ' ');
     if (content.length > 2 && content.startsWith(' ') && content.endsWith(' ') && content.trim() !== '') content = content.slice(1, -1);
-    out.push({ from: base + start, to: base + closed + run, content });
+    out.push({ from: base + start, to: base + closed + run, content: unescapeCode(content) });
     i = closed + run;
   }
 }
@@ -229,27 +254,61 @@ export interface DisplayOptions {
   showFormula: boolean;
 }
 
+/** The breakdown and its arrow, or nothing when the roll has no breakdown to show. */
+function withBreakdown(breakdown: string, arrow: string): string {
+  return breakdown === '' ? '' : breakdown + arrow;
+}
+
+/** Does the result have text in it (from a table cell, for one)? Such a text is Markdown, and is drawn as Markdown. */
+export function hasText(outcome: Pick<Outcome, 'value'>): boolean {
+  const value = outcome.value;
+  return value.kind === 'text' || (value.kind === 'list' && value.items.some((item) => item.value.kind === 'text'));
+}
+
+/**
+ * What is shown for a result, in three parts: what comes before the value (the formula and its rolls, plain text),
+ * the value, and what comes after (the notes, plain text). `markdown`: the value is Markdown.
+ */
+export interface ResultParts {
+  before: string;
+  value: string;
+  after: string;
+  markdown: boolean;
+}
+
+/** The parts of the text a roll shows in the note. */
+export function resultParts(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): ResultParts {
+  const value = totalText(roll, outcome, defaults);
+  const after = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
+  const showFormula = roll.showFormula ?? defaults.showFormula;
+  const before = showFormula ? `${roll.formula} → ${withBreakdown(outcome.breakdown, ' → ')}` : '';
+  return { before, value, after, markdown: hasText(outcome) };
+}
+
 /** The text a roll shows in the note. */
 export function resultText(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions): string {
-  const total = totalText(roll, outcome, defaults);
-  const stunt = outcome.notes.length > 0 ? ` - ${outcome.notes.join(', ')}` : '';
-  const showFormula = roll.showFormula ?? defaults.showFormula;
-  if (showFormula) return `${roll.formula} → ${outcome.breakdown} → ${total}${stunt}`;
-  return total + stunt;
+  const { before, value, after } = resultParts(roll, outcome, defaults);
+  return before + value + after;
 }
 
 /** The total alone, rounded and signed by the roll's flags or the settings. */
 export function totalText(roll: Pick<InlineRoll, 'rounding' | 'signed'>, outcome: Outcome, defaults: DisplayOptions): string {
-  const total = outcome.average ? Math.floor(outcome.total) : outcome.total;
-  return formatTotal(total, roll.rounding ?? defaults.rounding, roll.signed ?? defaults.signed);
+  return valueText(outcome, { rounding: roll.rounding ?? defaults.rounding, signed: roll.signed ?? defaults.signed });
 }
 
 /** The tooltip: the formula, then how it rolled. */
 export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults: DisplayOptions): string {
   if (!outcome) return t('tip.click', { formula: roll.formula });
-  const detail = `${outcome.average ? t('tip.average', { breakdown: outcome.breakdown }) : outcome.breakdown}`;
-  const lines = [roll.formula, roll.text !== null ? `${totalText(roll, outcome, defaults)} = ${detail}` : detail];
-  if (outcome.notes.length > 0) lines.push(outcome.notes.join(', '));
+  const total = totalText(roll, outcome, defaults);
+  let lines: string[];
+  if (outcome.breakdown === '') {
+    // Nothing to show of the roll itself: the formula and the value.
+    lines = [roll.formula, total];
+  } else {
+    const detail = outcome.average ? t('tip.average', { breakdown: outcome.breakdown }) : outcome.breakdown;
+    lines = [roll.formula, roll.text !== null ? `${total} = ${detail}` : detail];
+  }
+  if (outcome.notes.length > 0) lines.push(noteTexts(outcome).join(', '));
   return lines.join('\n');
 }
 
@@ -257,13 +316,18 @@ export function tooltipText(roll: InlineRoll, outcome: Outcome | null, defaults:
  * What a `dice-mod:` code becomes, as Dice Roller writes it:
  * `3d100 + 12 -> [75, 20, 75] + 12 -> 182`, or just the total with `|noform`
  * or the setting off. Markdown characters in the breakdown are escaped so
- * `[...]` does not read as a link.
+ * `[...]` does not read as a link; a text that came from a table is written as it is,
+ * so its links and emphasis keep working. `|` is always escaped, so a table cell holds.
  */
 export function modReplacement(roll: InlineRoll, outcome: Outcome, defaults: DisplayOptions & { escape: boolean }): string {
   const total = totalText(roll, outcome, defaults);
   const showFormula = roll.showFormula ?? defaults.showFormula;
-  const text = showFormula ? `${roll.formula} -> ${outcome.breakdown} -> ${total}` : total;
-  return defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text;
+  const notes = outcome.notes.length > 0 ? ` - ${noteTexts(outcome).join(', ')}` : '';
+  const before = showFormula ? `${roll.formula} -> ${withBreakdown(outcome.breakdown, ' -> ')}` : '';
+  const escape = (text: string) => (defaults.escape ? text.replace(/([*[\]])/g, '\\$1') : text);
+  const text = escape(before) + (hasText(outcome) ? total : escape(total)) + escape(notes);
+  // A bare pipe would split a table cell, so it is always escaped.
+  return text.replace(/\|/g, '\\|');
 }
 
 /**
@@ -288,9 +352,4 @@ export function noteFields(text: string): Map<string, number> {
   const body = lines.slice(i).join('\n');
   for (let m = inline.exec(body); m; m = inline.exec(body)) fields.set(m[1], Number(m[2]));
   return fields;
-}
-
-/** A saved formula's name: a word that cannot be read as dice. */
-export function validAlias(name: string): boolean {
-  return /^[A-Za-z_]\w*$/.test(name) && !/^[dD](\d*|%|F|S)$/.test(name);
 }
