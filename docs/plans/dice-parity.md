@@ -72,7 +72,7 @@ Uma fórmula que passou a ser válida sai de `errors` e não precisa entrar em `
 
 ## Tarefas
 
-Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dados de cada tarefa (fórmula, dados sorteados, total e detalhamento) estão em [parity-diceroller-source.json](parity-diceroller-source.json), no campo `task`.
+Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dados de cada tarefa (fórmula, dados sorteados, total e detalhamento) estão em [parity-diceroller-source.json](../../packages/dice-parsers/tests/fixtures/parity-diceroller-source.json), no campo `task`.
 
 ### T1. Referência verdadeira do Dice Roller
 
