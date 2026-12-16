@@ -187,7 +187,7 @@ Aprovada pelo dono do projeto em 16/12/2026.
 - **O que vale:** o total, como um número já pronto. Os dados dela são sorteados na ordem em que aparecem e não são peças do grupo de fora: `{[[1d6]], 5}kh1` compara dois números.
 - **Onde:** no lugar de um valor, da quantidade (`[[2d6]]d5`), das faces (`1d[[2d4]]`) e de um alvo (`3d6>[[1+3]]`), uma dentro da outra. Uma lista dá `listHere`. No N de `k` e `d` e dentro de rótulos, não.
 - **Detalhamento:** entre parênteses, `([3, 4])`.
-- **Destaque:** a referência não diz se um crítico dentro da rolagem embutida colore o total de fora. Escolha padrão: **não colore**, porque ela vale como um número pronto. Deixe isso num só lugar do código, com um teste próprio, e anote em `open-points.md` que falta conferir no Roll20 com `/roll [[1d1]]+1d20`.
+- **Destaque:** um crítico dentro da rolagem embutida **colore** o total de fora. A referência não diz; o dono do projeto conferiu no Roll20.
 - **Arquivos:** nó `inline` em `ast.ts`, `roll20/parser.ts`, o avaliador, `hasDiceOrCall` e, na raiz, `src/table.ts` e `src/inline.ts`: `dice: [[2d6]]` sozinho hoje vira tabela antes de chegar ao motor, e `splitFlags` e `TABLE_LINK` não entendem um `[[` dentro do outro. Exporte do pacote a função que decide entre tabela e rolagem, para haver uma regra só.
 - **Testes:** `[[3d6]]`, `[[5+3]]`, `[[2d6]]d5`, `[[ 3d6>[[1+3]] ]]`, `{[[1d6]], 5}kh1`, cada linha de "continua tabela", e as fixtures de tabela inalteradas.
 

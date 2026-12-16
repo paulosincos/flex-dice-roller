@@ -110,7 +110,7 @@ In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [
 - **It is a table** in every other case: `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. So is anything with a `|` or a `#` inside, such as `[[Weapons#Damage|2]]`, and so is a link followed by a column, such as `dice: [[2d6]]|2`.
 - **A note named like a roll:** to read a note called `1d6`, write a column: `[[1d6|1]]`. Without it, `[[1d6]]` rolls a d6. Notes with a name such as `d20` or `5+3` change meaning the same way.
 
-An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two numbers. It shows in parentheses with its dice, such as `([3, 4])`. Its dice do not color the result around it: see the [specification](packages/dice-parsers/docs/syntax.md#rolagem-inline).
+An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two numbers. It shows in parentheses with its dice, such as `([3, 4])`. Its dice color the result, as in Roll20: see the [specification](packages/dice-parsers/docs/syntax.md#rolagem-inline).
 
 ## Commands
 
