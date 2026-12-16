@@ -3,7 +3,7 @@
  * runs under plain Node; the plugin reads the setting and the code.
  */
 import { check, isName, isNarrative } from 'dice-parsers';
-import type { Notation, SelectableNotation } from 'dice-parsers';
+import type { Defaults, Notation, SelectableNotation } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
 import { checkText } from './messages.ts';
@@ -92,11 +92,11 @@ export function escapeInTable(code: string, lines: readonly string[], line: numb
   return inTable(lines, line) ? code.replace(/\\?\|/g, '\\|') : code;
 }
 
-/** What is wrong with a typed or saved formula (flags included), read by its own notation; null when it is fine. */
-export function formulaProblem(text: string, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES): string | null {
+/** What is wrong with a typed or saved formula (flags included), read by its own notation; null when it is fine. `defaults` are the count and faces the Dice Roller notation gives a die that omits them. */
+export function formulaProblem(text: string, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES, defaults?: Defaults): string | null {
   const split = splitFormula(text);
   if ('error' in split) return split.error;
-  const checked = checkText(check(split.formula, { notation: readingNotation(split.formula, split.flag, selected, isKnownName) }));
+  const checked = checkText(check(split.formula, { notation: readingNotation(split.formula, split.flag, selected, isKnownName), defaults }));
   return 'error' in checked ? checked.error : null;
 }
 

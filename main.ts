@@ -31,7 +31,7 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
 import { check as checkFormula, isName, roll as rollFormula } from 'dice-parsers';
-import type { Notation, Highlight, Outcome, RollRequest } from 'dice-parsers';
+import type { Defaults, Notation, Highlight, Outcome, RollRequest } from 'dice-parsers';
 import { Board } from './src/board.ts';
 import type { View } from './src/board.ts';
 import { DEFAULT_NOTATION, escapeInTable, formulaProblem, insertRollCode, readNotation, readingNotation, splitFormula } from './src/notation.ts';
@@ -59,6 +59,7 @@ import { parseTableRoll } from './src/table.ts';
 import type { Pick, TableRoll } from './src/table.ts';
 import { Turn, after, all, isPromise, loadSource, pickAlone, rollWithTables } from './src/tables.ts';
 import type { Maybe, Settled, TableHost } from './src/tables.ts';
+import { DEFAULT_COUNT, DEFAULT_FACES, defaultsOf, importedDefaults, readDefault, wholeNumber, withImportedDefaults } from './src/defaults.ts';
 import { addEntry, dieButton, notationLabel, entryNotation, historyFormula, importedFormulas, pickKnown, readHistory, recentFormulas, renameSource, when } from './src/history.ts';
 import type { HistoryEntry } from './src/history.ts';
 
@@ -76,6 +77,9 @@ interface FlexDiceRollerSettings {
   historySize: number;
   /** The notation that reads the formulas without a marker. */
   notation: SelectableNotation;
+  /** The count and the faces of a die that omits them in the Dice Roller notation (`d6`, `3d`). */
+  defaultCount: number;
+  defaultFaces: number;
   /** Saved formulas by name, as in Dice Roller. */
   formulas: Record<string, string>;
 }
@@ -90,6 +94,8 @@ const DEFAULT_SETTINGS: FlexDiceRollerSettings = {
   logNoteRolls: true,
   historySize: 100,
   notation: DEFAULT_NOTATION,
+  defaultCount: DEFAULT_COUNT,
+  defaultFaces: DEFAULT_FACES,
   formulas: {},
 };
 
@@ -312,6 +318,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
     if (!Number.isInteger(this.settings.historySize) || this.settings.historySize < 0) this.settings.historySize = 100;
     // A value that is not one of the two notations (edited by hand, or from another version) is the default.
     this.settings.notation = readNotation(this.settings.notation);
+    // Text, a fraction or a number below 1 (edited by hand) is the usual count and faces.
+    this.settings.defaultCount = readDefault(this.settings.defaultCount, DEFAULT_COUNT);
+    this.settings.defaultFaces = readDefault(this.settings.defaultFaces, DEFAULT_FACES);
     this.history = readHistory(history, this.settings.historySize);
   }
 
@@ -366,6 +375,11 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return this.settings.notation;
   }
 
+  /** The count and the faces a die of the Dice Roller notation has when it omits them. */
+  defaults(): Defaults {
+    return defaultsOf(this.settings);
+  }
+
   /**
    * What a name can be in a formula: a saved formula, or a number field of the
    * note whose text `text` gives. The note is only read when a name is not a saved formula.
@@ -388,7 +402,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   /** The request to validate a formula, which needs the notation but not the note. */
   checkOptions(notation: Notation = this.defaultNotation()): RollRequest {
-    return { notation };
+    return { notation, defaults: this.defaults() };
   }
 
   /**
@@ -400,6 +414,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return {
       notation,
       average,
+      defaults: this.defaults(),
       symbolName: symbolText,
       resolve: (name) => {
         const formulas = this.settings.formulas;
@@ -498,6 +513,17 @@ export default class FlexDiceRollerPlugin extends Plugin {
     this.renderHistoryViews();
   }
 
+  /** The count and the faces of an omitted die changed: the results shown were rolled with the others, so they are forgotten and every note is drawn again, as for the notation. */
+  async setDefaults(count: number, faces: number): Promise<void> {
+    if (count === this.settings.defaultCount && faces === this.settings.defaultFaces) return;
+    this.settings.defaultCount = count;
+    this.settings.defaultFaces = faces;
+    this.forgetAll();
+    await this.saveSettings();
+    this.refreshNotes();
+    this.renderHistoryViews();
+  }
+
   async openHistory(): Promise<void> {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = workspace.getLeavesOfType(VIEW_TYPE)[0] ?? null;
@@ -567,7 +593,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
    * are read one at a time, and one that cannot be read is skipped.
    */
   async reviewRolls() {
-    const saved: ReviewRow[] = reviewSaved(this.settings.formulas).map((f) => ({ ...f, file: null }));
+    const saved: ReviewRow[] = reviewSaved(this.settings.formulas, this.defaults()).map((f) => ({ ...f, file: null }));
     const notes: ReviewRow[] = [];
     const files = this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path));
     for (const file of files) {
@@ -577,7 +603,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       } catch {
         continue;
       }
-      for (const f of reviewNote(text, (code) => this.readInline(code))) notes.push({ ...f, file });
+      for (const f of reviewNote(text, (code) => this.readInline(code), this.defaults())) notes.push({ ...f, file });
     }
     const rows = [...saved, ...notes];
     if (rows.length === 0) new Notice(tr('review.none'));
@@ -1096,7 +1122,7 @@ class RollModal extends Modal {
     for (const faces of QUICK_DICE) {
       const b = quick.createEl('button', { text: `d${faces}` });
       b.addEventListener('click', () => {
-        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known);
+        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known, this.plugin.defaults());
         validate();
         input.focus();
       });
@@ -1140,7 +1166,7 @@ class RollModal extends Modal {
       buttons.addButton((b) =>
         b.setButtonText(tr('dialog.insertRoll')).onClick(() => {
           const split = splitFormula(input.value.trim());
-          if ('error' in split || formulaProblem(input.value, this.plugin.settings.notation, known) !== null) {
+          if ('error' in split || formulaProblem(input.value, this.plugin.settings.notation, known, this.plugin.defaults()) !== null) {
             validate();
             return;
           }
@@ -1169,7 +1195,7 @@ class RollModal extends Modal {
         status.setText(tr('dialog.hintEmpty'));
         return;
       }
-      const problem = formulaProblem(f, this.plugin.settings.notation, known);
+      const problem = formulaProblem(f, this.plugin.settings.notation, known, this.plugin.defaults());
       if (problem !== null) {
         status.setText(problem);
         status.addClass('is-error');
@@ -1328,7 +1354,7 @@ class HistoryView extends ItemView {
       b.addEventListener('click', () => {
         // The panel stays open while the active note changes, so the known names are read at each click.
         const { known } = this.plugin.names(this.plugin.activeText());
-        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known);
+        input.value = dieButton(input.value, faces, this.plugin.settings.notation, known, this.plugin.defaults());
         input.focus();
       });
     }
@@ -1410,6 +1436,8 @@ class HistoryView extends ItemView {
 /** Names and descriptions shared by the declarative tab (1.13+) and the older one. */
 const TEXT = {
   notation: { name: tr('setting.notation.name'), desc: tr('setting.notation.desc') },
+  defaultCount: { name: tr('setting.defaultCount.name'), desc: tr('setting.defaultCount.desc') },
+  defaultFaces: { name: tr('setting.defaultFaces.name'), desc: tr('setting.defaultFaces.desc') },
   notes: tr('setting.notes'),
   showButton: { name: tr('setting.showButton.name'), desc: tr('setting.showButton.desc') },
   showFormula: { name: tr('setting.showFormula.name'), desc: tr('setting.showFormula.desc') },
@@ -1431,7 +1459,7 @@ const NOTATION_OPTIONS: Record<SelectableNotation, string> = { roll20: tr('setti
 
 const ROUNDING_OPTIONS: Record<Rounding, string> = { none: tr('setting.rounding.none'), round: tr('setting.rounding.round'), up: tr('setting.rounding.up'), down: tr('setting.rounding.down') };
 
-type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize' | 'notation';
+type ControlKey = 'showButton' | 'showFormula' | 'rounding' | 'signed' | 'modFormula' | 'escapeMod' | 'logNoteRolls' | 'historySize' | 'notation' | 'defaultCount' | 'defaultFaces';
 
 class FlexDiceRollerSettingTab extends PluginSettingTab {
   private plugin: FlexDiceRollerPlugin;
@@ -1452,6 +1480,8 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     return [
       { ...TEXT.notation, control: { type: 'dropdown', key: 'notation', options: NOTATION_OPTIONS, defaultValue: DEFAULT_SETTINGS.notation } },
+      { ...TEXT.defaultCount, control: this.defaultControl('defaultCount') },
+      { ...TEXT.defaultFaces, control: this.defaultControl('defaultFaces') },
       {
         type: 'group',
         heading: TEXT.notes,
@@ -1507,6 +1537,11 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     ];
   }
 
+  /** The number field of a default: a whole number from 1 up, and anything else is refused. */
+  private defaultControl(key: 'defaultCount' | 'defaultFaces') {
+    return { type: 'number' as const, key, min: 1, defaultValue: DEFAULT_SETTINGS[key], validate: (v: number) => (wholeNumber(v) !== null ? undefined : tr('setting.default.invalid')) };
+  }
+
   getControlValue(key: string): unknown {
     return this.plugin.settings[key as ControlKey];
   }
@@ -1516,6 +1551,14 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
       await this.plugin.setNotation(readNotation(value));
       // The saved formulas without a marker are read by the other notation now: mark the ones that no longer work.
       this.redraw();
+      return;
+    }
+    if (key === 'defaultCount' || key === 'defaultFaces') {
+      // Text that is not a whole number from 1 up is not saved: the last valid value stays.
+      const n = wholeNumber(value);
+      if (n === null) return;
+      const s = this.plugin.settings;
+      await this.plugin.setDefaults(key === 'defaultCount' ? n : s.defaultCount, key === 'defaultFaces' ? n : s.defaultFaces);
       return;
     }
     Object.assign(this.plugin.settings, { [key]: value });
@@ -1538,7 +1581,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         .setName(text.name)
         .setDesc(text.desc)
         .addToggle((t) => t.setValue(s[key]).onChange((v) => guard(this.setControlValue(key, v))));
-    const number = (key: 'historySize', text: { name: string; desc: string }, min: number) =>
+    const number = (key: 'historySize' | 'defaultCount' | 'defaultFaces', text: { name: string; desc: string }, min: number) =>
       new Setting(containerEl)
         .setName(text.name)
         .setDesc(text.desc)
@@ -1553,6 +1596,8 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
       .setName(TEXT.notation.name)
       .setDesc(TEXT.notation.desc)
       .addDropdown((d) => d.addOptions(NOTATION_OPTIONS).setValue(s.notation).onChange((v) => guard(this.setControlValue('notation', v))));
+    number('defaultCount', TEXT.defaultCount, 1);
+    number('defaultFaces', TEXT.defaultFaces, 1);
 
     new Setting(containerEl).setName(TEXT.notes).setHeading();
     toggle('showButton', TEXT.showButton);
@@ -1598,7 +1643,7 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     row.setName(name);
     row.addText((t) => {
       const mark = (v: string) => {
-        const ok = formulaProblem(v, s.notation, known) === null;
+        const ok = formulaProblem(v, s.notation, known, this.plugin.defaults()) === null;
         t.inputEl.toggleClass('flex-dice-roller-invalid', !ok);
         return ok;
       };
@@ -1635,13 +1680,17 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     const raws: unknown[] = [];
     for (const relative of IMPORT_DATA) raws.push(await this.readData(relative));
     const found = Object.entries(importedFormulas(raws));
-    if (found.length === 0) {
+    // A default the user changed here is kept.
+    const defaults = withImportedDefaults(this.plugin.settings, importedDefaults(raws));
+    if (found.length === 0 && !defaults.changed) {
       new Notice(tr('notice.noImport'));
       return;
     }
     for (const [name, formula] of found) this.plugin.settings.formulas[name] = formula;
+    if (defaults.changed) await this.plugin.setDefaults(defaults.defaultCount, defaults.defaultFaces);
     this.saveAndRedraw();
-    new Notice(tr('notice.imported', { count: found.length }));
+    if (found.length > 0) new Notice(tr('notice.imported', { count: found.length }));
+    if (defaults.changed) new Notice(tr('notice.importedDefaults', { count: defaults.defaultCount, faces: defaults.defaultFaces }));
   }
 
   private saveAndRedraw(): void {
@@ -1738,7 +1787,7 @@ class FormulaModal extends Modal {
             error.setText(tr('formula.badName'));
             return;
           }
-          const problem = formulaProblem(formula, this.settings.notation, this.known);
+          const problem = formulaProblem(formula, this.settings.notation, this.known, defaultsOf(this.settings));
           if (problem !== null) {
             error.setText(problem);
             return;

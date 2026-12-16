@@ -48,7 +48,7 @@ The new notation refuses these formulas and has another way to write each one, w
 | `1d[3-5]`, `1d[3,5]` | `1d3+2` | A range of faces, 3 to 5. |
 | `1d[1,3,5]` | `1d3*2-1` | Only for faces that are evenly spaced. For other faces, use `\|diceroller`. |
 | `2^3` | `2**3` | |
-| `3d` | `3d100` | The setting for the default faces is gone. |
+| `3d` | `3d100` | The setting for the default faces is only for the Dice Roller notation now. |
 | `1d6!i` | `1d6!` | An explosion with no limit is the normal one now. |
 | `2d6ri` | `2d6r` | A reroll until it stops is the normal one now. |
 

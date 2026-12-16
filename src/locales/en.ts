@@ -19,6 +19,7 @@ const en = {
   'notice.copied': 'Copied.',
   'notice.noImport': 'No saved formulas from Dice Roller or Dice Rolls were found in this vault.',
   'notice.imported': 'Formulas imported: {count}.',
+  'notice.importedDefaults': 'Defaults imported: {count} dice of {faces} faces.',
 
   // Tooltips
   'tip.modRoll': '{formula}\nClick to roll and write the result into the note',
@@ -65,6 +66,10 @@ const en = {
   'setting.notation.desc': 'How every formula without a marker is read. Changing it changes how they roll in all notes. Override one roll with |roll20 or |diceroller.',
   'setting.notation.roll20': 'Roll20 (recommended)',
   'setting.notation.diceroller': 'Dice Roller',
+  'setting.defaultCount.name': 'Default number of dice',
+  'setting.defaultCount.desc': 'How many dice a die has when it omits the number, such as d6. Only for the Dice Roller notation.',
+  'setting.defaultFaces.name': 'Default number of faces',
+  'setting.defaultFaces.desc': 'How many faces a die has when it omits them, such as 3d. Only for the Dice Roller notation.',
   'setting.notes': 'Rolls in notes',
   'setting.showButton.name': 'Show a dice button',
   'setting.showButton.desc': 'Next to each result. Override one roll with |dice or |nodice.',
@@ -89,11 +94,12 @@ const en = {
   'setting.historySize.name': 'Rolls to keep',
   'setting.historySize.desc': 'Older rolls are dropped.',
   'setting.historySize.invalid': 'A whole number of 0 or more.',
+  'setting.default.invalid': 'A whole number of 1 or more.',
   'setting.formulas': 'Saved formulas',
   'setting.formulasDesc': 'Use a name in place of a formula, alone (dice: attack) or inside one (dice: attack + 2).',
   'setting.addFormula': 'Add formula',
   'setting.import.name': 'Import from Dice Roller or Dice Rolls',
-  'setting.import.desc': 'Copies the saved formulas of Dice Roller and Dice Rolls in this vault, with |diceroller so they keep rolling the same. Formulas with the same name are replaced.',
+  'setting.import.desc': 'Copies the saved formulas of Dice Roller and Dice Rolls in this vault, with |diceroller so they keep rolling the same. Formulas with the same name are replaced. It also copies the default number of dice and faces, unless you changed them here.',
   'setting.import.button': 'Import',
 
   // Add-formula dialog
