@@ -9,7 +9,7 @@ import type { SelectableNotation } from './notation.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
-import { splitFlags } from './table.ts';
+import { isRowsOfTable, splitFlags } from './table.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -40,14 +40,15 @@ const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
 /** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. A `[[...]]` is looked at apart (see `NOT_DICE_LINK`). */
 const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
 /**
- * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
- * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 notation,
+ * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: `parseTableRoll` says which of them is a
+ * table, and the others stay code. Inside a formula, `[[...]]` is a table of the Roll20 notation,
  * or an inline roll (`[[2d6]]`, `1d[[2d4]]`), which is a dice roll like any other.
  */
 const NOT_DICE_LINK = /^(?:\[\[([^[\]]*)\]\]|\d*d\[\[([^\]]*)\]\])$/;
 
-/** Is the formula only a table link, alone or after the faces `3d`? */
+/** Is the formula only a table link, alone or after a number of rows (`3d`, or `3` before a block id)? */
 function isTableLink(formula: string): boolean {
+  if (isRowsOfTable(formula)) return true;
   const m = NOT_DICE_LINK.exec(formula);
   if (!m) return false;
   const inside = m[1] ?? m[2];

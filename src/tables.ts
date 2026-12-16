@@ -180,7 +180,7 @@ export function cellOf(text: string, reading: TableHost['reading']): TableCell |
   return { text: cell };
 }
 
-/** A table for the engine: a row is picked with one random number, and its cell is the column asked for, or the first. */
+/** A table for the engine: a row is picked, and its cell is the column asked for, or the first. */
 export function sourceOf(table: Table, reading: TableHost['reading']): TableSource {
   return {
     pick: (random, column) => {
@@ -198,10 +198,20 @@ export async function loadSource(target: string, source: string, host: TableHost
   return 'error' in table ? table : sourceOf(table, host.reading);
 }
 
-/** A table roller alone in a note (`dice: [[Arms#Damage]]`): the row, or the error. */
-export async function pickAlone(roll: TableRoll, source: string, readNote: TableHost['readNote'], random: () => number): Promise<Row | { error: string }> {
+/** The most rows a table roller gives, as many as the results of a formula. */
+export const MAX_ROWS = 100;
+
+/** A table roller alone in a note (`dice: [[Arms#Damage]]`): the row, or the rows of `3d[[Arms^id]]`, or the error. The same row may come more than once. */
+export async function pickAlone(roll: TableRoll, source: string, readNote: TableHost['readNote'], random: () => number): Promise<Row[] | { error: string }> {
+  const count = roll.rows ?? 1;
+  if (count > MAX_ROWS) return { error: t('error.tooManyResults', { max: MAX_ROWS }) };
   const table = await loadTable(roll, source, readNote);
   if ('error' in table) return table;
-  const picked = pickRow(table, roll.column, random);
-  return typeof picked === 'string' ? { error: picked } : picked;
+  const rows: Row[] = [];
+  for (let i = 0; i < count; i++) {
+    const picked = pickRow(table, roll.column, random);
+    if (typeof picked === 'string') return { error: picked };
+    rows.push(picked);
+  }
+  return rows;
 }

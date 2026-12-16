@@ -209,18 +209,16 @@ Aprovada pelo dono do projeto em 16/12/2026.
 
 ### Fora do motor: rolagens de nota
 
-O README já diz que não há rolagem de seção, tag, linha e Dataview. A auditoria achou uma falha menos visível: a **escrita documentada de tabela** do Dice Roller, `[[Nota^bloco]]`, sem `#`, não é reconhecida e fica como código. O plugin só lê `[[Nota#^bloco]]`.
+O README já diz que não há rolagem de seção, tag, linha e Dataview. A auditoria achou uma falha menos visível, a **escrita documentada de tabela** do Dice Roller. As três formas mais úteis já foram feitas, e as outras ficam de fora.
 
 | Escrita do Dice Roller | Hoje |
 | --- | --- |
-| `[[Nota^bloco]]` | fica como código |
-| `[[Nota^bloco]]\|Cabeçalho 2` | fica como código (só aceitamos o número da coluna) |
-| `3d[[Nota^bloco]]` | fica como código |
+| `[[Nota^bloco]]` | funciona |
+| `[[Nota^bloco]]\|Cabeçalho 2` | funciona |
+| `3d[[Nota^bloco]]` | funciona |
 | `1d4+1[[Nota^bloco]]` | vira fórmula, e dá erro |
 | `[[Nota^bloco]]\|xy`, `\|lookup=2d20`, lista com bloco | fica como código |
 | `[[Nota]]\|line`, `[[Nota]]\|heading-2`, `#tag`, `3dv(...)` | fica como código |
-
-Para quem vem do Dice Roller, as três primeiras são as mais úteis, porque a leitura de tabelas já existe em `src/table.ts`.
 
 ## Critério final
 

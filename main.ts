@@ -232,7 +232,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   history: HistoryEntry[] = [];
   /** The results the notes show, by `rollKey`, shared by every panel that shows the same note. */
   private rolls = new Board<Shown>();
-  private rows = new Board<Pick>();
+  private rows = new Board<Pick[]>();
   /** Set when the plugin unloads: what was still on its way is dropped, and nothing more is saved. */
   private unloaded = false;
   /** Bumped to make every roll in the editor redraw (and reroll if forgotten). */
@@ -817,20 +817,27 @@ export default class FlexDiceRollerPlugin extends Plugin {
       result.setText(content);
       setTooltip(el, tr('tip.cantRoll', { error }));
     };
-    let drawn: Pick | null = null;
-    const draw = (pick: Pick) => {
-      drawn = pick;
+    let drawn: Pick[] | null = null;
+    const draw = (picks: Pick[]) => {
+      drawn = picks;
       el.removeClass('is-error', 'is-pending');
       result.empty();
       const drawing = slot.begin();
-      for (const cell of pick.cells) {
-        this.renderMarkdown(result.createSpan({ cls: 'flex-dice-roller-table-cell' }), cell, place.source, drawing);
-      }
-      setTooltip(el, pick.roll === null ? tr('tip.rollAgain') : tr('tip.rolled', { roll: pick.roll }));
+      // A row can have several cells, so a comma would not tell two rows apart.
+      const separator = picks.some((pick) => pick.cells.length > 1) ? '; ' : ', ';
+      picks.forEach((pick, i) => {
+        if (i > 0) result.appendText(separator);
+        const row = result.createSpan({ cls: 'flex-dice-roller-item' });
+        for (const cell of pick.cells) {
+          this.renderMarkdown(row.createSpan({ cls: 'flex-dice-roller-table-cell' }), cell, place.source, drawing);
+        }
+      });
+      const rolls = picks.map((pick) => pick.roll).filter((roll) => roll !== null);
+      setTooltip(el, rolls.length === 0 ? tr('tip.rollAgain') : tr('tip.rolled', { roll: rolls.join(', ') }));
     };
-    const view: View<Pick> = {
-      show: (pick, fresh) => {
-        draw(pick);
+    const view: View<Pick[]> = {
+      show: (picks, fresh) => {
+        draw(picks);
         if (fresh) this.animate(el);
       },
       // The row stays while the next one is picked: a table is always read first, and it would blink.
@@ -841,7 +848,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       },
       fail: (error) => (drawn ? draw(drawn) : fail(error)),
     };
-    const pick = (): Promise<Pick | { error: string }> => pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random);
+    const pick = (): Promise<Pick[] | { error: string }> => pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random);
     owner.register(this.rows.open(place.key, view, pick));
     this.onActivate(el, place.source, () => {
       this.rows.roll(place.key, pick, (picked) => {

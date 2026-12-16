@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { findTable, parseTableRoll, pickRow, splitFlags } from '../src/table.ts';
+import { findTable, parseTableRoll, parseTarget, pickRow, splitFlags } from '../src/table.ts';
 
 const note = [
   '# Loot',
@@ -93,4 +93,66 @@ test('the flags are split at the | outside the [[...]], table or inline roll', (
   assert.deepEqual(splitFlags('3d[[Note]]'), ['3d[[Note]]']);
   // Not closed: the | is a flag.
   assert.deepEqual(splitFlags('[[fogo] 1d6|form'), ['[[fogo] 1d6', 'form']);
+});
+
+// The table rollers of Dice Roller
+
+const block = (name: string) => ({ kind: 'block' as const, name });
+
+test('a block id can be written without the #, as Dice Roller documents it', () => {
+  assert.deepEqual(parseTableRoll('dice: [[Note^block-id]]'), { note: 'Note', section: block('block-id'), column: null });
+  assert.deepEqual(parseTableRoll('dice: [[^block-id]]'), { note: '', section: block('block-id'), column: null });
+  assert.deepEqual(parseTableRoll('dice: [[Note^id|2]]'), parseTableRoll('dice: [[Note#^id|2]]'));
+  assert.deepEqual(parseTarget('Note^id'), { note: 'Note', section: block('id') });
+  assert.deepEqual(parseTarget('^id'), { note: '', section: block('id') });
+  // Obsidian does not tell the case of an id.
+  assert.equal(findTable(note, block('LOOT'))?.header[1], 'Item');
+  // A ^ after a # is part of the heading.
+  assert.deepEqual(parseTableRoll('dice: [[Note#A^b]]')?.section, { kind: 'heading', name: 'A^b' });
+});
+
+test('a column can be asked for by its header, after a link with a block id', () => {
+  assert.deepEqual(parseTableRoll('dice: [[Note^id]]|Header 2'), { note: 'Note', section: block('id'), column: 'Header 2' });
+  assert.deepEqual(parseTableRoll('dice: [[Note#^id]]|Dice'), { note: 'Note', section: block('id'), column: 'Dice' });
+  assert.equal(parseTableRoll('dice: [[Note^id]]|2')?.column, 2);
+  // Flags, the rollers that are not read here, and the types of block of Dice Roller are not columns.
+  for (const code of ['[[Note^id]]|form', '[[Note^id]]|nodice', '[[Note^id]]|xy', '[[Note^id]]|lookup=2d20', '[[Note^id]]|', '[[Note^id]]|0', '[[Note^id]]|A|B', '[[Note]]|line', '[[Note#H]]|heading-2']) {
+    assert.equal(parseTableRoll(`dice: ${code}`), null, code);
+  }
+});
+
+test('a column by its header picks among its filled cells', () => {
+  const table = findTable('| A | B b |\n|---|---|\n| 1 | x |\n| 2 | |\n| 3 | y |', null)!;
+  assert.deepEqual(pickRow(table, 'B b', () => 0), { roll: null, cells: ['x'] });
+  assert.deepEqual(pickRow(table, 'B b', () => 0.5), { roll: null, cells: ['y'] });
+  assert.deepEqual(pickRow(table, 'b B', () => 0), { roll: null, cells: ['x'] });
+  assert.equal(pickRow(table, 'C', () => 0), 'The table has no column C');
+  // With a die, the die still picks the row.
+  const loot = findTable(note, null)!;
+  assert.deepEqual(pickRow(loot, 'Item', () => 0.5), { roll: 3, cells: ['Rope | coil'] });
+  assert.equal(pickRow(loot, 'd4', () => 0.5), 'The table has no column d4');
+});
+
+test('a number before the link asks for that many rows', () => {
+  assert.deepEqual(parseTableRoll('dice: 3d[[Note^id]]'), { note: 'Note', section: block('id'), column: null, rows: 3 });
+  assert.deepEqual(parseTableRoll('dice: 3[[Note^id]]|Name'), { note: 'Note', section: block('id'), column: 'Name', rows: 3 });
+  assert.deepEqual(parseTableRoll('dice: 2D [[Note#^id]]'), { note: 'Note', section: block('id'), column: null, rows: 2 });
+  // The `d` is worth 1 here.
+  assert.deepEqual(parseTableRoll('dice: d[[Note^id]]'), { note: 'Note', section: block('id'), column: null });
+  for (const code of ['0d[[Note^id]]', '3d[[Note#H]]', '3[[Note]]', '1d4+1[[Note^id]]', '3d[[2d4]]']) assert.equal(parseTableRoll(`dice: ${code}`), null, code);
+});
+
+test('a lookup table rolls the formula of its first header', () => {
+  const rows = '\n|---|---|\n| 1-2 | a |\n| 3,4 | b |\n| 05–11 | c |\n| 12 | d |';
+  for (const header of ['dice: 2d6', 'dice:2d6', '`dice: 2d6`']) {
+    const table = findTable(`| ${header} | Heading |${rows}`, null)!;
+    assert.deepEqual(pickRow(table, null, () => 0), { roll: 2, cells: ['a'] }, header);
+    assert.deepEqual(pickRow(table, null, () => 0.2), { roll: 4, cells: ['b'] }, header);
+    assert.deepEqual(pickRow(table, 'Heading', () => 0.5), { roll: 8, cells: ['c'] }, header);
+    assert.deepEqual(pickRow(table, 1, () => 0.99), { roll: 12, cells: ['d'] }, header);
+  }
+  const percent = findTable('| dice:1d% | Result |\n|---|---|\n| 01–50 | x |\n| 51–100 | y |', null)!;
+  assert.deepEqual(pickRow(percent, null, () => 0.99), { roll: 100, cells: ['y'] });
+  assert.equal(pickRow(findTable('| dice: 1d6 | x |\n|---|---|\n| none | a |', null)!, null, () => 0), 'No row covers a roll of 1');
+  assert.match(pickRow(findTable('| dice: 1d6+ | x |\n|---|---|\n| 1 | a |', null)!, null, () => 0) as string, /./);
 });

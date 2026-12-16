@@ -2,13 +2,12 @@
 
 O que o dono do projeto precisa decidir ou conferir depois de executar [dice-parity.md](dice-parity.md). O resto está nos documentos e nos testes.
 
-## Nunca visto rodando no Obsidian
+## Falta conferir no Obsidian
 
-Tudo passa nos testes, mas nada disto foi aberto no Obsidian:
+O dono do projeto já conferiu os padrões novos, a importação e as rolagens inline. Falta:
 
-- Os dois campos novos (**Default number of dice** e **Default number of faces**) nas duas telas de configurações: a de `getSettingDefinitions` e a de `draw`. Mudar um valor deve redesenhar as notas.
-- A importação dos padrões: `defaultRoll` e `defaultFace` do `data.json` do Dice Roller, sem sobrescrever um valor já mudado aqui, e o aviso "Defaults imported".
-- Uma rolagem inline numa nota, no Live Preview e no Reading view: `` `dice: [[2d6]]` ``, `` `dice: [[2d6]]d5` `` e `` `dice: [[2d6]]|2` `` (tabela, coluna 2 da nota `2d6`), com o `|` dentro do `[[...]]` sem cortar as flags.
+- Alt+clique numa rolagem, que mostra a média.
+- As tabelas na escrita do Dice Roller: `[[Nota^bloco]]`, `[[Nota^bloco]]|Cabeçalho`, `3d[[Nota^bloco]]` e a tabela de consulta com cabeçalho `dice: 2d6`.
 
 ## Muda de sentido
 

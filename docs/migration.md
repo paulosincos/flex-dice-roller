@@ -90,4 +90,5 @@ The [specification](../packages/dice-parsers/docs/syntax.md#a-notação-dice-rol
 - **Colors.** One die on its top or bottom face is enough to color a result. Before, every die had to be there. The Dice Roller notation keeps the old rule.
 - **Text after a space** is a comment, as in `1d20+5 Initiative`. Text that looks like dice notation (`4d6 kh3`) is an error.
 - **[Narrative dice](../README.md#narrative-dice)** (`2g1y1p`) roll with either notation. `diff` is always a difficulty die, while a defect of Dice Roller turns it into a proficiency die in some formulas.
+- **Tables.** `[[Note^id]]`, `[[Note^id]]|Header` and `3d[[Note^id]]` work, and so do lookup tables. A formula as the number of rows (`1d4+1[[Note^id]]`), `|xy`, `|lookup=` and a list instead of a table do not. A table whose first header is a die, such as `d6`, is rolled with that die here, while Dice Roller picks any row.
 - **Function names.** A name followed by `(` is a function. A saved formula named like one of them, such as `max`, still works when you write the name alone.

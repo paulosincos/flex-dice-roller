@@ -78,13 +78,22 @@ A name after a space is a comment: `1d20 dex` rolls `1d20`.
 
 `dice: [[Note#Heading]]` picks a row of a Markdown table and shows it as Markdown, with its images and links. The link can be:
 
-- `[[Note#^table-id]]`: the table with that block id.
+- `[[Note#^table-id]]` or `[[Note^table-id]]`: the table with that block id.
 - `[[Note#Heading]]`: the first table under the heading. `[[#Heading]]` looks in the same note.
 - `[[Note]]`: the first table of the note.
 
 Write `[[Note#Heading|2]]` to use only the second column.
 
 If the first header is a die (`d6`, `d100`) and the first column holds numbers or ranges (`1`, `2-3`), that die picks the row, and its column is neither shown nor counted. Otherwise every row is equally likely.
+
+A link with a block id also reads the writing of Dice Roller:
+
+| Writing | What it gives |
+| --- | --- |
+| `[[Note^table-id]]\|Damage` | Only the column with the header `Damage`. Rows where it is empty are skipped, unless a die picks the row. |
+| `3d[[Note^table-id]]`, `3[[Note^table-id]]` | Three rows, each picked on its own, so one can repeat. At most 100. |
+
+If the first header is a formula, such as `dice: 2d6`, the table is a lookup table: the formula is rolled with the Dice Roller notation, and the total picks the row.
 
 ### A table inside a formula
 
@@ -253,7 +262,7 @@ The notation decides what a formula means. Choose it in **Settings → Flex Dice
 
 The plugin imports the saved formulas of both plugins, and from Dice Roller the default number of dice and of faces, unless you changed them here. A command lists the rolls that read differently now. Follow the [migration guide](docs/migration.md).
 
-Section, tag, line and Dataview rollers (`dice: #tag`) and 3D dice are not included. Those codes stay as plain code, so you can keep Dice Roller installed for them. If you do, both plugins draw the codes they both read.
+Section, tag, line, list and Dataview rollers (`dice: #tag`), the `|xy` and `|lookup=` options of a table, and 3D dice are not included. Those codes stay as plain code, so you can keep Dice Roller installed for them. If you do, both plugins draw the codes they both read.
 
 ## Credits
 
