@@ -104,7 +104,7 @@ Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dado
 ### T4. Alvo com faces omitidas ou escolhidas
 
 - **Hoje:** `3d6>1d` e `3d6>1d[1,3]` dão `unknownModifier`.
-- **Fazer** em `condition()`: com quantidade escrita, aceitar depois do `d` qualquer face simples: número, `%`, `F`, `[...]` ou nada (100). Reaproveite `faces()` e recuse `digits` e `stunt`.
+- **Fazer** em `condition()`: com quantidade escrita, aceitar depois do `d` qualquer face simples: número, `%`, `F`, `[...]` ou nada (100). Reaproveite `faces()` e recuse `stunt`. `3d6>1d66%` e `3d6>d66%` já rolavam aqui e continuam rolando: o Dice Roller os recusa, então são extensão nossa (regra 4).
 - `4d6>3dl1` e `4d6>3dh1` continuam sendo condição e depois descarte: `d` seguido de `l` ou `h` não é face omitida.
 - `3d6>d`, `5d6>(1d4)` e `5d6>dex` continuam erro, como lá.
 
