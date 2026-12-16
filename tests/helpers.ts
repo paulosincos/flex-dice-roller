@@ -1,4 +1,5 @@
-import type { Resolved } from '../src/dice/index.ts';
+import { rollFormula as rollThrough } from '../src/dice/index.ts';
+import type { Engine, Outcome, Resolved, RollRequest } from '../src/dice/index.ts';
 
 /**
  * Scripted dice. `faces(6, 3, 5)` is the random sequence that makes two d6
@@ -21,6 +22,14 @@ export function script(...parts: number[][]): () => number {
     if (i >= values.length) throw new Error(`The scripted dice ran out after ${values.length} rolls.`);
     return values[i++];
   };
+}
+
+/**
+ * Rolls `formula` with an engine (Roll20 unless told otherwise) and throws the `DiceError`
+ * the engine gives, without the hint of the facade: the plain failure of the engine.
+ */
+export function rollFormula(formula: string, request: Omit<RollRequest, 'engine'> = {}, engine: Engine = 'roll20'): Outcome {
+  return rollThrough(formula, { engine, ...request });
 }
 
 /** A `resolve` for the new engine: numbers are note fields, and text is a saved formula of that engine. */

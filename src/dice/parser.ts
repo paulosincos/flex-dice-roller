@@ -1,5 +1,5 @@
 import { t } from '../i18n.ts';
-import type { Arg, BinaryOp, Comparison, Faces, Modifier, Node, Target } from './ast.ts';
+import type { Arg, BinaryOp, DiceNode, Faces, Formula, Node, Op, Rules, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import type { RollFunction } from './functions/types.ts';
 
@@ -21,12 +21,34 @@ const isWord = (c: string | undefined): boolean => c !== undefined && /\w/.test(
 const isNameStart = (c: string | undefined): boolean => c !== undefined && /[A-Za-z_]/.test(c);
 const isSpace = (c: string | undefined): boolean => c !== undefined && /\s/.test(c);
 
+/** What holds for every formula of this notation. */
+export const ROLL20_RULES: Rules = { highlight: 'any', averageCounts: false, finite: true, countsNames: true, constantNames: false };
+
 /** The modifiers only a die has, longest first, and then the ones a group has too. */
 const DIE_ONLY = ['!!', '!p', '!', 'ro', 'r', 'cs', 'cf', 'sa', 'sd', 's', 'mt', 'm'];
 const SHARED = ['kh', 'kl', 'k', 'dh', 'dl', 'd', 'f'];
-const OPERATORS: Comparison[] = ['>=', '<=', '>', '<', '='];
+/** The comparisons as they are written. */
+type Written = '>=' | '<=' | '>' | '<' | '=';
+const OPERATORS: Written[] = ['>=', '<=', '>', '<', '='];
+
+/** In Roll20, `>` and `<` include the target. */
+const OPS: Record<Written, Op> = { '>=': '>=', '<=': '<=', '>': '>=', '<': '<=', '=': '=' };
 
 type ModifierClass = 'explode' | 'success' | 'sort' | 'match';
+
+/** What the modifiers of a die or group fill in; the parser puts it in order at the end. */
+interface Parts {
+  draw: DiceNode['draw'];
+  critical: { success: Target[]; failure: Target[] };
+  keep: Step[];
+  drop: Step[];
+  hits: Target[];
+  misses: Target[];
+  match: Step | null;
+  sort: Step | null;
+  /** Where the first modifier starts. */
+  first: number | null;
+}
 
 /**
  * Reads a formula into a tree, with a cursor over the original text and one
@@ -47,7 +69,7 @@ class Parser {
     this.functions = functions;
   }
 
-  run(): { node: Node; end: number } {
+  run(): Formula {
     const s = this.s;
     if (s.length > MAX_LENGTH) throw new DiceError(t('error.tooLong', { max: MAX_LENGTH }));
     this.skipSpaces();
@@ -55,7 +77,7 @@ class Parser {
     const node = this.expr();
     const end = this.i;
     this.freeText(end);
-    return { node, end };
+    return { node, end, rules: ROLL20_RULES };
   }
 
   // Free text
@@ -234,8 +256,8 @@ class Parser {
   private group(): Node {
     const start = this.i++;
     const args = this.args('}');
-    const modifiers = this.modifiers(false);
-    return { type: 'group', args, modifiers, start, end: this.i };
+    const parts = this.modifiers(false);
+    return { type: 'group', args, steps: this.steps(parts), modifiersAt: parts.first, start, end: this.i };
   }
 
   /** The arguments of a call or group, after the opener and up to the closer, which it consumes. */
@@ -289,13 +311,13 @@ class Parser {
       const value = this.numberValue(this.readDigits());
       const noDice = count !== null && count.type === 'number' && count.value === 0;
       if (value === 0 && !noDice) throw new DiceError(t('error.noFaces'));
-      faces = { kind: 'number', value };
+      faces = { kind: 'range', min: 1, max: value };
     } else if (c === '%') {
       this.i++;
-      faces = { kind: 'percent' };
+      faces = { kind: 'range', min: 1, max: 100 };
     } else if (c === 'F' || c === 'f') {
       this.i++;
-      faces = { kind: 'fate' };
+      faces = { kind: 'range', min: -1, max: 1 };
     } else if (c === '(') {
       this.i++;
       const expr = this.expr();
@@ -305,8 +327,20 @@ class Parser {
     } else {
       throw new DiceError(t('error.missingFaces', { pos: start + 1 }));
     }
-    const modifiers = this.modifiers(true);
-    return { type: 'dice', count, faces, modifiers, start, end: this.i };
+    const parts = this.modifiers(true);
+    const fate = faces.kind === 'range' && faces.min === -1;
+    return {
+      type: 'dice',
+      count,
+      quantity: 'round',
+      faces,
+      critical: { faces: !fate, ...parts.critical },
+      targets: fate ? 'index' : 'value',
+      draw: parts.draw,
+      steps: this.steps(parts),
+      start,
+      end: this.i,
+    };
   }
 
   // Modifiers
@@ -318,10 +352,19 @@ class Parser {
     return true;
   }
 
-  private modifiers(isDie: boolean): Modifier[] {
-    const list: Modifier[] = [];
+  private modifiers(isDie: boolean): Parts {
+    const parts: Parts = {
+      draw: { explode: null, rerolls: [] },
+      critical: { success: [], failure: [] },
+      keep: [],
+      drop: [],
+      hits: [],
+      misses: [],
+      match: null,
+      sort: null,
+      first: null,
+    };
     const seen = new Set<ModifierClass>();
-    let hasSuccess = false;
     const once = (kind: ModifierClass, name: string, pos: number): void => {
       if (seen.has(kind)) throw new DiceError(t('error.repeatedModifier', { name, pos: pos + 1 }));
       seen.add(kind);
@@ -331,14 +374,14 @@ class Parser {
       const op = OPERATORS.find((o) => this.s.startsWith(o, this.i));
       if (op) {
         once('success', op, start);
+        parts.first ??= start;
         this.i += op.length;
-        const target = this.target(op, op, true) as Target;
-        list.push({ type: 'success', target, start, end: this.i });
-        hasSuccess = true;
+        parts.hits.push(this.target(op, op, true) as Target);
         continue;
       }
       const token = [...(isDie ? DIE_ONLY : []), ...SHARED].find((tok) => this.startsWith(tok));
       if (!token) break;
+      parts.first ??= start;
       const written = this.s.slice(start, start + token.length);
       this.i += token.length;
       switch (token) {
@@ -347,26 +390,26 @@ class Parser {
         case '!': {
           once('explode', written, start);
           const target = this.target(null, written, false);
-          list.push({ type: 'explode', mode: token, target, start, end: this.i });
+          parts.draw.explode = { mode: token === '!!' ? 'merge' : token === '!p' ? 'penetrate' : 'add', target };
           break;
         }
         case 'ro':
         case 'r': {
           const target = this.target(null, written, false);
-          list.push({ type: 'reroll', once: token === 'ro', target, start, end: this.i });
+          parts.draw.rerolls.push({ once: token === 'ro', target });
           break;
         }
         case 'cs':
         case 'cf': {
           const target = this.target(null, written, true) as Target;
-          list.push({ type: 'critical', kind: token === 'cs' ? 'success' : 'failure', target, start, end: this.i });
+          (token === 'cs' ? parts.critical.success : parts.critical.failure).push(target);
           break;
         }
         case 'sa':
         case 'sd':
         case 's':
           once('sort', written, start);
-          list.push({ type: 'sort', order: token === 'sd' ? 'desc' : 'asc', start, end: this.i });
+          parts.sort = { type: 'sort', order: token === 'sd' ? 'desc' : 'asc', shownOnly: true };
           break;
         case 'mt':
         case 'm': {
@@ -378,24 +421,23 @@ class Parser {
             this.i += cond.length;
             target = this.target(cond, cond, true);
           }
-          list.push({ type: 'match', distinct: token === 'mt', count, target, start, end: this.i });
+          parts.match = { type: 'match', distinct: token === 'mt', count: count ?? 2, target };
           break;
         }
         case 'kh':
         case 'kl':
         case 'k':
-          list.push({ type: 'keep', which: token === 'kl' ? 'low' : 'high', count: this.optionalInteger(), start, end: this.i });
+          parts.keep.push({ type: 'keep', which: token === 'kl' ? 'low' : 'high', count: this.optionalInteger() ?? 1, ties: 'first' });
           break;
         case 'dh':
         case 'dl':
         case 'd':
-          list.push({ type: 'drop', which: token === 'dh' ? 'high' : 'low', count: this.optionalInteger(), start, end: this.i });
+          parts.drop.push({ type: 'drop', which: token === 'dh' ? 'high' : 'low', count: this.optionalInteger() ?? 1, ties: 'first' });
           break;
         default: {
           // 'f'
-          if (!hasSuccess) throw new DiceError(t('error.failureAlone', { pos: start + 1 }));
-          const target = this.target(null, written, true) as Target;
-          list.push({ type: 'failure', target, start, end: this.i });
+          if (parts.hits.length === 0) throw new DiceError(t('error.failureAlone', { pos: start + 1 }));
+          parts.misses.push(this.target(null, written, true) as Target);
         }
       }
     }
@@ -403,7 +445,16 @@ class Parser {
       const name = /^\w+/.exec(this.s.slice(this.i))?.[0] ?? '';
       throw new DiceError(t('error.unknownModifier', { name, pos: this.i + 1 }));
     }
-    return list;
+    return parts;
+  }
+
+  /** The steps in the order of this notation: keep, drop, count, match and sort. */
+  private steps(parts: Parts): Step[] {
+    const steps: Step[] = [...parts.keep, ...parts.drop];
+    if (parts.hits.length > 0) steps.push({ type: 'count', hits: parts.hits, misses: parts.misses, exclusive: false });
+    if (parts.match) steps.push(parts.match);
+    if (parts.sort) steps.push(parts.sort);
+    return steps;
   }
 
   private optionalInteger(): number | null {
@@ -416,7 +467,7 @@ class Parser {
    * the target is left. `name` is what the error shows when the target is
    * missing; `required` says whether it may be missing.
    */
-  private target(op: Comparison | null, name: string, required: boolean): Target | null {
+  private target(op: Written | null, name: string, required: boolean): Target | null {
     const start = op ? this.i - op.length : this.i;
     let written = op;
     if (!written) {
@@ -431,7 +482,7 @@ class Parser {
       if (!required && !written) return null;
       throw new DiceError(t('error.conditionNumber', { condition: name }));
     }
-    return { op: written ?? '=', value, start, end: this.i };
+    return { op: OPS[written ?? '='], value, start, end: this.i };
   }
 
   /** A target: a number (decimals included) or an expression in parentheses. */
@@ -516,6 +567,6 @@ class Parser {
  * Reads a formula into a tree. `end` is where the formula stops and the free
  * text begins (`formula.length` when there is none). Throws a `DiceError`.
  */
-export function parse(formula: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>): { node: Node; end: number } {
+export function parse(formula: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>): Formula {
   return new Parser(formula, functions).run();
 }

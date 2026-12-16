@@ -8,10 +8,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
-import { rollFormula } from '../src/dice/evaluate.ts';
-import { tryRoll } from '../src/dice/legacy/roll.ts';
+import { roll } from '../src/dice/index.ts';
 import { setLocale, t } from '../src/i18n.ts';
-import { resolver } from './helpers.ts';
+import { resolver, rollFormula } from './helpers.ts';
 
 setLocale('en');
 
@@ -31,15 +30,20 @@ const seeded = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const resolve = (name: string) => parity.names[name];
+/** For the Dice Roller engine a text is a saved formula of its own engine. */
+const resolve = (name: string) => {
+  const found = parity.names[name];
+  return typeof found === 'string' ? { formula: found, engine: 'legacy' as const } : found;
+};
 const resolveNew = resolver(parity.names);
 
 function totals(formula: string, seed: number, average: boolean): { legacy: number; roll20: number } {
-  const old = tryRoll(formula, { random: seeded(seed), resolve, average });
+  const old = roll(formula, { engine: 'legacy', random: seeded(seed), resolve, average });
   assert.ok('outcome' in old, `legacy, seed ${seed}: ${'error' in old ? old.error : ''}`);
+  assert.equal(old.outcome.value.kind, 'number');
   const value = rollFormula(formula, { random: seeded(seed), resolve: resolveNew, average }).value;
   assert.equal(value.kind, 'number', `${formula}: the new engine gave ${value.kind}`);
-  return { legacy: old.outcome.total, roll20: value.kind === 'number' ? value.value : NaN };
+  return { legacy: old.outcome.value.kind === 'number' ? old.outcome.value.value : NaN, roll20: value.kind === 'number' ? value.value : NaN };
 }
 
 test('the file has the formulas the plan counts', () => {

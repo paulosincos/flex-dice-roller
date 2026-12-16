@@ -1,9 +1,13 @@
 import { t } from '../../i18n.ts';
+import type { Faces, Formula, Node, Op, Rules, Step, Target } from '../ast.ts';
+import { DiceError } from '../errors.ts';
+
 /**
  * Dice notation parser. Reads the formulas Dice Roller reads (its "dice
  * rollers": arithmetic, standard, percentile, custom-range, Fudge, stunt and
- * custom-percent dice, every modifier and condition) into a tree the roller
- * in `roll.ts` evaluates. Pure: no randomness and no Obsidian here.
+ * custom-percent dice, every modifier and condition) into the tree that every
+ * notation shares, with the meaning of this one already written in it. Pure:
+ * no randomness and no Obsidian here.
  *
  * Grammar, after spaces and `{}` are removed (as Dice Roller does):
  *
@@ -15,77 +19,33 @@ import { t } from '../../i18n.ts';
  *   dice    := [count] 'd' [faces] modifier* condition*
  */
 
-export type Op = '+' | '-' | '*' | '/' | '^';
-
-/** A span in the formula as the user wrote it (spaces included). */
-export interface Span {
-  start: number;
-  end: number;
-}
-
-export type Die =
-  | { kind: 'range'; min: number; max: number }
-  | { kind: 'list'; values: number[] }
-  | { kind: 'fudge' }
-  | { kind: 'stunt' }
-  /** `XdNN%`: one die per digit of NN, read together as one number (Traveller's d66). */
-  | { kind: 'percent'; digits: number[] };
-
-export type CondOp = '=' | '!=' | '<' | '>' | '<=' | '>=' | 'neg';
-
-export interface Condition {
-  op: CondOp;
-  /** A number, or a dice term such as `1d6`, rolled once per evaluation. */
-  value: Node;
-  text: string;
-}
-
-export type Modifier =
-  | { type: 'keep'; which: 'high' | 'low'; n: number }
-  | { type: 'drop'; which: 'high' | 'low'; n: number }
-  | { type: 'explode'; combine: boolean; times: number; conditions: Condition[] }
-  | { type: 'reroll'; times: number; conditions: Condition[] }
-  | { type: 'sort'; order: 'asc' | 'desc' }
-  | { type: 'unique' };
-
-export type Node =
-  | ({ type: 'number'; value: number } & Span)
-  | ({ type: 'name'; name: string } & Span)
-  | ({ type: 'dice'; count: Node | null; die: Die; modifiers: Modifier[]; conditions: Condition[] } & Span)
-  | ({ type: 'binary'; op: Op; left: Node; right: Node } & Span)
-  | ({ type: 'negate'; expr: Node } & Span)
-  | ({ type: 'group'; expr: Node } & Span);
-
-export interface ParseOptions {
-  /** Faces of a die written without them (`3d`): Dice Roller's default is 100. */
-  defaultFaces?: number;
-}
-
-export class DiceSyntaxError extends Error {}
-
 /** "Infinite" explosions and rerolls (`!i`, `ri`) stop here, as in Dice Roller. */
 export const INFINITE = 100;
 /** Largest count, faces or modifier number accepted, to keep a typo from hanging the note. */
 export const MAX_NUMBER = 1_000_000_000;
+/** What holds for every formula of this notation. */
+export const DICEROLLER_RULES: Rules = { highlight: 'all', averageCounts: true, finite: false, countsNames: false, constantNames: true };
 
-/** Parses `formula`, throwing `DiceSyntaxError` with a short readable reason. */
-export function parseFormula(formula: string, options: ParseOptions = {}): Node {
-  return new Parser(formula, options.defaultFaces ?? 100).parse();
-}
-
-/** Like `parseFormula`, but returns the reason instead of throwing. */
-export function tryParse(formula: string, options: ParseOptions = {}): { node: Node } | { error: string } {
-  try {
-    return { node: parseFormula(formula, options) };
-  } catch (e) {
-    if (e instanceof DiceSyntaxError) return { error: e.message };
-    throw e;
-  }
+/** Parses `formula`, throwing a `DiceError` with a short readable reason. */
+export function parseFormula(formula: string): Formula {
+  return new Parser(formula).parse();
 }
 
 const isDigit = (c: string | undefined): boolean => c !== undefined && c >= '0' && c <= '9';
 const isLetter = (c: string | undefined): boolean => c !== undefined && /[A-Za-z_]/.test(c);
 const isWord = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_]/.test(c);
+
+/** A condition as it was written. `negative` (`-=`) counts against the total, and inside `!` and `r` never matches. */
+interface Condition {
+  negative: boolean;
+  target: Target;
+}
+
+/** A die with its faces, and whether the faces alone make a die critical (not Fudge, `d66%` or `dS`). */
+interface Die {
+  faces: Faces;
+  critical: boolean;
+}
 
 class Parser {
   /** The formula without spaces and braces. */
@@ -94,11 +54,9 @@ class Parser {
   private map: number[];
   private i = 0;
   private original: string;
-  private defaultFaces: number;
 
-  constructor(original: string, defaultFaces: number) {
+  constructor(original: string) {
     this.original = original;
-    this.defaultFaces = defaultFaces;
     let s = '';
     const map: number[] = [];
     for (let k = 0; k < original.length; k++) {
@@ -111,18 +69,19 @@ class Parser {
     this.map = map;
   }
 
-  parse(): Node {
-    if (this.s.length === 0) throw new DiceSyntaxError(t('error.empty'));
+  parse(): Formula {
+    if (this.s.length === 0) throw new DiceError(t('error.empty'));
     const node = this.expr();
     if (this.i < this.s.length) {
       const c = this.s[this.i];
-      throw new DiceSyntaxError(c === ')' ? t('error.unmatchedClose') : t('error.unexpected', { char: c, pos: this.map[this.i] + 1 }));
+      throw new DiceError(c === ')' ? t('error.unmatchedClose') : t('error.unexpected', { char: c, pos: this.map[this.i] + 1 }));
     }
-    return node;
+    // There is no free text: the formula is all of what was written.
+    return { node, end: this.original.length, rules: DICEROLLER_RULES };
   }
 
   /** A span from clean index `from` to the current position, in original coordinates. */
-  private span(from: number): Span {
+  private span(from: number): { start: number; end: number } {
     const start = this.map[from];
     const end = this.i > from ? this.map[this.i - 1] + 1 : start;
     return { start, end };
@@ -159,6 +118,7 @@ class Parser {
   private unary(): Node {
     const from = this.i;
     const c = this.peek();
+    // A `+` leaves no node.
     if (c === '+') {
       this.i++;
       return this.unary();
@@ -166,7 +126,7 @@ class Parser {
     if (c === '-') {
       this.i++;
       const expr = this.unary();
-      return { type: 'negate', expr, ...this.span(from) };
+      return { type: 'negate', sign: '-', expr, ...this.span(from) };
     }
     return this.power();
   }
@@ -177,27 +137,27 @@ class Parser {
     if (this.peek() !== '^') return base;
     this.i++;
     const exponent = this.unary();
-    return { type: 'binary', op: '^', left: base, right: exponent, ...this.span(from) };
+    return { type: 'binary', op: '**', left: base, right: exponent, ...this.span(from) };
   }
 
   private primary(): Node {
     const from = this.i;
     const c = this.peek();
-    if (c === undefined) throw new DiceSyntaxError(t('error.endsEarly'));
+    if (c === undefined) throw new DiceError(t('error.endsEarly'));
     if (c === '(') {
       this.i++;
       const expr = this.expr();
-      if (this.peek() !== ')') throw new DiceSyntaxError(t('error.missingClose'));
+      if (this.peek() !== ')') throw new DiceError(t('error.missingClose'));
       this.i++;
-      const group: Node = { type: 'group', expr, ...this.span(from) };
-      // `(1d4)d6`: the group is the number of dice.
-      if (this.isD(this.peek())) return this.dice(from, group);
-      return group;
+      const paren: Node = { type: 'paren', expr, ...this.span(from) };
+      // `(1d4)d6`: the parenthesis is the number of dice.
+      if (this.isD(this.peek())) return this.dice(from, paren);
+      return paren;
     }
     if (isDigit(c) || (c === '.' && isDigit(this.peek(1)))) {
       const value = this.number();
       if (this.isD(this.peek())) {
-        if (!Number.isInteger(value)) throw new DiceSyntaxError(t('error.wholeDice'));
+        if (!Number.isInteger(value)) throw new DiceError(t('error.wholeDice'));
         return this.dice(from, { type: 'number', value, ...this.span(from) });
       }
       return { type: 'number', value, ...this.span(from) };
@@ -208,8 +168,8 @@ class Parser {
       while (isWord(this.peek())) name += this.s[this.i++];
       return { type: 'name', name, ...this.span(from) };
     }
-    if (c === ')') throw new DiceSyntaxError(t('error.unmatchedClose'));
-    throw new DiceSyntaxError(t('error.unexpected', { char: c, pos: this.map[this.i] + 1 }));
+    if (c === ')') throw new DiceError(t('error.unmatchedClose'));
+    throw new DiceError(t('error.unexpected', { char: c, pos: this.map[this.i] + 1 }));
   }
 
   private isD(c: string | undefined): boolean {
@@ -232,7 +192,7 @@ class Parser {
       while (isDigit(this.peek())) this.i++;
     }
     const value = Number(this.s.slice(from, this.i));
-    if (value > MAX_NUMBER) throw new DiceSyntaxError(t('error.tooLarge', { number: this.s.slice(from, this.i) }));
+    if (value > MAX_NUMBER) throw new DiceError(t('error.tooLarge', { number: this.s.slice(from, this.i) }));
     return value;
   }
 
@@ -241,41 +201,44 @@ class Parser {
     const from = this.i;
     while (isDigit(this.peek())) this.i++;
     const value = Number(this.s.slice(from, this.i));
-    if (value > MAX_NUMBER) throw new DiceSyntaxError(t('error.tooLarge', { number: this.s.slice(from, this.i) }));
+    if (value > MAX_NUMBER) throw new DiceError(t('error.tooLarge', { number: this.s.slice(from, this.i) }));
     return value;
   }
 
   private dice(from: number, count: Node | null): Node {
     this.i++; // the d
-    const die = this.faces(count);
-    const modifiers: Modifier[] = [];
+    const { faces, critical } = this.faces(count);
+    const regular = faces.kind !== 'digits' && faces.kind !== 'stunt';
+    /** The steps in the order written; keep and drop go after them. */
+    const steps: Step[] = [];
+    const late: Step[] = [];
     const conditions: Condition[] = [];
     /** Conditions written right after `!`, `!!` or `r` belong to it; any others to the die. */
-    let owner: Condition[] = conditions;
+    let owner: (condition: Condition) => void = (condition) => conditions.push(condition);
     for (;;) {
       const c = this.peek();
       const c2 = this.peek(1);
       if (c === undefined) break;
       if (c === '=' || c === '<' || c === '>' || (c === '-' && c2 === '=')) {
-        owner.push(this.condition());
+        owner(this.condition());
         continue;
       }
-      let modifier: Modifier | null = null;
+      let step: Step;
       if (c === 'k') {
         this.i++;
         const which = this.peek() === 'l' ? 'low' : 'high';
         if (this.peek() === 'l' || this.peek() === 'h') this.i++;
-        modifier = { type: 'keep', which, n: this.integer() ?? 1 };
+        step = { type: 'keep', which, count: this.integer() ?? 1, ties: 'last' };
       } else if (c === 'd' && (c2 === 'l' || c2 === 'h')) {
         this.i += 2;
-        modifier = { type: 'drop', which: c2 === 'l' ? 'low' : 'high', n: this.integer() ?? 1 };
+        step = { type: 'drop', which: c2 === 'l' ? 'low' : 'high', count: this.integer() ?? 1, ties: 'last' };
       } else if (c === '!') {
-        const combine = c2 === '!';
-        this.i += combine ? 2 : 1;
-        modifier = { type: 'explode', combine, times: this.times(), conditions: [] };
+        const merge = c2 === '!';
+        this.i += merge ? 2 : 1;
+        step = { type: 'explode', merge, times: this.times(), targets: [] };
       } else if (c === 'r') {
         this.i++;
-        modifier = { type: 'reroll', times: this.times(), conditions: [] };
+        step = { type: 'reroll', times: this.times(), targets: [] };
       } else if (c === 's') {
         this.i++;
         let order: 'asc' | 'desc' = 'asc';
@@ -284,26 +247,52 @@ class Parser {
           this.i++;
           order = 'desc';
         }
-        modifier = { type: 'sort', order };
+        step = { type: 'sort', order, shownOnly: false };
       } else if (c === 'u') {
         this.i++;
-        modifier = { type: 'unique' };
+        step = { type: 'unique' };
       } else {
         break;
       }
-      if (die.kind === 'percent' || die.kind === 'stunt') {
-        throw new DiceSyntaxError(t('error.modifiersRegular'));
+      if (!regular) throw new DiceError(t('error.modifiersRegular'));
+      if (step.type === 'keep' || step.type === 'drop') {
+        late.push(step);
+        owner = (condition) => conditions.push(condition);
+      } else {
+        steps.push(step);
+        if (step.type === 'explode' || step.type === 'reroll') {
+          const targets = step.targets;
+          // Inside `!` and `r`, a negative condition never matches.
+          owner = (condition) => targets.push(condition.negative ? { ...condition.target, op: 'never' } : condition.target);
+        } else {
+          owner = (condition) => conditions.push(condition);
+        }
       }
-      modifiers.push(modifier);
-      owner = modifier.type === 'explode' || modifier.type === 'reroll' ? modifier.conditions : conditions;
     }
-    if (conditions.length > 0 && (die.kind === 'percent' || die.kind === 'stunt')) {
-      throw new DiceSyntaxError(t('error.conditionsRegular'));
-    }
+    if (conditions.length > 0 && !regular) throw new DiceError(t('error.conditionsRegular'));
     if (isWord(this.peek())) {
-      throw new DiceSyntaxError(t('error.unknownModifier', { name: this.s.slice(this.i).match(/^\w+/)?.[0] ?? '', pos: this.map[this.i] + 1 }));
+      throw new DiceError(t('error.unknownModifier', { name: this.s.slice(this.i).match(/^\w+/)?.[0] ?? '', pos: this.map[this.i] + 1 }));
     }
-    return { type: 'dice', count, die, modifiers, conditions, ...this.span(from) };
+    steps.push(...late);
+    if (conditions.length > 0) {
+      steps.push({
+        type: 'count',
+        hits: conditions.filter((c) => !c.negative).map((c) => c.target),
+        misses: conditions.filter((c) => c.negative).map((c) => c.target),
+        exclusive: true,
+      });
+    }
+    return {
+      type: 'dice',
+      count,
+      quantity: 'truncate',
+      faces,
+      critical: { faces: critical, success: [], failure: [] },
+      targets: 'value',
+      draw: { explode: null, rerolls: [] },
+      steps,
+      ...this.span(from),
+    };
   }
 
   /** The number after `!`, `!!` or `r`: absent means once, `i` means "infinitely" (capped). */
@@ -323,53 +312,56 @@ class Parser {
       const max = this.integer() ?? 0;
       if (this.peek() === '%') {
         this.i++;
-        const digits = this.s.slice(start, this.i - 1).split('').map(Number);
-        if (digits.includes(0)) throw new DiceSyntaxError(t('error.zeroDigit'));
-        return { kind: 'percent', digits };
+        const digits = this.s
+          .slice(start, this.i - 1)
+          .split('')
+          .map(Number);
+        if (digits.includes(0)) throw new DiceError(t('error.zeroDigit'));
+        return { faces: { kind: 'digits', digits }, critical: false };
       }
-      if (max < 1) throw new DiceSyntaxError(t('error.noFaces'));
-      return { kind: 'range', min: 1, max };
+      if (max < 1) throw new DiceError(t('error.noFaces'));
+      return { faces: { kind: 'range', min: 1, max }, critical: true };
     }
     if (c === '%') {
       this.i++;
-      return { kind: 'range', min: 1, max: 100 };
+      return { faces: { kind: 'range', min: 1, max: 100 }, critical: true };
     }
     if (c === 'F' && !isWord(this.peek(1))) {
       this.i++;
-      return { kind: 'fudge' };
+      return { faces: { kind: 'range', min: -1, max: 1 }, critical: false };
     }
     if (c === 'S' && !isWord(this.peek(1))) {
       this.i++;
       if (count && !(count.type === 'number' && count.value === 1)) {
-        throw new DiceSyntaxError(t('error.stuntOne'));
+        throw new DiceError(t('error.stuntOne'));
       }
-      return { kind: 'stunt' };
+      return { faces: { kind: 'stunt' }, critical: false };
     }
     if (c === '[') return this.customFaces();
-    return { kind: 'range', min: 1, max: this.defaultFaces };
+    return { faces: { kind: 'range', min: 1, max: 100 }, critical: true };
   }
 
   /** `[3,5]` or `[3-5]`: a die from 3 to 5; `[1,3,5]`: a die with exactly those faces. */
   private customFaces(): Die {
     const close = this.s.indexOf(']', this.i);
-    if (close === -1) throw new DiceSyntaxError(t('error.missingBracket'));
+    if (close === -1) throw new DiceError(t('error.missingBracket'));
     const inside = this.s.slice(this.i + 1, close);
     this.i = close + 1;
     const range = inside.match(/^(-?\d+)-(-?\d+)$/);
     if (range) return orderedRange(Number(range[1]), Number(range[2]));
     const parts = inside.split(',');
     if (parts.length < 2 || parts.some((p) => !/^-?\d+$/.test(p))) {
-      throw new DiceSyntaxError(t('error.facesShape', { inside }));
+      throw new DiceError(t('error.facesShape', { inside }));
     }
     const values = parts.map(Number);
-    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceSyntaxError(t('error.faceTooLarge'));
+    if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceError(t('error.faceTooLarge'));
     if (values.length === 2) return orderedRange(values[0], values[1]);
-    return { kind: 'list', values };
+    return { faces: { kind: 'list', values }, critical: true };
   }
 
   private condition(): Condition {
     const from = this.i;
-    const ops: [string, CondOp][] = [
+    const ops: [string, Op | 'neg'][] = [
       ['>=', '>='],
       ['=>', '>='],
       ['<=', '<='],
@@ -382,7 +374,7 @@ class Parser {
       ['=', '='],
     ];
     const found = ops.find(([text]) => this.s.startsWith(text, this.i));
-    if (!found) throw new DiceSyntaxError(t('error.unknownCondition', { pos: this.map[this.i] + 1 }));
+    if (!found) throw new DiceError(t('error.unknownCondition', { pos: this.map[this.i] + 1 }));
     this.i += found[0].length;
     const valueFrom = this.i;
     const n = this.integer();
@@ -391,17 +383,28 @@ class Parser {
       // A rolled comparison value, such as `>1d6`.
       const count: Node | null = n === null ? null : { type: 'number', value: n, ...this.span(valueFrom) };
       this.i++;
-      const die = this.faces(count);
-      value = { type: 'dice', count, die, modifiers: [], conditions: [], ...this.span(valueFrom) };
+      const { faces, critical } = this.faces(count);
+      value = {
+        type: 'dice',
+        count,
+        quantity: 'truncate',
+        faces,
+        critical: { faces: critical, success: [], failure: [] },
+        targets: 'value',
+        draw: { explode: null, rerolls: [] },
+        steps: [],
+        ...this.span(valueFrom),
+      };
     } else {
-      if (n === null) throw new DiceSyntaxError(t('error.conditionNumber', { condition: found[0] }));
+      if (n === null) throw new DiceError(t('error.conditionNumber', { condition: found[0] }));
       value = { type: 'number', value: n, ...this.span(valueFrom) };
     }
-    return { op: found[1], value, text: this.original.slice(this.map[from], this.map[this.i - 1] + 1) };
+    const op = found[1];
+    return { negative: op === 'neg', target: { op: op === 'neg' ? '=' : op, value, start: this.map[from], end: this.map[this.i - 1] + 1 } };
   }
 }
 
 function orderedRange(a: number, b: number): Die {
-  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceSyntaxError(t('error.faceTooLarge'));
-  return { kind: 'range', min: Math.min(a, b), max: Math.max(a, b) };
+  if (Math.abs(a) > MAX_NUMBER || Math.abs(b) > MAX_NUMBER) throw new DiceError(t('error.faceTooLarge'));
+  return { faces: { kind: 'range', min: Math.min(a, b), max: Math.max(a, b) }, critical: true };
 }

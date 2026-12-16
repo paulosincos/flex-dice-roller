@@ -3,10 +3,9 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
-import { rollFormula } from '../src/dice/evaluate.ts';
 import type { Highlight } from '../src/dice/types.ts';
 import { setLocale, t } from '../src/i18n.ts';
-import { resolver } from './helpers.ts';
+import { resolver, rollFormula } from './helpers.ts';
 
 setLocale('en');
 

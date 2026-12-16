@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DiceError } from '../src/dice/errors.ts';
-import { rollFormula } from '../src/dice/evaluate.ts';
 import { parse } from '../src/dice/parser.ts';
 import { BUILT_IN, createRegistry } from '../src/dice/functions/registry.ts';
 // The functions of these tests see nothing but the contract, as an external one would.
 import type { FunctionArg, FunctionContext, FunctionResult, RollFunction } from '../src/dice/functions/types.ts';
 import { setLocale, t } from '../src/i18n.ts';
-import { faces, resolver, script } from './helpers.ts';
+import { faces, resolver, rollFormula, script } from './helpers.ts';
 
 setLocale('en');
 

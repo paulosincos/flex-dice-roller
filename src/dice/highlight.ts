@@ -1,6 +1,8 @@
 /**
- * The highlight rule, as in Roll20: one critical die is enough. Only the kept
- * dice that make up a result count (see "Destaque" in the syntax).
+ * The two highlight rules. `any`, as in Roll20: one critical die is enough.
+ * `all`, as in Dice Roller: every die of the formula must be at its largest
+ * face, or at its smallest. Only the kept dice that make up a result count
+ * (see "Destaque" in the syntax).
  */
 import type { RolledDie } from './functions/types.ts';
 import type { Highlight } from './types.ts';
@@ -16,17 +18,17 @@ export type ValueTest = (value: number) => boolean;
 
 /**
  * Is the final value of a die a critical success (`good`) or a failure (`bad`)?
- * `cs` replaces the default success and `cf` the default failure; the default
- * is the largest or the smallest face, and a Fate die has none.
+ * `cs` replaces the default success and `cf` the default failure; the default,
+ * when `faces` is true, is the largest or the smallest face.
  */
 export function criticalOf(
   die: Pick<RolledDie, 'value' | 'min' | 'max'>,
-  fate: boolean,
+  faces: boolean,
   cs: readonly ValueTest[],
   cf: readonly ValueTest[],
 ): Critical {
-  const good = cs.length > 0 ? cs.some((test) => test(die.value)) : !fate && die.value === die.max;
-  const bad = cf.length > 0 ? cf.some((test) => test(die.value)) : !fate && die.value === die.min;
+  const good = cs.length > 0 ? cs.some((test) => test(die.value)) : faces && die.value === die.max;
+  const bad = cf.length > 0 ? cf.some((test) => test(die.value)) : faces && die.value === die.min;
   return { good, bad };
 }
 
@@ -37,7 +39,7 @@ export function highlightFor(good: boolean, bad: boolean): Highlight {
   return bad ? 'min' : null;
 }
 
-/** The highlight a result gets from its dice. */
+/** The highlight a result gets from its dice (the rule `any`). */
 export function highlightOf(dice: readonly RolledDie[]): Highlight {
   let good = false;
   let bad = false;
@@ -47,6 +49,24 @@ export function highlightOf(dice: readonly RolledDie[]): Highlight {
     if (die.bad) bad = true;
   }
   return highlightFor(good, bad);
+}
+
+/** The dice of one term written in the formula, and whether the rule `all` looks at them. */
+export interface Term {
+  dice: readonly RolledDie[];
+  plain: boolean;
+}
+
+/**
+ * The rule `all`: `max` when every kept die of the plain terms shows its largest
+ * face, `min` for the smallest. A die with a single face is both, and so neither.
+ */
+export function highlightAll(terms: readonly Term[], average: boolean): Highlight {
+  const plain = terms.filter((term) => term.plain && term.dice.some((die) => die.kept));
+  const every = (pick: 'max' | 'min'): boolean => !average && plain.length > 0 && plain.every((term) => term.dice.every((die) => !die.kept || die.value === die[pick]));
+  const high = every('max');
+  const low = every('min');
+  return high && !low ? 'max' : low && !high ? 'min' : null;
 }
 
 /** Two highlights set by functions, added in one operation: `min` and `max` together are `mixed`. */

@@ -1,8 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { INFINITE, parseFormula, tryParse } from '../src/dice/legacy/notation.ts';
-import type { Node } from '../src/dice/legacy/notation.ts';
+import { DiceError } from '../src/dice/errors.ts';
+import { INFINITE, parseFormula as parseTree } from '../src/dice/legacy/notation.ts';
+import type { Node, Target } from '../src/dice/ast.ts';
+
+const parseFormula = (formula: string): Node => parseTree(formula).node;
+/** Like `parseFormula`, but gives the reason instead of throwing. */
+const tryParse = (formula: string): { node: Node } | { error: string } => {
+  try {
+    return { node: parseFormula(formula) };
+  } catch (e) {
+    if (e instanceof DiceError) return { error: e.message };
+    throw e;
+  }
+};
+
+/** A condition as the old tree showed it: a `never` is a `-=`, which only a condition inside `!` and `r` can carry. */
+const condition = (target: Target): string => `${target.op === 'never' ? 'neg' : target.op}${shape(target.value)}`;
 
 /** A compact text form of the tree, to compare shapes without spans. */
 function shape(node: Node): string {
@@ -11,51 +26,59 @@ function shape(node: Node): string {
       return String(node.value);
     case 'name':
       return `$${node.name}`;
-    case 'group':
+    case 'paren':
       return `(${shape(node.expr)})`;
     case 'negate':
       return `neg(${shape(node.expr)})`;
     case 'binary':
-      return `[${shape(node.left)} ${node.op} ${shape(node.right)}]`;
+      return `[${shape(node.left)} ${node.op === '**' ? '^' : node.op} ${shape(node.right)}]`;
     case 'dice': {
-      const d = node.die;
+      const d = node.faces;
       const die =
         d.kind === 'range'
-          ? d.min === 1
-            ? `d${d.max}`
-            : `d[${d.min}..${d.max}]`
+          ? d.min === -1 && d.max === 1 && !node.critical.faces
+            ? 'dF'
+            : d.min === 1
+              ? `d${d.max}`
+              : `d[${d.min}..${d.max}]`
           : d.kind === 'list'
             ? `d{${d.values.join(',')}}`
-            : d.kind === 'percent'
+            : d.kind === 'digits'
               ? `d${d.digits.join('')}%`
-              : d.kind === 'fudge'
-                ? 'dF'
-                : 'dS';
-      const mods = node.modifiers
-        .map((m) => {
-          switch (m.type) {
+              : 'dS';
+      let conds = '';
+      const mods = node.steps
+        .map((step) => {
+          switch (step.type) {
             case 'keep':
-              return `k${m.which[0]}${m.n}`;
+              return `k${step.which[0]}${step.count}`;
             case 'drop':
-              return `d${m.which[0]}${m.n}`;
+              return `d${step.which[0]}${step.count}`;
             case 'explode':
-              return `${m.combine ? '!!' : '!'}${m.times}${m.conditions.map((c) => c.op + shape(c.value)).join('')}`;
+              return `${step.merge ? '!!' : '!'}${step.times}${step.targets.map(condition).join('')}`;
             case 'reroll':
-              return `r${m.times}${m.conditions.map((c) => c.op + shape(c.value)).join('')}`;
+              return `r${step.times}${step.targets.map(condition).join('')}`;
             case 'sort':
-              return `s${m.order}`;
+              return `s${step.order}`;
             case 'unique':
               return 'u';
+            case 'count':
+              conds = [...step.hits, ...step.misses].map((target) => (step.misses.includes(target) ? `neg${shape(target.value)}` : condition(target))).join('');
+              return '';
+            default:
+              return '';
           }
         })
+        .filter((text) => text !== '')
         .join(' ');
-      const conds = node.conditions.map((c) => `${c.op}${shape(c.value)}`).join('');
       return `${node.count ? shape(node.count) : ''}${die}${mods ? ` ${mods}` : ''}${conds ? ` ?${conds}` : ''}`;
     }
+    default:
+      throw new Error(`The Dice Roller notation does not write a ${node.type}.`);
   }
 }
 
-const p = (formula: string, defaultFaces?: number) => shape(parseFormula(formula, { defaultFaces }));
+const p = (formula: string) => shape(parseFormula(formula));
 const err = (formula: string) => {
   const r = tryParse(formula);
   assert.ok('error' in r, `expected "${formula}" to fail`);
@@ -99,7 +122,6 @@ test('standard dice, with count and faces omitted', () => {
   assert.equal(p('D8'), 'd8');
   assert.equal(p('3d'), '3d100');
   assert.equal(p('d'), 'd100');
-  assert.equal(p('d', 20), 'd20');
   assert.equal(p('2d+1'), '[2d100 + 1]');
   assert.equal(p('d+d'), '[d100 + d100]');
 });
@@ -293,7 +315,10 @@ test('a condition keeps the text it was written with, spaces inside included', (
   const texts = (formula: string) => {
     const node = parseFormula(formula);
     assert.ok(node.type === 'dice');
-    return [node.conditions.map((c) => c.text), node.modifiers.map((m) => ('conditions' in m ? m.conditions.map((c) => c.text) : []))];
+    const text = (target: Target) => formula.slice(target.start, target.end);
+    const counted = node.steps.flatMap((step) => (step.type === 'count' ? [...step.hits, ...step.misses].map(text) : []));
+    const owned = node.steps.flatMap((step) => (step.type === 'explode' || step.type === 'reroll' ? [step.targets.map(text)] : []));
+    return [counted, owned];
   };
   assert.deepEqual(texts('3d6>=4'), [['>=4'], []]);
   assert.deepEqual(texts('3d6 >= 4  !  > 1d6'), [['>= 4'], [['> 1d6']]]);

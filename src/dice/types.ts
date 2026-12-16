@@ -63,36 +63,3 @@ export interface RollRequest {
   /** The functions the new engine knows; the built-in ones when absent. */
   functions?: ReadonlyMap<string, RollFunction>;
 }
-
-// What links the two engines. The facade builds it for each roll; it does not leave `src/dice/`.
-
-/** Shared by every roll of one formula, whichever engine runs it. */
-export interface Shared {
-  /** Dice drawn so far, by both engines. */
-  rolled: number;
-}
-
-/** What a saved formula of the legacy engine gives back to the new one. */
-export interface LegacyValue {
-  value: number;
-  /** Its breakdown. */
-  text: string;
-  /** It is a calculation: it goes in parentheses unless it stands alone. */
-  compound: boolean;
-  highlight: 'max' | 'min' | null;
-  notes: string[];
-}
-
-/** What the new evaluator receives from the facade. `evaluate.ts` imports nothing from `legacy/`. */
-export interface LegacyBridge {
-  /** Rolls a saved formula of the legacy engine. `depth` already counts this name. Throws `DiceError`. */
-  roll(name: string, formula: string, depth: number): LegacyValue;
-}
-
-/** How a roll of the new engine is tied to the roll around it. */
-export interface Link {
-  shared: Shared;
-  bridge?: LegacyBridge;
-  /** Saved formulas, and passages between engines, already open. */
-  depth: number;
-}

@@ -227,7 +227,8 @@ test('new → legacy: velho+1 keeps the explosion mark and the sum', () => {
   const outcome = rolled('velho+1', request('roll20', { resolve: names(saved), random: script(faces(6, 6, 4)) }));
   assert.equal(total(outcome), 11);
   assert.equal(outcome.breakdown, '[6!, 4]+1');
-  assert.equal(outcome.highlight, null);
+  // The one tree and the one evaluator: the exploded 6 is a natural maximum, so the highlight is on.
+  assert.equal(outcome.highlight, 'max');
 });
 
 test('new → legacy: a calculation goes in parentheses unless it stands alone', () => {
@@ -241,9 +242,10 @@ test('new → legacy: a calculation goes in parentheses unless it stands alone',
   assert.equal(rolled('-soma', request('roll20', { resolve, random: script(faces(6, 3)) })).breakdown, '-([3]+1)');
 });
 
-test('new → legacy: the legacy value has no dice of its own, so wild cannot find the natural face', () => {
-  const error = failed('wild(velho, 1d6!)', request('roll20', { resolve: names(saved), random: script(faces(6, 5, 2, 3, 4)) }));
-  assert.equal(error, t('error.needsDice', { name: 'wild' }));
+test('new → legacy: the legacy value has dice of its own, so wild finds the natural face', () => {
+  const outcome = rolled('wild(velho, 1d6!)', request('roll20', { resolve: names(saved), random: script(faces(6, 5, 2, 3, 4)) }));
+  assert.equal(total(outcome), 5);
+  assert.equal(outcome.breakdown, 'wild([5], [2d])');
 });
 
 test('new → legacy: the highlight of the legacy roll enters like the one of a function, and the notes join the roll', () => {
@@ -268,12 +270,17 @@ test('new → legacy: the average and the errors of the legacy engine pass throu
 test('legacy → new: a saved formula of the new engine comes back as a number', () => {
   const outcome = rolled('novo+1', request('legacy', { resolve: names(saved), random: script(faces(6, 2, 5)) }));
   assert.equal(total(outcome), 6);
-  assert.equal(outcome.breakdown, '5+1');
+  assert.equal(outcome.breakdown, '({[2d, 5]})+1');
 });
 
 test('legacy → new: a list or a text is not a number, and the errors are readable', () => {
   const resolve = names({ ...saved, quebra: '2d|nolegacy', zero: '1/0|nolegacy' });
-  assert.equal(failed('lista+1', request('legacy', { resolve, random: script(faces(6, 2, 5)) })), t('error.notNumber'));
+  // A list now pairs with the number, as it does in the Roll20 engine.
+  const list = rolled('lista+1', request('legacy', { resolve, random: script(faces(6, 2, 5)) }));
+  assert.deepEqual(list.value.kind === 'list' ? list.value.items.map((i) => i.value) : [], [
+    { kind: 'number', value: 3 },
+    { kind: 'number', value: 6 },
+  ]);
   assert.ok(failed('quebra+1', request('legacy', { resolve })).startsWith(t('error.savedFormula', { name: 'quebra', message: '' })));
   assert.equal(failed('zero+1', request('legacy', { resolve })), t('error.divZero'));
 });
@@ -319,8 +326,9 @@ test('ten names across the two engines are fine, and the eleventh is a self refe
 
 test('the same chain from the legacy engine counts each passage', () => {
   const resolve = names(chain('legacy'));
-  // n2 is a name of the new engine; n11 is a name of the legacy one.
-  assert.equal(total(rolled('n1', request('legacy', { resolve }))), 5);
+  // n11 is the eleventh passage: it is a self reference, as it is from the Roll20 engine.
+  assert.equal(failed('n1', request('legacy', { resolve })), t('error.selfRef', { name: 'n11' }));
+  assert.equal(total(rolled('n2', request('legacy', { resolve }))), 5);
   // n11 calls n1 again: a loop through both engines.
   const loop = failed('n1', request('legacy', { resolve: names({ ...chain('legacy'), n11: 'n1|legacy' }) }));
   assert.equal(loop, t('error.selfRef', { name: loop.match(/n\d+/)?.[0] ?? '' }));
@@ -336,7 +344,9 @@ test('the limit of dice adds up the dice of the two engines', () => {
   assert.equal(total(rolled('4999d1+legado', request('roll20', { resolve, random: always(0) }))), 4999 + 5000);
   assert.equal(failed('5000d6+legado', request('roll20', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
   assert.equal(total(rolled('4999d1+novo', request('legacy', { resolve, random: always(0) }))), 4999 + 5000);
-  assert.equal(failed('5000d6+novo', request('legacy', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
+  // The Dice Roller engine does not count the name as a die, so 5000 dice plus `novo` is exactly 10,000 and rolls; one more die is too many.
+  assert.equal(total(rolled('5000d6+novo', request('legacy', { resolve, random: always(0) }))), 5000 + 5000);
+  assert.equal(failed('5001d6+novo', request('legacy', { resolve, random: always(0) })), t('error.tooManyDice', { max: 10_000 }));
   // Each alone is within the limit.
   assert.equal(total(rolled('legado', request('roll20', { resolve, random: always(0) }))), 5000);
   assert.equal(total(rolled('novo', request('legacy', { resolve, random: always(0) }))), 5000);
@@ -521,4 +531,16 @@ test('a saved calculation with a function in it still goes in parentheses', () =
   assert.deepEqual(oneNumber(roll20('b*2', script(faces(6, 3)), { resolve })), { total: 8, breakdown: '(1+max([3], 2))*2' });
   assert.deepEqual(oneNumber(roll20('c*2', script(faces(6, 3, 4)), { resolve })), { total: 14, breakdown: '(floor([3])+floor([4]))*2' });
   assert.deepEqual(oneNumber(roll20('a', script(faces(6, 3)), { resolve })), { total: 4, breakdown: 'max([3], 2)+1' });
+});
+
+test('a die of the Dice Roller engine that explodes in two steps stays one item inside each', () => {
+  const resolve = names({ duas: '2d6!1!1|legacy' });
+  // 6 and 2; the first `!` gives a 6; the second `!` gives a 6 to the first 6 and a 2 to the other.
+  const outcome = roll20('each(duas)', script(faces(6, 6, 2, 6, 6, 2)), { resolve });
+  assert.ok(outcome.value.kind === 'list');
+  assert.deepEqual(outcome.value.items.map((i) => i.value), [
+    { kind: 'number', value: 20 },
+    { kind: 'number', value: 2 },
+  ]);
+  assert.equal(outcome.breakdown, 'each([6!, 6, 6!, 2, 2])');
 });

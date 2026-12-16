@@ -9,14 +9,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { setLocale } from '../src/i18n.ts';
-import { tryRoll } from '../src/dice/legacy/roll.ts';
-import type { Outcome } from '../src/dice/legacy/roll.ts';
+import { roll } from '../src/dice/index.ts';
+import type { Outcome } from '../src/dice/index.ts';
 
 interface Result {
   /** Infinity and NaN are recorded as text, since JSON has no such numbers. */
   value: number | string;
   breakdown: string;
-  highlight: 'max' | 'min' | null;
+  highlight: Outcome['highlight'];
   notes?: string[];
 }
 
@@ -37,12 +37,22 @@ const seeded = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
+/** The legacy engine as the plugin runs it, with a text name read as a saved formula of its own engine. */
+function tryRoll(formula: string, options: { random: () => number; resolve: (name: string) => number | string | undefined; average?: boolean }) {
+  const resolve = (name: string) => {
+    const found = options.resolve(name);
+    return typeof found === 'string' ? { formula: found, engine: 'legacy' as const } : found;
+  };
+  return roll(formula, { engine: 'legacy', random: options.random, resolve, average: options.average });
+}
+
 function seen(outcome: Outcome): Result {
+  assert.equal(outcome.value.kind, 'number');
   const result: Result = {
     // `+ 0` turns a -0 total into 0, as JSON recorded it.
-    value: outcome.total + 0,
+    value: (outcome.value.kind === 'number' ? outcome.value.value : NaN) + 0,
     breakdown: outcome.breakdown,
-    highlight: outcome.allMax ? 'max' : outcome.allMin ? 'min' : null,
+    highlight: outcome.highlight,
   };
   if (outcome.notes.length > 0) result.notes = outcome.notes;
   return result;

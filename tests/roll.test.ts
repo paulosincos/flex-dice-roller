@@ -1,10 +1,74 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MAX_DICE, rollFormula, tryRoll } from '../src/dice/legacy/roll.ts';
-import type { RollOptions } from '../src/dice/legacy/roll.ts';
+import { MAX_DICE } from '../src/dice/evaluate.ts';
+import { roll as rollOutcome } from '../src/dice/index.ts';
+import type { Outcome as RolledOutcome, Resolved } from '../src/dice/index.ts';
 import { formatNumber, formatTotal } from '../src/format.ts';
 import { faces, ranged, script } from './helpers.ts';
+
+interface RollOptions {
+  random?: () => number;
+  average?: boolean;
+  /** A number is a note field, and a text is a saved formula of the Dice Roller engine. */
+  resolve?: (name: string) => number | string | undefined;
+}
+
+/** One die as the breakdown shows it: its value, and the marks after it. */
+interface Shown {
+  value: number;
+  marks: string;
+}
+
+/** What these tests read of a roll of the Dice Roller engine, through the facade. */
+interface Rolled {
+  total: number;
+  breakdown: string;
+  /** The dice of each term of the breakdown, as shown. */
+  dice: Shown[][];
+  allMax: boolean;
+  allMin: boolean;
+  notes: string[];
+  average: boolean;
+}
+
+const resolved = (resolve: RollOptions['resolve']): ((name: string) => Resolved | undefined) | undefined =>
+  resolve &&
+  ((name) => {
+    const found = resolve(name);
+    return typeof found === 'string' ? { formula: found, engine: 'legacy' } : found;
+  });
+
+/** The terms of a breakdown, such as `[6, 1d, 4, 5]`, as dice with their marks. */
+function termsOf(breakdown: string): Shown[][] {
+  return [...breakdown.matchAll(/\[([^\]]*)\]/g)].map(([, inside]) =>
+    inside === '' ? [] : inside.split(', ').map((text) => ({ value: Number(/^-?[\d.]+/.exec(text)?.[0]), marks: text.replace(/^-?[\d.]+/, '') })),
+  );
+}
+
+function outcomeOf(outcome: RolledOutcome): Rolled {
+  assert.equal(outcome.value.kind, 'number');
+  return {
+    total: outcome.value.kind === 'number' ? outcome.value.value : NaN,
+    breakdown: outcome.breakdown,
+    dice: termsOf(outcome.breakdown),
+    allMax: outcome.highlight === 'max',
+    allMin: outcome.highlight === 'min',
+    notes: outcome.notes,
+    average: outcome.average,
+  };
+}
+
+const tryRoll = (formula: string, options: RollOptions = {}): { outcome: Rolled } | { error: string } => {
+  const result = rollOutcome(formula, { engine: 'legacy', ...options, resolve: resolved(options.resolve) });
+  return 'error' in result ? result : { outcome: outcomeOf(result.outcome) };
+};
+
+const rollFormula = (formula: string, options: RollOptions = {}): Rolled => {
+  const result = tryRoll(formula, options);
+  if ('error' in result) throw new Error(result.error);
+  return result.outcome;
+};
 
 const roll = (formula: string, random: () => number, options: RollOptions = {}) => rollFormula(formula, { random, ...options });
 const none = () => {
@@ -33,7 +97,7 @@ test('standard dice: sum and breakdown', () => {
   assert.equal(r.total, 11);
   assert.equal(r.breakdown, '[3, 5]+3');
   assert.equal(r.dice.length, 1);
-  assert.deepEqual(r.dice[0].rolls.map((d) => d.value), [3, 5]);
+  assert.deepEqual(r.dice[0].map((d) => d.value), [3, 5]);
 });
 
 test('the breakdown keeps the spacing and text around dice', () => {
@@ -69,10 +133,9 @@ test('Math.random keeps every roll in range', () => {
   }
 });
 
-test('omitted count and faces, and the default faces option', () => {
+test('omitted count and faces', () => {
   assert.equal(roll('d20', script(faces(20, 17))).total, 17);
   assert.equal(roll('3d', script(faces(100, 1, 50, 100))).total, 151);
-  assert.equal(roll('d', script(faces(8, 8)), { defaultFaces: 8 }).total, 8);
 });
 
 test('percentile dice', () => {
@@ -151,7 +214,7 @@ test('keeping more dice than rolled keeps them all; ties drop one die only', () 
   assert.equal(roll('1d20k', script(faces(20, 9))).total, 9);
   const tie = roll('3d6dl1', script(faces(6, 2, 2, 5)));
   assert.equal(tie.total, 7);
-  assert.equal(tie.dice[0].rolls.filter((r) => !r.kept).length, 1);
+  assert.equal(tie.dice[0].filter((r) => r.marks.includes('d')).length, 1);
   assert.equal(roll('3d6kh0', script(faces(6, 2, 2, 5))).total, 0);
 });
 
@@ -173,7 +236,7 @@ test('explode once by default, n times, or "infinitely" up to 100', () => {
   assert.equal(thrice.breakdown, '[3, 4!, 4!, 2]');
   const forever = roll('1d1!i', script(faces(1, ...Array(101).fill(1))));
   assert.equal(forever.total, 101);
-  assert.equal(forever.dice[0].rolls.length, 101);
+  assert.equal(forever.dice[0].length, 101);
 });
 
 test('explosions stop at the first die below the condition', () => {
@@ -244,7 +307,7 @@ test('sort ascending and descending only reorder', () => {
 
 test('unique rerolls duplicates, and gives up when it cannot', () => {
   const r = roll('3d6u', script(faces(6, 2, 2, 5, 2, 4)));
-  assert.deepEqual(r.dice[0].rolls.map((d) => d.value), [2, 4, 5]);
+  assert.deepEqual(r.dice[0].map((d) => d.value), [2, 4, 5]);
   assert.equal(r.breakdown, '[2, 4u, 5]');
   // Seven d6 can never all differ: left alone.
   const impossible = roll('7d6u', script(faces(6, 1, 1, 2, 3, 4, 5, 6)));
@@ -393,7 +456,8 @@ test('formatNumber: whole numbers as is, others with two decimals', () => {
 
 test('a die that fails a condition is not kept, and one that passes counts for 1', () => {
   const r = roll('3d6>3', script(faces(6, 5, 2, 4)));
-  assert.deepEqual(r.dice[0].rolls.map((d) => [d.value, d.kept, d.counts]), [
+  // A die that passes shows a `*`, and one that fails shows nothing: it is not kept and counts 0.
+  assert.deepEqual(r.dice[0].map((d) => [d.value, d.marks.includes('*'), d.marks.includes('*') ? 1 : 0]), [
     [5, true, 1],
     [2, false, 0],
     [4, true, 1],

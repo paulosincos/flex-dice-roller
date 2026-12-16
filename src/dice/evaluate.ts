@@ -1,19 +1,19 @@
 /**
- * Rolls a formula of the new engine: the tree from the parser becomes an
- * `Outcome`. The random source is injected, every draw counts toward a global
- * limit, and the breakdown is only put together at the end, because a group or
- * a function may still discard a die after it was rolled.
+ * Rolls a formula: the tree from a parser becomes an `Outcome`. The random
+ * source is injected, every draw counts toward a global limit, and the
+ * breakdown is only put together at the end, because a group or a function may
+ * still discard a die after it was rolled. The tree already says everything
+ * that differs between notations, so nothing here asks where it came from.
  */
 import { formatNumber } from '../format.ts';
 import { t } from '../i18n.ts';
-import type { BinaryOp, Comparison, Modifier, Node, Target } from './ast.ts';
+import type { BinaryOp, DiceNode, Formula, Node, Rules, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import { BUILT_IN } from './functions/registry.ts';
 import type { FunctionArg, FunctionContext, RollFunction, RolledDie, RolledItem } from './functions/types.ts';
-import { commonHighlight, criticalOf, highlightOf, joinHighlights } from './highlight.ts';
-import type { ValueTest } from './highlight.ts';
-import { parse } from './parser.ts';
-import type { Highlight, ItemValue, LegacyBridge, Link, Outcome, ResultItem, RollRequest, Shared } from './types.ts';
+import { commonHighlight, criticalOf, highlightAll, highlightOf, joinHighlights } from './highlight.ts';
+import type { Term, ValueTest } from './highlight.ts';
+import type { Engine, Highlight, ItemValue, Outcome, ResultItem, RollRequest } from './types.ts';
 
 /** Dice drawn in one roll, with explosions, rerolls and saved formulas. */
 export const MAX_DICE = 10_000;
@@ -22,16 +22,19 @@ export const MAX_RESULTS = 100;
 /** Saved formulas inside saved formulas. */
 export const MAX_NAME_DEPTH = 10;
 
-/** What the evaluator reads of the request: the engine is already decided. */
+/** What the evaluator reads of the request. */
 export type EvalRequest = Omit<RollRequest, 'engine'>;
 
-// The types of the design: they do not leave the engine.
+/** Reads a saved formula into a tree; the caller knows how. Throws `DiceError`. */
+export type ReadFormula = (formula: string, engine: Engine) => Formula;
+
+// The types of the design: they do not leave the evaluator.
 
 interface Die extends RolledDie {
-  value: number; // the contract only reads it; the engine changes it
+  value: number; // the contract only reads it; the evaluator changes it
   natural: number;
   kept: boolean;
-  extra: boolean; // came from the explosion of the die before it
+  from: Die | null; // the die whose explosion made this one; null for a die of the formula
   marks: string; // 'r', '!', 'd', '*', '-', 'm', in the order they happen
   good: boolean; // critical success, by cs or by the largest face
   bad: boolean; // critical failure, by cf or by the smallest face
@@ -76,10 +79,9 @@ interface Run {
   readonly random: () => number;
   readonly average: boolean;
   readonly request: EvalRequest;
-  /** The dice drawn so far, shared with the roll around this one. */
-  readonly shared: Shared;
-  /** How to roll a saved formula of the legacy engine; absent when there is none. */
-  readonly bridge: LegacyBridge | undefined;
+  readonly read: ReadFormula;
+  /** The dice drawn so far, saved formulas included. */
+  rolled: number;
   notes: string[];
   /** Saved formulas inside saved formulas. */
   nameDepth: number;
@@ -91,9 +93,11 @@ interface Scope {
   /** The text the positions of the nodes refer to: the formula, or the saved formula being read. */
   readonly text: string;
   readonly snippets: Snippet[];
+  /** The rules of the formula this text belongs to. */
+  readonly rules: Rules;
+  /** The written dice of this formula, for the highlight that looks at all of them. */
+  readonly terms: Term[];
 }
-
-type DiceNode = Extract<Node, { type: 'dice' }>;
 
 // Numbers and arithmetic
 
@@ -105,7 +109,7 @@ function numeric(item: RolledItem): number {
   return item.value.value;
 }
 
-function arith(op: BinaryOp, a: number, b: number): number {
+function arith(op: BinaryOp, a: number, b: number, finite: boolean): number {
   let result: number;
   switch (op) {
     case '+':
@@ -128,13 +132,16 @@ function arith(op: BinaryOp, a: number, b: number): number {
     default:
       result = Math.pow(a, b);
   }
-  if (!Number.isFinite(result)) throw new DiceError(t('error.notFinite'));
+  if (finite && !Number.isFinite(result)) throw new DiceError(t('error.notFinite'));
   return result;
 }
 
-/** A value for a place that takes a single number: a quantity, faces or a target. Its dice stay out of the result. */
-function numberOf(node: Node, scope: Scope): number {
-  const { items } = evaluate(node, { run: scope.run, text: scope.text, snippets: [] });
+/**
+ * A value for a place that takes a single number: a quantity, faces or a target.
+ * Its dice stay out of the result, and out of the highlight unless `record` says so.
+ */
+function numberOf(node: Node, scope: Scope, record = false): number {
+  const { items } = evaluate(node, { run: scope.run, text: scope.text, snippets: [], rules: scope.rules, terms: record ? scope.terms : [] });
   if (items.length !== 1) throw new DiceError(t('error.listHere'));
   return numeric(items[0]);
 }
@@ -148,18 +155,50 @@ function plainNumber(value: number): Evaluated {
 
 // Conditions
 
-/** A condition with its target already rolled. `>` and `<` include the target, like `>=` and `<=`. */
+/** A condition with its target already rolled. */
 interface Cond {
-  op: Comparison;
+  op: Target['op'];
   value: number;
 }
 
 function matches(cond: Cond, value: number): boolean {
-  if (cond.op === '=') return value === cond.value;
-  return cond.op === '<' || cond.op === '<=' ? value <= cond.value : value >= cond.value;
+  switch (cond.op) {
+    case '=':
+      return value === cond.value;
+    case '!=':
+      return value !== cond.value;
+    case '>':
+      return value > cond.value;
+    case '>=':
+      return value >= cond.value;
+    case '<':
+      return value < cond.value;
+    case '<=':
+      return value <= cond.value;
+    default:
+      return false;
+  }
 }
 
-const condOf = (target: Target, scope: Scope): Cond => ({ op: target.op, value: numberOf(target.value, scope) });
+const some = (conds: readonly Cond[], value: number): boolean => conds.some((cond) => matches(cond, value));
+
+/** The score of a die in a count: a success is worth 1 and a failure -1; with `exclusive`, a failure wins. */
+function scoreOf(hits: readonly Cond[], misses: readonly Cond[], exclusive: boolean): (value: number) => number {
+  return (value) => (exclusive ? (some(misses, value) ? -1 : some(hits, value) ? 1 : 0) : (some(hits, value) ? 1 : 0) - (some(misses, value) ? 1 : 0));
+}
+
+/** The targets rolled together, in the order they were written. */
+function rollTargets(targets: readonly Target[], scope: Scope): Map<Target, Cond> {
+  const rolled = new Map<Target, Cond>();
+  for (const target of [...targets].sort((a, b) => a.start - b.start)) rolled.set(target, { op: target.op, value: numberOf(target.value, scope) });
+  return rolled;
+}
+
+function rolledTarget(rolled: ReadonlyMap<Target, Cond>, target: Target): Cond {
+  const cond = rolled.get(target);
+  if (!cond) throw new Error('A target was not rolled.');
+  return cond;
+}
 
 // The nodes
 
@@ -200,6 +239,7 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
   const left = evaluate(node.left, scope);
   const right = evaluate(node.right, scope);
   const { op } = node;
+  const { finite } = scope.rules;
   const a = left.items;
   const b = right.items;
   if (a.length !== b.length && a.length !== 1 && b.length !== 1) {
@@ -210,7 +250,7 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = a[a.length === 1 ? 0 : i];
     const y = b[b.length === 1 ? 0 : i];
-    const item: RolledItem = { value: numberValue(arith(op, numeric(x), numeric(y))), dice: [...x.dice, ...y.dice] };
+    const item: RolledItem = { value: numberValue(arith(op, numeric(x), numeric(y), finite)), dice: [...x.dice, ...y.dice] };
     const label = x.label ?? y.label;
     if (label !== undefined) item.label = label;
     // A function may set the highlight; then only those marks count, and not the dice.
@@ -223,18 +263,10 @@ function binary(node: Extract<Node, { type: 'binary' }>, scope: Scope): Evaluate
   let parts: Pool['parts'] = null;
   if (l.parts === 'value' && r.parts === 'value') parts = 'value';
   else if (op === '+' && l.parts === 'dice' && r.parts === 'dice') parts = 'dice';
-  return { items, pool: { terms: [...l.terms, ...r.terms], total: (one) => arith(op, l.total(one), r.total(one)), parts }, compound: true };
+  return { items, pool: { terms: [...l.terms, ...r.terms], total: (one) => arith(op, l.total(one), r.total(one), finite), parts }, compound: true };
 }
 
 // Dice
-
-/** The modifiers of a die with their targets rolled, in the order the die needs them. */
-interface Plan {
-  explode: { mode: '!' | '!!' | '!p'; cond: Cond } | null;
-  rerolls: { once: boolean; cond: Cond }[];
-  cs: Cond[];
-  cf: Cond[];
-}
 
 /** Dice in order of value, the first one written first among equals. */
 function ranked<T extends { value: number }>(dice: readonly T[], order: 'asc' | 'desc'): T[] {
@@ -270,76 +302,126 @@ function repeated(values: readonly number[], count: number, cond: Cond | null): 
 }
 
 function rollDice(node: DiceNode, scope: Scope): Evaluated {
-  const { run } = scope;
-  const { modifiers } = node;
+  const { run, rules } = scope;
+  const { steps, faces } = node;
   const average = run.average;
-  const counting = modifiers.some((m) => m.type === 'success' || m.type === 'failure');
-  const distinct = modifiers.some((m) => m.type === 'match' && m.distinct);
-  if (average && (counting || distinct)) throw new DiceError(t('error.noAverage'));
+  const counting = steps.some((s) => s.type === 'count');
+  const distinct = steps.some((s) => s.type === 'match' && s.distinct);
+  if (average && !rules.averageCounts && (counting || distinct)) throw new DiceError(t('error.noAverage'));
+  const tooMany = (): DiceError => new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
 
   // Quantity and faces, then the targets that are rolled before the dice.
-  const quantity = node.count === null ? 1 : Math.round(numberOf(node.count, scope));
+  const rounds = node.quantity === 'round';
+  const asked = node.count === null ? 1 : numberOf(node.count, scope, true);
+  const quantity = rounds ? Math.round(asked) : Math.abs(Math.trunc(asked));
+  const negative = !rounds && Math.trunc(asked) < 0;
   let min = 1;
-  let max: number;
-  let fate = false;
-  switch (node.faces.kind) {
-    case 'number':
-      max = node.faces.value;
+  let max = 100;
+  switch (faces.kind) {
+    case 'range':
+      ({ min, max } = faces);
       break;
-    case 'percent':
-      max = 100;
+    case 'expr':
+      max = Math.round(numberOf(faces.expr, scope));
       break;
-    case 'fate':
-      min = -1;
-      max = 1;
-      fate = true;
+    case 'list':
+      min = Math.min(...faces.values);
+      max = Math.max(...faces.values);
+      break;
+    case 'digits':
+      min = Number(faces.digits.map(() => 1).join(''));
+      max = Number(faces.digits.join(''));
       break;
     default:
-      max = Math.round(numberOf(node.faces.expr, scope));
+      max = 6;
   }
-  // A die is compared by its face (1 to 3 on a Fate die) in explosions and rerolls, and by its value in everything else.
-  const face = (natural: number): number => (fate ? natural + 2 : natural);
-  const plan: Plan = { explode: null, rerolls: [], cs: [], cf: [] };
+  // A target of `draw` compares the position of the face (1 to 3 on a Fate die) or its value.
+  const index = node.targets === 'index';
+  const face = (natural: number): number => (index ? natural - min + 1 : natural);
+  const one = (target: Target): Cond => ({ op: target.op, value: numberOf(target.value, scope) });
+  const all = (targets: readonly Target[], standard: number): Cond[] => (targets.length > 0 ? targets.map(one) : [{ op: '=', value: standard }]);
+
+  const { explode: exploding, rerolls: rerolling } = node.draw;
+  let drawn: Map<Target, Cond> = new Map();
   if (!average) {
-    for (const m of modifiers) {
-      if (m.type === 'explode') {
-        plan.explode = { mode: m.mode, cond: m.target ? condOf(m.target, scope) : { op: '=', value: fate ? 3 : max } };
-      } else if (m.type === 'reroll') {
-        plan.rerolls.push({ once: m.once, cond: m.target ? condOf(m.target, scope) : { op: '=', value: fate ? 1 : min } });
-      } else if (m.type === 'critical') {
-        (m.kind === 'success' ? plan.cs : plan.cf).push(condOf(m.target, scope));
-      }
-    }
+    const targets: Target[] = [];
+    if (exploding?.target) targets.push(exploding.target);
+    for (const reroll of rerolling) if (reroll.target) targets.push(reroll.target);
+    targets.push(...node.critical.success, ...node.critical.failure);
+    drawn = rollTargets(targets, scope);
   }
+  // An average rolls no target and draws nothing, so it has none of these.
+  const explode =
+    !average && exploding
+      ? {
+          mode: exploding.mode,
+          cond: exploding.target ? rolledTarget(drawn, exploding.target) : { op: '=' as const, value: index ? max - min + 1 : max },
+        }
+      : null;
+  const again = average
+    ? []
+    : rerolling.map((reroll) => ({
+        once: reroll.once,
+        cond: reroll.target ? rolledTarget(drawn, reroll.target) : { op: '=' as const, value: index ? 1 : min },
+      }));
+  const cs = average ? [] : node.critical.success.map((target) => rolledTarget(drawn, target));
+  const cf = average ? [] : node.critical.failure.map((target) => rolledTarget(drawn, target));
 
   // The dice.
-  const dice: Die[] = [];
-  if (quantity > 0) {
-    if (max < 1) throw new DiceError(t('error.noFaces'));
-    if (run.shared.rolled + quantity > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
-    const newDie = (extra: boolean): Die => ({ min, max, value: 0, natural: 0, kept: true, extra, marks: '', good: false, bad: false });
-    const draw = (): number => {
-      if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
-      return min + Math.floor(run.random() * (max - min + 1));
-    };
-    /** `ro` rerolls once per die written, counting its whole chain of explosions. */
-    const rerolls = (cmp: number, state: { onceUsed: boolean }): boolean => {
-      if (plan.rerolls.some((r) => !r.once && matches(r.cond, cmp))) return true;
-      if (state.onceUsed || !plan.rerolls.some((r) => r.once && matches(r.cond, cmp))) return false;
-      state.onceUsed = true;
-      return true;
-    };
-    const explode = plan.explode;
-    for (let i = 0; i < quantity; i++) {
-      const state = { onceUsed: false };
+  let dice: Die[] = [];
+  let shownText: string | null = null;
+  const newDie = (from: Die | null, value = 0): Die => ({ min, max, value, natural: value, kept: true, from, marks: '', good: false, bad: false });
+  const spend = (): void => {
+    if (++run.rolled > MAX_DICE) throw tooMany();
+  };
+  const draw = (): number => {
+    spend();
+    const r = run.random();
+    return faces.kind === 'list' ? faces.values[Math.floor(r * faces.values.length)] : min + Math.floor(r * (max - min + 1));
+  };
+  if (rounds && quantity > 0 && faces.kind === 'expr' && max < 1) throw new DiceError(t('error.noFaces'));
+  if (rounds ? run.rolled + quantity > MAX_DICE : quantity > MAX_DICE) throw tooMany();
+  if (faces.kind === 'digits') {
+    const parts: string[] = [];
+    for (let k = 0; k < quantity; k++) {
       if (average) {
-        const die = newDie(false);
-        run.shared.rolled++;
-        die.value = die.natural = (min + max) / 2;
-        dice.push(die);
-      } else if (explode?.mode === '!!') {
+        const v = faces.digits.map((d) => (d + 1) / 2).reduce((a, b) => a * 10 + b, 0);
+        dice.push(newDie(null, v));
+        parts.push(formatNumber(v));
+        continue;
+      }
+      const digits = faces.digits.map((d) => {
+        spend();
+        return 1 + Math.floor(run.random() * d);
+      });
+      dice.push(newDie(null, Number(digits.join(''))));
+      parts.push(digits.join(','));
+    }
+    shownText = `[${parts.join(' | ')}]`;
+  } else if (faces.kind === 'stunt') {
+    const v = average ? [3.5, 3.5, 3.5] : [draw(), draw(), draw()];
+    dice = v.map((x) => newDie(null, x));
+    const doubles = !average && new Set(v).size < 3;
+    if (doubles) run.notes.push(t('result.stuntPoints', { points: v[2] }));
+    shownText = `[${v[0]}, ${v[1]}], ${v[2]}${doubles ? 'S' : ''}`;
+  } else {
+    for (let i = 0; i < quantity; i++) {
+      if (average) {
+        if (rules.countsNames) run.rolled++;
+        dice.push(newDie(null, faces.kind === 'list' ? faces.values.reduce((a, b) => a + b, 0) / faces.values.length : (min + max) / 2));
+        continue;
+      }
+      // `ro` rerolls once per die written, counting its whole chain of explosions.
+      let onceUsed = false;
+      const rerolls = (value: number): boolean => {
+        if (again.some((r) => !r.once && matches(r.cond, value))) return true;
+        if (onceUsed || !again.some((r) => r.once && matches(r.cond, value))) return false;
+        onceUsed = true;
+        return true;
+      };
+      if (explode?.mode === 'merge') {
         // One die that adds every explosion; the last face decides the explosion and the reroll.
-        const die = newDie(false);
+        const d = newDie(null);
         for (;;) {
           let sum = 0;
           let first: number | null = null;
@@ -352,36 +434,123 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
             if (!matches(explode.cond, face(last))) break;
             exploded = true;
           }
-          if (rerolls(face(last), state)) {
-            markRerolled(die);
+          if (rerolls(face(last))) {
+            markRerolled(d);
             continue;
           }
-          die.value = sum;
-          die.natural = first;
-          if (exploded) die.marks += '!';
+          d.value = sum;
+          d.natural = first;
+          if (exploded) d.marks += '!';
           break;
         }
-        dice.push(die);
-      } else {
-        // `!p` takes 1 off every draw of the chain after the first, rerolls included.
-        let die = newDie(false);
-        for (let drawIndex = 0; ; drawIndex++) {
-          const natural = draw();
-          if (explode && matches(explode.cond, face(natural))) {
-            die.natural = natural;
-            die.value = explode.mode === '!p' && drawIndex > 0 ? natural - 1 : natural;
-            die.marks += '!';
-            dice.push(die);
-            die = newDie(true);
-          } else if (rerolls(face(natural), state)) {
-            markRerolled(die);
-          } else {
-            die.natural = natural;
-            die.value = explode?.mode === '!p' && drawIndex > 0 ? natural - 1 : natural;
-            dice.push(die);
-            break;
-          }
+        dice.push(d);
+        continue;
+      }
+      // `!p` takes 1 off every draw of the chain after the first, rerolls included.
+      const head = newDie(null);
+      let d = head;
+      for (let k = 0; ; k++) {
+        const natural = draw();
+        const value = explode?.mode === 'penetrate' && k > 0 ? natural - 1 : natural;
+        if (explode && matches(explode.cond, face(natural))) {
+          Object.assign(d, { natural, value });
+          d.marks += '!';
+          dice.push(d);
+          d = newDie(head);
+        } else if (rerolls(face(natural))) {
+          markRerolled(d);
+        } else {
+          Object.assign(d, { natural, value });
+          dice.push(d);
+          break;
         }
+      }
+    }
+  }
+
+  // The steps, in the order the notation put them.
+  let score: ((value: number) => number) | null = null;
+  let match: { distinct: boolean; count: number; cond: Cond | null } | null = null;
+  let shown: Die[] | null = null;
+  // The targets of a count and of `m`/`mt` are rolled together, in the order they were written.
+  let late: Map<Target, Cond> | null = null;
+  const lateTarget = (target: Target): Cond => {
+    if (!late) {
+      const targets: Target[] = [];
+      for (const s of steps) {
+        if (s.type === 'count') targets.push(...s.hits, ...s.misses);
+        else if (s.type === 'match' && s.target) targets.push(s.target);
+      }
+      late = rollTargets(targets, scope);
+    }
+    return rolledTarget(late, target);
+  };
+  for (const s of steps) {
+    const alive = dice.filter((d) => d.kept);
+    if (s.type === 'keep' || s.type === 'drop') {
+      const order = ranked(s.which === 'high' && s.ties === 'last' ? [...alive].reverse() : alive, s.which === 'high' ? 'desc' : 'asc');
+      discard(s.type === 'keep' ? order.slice(s.count) : order.slice(0, s.count));
+    } else if (s.type === 'sort' && s.shownOnly) {
+      shown = ranked(dice, s.order);
+    } else if (s.type === 'match') {
+      if (average) continue;
+      match = { distinct: s.distinct, count: s.count, cond: s.target ? lateTarget(s.target) : null };
+      const same = repeated(
+        alive.map((d) => d.value),
+        match.count,
+        match.cond,
+      );
+      for (const d of alive) if (same.has(d.value)) d.marks += 'm';
+    } else if (average) {
+      continue; // the rest does not change an average
+    } else if (s.type === 'sort') {
+      dice = ranked(dice, s.order);
+    } else if (s.type === 'explode') {
+      const conds = all(s.targets, max);
+      const out: Die[] = [];
+      for (const d of dice) {
+        out.push(d);
+        let last = d.value;
+        let current = d;
+        for (let k = 0; k < s.times && some(conds, last); k++) {
+          last = draw();
+          if (!current.marks.includes('!')) current.marks += '!';
+          if (s.merge) d.value += last;
+          else out.push((current = newDie(d.from ?? d, last)));
+        }
+      }
+      dice = out;
+    } else if (s.type === 'reroll') {
+      const conds = all(s.targets, min);
+      for (const d of dice) {
+        for (let k = 0; k < s.times && some(conds, d.value); k++) {
+          d.value = d.natural = draw();
+          markRerolled(d);
+        }
+      }
+    } else if (s.type === 'unique') {
+      const kinds = faces.kind === 'list' ? new Set(faces.values).size : max - min + 1;
+      for (let attempt = 0; kinds >= dice.length && attempt < 100; attempt++) {
+        const seen = new Set<number>();
+        let clash = false;
+        for (const d of dice) {
+          if (seen.has(d.value)) {
+            clash = true;
+            d.value = d.natural = draw();
+            if (!d.marks.includes('u')) d.marks += 'u';
+          }
+          seen.add(d.value);
+        }
+        if (!clash) break;
+      }
+    } else if (s.type === 'count') {
+      const hits = s.hits.map(lateTarget);
+      const misses = s.misses.map(lateTarget);
+      score = scoreOf(hits, misses, s.exclusive);
+      for (const d of alive) {
+        const bad = some(misses, d.value);
+        if (some(hits, d.value) && !(s.exclusive && bad)) d.marks += '*';
+        if (bad) d.marks += '-';
       }
     }
   }
@@ -389,80 +558,31 @@ function rollDice(node: DiceNode, scope: Scope): Evaluated {
   // Critical dice, by the final value.
   if (!average) {
     const tests = (conds: Cond[]): ValueTest[] => conds.map((cond) => (value) => matches(cond, value));
-    const cs = tests(plan.cs);
-    const cf = tests(plan.cf);
-    for (const die of dice) Object.assign(die, criticalOf(die, fate, cs, cf));
+    for (const die of dice) Object.assign(die, criticalOf(die, node.critical.faces, tests(cs), tests(cf)));
   }
-
-  // Keep first, then discard among the kept; each modifier acts on what is left.
-  let alive = dice;
-  for (const m of modifiers) {
-    if (m.type !== 'keep') continue;
-    const keep = new Set(ranked(alive, m.which === 'high' ? 'desc' : 'asc').slice(0, m.count ?? 1));
-    discard(alive.filter((die) => !keep.has(die)));
-    alive = alive.filter((die) => keep.has(die));
-  }
-  for (const m of modifiers) {
-    if (m.type !== 'drop') continue;
-    const out = new Set(ranked(alive, m.which === 'low' ? 'asc' : 'desc').slice(0, m.count ?? 1));
-    discard(alive.filter((die) => out.has(die)));
-    alive = alive.filter((die) => !out.has(die));
-  }
-
-  // Successes, failures and matches, on the kept dice; their targets are rolled now.
-  let success: Cond | null = null;
-  const failures: Cond[] = [];
-  let match: { distinct: boolean; count: number; cond: Cond | null } | null = null;
-  for (const m of modifiers) {
-    if (m.type === 'success') success = condOf(m.target, scope);
-    else if (m.type === 'failure') failures.push(condOf(m.target, scope));
-    else if (m.type === 'match' && !average) {
-      match = { distinct: m.distinct, count: m.count ?? 2, cond: m.target ? condOf(m.target, scope) : null };
-    }
-  }
-  if (success) {
-    for (const die of alive) {
-      if (matches(success, die.value)) die.marks += '*';
-      if (failures.some((cond) => matches(cond, die.value))) die.marks += '-';
-    }
-  }
-  if (match) {
-    const same = repeated(
-      alive.map((die) => die.value),
-      match.count,
-      match.cond,
-    );
-    for (const die of alive) if (same.has(die.value)) die.marks += 'm';
-  }
+  scope.terms.push({ dice, plain: !counting && node.critical.faces });
 
   // The total can be redone from the units that are still kept.
-  const counted = match;
-  const hit = success;
   const units: Unit[] = dice.map((die) => ({ value: die.value, kept: die.kept, dice: [die] }));
   const total = (): number => {
     const values = units.filter((unit) => unit.kept).map((unit) => unit.value);
-    if (counted?.distinct) return repeated(values, counted.count, counted.cond).size;
-    if (hit) {
-      const hits = values.filter((value) => matches(hit, value)).length;
-      return hits - values.filter((value) => failures.some((cond) => matches(cond, value))).length;
-    }
-    return values.reduce((sum, value) => sum + value, 0);
+    const raw = match?.distinct ? repeated(values, match.count, match.cond).size : values.reduce((sum, value) => sum + (score ? score(value) : value), 0);
+    return negative ? -raw : raw;
   };
 
-  // Sorting only changes how the dice are shown; it includes the discarded ones.
-  const sort = modifiers.find((m): m is Extract<Modifier, { type: 'sort' }> => m.type === 'sort');
-  const shown = sort ? ranked(dice, sort.order === 'asc' ? 'asc' : 'desc') : dice;
+  // Sorting only for show changes the order of the breakdown, and includes the discarded dice.
+  const list = shown ?? dice;
   scope.snippets.push({
     start: node.start,
     end: node.end,
-    text: () => `[${shown.map((die) => `${formatNumber(die.value)}${die.marks}`).join(', ')}]`,
+    text: () => (negative ? '-' : '') + (shownText ?? `[${list.map((die) => `${formatNumber(die.value)}${die.marks}`).join(', ')}]`),
   });
 
   return {
     items: [{ value: numberValue(total()), dice }],
     pool: {
       terms: [units],
-      total: (one) => (one ? one.value : total()),
+      total: (unit) => (unit ? unit.value : total()),
       parts: counting || distinct ? 'value' : 'dice',
     },
   };
@@ -492,37 +612,36 @@ function soleDie(unit: Unit): Die | null {
 
 function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evaluated {
   const { run } = scope;
-  const mods = node.modifiers;
-  const keeps = mods.filter((m): m is Extract<Modifier, { type: 'keep' }> => m.type === 'keep');
-  const drops = mods.filter((m): m is Extract<Modifier, { type: 'drop' }> => m.type === 'drop');
-  const successMod = mods.find((m): m is Extract<Modifier, { type: 'success' }> => m.type === 'success');
-  const failureMods = mods.filter((m): m is Extract<Modifier, { type: 'failure' }> => m.type === 'failure');
-  const counting = successMod !== undefined;
-  if (run.average && counting) throw new DiceError(t('error.noAverage'));
+  const keeps = node.steps.filter((s): s is Extract<Step, { type: 'keep' | 'drop' }> => s.type === 'keep');
+  const drops = node.steps.filter((s): s is Extract<Step, { type: 'keep' | 'drop' }> => s.type === 'drop');
+  const counted = node.steps.find((s): s is Extract<Step, { type: 'count' }> => s.type === 'count');
+  const counting = counted !== undefined;
+  if (run.average && counting && !scope.rules.averageCounts) throw new DiceError(t('error.noAverage'));
 
   // The modifiers leave the breakdown, like those of a die.
-  if (mods.length > 0) scope.snippets.push({ start: mods[0].start, end: node.end, text: () => '' });
+  if (node.modifiersAt !== null) scope.snippets.push({ start: node.modifiersAt, end: node.end, text: () => '' });
 
   const args = node.args.map((arg) => ({ arg, ev: evaluate(arg.expr, scope, true) }));
   const only = args.length === 1 ? args[0].ev : null;
   const pool = only && only.items.length === 1 ? only.pool : null;
 
   // The targets of the count are rolled after the dice.
-  const success = successMod ? condOf(successMod.target, scope) : null;
-  const failures = failureMods.map((m) => condOf(m.target, scope));
-  const hitsOf = (values: readonly number[]): number =>
-    values.filter((v) => success && matches(success, v)).length - values.filter((v) => failures.some((cond) => matches(cond, v))).length;
+  const rolled = counted ? rollTargets([...counted.hits, ...counted.misses], scope) : new Map<Target, Cond>();
+  const hits = counted ? counted.hits.map((target) => rolledTarget(rolled, target)) : [];
+  const misses = counted ? counted.misses.map((target) => rolledTarget(rolled, target)) : [];
+  const score = scoreOf(hits, misses, counted?.exclusive ?? false);
+  const hitsOf = (values: readonly number[]): number => values.reduce((sum, value) => sum + score(value), 0);
 
   /** Keeps and discards among the units still kept, by value; a tie goes to the first. Then the dice that no kept unit uses are discarded. */
   const keepAndDrop = (units: Unit[]): void => {
     const before = units.filter((unit) => unit.kept);
     let alive = before;
     for (const m of keeps) {
-      const keep = new Set(ranked(alive, m.which === 'high' ? 'desc' : 'asc').slice(0, m.count ?? 1));
+      const keep = new Set(ranked(alive, m.which === 'high' ? 'desc' : 'asc').slice(0, m.count));
       alive = alive.filter((unit) => keep.has(unit));
     }
     for (const m of drops) {
-      const out = new Set(ranked(alive, m.which === 'low' ? 'asc' : 'desc').slice(0, m.count ?? 1));
+      const out = new Set(ranked(alive, m.which === 'low' ? 'asc' : 'desc').slice(0, m.count));
       alive = alive.filter((unit) => !out.has(unit));
     }
     const used = new Set<RolledDie>(uniqueDice(alive.map((unit) => unit.dice)));
@@ -540,8 +659,8 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
     for (const unit of kept) {
       const value = valueOf(unit);
       const die = soleDie(unit);
-      if (success && matches(success, value) && die) die.marks += '*';
-      if (failures.some((cond) => matches(cond, value)) && die) die.marks += '-';
+      if (some(hits, value) && die) die.marks += '*';
+      if (some(misses, value) && die) die.marks += '-';
     }
     return hitsOf(kept.map(valueOf));
   };
@@ -587,10 +706,7 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
     // A function may have set the highlight of a result; then only the marks of functions count, and not the dice.
     // An element without a mark of a function counts as having none, like the operands of a calculation.
     if (keptItems.some(({ item }) => item.highlight !== undefined)) {
-      highlight = keptItems.reduce<Highlight>(
-        (all, { item }) => joinHighlights(all, item.highlight !== undefined ? item.highlight : null),
-        null,
-      );
+      highlight = keptItems.reduce<Highlight>((all, { item }) => joinHighlights(all, item.highlight !== undefined ? item.highlight : null), null);
     }
   }
 
@@ -601,7 +717,7 @@ function rollGroup(node: Extract<Node, { type: 'group' }>, scope: Scope): Evalua
   if (highlight !== undefined) item.highlight = highlight;
   const result: Evaluated = {
     items: [item],
-    pool: { terms: [[whole]], total: (one) => (one ? one.value : whole.kept ? whole.value : 0), parts },
+    pool: { terms: [[whole]], total: (unit) => (unit ? unit.value : whole.kept ? whole.value : 0), parts },
   };
   if (elements) result.elements = elements;
   return result;
@@ -623,12 +739,14 @@ function partsOf(ev: Evaluated, items: RolledItem[]): RolledItem[] | null {
   if (pool.parts === 'value') return items;
   if (pool.parts !== 'dice') return null;
   // One part per written die, with the extras of its explosions; it is worth the sum of the kept ones.
-  const chains: Die[][] = [];
+  const chains = new Map<Die, Die[]>();
   for (const die of ev.items[0].dice as readonly Die[]) {
-    if (die.extra && chains.length > 0) chains[chains.length - 1].push(die);
-    else chains.push([die]);
+    const head = die.from ?? die;
+    const chain = chains.get(head);
+    if (chain) chain.push(die);
+    else chains.set(head, [die]);
   }
-  return chains
+  return [...chains.values()]
     .filter((chain) => chain.some((die) => die.kept))
     .map((chain) => ({
       value: numberValue(chain.reduce((sum, die) => (die.kept ? sum + die.value : sum), 0)),
@@ -709,10 +827,10 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
   const thrown: number[] = [];
   /** One more roll of the argument at `index`; each one counts as a die and has a list of snippets of its own. */
   const rollArg = (index: number): Evaluated => {
-    if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+    if (++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
     const snippets: Snippet[] = [];
     rollings[index].push(snippets);
-    return evaluate(node.args[index].expr, { run, text: scope.text, snippets }, true);
+    return evaluate(node.args[index].expr, { ...scope, snippets }, true);
   };
   const args: FunctionArg[] = node.args.map((arg, index) => {
     const given: FunctionArg = {
@@ -743,7 +861,7 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
     average: run.average,
     rollDie: (faces) => {
       if (!Number.isInteger(faces) || faces < 1) throw new DiceError(t('error.noFaces'));
-      if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
+      if (++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
       const face = 1 + Math.floor(run.random() * faces);
       thrown.push(face);
       return face;
@@ -799,9 +917,9 @@ function call(node: Extract<Node, { type: 'call' }>, scope: Scope): Evaluated {
 
 // Names
 
-/** A note field (a number) or a saved formula, of this engine or of the legacy one. */
+/** A note field (a number) or a saved formula, read and rolled by its own rules. */
 function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: boolean): Evaluated {
-  const { run } = scope;
+  const { run, rules } = scope;
   const found = run.request.resolve?.(node.name);
   if (found === undefined) throw new DiceError(t('error.unknownName', { name: node.name }));
   if (typeof found === 'number') {
@@ -812,27 +930,43 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
   if ('error' in found) throw new DiceError(t('error.savedFormula', { name: node.name, message: found.error }));
 
   if (run.nameDepth >= MAX_NAME_DEPTH) throw new DiceError(t('error.selfRef', { name: node.name }));
-  // Each saved formula used counts as one die.
-  if (++run.shared.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
-  if (found.engine === 'legacy') return rollLegacyName(node, scope, found.formula, alone);
+  // Where the rules say so, each saved formula used counts as one die.
+  if (rules.countsNames && ++run.rolled > MAX_DICE) throw new DiceError(t('error.tooManyDice', { max: MAX_DICE }));
 
-  const resolved = found.formula;
-  let parsed: ReturnType<typeof parse>;
+  let parsed: Formula;
   try {
-    parsed = parse(resolved, functionsOf(run.request));
+    parsed = run.read(found.formula, found.engine);
   } catch (e) {
     if (e instanceof DiceError) throw new DiceError(t('error.savedFormula', { name: node.name, message: e.message }));
     throw e;
   }
   // Only the formula is shown: the free text after it is dropped.
-  const text = resolved.slice(0, parsed.end);
-  const inner: Scope = { run, text, snippets: [] };
+  const text = found.formula.slice(0, parsed.end);
+  const inner: Scope = { run, text, snippets: [], rules: parsed.rules, terms: [] };
   run.nameDepth++;
   let evaluated: Evaluated;
   try {
     evaluated = evaluate(parsed.node, inner, true);
   } finally {
     run.nameDepth--;
+  }
+  if (rules.constantNames) {
+    if (inner.snippets.length === 0) {
+      const value = numeric(evaluated.items[0]);
+      scope.snippets.push({ start: node.start, end: node.end, text: () => formatNumber(value) });
+      return evaluated;
+    }
+    // Only a calculation that is not the whole formula needs parentheses.
+    const whole = scope.text.trim();
+    const first = scope.text.indexOf(whole);
+    const root = node.start <= first && node.end >= first + whole.length;
+    const several = parsed.node.type !== 'dice';
+    scope.snippets.push({
+      start: node.start,
+      end: node.end,
+      text: () => (several && !root ? `(${render(text, inner.snippets).trim()})` : render(text, inner.snippets).trim()),
+    });
+    return evaluated;
   }
   const compound = evaluated.compound === true;
   scope.snippets.push({
@@ -841,23 +975,6 @@ function rollName(node: Extract<Node, { type: 'name' }>, scope: Scope, alone: bo
     text: () => (compound && !alone ? `(${render(text, inner.snippets)})` : render(text, inner.snippets)),
   });
   return { ...evaluated, compound };
-}
-
-/** A saved formula of the legacy engine: the facade rolls it, and it comes back as a number without dice of its own. */
-function rollLegacyName(node: Extract<Node, { type: 'name' }>, scope: Scope, formula: string, alone: boolean): Evaluated {
-  const { run } = scope;
-  if (!run.bridge) throw new DiceError(t('error.unknownName', { name: node.name }));
-  const legacy = run.bridge.roll(node.name, formula, run.nameDepth + 1);
-  for (const note of legacy.notes) if (!run.notes.includes(note)) run.notes.push(note);
-  scope.snippets.push({
-    start: node.start,
-    end: node.end,
-    text: () => (legacy.compound && !alone ? `(${legacy.text})` : legacy.text),
-  });
-  const plain = plainNumber(legacy.value);
-  // Like a function's: only the marks of the legacy roll count, and the dice of the rest of the formula keep theirs otherwise.
-  if (legacy.highlight !== null) plain.items[0].highlight = legacy.highlight;
-  return { ...plain, compound: legacy.compound };
 }
 
 // The result
@@ -882,37 +999,43 @@ function cleanValue(value: ItemValue): ItemValue {
 }
 
 /**
- * Rolls `formula` with the new engine. Throws a `DiceError` with the message
- * already translated; `request.random` is the only source of chance. `link`
- * ties the roll to the one around it when the facade rolls a name across engines.
+ * Rolls a formula already read into a tree. Throws a `DiceError` with the
+ * message already translated; `request.random` is the only source of chance.
+ * `text` is what the positions of the tree refer to, and `read` reads the
+ * saved formulas it uses.
  */
-export function rollFormula(formula: string, request: EvalRequest = {}, link: Link = { shared: { rolled: 0 }, depth: 0 }): Outcome {
-  const { node } = parse(formula, functionsOf(request));
+export function evaluateFormula(formula: Formula, text: string, request: EvalRequest, read: ReadFormula): Outcome {
   const run: Run = {
     random: request.random ?? Math.random,
     average: request.average ?? false,
     request,
-    shared: link.shared,
-    bridge: link.bridge,
+    read,
+    rolled: 0,
     notes: [],
-    nameDepth: link.depth,
+    nameDepth: 0,
   };
-  const scope: Scope = { run, text: formula, snippets: [] };
-  const evaluated = evaluate(node, scope, true);
+  const { rules } = formula;
+  const scope: Scope = { run, text, snippets: [], rules, terms: [] };
+  const evaluated = evaluate(formula.node, scope, true);
   if (evaluated.items.length > MAX_RESULTS) throw new DiceError(t('error.tooManyResults', { max: MAX_RESULTS }));
 
   const items: ResultItem[] = evaluated.items.map((item) => {
     const result: ResultItem = {
-      value: cleanValue(item.value),
+      // An infinite total is shown as it is where the rules allow it; `+ 0` turns -0 into 0.
+      value: rules.finite ? cleanValue(item.value) : numberValue(numeric(item) + 0),
       highlight: item.highlight !== undefined ? item.highlight : highlightOf(item.dice),
     };
     if (item.label !== undefined) result.label = item.label;
     return result;
   });
+  if (rules.highlight === 'all') {
+    const all = highlightAll(scope.terms, run.average);
+    for (const item of items) item.highlight = all;
+  }
   const highlight: Highlight = items.length === 1 ? items[0].highlight : commonHighlight(items.map((item) => item.highlight));
   return {
     value: items.length === 1 ? items[0].value : { kind: 'list', items },
-    breakdown: render(formula, scope.snippets).trim(),
+    breakdown: render(text, scope.snippets).trim(),
     highlight,
     notes: run.notes,
     average: run.average,

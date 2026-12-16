@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import type { Node } from '../src/dice/ast.ts';
+import type { DiceNode, Node } from '../src/dice/ast.ts';
 import { DiceError } from '../src/dice/errors.ts';
 import { BUILT_IN } from '../src/dice/functions/registry.ts';
-import { parse } from '../src/dice/parser.ts';
+import { ROLL20_RULES, parse } from '../src/dice/parser.ts';
 import { setLocale, t } from '../src/i18n.ts';
 
 setLocale('en');
@@ -104,15 +104,30 @@ test('the refused formulas the parser can see fail with the key of the file; the
 const p = (formula: string) => parse(formula, FUNCTIONS);
 const num = (value: number, start: number, end: number): Node => ({ type: 'number', value, start, end });
 
+/** A die as the parser writes it when nothing but the count and the faces were written. */
+const plainDie = (count: Node | null, faces: DiceNode['faces'], start: number, end: number): DiceNode => ({
+  type: 'dice',
+  count,
+  quantity: 'round',
+  faces,
+  critical: { faces: true, success: [], failure: [] },
+  targets: 'value',
+  draw: { explode: null, rerolls: [] },
+  steps: [],
+  start,
+  end,
+});
+
 test('a die with a bonus', () => {
   assert.deepEqual(p('2d6+3'), {
     end: 5,
+    rules: ROLL20_RULES,
     node: {
       type: 'binary',
       op: '+',
       start: 0,
       end: 5,
-      left: { type: 'dice', count: num(2, 0, 1), faces: { kind: 'number', value: 6 }, modifiers: [], start: 0, end: 3 },
+      left: plainDie(num(2, 0, 1), { kind: 'range', min: 1, max: 6 }, 0, 3),
       right: num(3, 4, 5),
     },
   });
@@ -127,14 +142,15 @@ test('spaces stay out of the ends of the nodes', () => {
   assert.deepEqual([node.right.start, node.right.end], [10, 11]);
 });
 
-test('modifiers keep the order they were written in, with their positions', () => {
+test('modifiers fill in the parts of the die, with the positions of their targets', () => {
   const { node } = p('4d6kh3r1!>5');
   assert.ok(node.type === 'dice');
-  assert.deepEqual(node.modifiers, [
-    { type: 'keep', which: 'high', count: 3, start: 3, end: 6 },
-    { type: 'reroll', once: false, target: { op: '=', value: num(1, 7, 8), start: 7, end: 8 }, start: 6, end: 8 },
-    { type: 'explode', mode: '!', target: { op: '>', value: num(5, 10, 11), start: 9, end: 11 }, start: 8, end: 11 },
-  ]);
+  assert.deepEqual(node.steps, [{ type: 'keep', which: 'high', count: 3, ties: 'first' }]);
+  // Roll20 includes the target in `>` and `<`, so the tree says `>=`.
+  assert.deepEqual(node.draw, {
+    explode: { mode: 'add', target: { op: '>=', value: num(5, 10, 11), start: 9, end: 11 } },
+    rerolls: [{ once: false, target: { op: '=', value: num(1, 7, 8), start: 7, end: 8 } }],
+  });
   assert.equal(node.end, 11);
 });
 
@@ -142,24 +158,30 @@ test('modifiers are read longest first', () => {
   const kinds = (formula: string): string[] => {
     const { node } = p(formula);
     assert.ok(node.type === 'dice');
-    return node.modifiers.map((m) => {
-      switch (m.type) {
-        case 'explode':
-          return m.mode;
-        case 'reroll':
-          return m.once ? 'ro' : 'r';
+    const { explode, rerolls } = node.draw;
+    const steps = node.steps.flatMap((step) => {
+      switch (step.type) {
         case 'sort':
-          return m.order === 'desc' ? 'sd' : 'sa';
+          return [step.order === 'desc' ? 'sd' : 'sa'];
         case 'match':
-          return m.distinct ? 'mt' : 'm';
+          return [step.distinct ? 'mt' : 'm'];
         case 'keep':
-          return m.which === 'high' ? 'kh' : 'kl';
+          return [step.which === 'high' ? 'kh' : 'kl'];
         case 'drop':
-          return m.which === 'high' ? 'dh' : 'dl';
+          return [step.which === 'high' ? 'dh' : 'dl'];
+        case 'count':
+          return [...step.hits.map(() => 'success'), ...step.misses.map(() => 'failure')];
         default:
-          return m.type;
+          return [step.type];
       }
     });
+    return [
+      ...(explode ? [{ add: '!', merge: '!!', penetrate: '!p' }[explode.mode]] : []),
+      ...rerolls.map((r) => (r.once ? 'ro' : 'r')),
+      ...steps,
+      ...node.critical.success.map(() => 'critical'),
+      ...node.critical.failure.map(() => 'critical'),
+    ];
   };
   assert.deepEqual(kinds('3d6!!'), ['!!']);
   assert.deepEqual(kinds('3d6!p'), ['!p']);
@@ -187,11 +209,11 @@ test('the kinds of faces', () => {
     assert.ok(node.type === 'dice');
     return node.faces;
   };
-  assert.deepEqual(faces('d20'), { kind: 'number', value: 20 });
-  assert.deepEqual(faces('2d%'), { kind: 'percent' });
-  assert.deepEqual(faces('4dF'), { kind: 'fate' });
-  assert.deepEqual(faces('dF'), { kind: 'fate' });
-  assert.deepEqual(faces('0d0'), { kind: 'number', value: 0 });
+  assert.deepEqual(faces('d20'), { kind: 'range', min: 1, max: 20 });
+  assert.deepEqual(faces('2d%'), { kind: 'range', min: 1, max: 100 });
+  assert.deepEqual(faces('4dF'), { kind: 'range', min: -1, max: 1 });
+  assert.deepEqual(faces('dF'), { kind: 'range', min: -1, max: 1 });
+  assert.deepEqual(faces('0d0'), { kind: 'range', min: 1, max: 0 });
   assert.equal(p('dex').node.type, 'name');
   assert.equal(p('dF2').node.type, 'name');
 });
@@ -284,11 +306,15 @@ test('a group has its arguments and its modifiers', () => {
   assert.ok(node.type === 'group');
   assert.equal(node.args.length, 2);
   assert.deepEqual(
-    node.modifiers.map((m) => [m.type, m.start, m.end]),
-    [
-      ['keep', 12, 15],
-      ['success', 15, 17],
-    ],
+    node.steps.map((step) => step.type),
+    ['keep', 'count'],
+  );
+  assert.equal(node.modifiersAt, 12);
+  const [, count] = node.steps;
+  assert.ok(count.type === 'count');
+  assert.deepEqual(
+    count.hits.map((target) => [target.start, target.end]),
+    [[15, 17]],
   );
   assert.deepEqual([node.start, node.end], [0, 17]);
   assert.equal(failure('{2d6}!'), message('error.unexpected', { char: '!', pos: 6 }));
@@ -373,7 +399,7 @@ test('a failure needs a target, and a target may start with a point', () => {
   const { node, end } = p('3d6>.5');
   assert.equal(end, 6);
   assert.ok(node.type === 'dice');
-  assert.deepEqual(node.modifiers, [{ type: 'success', target: { op: '>', value: num(0.5, 4, 6), start: 3, end: 6 }, start: 3, end: 6 }]);
+  assert.deepEqual(node.steps, [{ type: 'count', hits: [{ op: '>=', value: num(0.5, 4, 6), start: 3, end: 6 }], misses: [], exclusive: false }]);
 });
 
 test('two operators in a row, and a function name with a point, are errors with a position', () => {
@@ -392,10 +418,32 @@ test('k and d without a number have no count, and keep the highest and drop the 
   const kinds = (formula: string) => {
     const { node } = p(formula);
     assert.ok(node.type === 'dice');
-    return node.modifiers;
+    return node.steps;
   };
-  assert.deepEqual(kinds('4d6k'), [{ type: 'keep', which: 'high', count: null, start: 3, end: 4 }]);
-  assert.deepEqual(kinds('4d6d'), [{ type: 'drop', which: 'low', count: null, start: 3, end: 4 }]);
+  // The tree says the one die the rules give.
+  assert.deepEqual(kinds('4d6k'), [{ type: 'keep', which: 'high', count: 1, ties: 'first' }]);
+  assert.deepEqual(kinds('4d6d'), [{ type: 'drop', which: 'low', count: 1, ties: 'first' }]);
+});
+
+test('the tree says the meaning of a die, so the evaluator does not have to know it', () => {
+  const die = (formula: string): DiceNode => {
+    const { node } = p(formula);
+    assert.ok(node.type === 'dice');
+    return node;
+  };
+  // A Fate die is compared by the position of the face, and has no critical by its faces.
+  assert.deepEqual([die('4dF').targets, die('4dF').critical.faces], ['index', false]);
+  assert.deepEqual([die('4d6').targets, die('4d6').critical.faces], ['value', true]);
+  assert.equal(die('3d6!!>5').draw.explode?.mode, 'merge');
+  assert.equal(die('3d6!p').draw.explode?.mode, 'penetrate');
+  assert.deepEqual(die('3d6!').draw.explode, { mode: 'add', target: null });
+  assert.equal(die('3d6cs6cf1').critical.success.length + die('3d6cs6cf1').critical.failure.length, 2);
+  // The order of the steps is the one of Roll20, whatever the order written.
+  assert.deepEqual(
+    die('5d6sd>3m2dl1kh2').steps.map((step) => step.type),
+    ['keep', 'drop', 'count', 'match', 'sort'],
+  );
+  assert.equal(p('1d6').rules, ROLL20_RULES);
 });
 
 test('a parenthesis is a count of dice when a die follows it directly, and Fate takes the count as a sign of a die', () => {
