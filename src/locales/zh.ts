@@ -38,7 +38,7 @@ const zh: Messages = {
   'dialog.insertResult': '插入结果',
   'dialog.hintEmpty': '输入公式，例如 2d6+3、4d6dl1 或 1d20kh1+5。',
   'dialog.hintReady': '按回车键掷骰。',
-  'dialog.rollDie': '掷 1d{faces}',
+  'dialog.addDie': '添加 1d{faces}',
 
   'review.title': '需要检查的掷骰',
   'review.none': '没有需要检查的掷骰。',

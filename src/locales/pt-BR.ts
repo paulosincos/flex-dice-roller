@@ -38,7 +38,7 @@ const ptBR: Messages = {
   'dialog.insertResult': 'Inserir resultado',
   'dialog.hintEmpty': 'Digite uma fórmula como 2d6+3, 4d6dl1 ou 1d20kh1+5.',
   'dialog.hintReady': 'Pressione Enter para rolar.',
-  'dialog.rollDie': 'Rolar 1d{faces}',
+  'dialog.addDie': 'Acrescentar 1d{faces}',
 
   'review.title': 'Rolagens para revisar',
   'review.none': 'Nenhuma rolagem para revisar.',

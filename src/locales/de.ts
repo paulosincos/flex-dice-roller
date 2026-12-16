@@ -38,7 +38,7 @@ const de: Messages = {
   'dialog.insertResult': 'Ergebnis einfügen',
   'dialog.hintEmpty': 'Gib eine Formel ein, z. B. 2d6+3, 4d6dl1 oder 1d20kh1+5.',
   'dialog.hintReady': 'Mit Enter würfeln.',
-  'dialog.rollDie': '1d{faces} würfeln',
+  'dialog.addDie': '1d{faces} hinzufügen',
 
   'review.title': 'Zu prüfende Würfe',
   'review.none': 'Keine Würfe zu prüfen.',

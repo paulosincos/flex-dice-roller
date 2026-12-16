@@ -45,7 +45,7 @@ const en = {
   'dialog.insertResult': 'Insert result',
   'dialog.hintEmpty': 'Type a formula such as 2d6+3, 4d6dl1 or 1d20kh1+5.',
   'dialog.hintReady': 'Enter to roll.',
-  'dialog.rollDie': 'Roll 1d{faces}',
+  'dialog.addDie': 'Add 1d{faces}',
 
   'review.title': 'Rolls to review',
   'review.none': 'No rolls to review.',

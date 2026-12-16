@@ -38,7 +38,7 @@ const ru: Messages = {
   'dialog.insertResult': 'Вставить результат',
   'dialog.hintEmpty': 'Введите формулу, например 2d6+3, 4d6dl1 или 1d20kh1+5.',
   'dialog.hintReady': 'Нажмите Enter, чтобы бросить.',
-  'dialog.rollDie': 'Бросить 1d{faces}',
+  'dialog.addDie': 'Добавить 1d{faces}',
 
   'review.title': 'Броски для проверки',
   'review.none': 'Нет бросков для проверки.',

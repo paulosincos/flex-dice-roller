@@ -38,7 +38,7 @@ const es: Messages = {
   'dialog.insertResult': 'Insertar resultado',
   'dialog.hintEmpty': 'Escribe una fórmula como 2d6+3, 4d6dl1 o 1d20kh1+5.',
   'dialog.hintReady': 'Pulsa Intro para tirar.',
-  'dialog.rollDie': 'Tirar 1d{faces}',
+  'dialog.addDie': 'Añadir 1d{faces}',
 
   'review.title': 'Tiradas por revisar',
   'review.none': 'No hay tiradas por revisar.',

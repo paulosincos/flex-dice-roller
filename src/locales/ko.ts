@@ -38,7 +38,7 @@ const ko: Messages = {
   'dialog.insertResult': '결과 삽입',
   'dialog.hintEmpty': '2d6+3, 4d6dl1, 1d20kh1+5 같은 수식을 입력하세요.',
   'dialog.hintReady': 'Enter를 누르면 굴립니다.',
-  'dialog.rollDie': '1d{faces} 굴리기',
+  'dialog.addDie': '1d{faces} 추가',
 
   'review.title': '검토할 굴림',
   'review.none': '검토할 굴림이 없습니다.',

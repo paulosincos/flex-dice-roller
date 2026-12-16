@@ -38,7 +38,7 @@ const fr: Messages = {
   'dialog.insertResult': 'Insérer le résultat',
   'dialog.hintEmpty': 'Saisissez une formule comme 2d6+3, 4d6dl1 ou 1d20kh1+5.',
   'dialog.hintReady': 'Appuyez sur Entrée pour lancer.',
-  'dialog.rollDie': 'Lancer 1d{faces}',
+  'dialog.addDie': 'Ajouter 1d{faces}',
 
   'review.title': 'Lancers à vérifier',
   'review.none': 'Aucun lancer à vérifier.',

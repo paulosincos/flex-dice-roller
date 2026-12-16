@@ -1355,13 +1355,13 @@ class HistoryView extends ItemView {
 
     const quick = contentEl.createDiv({ cls: 'flex-dice-roller-quick' });
     for (const faces of QUICK_DICE) {
-      const b = quick.createEl('button', { text: `d${faces}`, attr: { 'aria-label': tr('dialog.rollDie', { faces }) } });
+      const b = quick.createEl('button', { text: `d${faces}`, attr: { 'aria-label': tr('dialog.addDie', { faces }) } });
+      // As in the dialog: the die goes into the formula, and Enter or the button rolls it.
       b.addEventListener('click', () => {
-        guard(
-          after(this.plugin.rollTyped(`1d${faces}`, this.plugin.activeSource()), (rolled) => {
-            if ('outcome' in rolled) this.plugin.log(rolled.formula, rolled.outcome, rolled.engine);
-          }),
-        );
+        // The panel stays open while the active note changes, so the known names are read at each click.
+        const { known } = this.plugin.names(this.plugin.activeText());
+        input.value = dieButton(input.value, faces, this.plugin.settings.engine, known);
+        input.focus();
       });
     }
     const clear = quick.createEl('button', { cls: 'flex-dice-roller-clear', attr: { 'aria-label': tr('view.clear') } });

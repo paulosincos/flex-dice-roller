@@ -38,7 +38,7 @@ const ja: Messages = {
   'dialog.insertResult': '結果を挿入',
   'dialog.hintEmpty': '2d6+3、4d6dl1、1d20kh1+5 などの式を入力してください。',
   'dialog.hintReady': 'Enter キーで振ります。',
-  'dialog.rollDie': '1d{faces} を振る',
+  'dialog.addDie': '1d{faces} を追加',
 
   'review.title': '確認が必要なダイスロール',
   'review.none': '確認が必要なダイスロールはありません。',
