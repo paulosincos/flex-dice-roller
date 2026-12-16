@@ -42,7 +42,7 @@ export function splitFormula(text: string): { formula: string; flag: Engine | nu
   return { formula: formula.trim(), flag: legacy ? 'legacy' : modern ? 'roll20' : null };
 }
 
-/** The flag to write after a formula of `engine`, only when the setting alone would read it differently (D15). */
+/** The flag to write after a formula of `engine`, only when the setting alone would read it differently. */
 export function flagFor(engine: Engine, legacyMode: boolean): '|legacy' | '|nolegacy' | '' {
   if (engine === 'legacy') return '|legacy';
   return legacyMode ? '|nolegacy' : '';
@@ -72,7 +72,7 @@ export function formulaProblem(text: string, legacyMode: boolean): string | null
 
 /**
  * The inline code that "Insert roll" writes, backticks included: the formula, the
- * flag only when it is needed (D15), and `\|` for the pipes when the line is in a table.
+ * flag only when it is needed, and `\|` for the pipes when the line is in a table.
  */
 export function insertRollCode(formula: string, engine: Engine, legacyMode: boolean, lines: readonly string[], line: number): string {
   return escapeInTable(`\`dice: ${formula}${flagFor(engine, legacyMode)}\``, lines, line);

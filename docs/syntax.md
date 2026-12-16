@@ -1,10 +1,10 @@
-# Sintaxe do novo motor
+# Sintaxe do motor Roll20
 
-Especificação do motor novo, baseada na [Dice Reference do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). A regra é **100% de paridade**: toda fórmula documentada pelo Roll20 funciona aqui e dá o resultado dele. O que é nosso está marcado como **extensão** e só usa escritas que o Roll20 não entende. Ver [Paridade com o Roll20](#paridade-com-o-roll20).
+Especificação do motor Roll20, baseada na [Dice Reference do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). A regra é **100% de paridade**: toda fórmula documentada pelo Roll20 funciona aqui e dá o resultado dele. O que é nosso está marcado como **extensão** e só usa escritas que o Roll20 não entende. Ver [Paridade com o Roll20](#paridade-com-o-roll20).
 
 Onde a referência do Roll20 é omissa, o comportamento foi observado na caixa de testes da própria página, em 15/12/2026.
 
-A versão executável deste documento são os casos de [plans/engine-cases.json](plans/engine-cases.json) e de [plans/engine-parity-roll20.json](plans/engine-parity-roll20.json). Se um caso e o texto divergirem, pare e pergunte; não escolha um lado.
+A versão executável deste documento são os casos de [engine-cases.json](../tests/fixtures/engine-cases.json) e de [engine-parity-roll20.json](../tests/fixtures/engine-parity-roll20.json). Se um caso e o texto divergirem, pare e pergunte; não escolha um lado.
 
 ## Gramática
 
@@ -310,7 +310,7 @@ Um resultado que não é um número finito dá `error.notFinite`.
 2. **Nunca um valor diferente, fora das extensões.** Se o Roll20 dá um valor e nós não damos o mesmo, o resultado aqui é um erro claro, e a escrita está na tabela de [recusas](#o-que-o-roll20-aceita-e-aqui-é-erro).
 3. **Extensão só onde o Roll20 não entende a escrita:** ele recusa a fórmula ou a corta no meio e ignora o resto. Nenhuma extensão muda o sentido de algo que funciona lá.
 
-Antes de acrescentar sintaxe, teste a escrita na [página de referência](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference) e registre a resposta em `extensions`, em [plans/engine-parity-roll20.json](plans/engine-parity-roll20.json).
+Antes de acrescentar sintaxe, teste a escrita na [página de referência](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference) e registre a resposta em `extensions`, em [engine-parity-roll20.json](../tests/fixtures/engine-parity-roll20.json).
 
 ### Extensões e por que não conflitam
 

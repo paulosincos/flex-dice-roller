@@ -1,6 +1,6 @@
 /**
  * Pins the legacy engine to what it did at commit 9f1cc26, recorded in
- * docs/plans/engine-parity-legacy.json. It stays green in every task: the
+ * tests/fixtures/engine-parity-legacy.json. It stays green in every task: the
  * legacy engine is frozen.
  */
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ interface ParityFile {
   errors: { formula: string; error: string }[];
 }
 
-const parity = JSON.parse(readFileSync(new URL('../docs/plans/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
+const parity = JSON.parse(readFileSync(new URL('./fixtures/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
 
 /** The random source each recorded run was made with. */
 const seeded = (seed: number) => () => {

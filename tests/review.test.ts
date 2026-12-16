@@ -12,7 +12,7 @@ interface ParityFile {
   errors: { formula: string; error: string }[];
 }
 
-const parity = JSON.parse(readFileSync(new URL('../docs/plans/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
+const parity = JSON.parse(readFileSync(new URL('./fixtures/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
 
 setLocale('en');
 

@@ -55,7 +55,7 @@ export function entryEngine(entry: HistoryEntry): Engine {
   return entry.engine ?? 'legacy';
 }
 
-/** The formula of an entry as typed back into a field: the flag appears only when it is needed (D15). */
+/** The formula of an entry as typed back into a field: the flag appears only when it is needed. */
 export function historyFormula(entry: HistoryEntry, legacyMode: boolean): string {
   return entry.formula + flagFor(entryEngine(entry), legacyMode);
 }
@@ -98,7 +98,7 @@ export function readLegacyFormulas(raw: unknown): Record<string, string> {
 
 /**
  * Saved formulas from other plugins' data files (Dice Roller, Dice Rolls), in the
- * order given; for a repeated name the last one wins (D11). Each formula that has no
+ * order given; for a repeated name the last one wins. Each formula that has no
  * engine flag gets `|legacy`, so it keeps rolling the same with the Legacy mode off.
  * Names that cannot be used as a name are left out.
  */

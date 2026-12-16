@@ -5,7 +5,7 @@
  *
  * The plugin decides which engine reads a formula (`RollRequest.engine`).
  * This file only runs it, and links the two when a saved formula of one
- * engine is used by name inside a formula of the other (D14).
+ * engine is used by name inside a formula of the other.
  */
 import { t } from '../i18n.ts';
 import { DiceError } from './errors.ts';

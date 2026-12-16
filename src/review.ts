@@ -1,5 +1,5 @@
 /**
- * "Check dice rolls in this vault" (D9): which formulas of a note, or of the
+ * "Check dice rolls in this vault": which formulas of a note, or of the
  * saved ones, read differently in the new notation. Pure, so it runs under
  * plain Node; the plugin reads the notes and shows the result.
  */

@@ -1,6 +1,6 @@
 /**
  * Which formulas written for the legacy engine read differently, or not at
- * all, in the new one (D9). Pure: it only reads the two parsers' trees.
+ * all, in the new one. Pure: it only reads the two parsers' trees.
  */
 import { DiceError } from './errors.ts';
 import { functionsOf } from './evaluate.ts';

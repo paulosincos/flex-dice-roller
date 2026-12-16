@@ -20,7 +20,7 @@ interface ParityFile {
   cases: { formula: string; newEngine: 'same' | 'changed' | 'invalid'; average?: unknown }[];
 }
 
-const parity = JSON.parse(readFileSync(new URL('../docs/plans/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
+const parity = JSON.parse(readFileSync(new URL('./fixtures/engine-parity-legacy.json', import.meta.url), 'utf8')) as ParityFile;
 const same = parity.cases.filter((c) => c.newEngine === 'same');
 
 /** The random source of each recorded run: the same one is given to both engines. */

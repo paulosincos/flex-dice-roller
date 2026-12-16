@@ -12,7 +12,7 @@ setLocale('en');
 
 const FUNCTIONS = BUILT_IN;
 
-const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(new URL(`../docs/plans/${name}`, import.meta.url), 'utf8'));
+const readJson = (name: string): unknown => JSON.parse(fs.readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 
 interface Case {
   group: string;

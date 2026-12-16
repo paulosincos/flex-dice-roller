@@ -1,7 +1,7 @@
 /**
  * Which engine reads a formula: the pure choice (`src/engine.ts`), the facade
  * that runs it, and the link between the two when a saved formula of one is
- * used by name in the other (D14).
+ * used by name in the other.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';

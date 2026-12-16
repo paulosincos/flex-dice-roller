@@ -332,7 +332,3 @@ What is new compared to Dice Roller:
 ## Credits
 
 Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the legacy engine keeps the notation of [Dice Roller](https://github.com/javalent/dice-roller).
-
-## Original documentation
-
-[README.old.md](README.old.md) is the README of Dice Rolls 0.3.0, kept for reference. It describes the original plugin: its name, its notation and its installation steps do not apply to this project.

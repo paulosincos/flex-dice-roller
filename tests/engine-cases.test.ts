@@ -10,7 +10,7 @@ import { resolver } from './helpers.ts';
 
 setLocale('en');
 
-/** The cases of the spec (docs/plans/engine-cases.json): every group, with nothing left out. */
+/** The cases of the spec (tests/fixtures/engine-cases.json): every group, with nothing left out. */
 
 interface Case {
   group: string;
@@ -32,7 +32,7 @@ interface Case {
   vars?: Record<string, string | number>;
 }
 
-const file = JSON.parse(fs.readFileSync(new URL('../docs/plans/engine-cases.json', import.meta.url), 'utf8')) as {
+const file = JSON.parse(fs.readFileSync(new URL('./fixtures/engine-cases.json', import.meta.url), 'utf8')) as {
   names: Record<string, string | number>;
   cases: Case[];
 };
