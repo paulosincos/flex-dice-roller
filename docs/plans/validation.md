@@ -124,7 +124,7 @@ Confira cada item na **Leitura** e na **visualização dinâmica** (Live Preview
 - [ ] **Linha 7.** Os resultados são 6, 8 e 10.
 - [ ] **Linha 8.** A primeira mostra **forte**, **forte**, em negrito. A segunda mostra três nomes.
 - [ ] **Linha 9.** A primeira dá 7. A segunda mostra o texto com o link desenhado. A terceira mostra a linha inteira da tabela.
-- [ ] **Clique num link dentro do resultado.** Ele rola de novo, e não abre a nota.
+- [ ] **Clique num link dentro do resultado** (a segunda da linha 9). Ele abre a nota, e não rola. Ctrl+clique abre em outra aba. Um clique fora do link rola de novo. Role `[[Validação#Encontros|2]]` na janela: o link fecha a janela e abre a nota.
 - [ ] **Linha 10.** As quatro são erros. Os três primeiros dizem que falta a nota, a tabela ou a coluna. O último diz que o resultado não é um número.
 - [ ] **Linha 11.** Clique nos dois. O primeiro escreve `**forte**, **forte**`, e a nota mostra em negrito. O segundo escreve 6.
 - [ ] **Imagem.** Ponha `![[imagem.png]]`, com uma imagem do vault, numa célula de "Lenta". Quando ela sai, a imagem aparece na nota e na janela.

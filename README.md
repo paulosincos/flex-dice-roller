@@ -93,7 +93,7 @@ A table roll picks a row of a Markdown table in a note. Use it alone, or inside 
 
 ### A table alone
 
-`dice: [[Note#^table-id]]`, `dice: [[Note#Heading]]` or `dice: [[Note]]` rolls on a Markdown table: the block id names the table, the heading takes the first table under it, and a note alone takes its first table. The picked row is shown as Markdown, so images (`![[sword.png]]`) and links in the cells appear. Click to roll again. Add `|2` after the code, or write the number inside the link (`dice: [[Note#Heading|2]]`), to show only the second column. A link alias that is not a whole number from 1 up, such as `[[Note|arms]]`, is ignored, and the whole row is shown.
+`dice: [[Note#^table-id]]`, `dice: [[Note#Heading]]` or `dice: [[Note]]` rolls on a Markdown table: the block id names the table, the heading takes the first table under it, and a note alone takes its first table. The picked row is shown as Markdown, so images (`![[sword.png]]`) and links in the cells appear. Click to roll again; a click on a link opens its note. Add `|2` after the code, or write the number inside the link (`dice: [[Note#Heading|2]]`), to show only the second column. A link alias that is not a whole number from 1 up, such as `[[Note|arms]]`, is ignored, and the whole row is shown.
 
 If the first header is a die (`d6`, `d100`) and the first column holds numbers or ranges (`1`, `2-3`), that die is rolled and the matching row is picked, and the column is not shown. Otherwise every row is equally likely.
 
@@ -132,7 +132,7 @@ Notes on the cell:
 
 #### The text of a table
 
-A text from a table is drawn as Markdown in a note and in the roll dialog, so images, links and bold work. In the history it is plain text. **A link inside a result does not open when you click it,** because the click rolls again. `dice-mod:` writes the text of a table as it is, so its links keep working.
+A text from a table is drawn as Markdown in a note and in the roll dialog, so images, links and bold work. In the history it is plain text. A click on a link opens the note, and a click anywhere else in the result rolls again. `dice-mod:` writes the text of a table as it is, so its links keep working.
 
 ## Names and saved formulas
 

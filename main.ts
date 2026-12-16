@@ -1,6 +1,7 @@
 import {
   App,
   Component,
+  Keymap,
   Editor,
   ItemView,
   MarkdownRenderChild,
@@ -154,6 +155,12 @@ function drawOutcome(
     drawValue(span, itemText(item.value, outcome.average, items), item.value.kind === 'text', markdown);
   });
   if (outcome.notes.length > 0) el.appendText(` - ${noteTexts(outcome).join(', ')}`);
+}
+
+/** The link an event happened on, or null. */
+function linkOf(e: UIEvent): HTMLElement | null {
+  const node = e.targetNode;
+  return node?.instanceOf(HTMLElement) ? node.closest<HTMLElement>('a') : null;
 }
 
 /** Something failed in a task nobody waits for: the console says so, and it does not vanish. */
@@ -669,7 +676,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       setTooltip(el, tr('tip.modRoll', { formula: roll.formula }));
       const check = this.checkInline(roll, place.text);
       if ('error' in check) this.markError(el, result, content, check.error);
-      this.onActivate(el, () => {
+      this.onActivate(el, place.source, () => {
         const id = turn.next();
         const before = place.text();
         guard(
@@ -741,7 +748,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     };
     owner.register(this.rolls.open(place.key, view, () => (roll.none ? { outcome: null } : rollNow(roll.average))));
 
-    this.onActivate(el, () => {
+    this.onActivate(el, place.source, () => {
       // A click rolls the dice, also after an average. A formula that has no average is an error, and a click does not change that.
       const average = roll.average && !this.rolls.state(place.key);
       this.rolls.roll(place.key, () => rollNow(average), (rolled) => {
@@ -808,7 +815,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     };
     const pick = (): Promise<Pick | { error: string }> => pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random);
     owner.register(this.rows.open(place.key, view, pick));
-    this.onActivate(el, () => {
+    this.onActivate(el, place.source, () => {
       this.rows.roll(place.key, pick, (picked) => {
         if ('error' in picked) new Notice(tr('notice.cantRoll', { formula: content, error: picked.error }));
       });
@@ -824,18 +831,40 @@ export default class FlexDiceRollerPlugin extends Plugin {
     setTooltip(el, tr('tip.cantRoll', { error }));
   }
 
+  /**
+   * Opens the link that was clicked, if the click was on one: a link to a note opens as from the note `source`
+   * (in a new tab with Ctrl, Cmd or the middle button), and any other link is left to Obsidian. Gives the kind of link.
+   */
+  followLink(e: MouseEvent, source: string): 'note' | 'other' | null {
+    const link = linkOf(e);
+    if (!link) return null;
+    if (!link.hasClass('internal-link')) return 'other';
+    // Only the left and the middle button open a link; the right one is for the menu.
+    if (e.button > 1) return 'other';
+    e.preventDefault();
+    e.stopPropagation();
+    const target = link.getAttribute('data-href') ?? link.getAttribute('href') ?? '';
+    if (target !== '') guard(this.app.workspace.openLinkText(target, source, Keymap.isModEvent(e)));
+    return 'note';
+  }
+
   /** Click or Enter/Space; the editor must not move the cursor into the code on mousedown. */
-  private onActivate(el: HTMLElement, action: () => void) {
+  private onActivate(el: HTMLElement, source: string, action: () => void) {
+    // A link in a text that came from a table opens, and does not roll.
+    el.addEventListener('auxclick', (e) => void this.followLink(e, source));
     el.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
     });
     el.addEventListener('click', (e) => {
+      if (this.followLink(e, source)) return;
       e.preventDefault();
       e.stopPropagation();
       action();
     });
     el.addEventListener('keydown', (e) => {
+      // Enter on a link is a click on it.
+      if (linkOf(e)) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         action();
@@ -1039,6 +1068,8 @@ class RollModal extends Modal {
   /** Owns what the dialog draws as Markdown; unloaded when the dialog closes. */
   private owner = new Component();
   private slot = new MarkdownSlot(this.owner);
+  /** The note the last roll was made from, where its links start. */
+  private source = '';
   /** Which roll may still be drawn: the newest, and none once the dialog is closed or the formula is edited. */
   private turn = new Turn();
 
@@ -1092,6 +1123,12 @@ class RollModal extends Modal {
     }
 
     const resultEl = contentEl.createDiv({ cls: 'flex-dice-roller-modal-result' });
+    // A link in a text that came from a table opens its note, which the dialog would cover.
+    const follow = (e: MouseEvent) => {
+      if (this.plugin.followLink(e, this.source) === 'note') this.close();
+    };
+    resultEl.addEventListener('click', follow);
+    resultEl.addEventListener('auxclick', follow);
     const buttons = new Setting(contentEl);
     buttons.addButton((b) =>
       b
@@ -1162,6 +1199,7 @@ class RollModal extends Modal {
     };
 
     const finish = (rolled: Typed, source: string): Outcome | null => {
+      this.source = source;
       waiting = false;
       resultEl.empty();
       if ('error' in rolled) {
