@@ -2,12 +2,11 @@ import { t } from '../i18n.ts';
 import type { Arg, BinaryOp, DiceNode, Faces, Formula, Node, Op, Rules, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
 import type { RollFunction } from './functions/types.ts';
+import { Reader, isDigit, isNameStart, isSpace, isWord } from './reader.ts';
 
 export const MAX_LENGTH = 1000;
 /** Expressions inside expressions, counting signs. */
 export const MAX_DEPTH = 100;
-/** The largest number that can be written. */
-export const MAX_NUMBER = 1_000_000_000;
 
 /**
  * What a text after the formula may not start with: it looks like notation
@@ -15,11 +14,6 @@ export const MAX_NUMBER = 1_000_000_000;
  */
 const LOOKS_LIKE_DICE =
   /^(?:[-+*/%^<>=!{}\])]|\(\s*[\d.]|\.\d|\d+(?:[.,]\d+)?(?![\p{L}\w])|\d*d(?:\d|%|f\b|\()|(?:kh|kl|k|dh|dl|ro|r|cs|cf|f|mt|m)[<>=]*\d|(?:kh|kl|dh|dl|ro|mt)\b)/iu;
-
-const isDigit = (c: string | undefined): boolean => c !== undefined && c >= '0' && c <= '9';
-const isWord = (c: string | undefined): boolean => c !== undefined && /\w/.test(c);
-const isNameStart = (c: string | undefined): boolean => c !== undefined && /[A-Za-z_]/.test(c);
-const isSpace = (c: string | undefined): boolean => c !== undefined && /\s/.test(c);
 
 /** What holds for every formula of this notation. */
 export const ROLL20_RULES: Rules = { highlight: 'any', averageCounts: false, finite: true, countsNames: true, constantNames: false };
@@ -51,31 +45,30 @@ interface Parts {
 }
 
 /**
- * Reads a formula into a tree, with a cursor over the original text and one
+ * Reads a formula into a tree, with a reader over the original text and one
  * method per line of the grammar. Nothing is rolled here, and functions are
  * only checked by name and number of arguments.
  */
 class Parser {
-  private i = 0;
+  private readonly r: Reader;
   private depth = 0;
   /** The last label that was not empty, and where it ended. */
   private lastLabel: { text: string; end: number } | null = null;
 
-  private readonly s: string;
   private readonly functions: ReadonlyMap<string, { args: RollFunction['args'] }>;
 
   constructor(s: string, functions: ReadonlyMap<string, { args: RollFunction['args'] }>) {
-    this.s = s;
+    this.r = new Reader(s);
     this.functions = functions;
   }
 
   run(): Formula {
-    const s = this.s;
+    const s = this.r.s;
     if (s.length > MAX_LENGTH) throw new DiceError(t('error.tooLong', { max: MAX_LENGTH }));
-    this.skipSpaces();
-    if (this.i >= s.length) throw new DiceError(t('error.empty'));
+    this.r.skipSpaces();
+    if (this.r.i >= s.length) throw new DiceError(t('error.empty'));
     const node = this.expr();
-    const end = this.i;
+    const end = this.r.i;
     this.freeText(end);
     return { node, end, rules: ROLL20_RULES };
   }
@@ -84,7 +77,7 @@ class Parser {
 
   /** After the whole expression: nothing, or a separator and a text that is not notation. */
   private freeText(end: number): void {
-    const s = this.s;
+    const s = this.r.s;
     let j = end;
     while (isSpace(s[j])) j++;
     if (j >= s.length) return;
@@ -105,7 +98,7 @@ class Parser {
   }
 
   private checkText(from: number): void {
-    const rest = this.s.slice(from);
+    const rest = this.r.rest(from);
     if (LOOKS_LIKE_DICE.test(rest)) {
       throw new DiceError(t('error.textLooksLikeDice', { text: /^\S+/.exec(rest)?.[0] ?? rest, pos: from + 1 }));
     }
@@ -138,12 +131,12 @@ class Parser {
   }
 
   private unary(): Node {
-    this.skipSpaces();
-    const c = this.s[this.i];
+    this.r.skipSpaces();
+    const c = this.r.peek();
     if (c === '+' || c === '-') {
       this.enter();
-      const start = this.i++;
-      this.skipSpaces();
+      const start = this.r.i++;
+      this.r.skipSpaces();
       const expr = this.unary();
       this.depth--;
       return { type: 'negate', sign: c, expr, start, end: expr.end };
@@ -160,17 +153,17 @@ class Parser {
 
   /** `label* primary label*`. The labels stay out of the node. */
   private labeled(): Node {
-    this.skipSpaces();
-    while (this.s[this.i] === '[') {
+    this.r.skipSpaces();
+    while (this.r.peek() === '[') {
       this.label();
-      this.skipSpaces();
+      this.r.skipSpaces();
     }
     const node = this.primary();
     for (;;) {
-      const save = this.i;
-      this.skipSpaces();
-      if (this.s[this.i] !== '[') {
-        this.i = save;
+      const save = this.r.i;
+      this.r.skipSpaces();
+      if (this.r.peek() !== '[') {
+        this.r.i = save;
         break;
       }
       this.label();
@@ -179,53 +172,53 @@ class Parser {
   }
 
   private label(): void {
-    const close = this.s.indexOf(']', this.i + 1);
+    const close = this.r.s.indexOf(']', this.r.i + 1);
     if (close < 0) throw new DiceError(t('error.missingBracket'));
     // The edges are trimmed, and a label of only spaces is empty; the positions do not change.
-    const text = this.s.slice(this.i + 1, close).trim();
-    this.i = close + 1;
-    if (text !== '') this.lastLabel = { text, end: this.i };
+    const text = this.r.slice(this.r.i + 1, close).trim();
+    this.r.i = close + 1;
+    if (text !== '') this.lastLabel = { text, end: this.r.i };
   }
 
   private primary(): Node {
-    const s = this.s;
-    const c = s[this.i];
+    const s = this.r.s;
+    const c = s[this.r.i];
     if (c === undefined) throw new DiceError(t('error.endsEarly'));
     if (c === '(') return this.paren();
     if (c === '{') return this.group();
-    if (isDigit(c) || (c === '.' && isDigit(s[this.i + 1]))) return this.numberOrDice();
+    if (isDigit(c) || (c === '.' && isDigit(s[this.r.i + 1]))) return this.numberOrDice();
     if (isNameStart(c)) {
-      if (this.isDieStart(this.i, false)) return this.dice(null, this.i);
+      if (this.isDieStart(this.r.i, false)) return this.dice(null, this.r.i);
       return this.nameOrCall();
     }
-    return this.unexpected(this.i);
+    return this.unexpected(this.r.i);
   }
 
   private paren(): Node {
-    const start = this.i++;
+    const start = this.r.i++;
     const expr = this.expr();
-    this.skipSpaces();
+    this.r.skipSpaces();
     this.expect(')');
-    if (this.isDieStart(this.i, true)) return this.dice(expr, start);
-    return { type: 'paren', expr, start, end: this.i };
+    if (this.isDieStart(this.r.i, true)) return this.dice(expr, start);
+    return { type: 'paren', expr, start, end: this.r.i };
   }
 
   private numberOrDice(): Node {
-    const start = this.i;
-    const text = this.readNumberText();
-    const value = this.numberValue(text);
-    const number: Node = { type: 'number', value, start, end: this.i };
-    if (!this.isDieStart(this.i, true)) return number;
+    const start = this.r.i;
+    const text = this.r.readNumberText();
+    const value = this.r.numberValue(text);
+    const number: Node = { type: 'number', value, start, end: this.r.i };
+    if (!this.isDieStart(this.r.i, true)) return number;
     if (text.includes('.')) throw new DiceError(t('error.wholeDice'));
     return this.dice(number, start);
   }
 
   private nameOrCall(): Node {
-    const s = this.s;
-    const start = this.i;
-    const first = this.readName();
+    const s = this.r.s;
+    const start = this.r.i;
+    const first = this.r.readName();
     let name = first;
-    let j = this.i;
+    let j = this.r.i;
     while (s[j] === '.' && isNameStart(s[j + 1])) {
       j++;
       const from = j;
@@ -237,43 +230,36 @@ class Parser {
     if (s[k] !== '(') {
       return { type: 'name', name: first, start, end: start + first.length };
     }
-    this.i = k + 1;
+    this.r.i = k + 1;
     const fn = this.functions.get(name);
     if (!fn) throw new DiceError(t('error.unknownFunction', { name, pos: start + 1 }));
     const args = this.args(')');
     const { min, max } = fn.args;
     if (args.length < min || (max !== null && args.length > max)) throw new DiceError(t('error.functionArgs', { name }));
-    return { type: 'call', name, args, start, end: this.i };
-  }
-
-  private readName(): string {
-    const from = this.i;
-    this.i++;
-    while (isWord(this.s[this.i])) this.i++;
-    return this.s.slice(from, this.i);
+    return { type: 'call', name, args, start, end: this.r.i };
   }
 
   private group(): Node {
-    const start = this.i++;
+    const start = this.r.i++;
     const args = this.args('}');
     const parts = this.modifiers(false);
-    return { type: 'group', args, steps: this.steps(parts), modifiersAt: parts.first, start, end: this.i };
+    return { type: 'group', args, steps: this.steps(parts), modifiersAt: parts.first, start, end: this.r.i };
   }
 
   /** The arguments of a call or group, after the opener and up to the closer, which it consumes. */
   private args(close: ')' | '}'): Arg[] {
     const args: Arg[] = [];
-    this.skipSpaces();
-    if (close === ')' && this.s[this.i] === ')') {
-      this.i++;
+    this.r.skipSpaces();
+    if (close === ')' && this.r.peek() === ')') {
+      this.r.i++;
       return args;
     }
     for (;;) {
-      this.skipSpaces();
+      this.r.skipSpaces();
       args.push(this.arg());
-      this.skipSpaces();
-      if (this.s[this.i] === ',') {
-        this.i++;
+      this.r.skipSpaces();
+      if (this.r.peek() === ',') {
+        this.r.i++;
         continue;
       }
       this.expect(close);
@@ -282,17 +268,17 @@ class Parser {
   }
 
   private arg(): Arg {
-    const start = this.i;
+    const start = this.r.i;
     const expr = this.expr();
-    const label = this.lastLabel && this.lastLabel.end === this.i ? this.lastLabel.text : undefined;
-    return label === undefined ? { expr, start, end: this.i } : { expr, start, end: this.i, label };
+    const label = this.lastLabel && this.lastLabel.end === this.r.i ? this.lastLabel.text : undefined;
+    return label === undefined ? { expr, start, end: this.r.i } : { expr, start, end: this.r.i, label };
   }
 
   // Dice
 
   /** Is there a die at `i`: a `d` that is not the start of a name such as `dex`? */
   private isDieStart(i: number, hasCount: boolean): boolean {
-    const s = this.s;
+    const s = this.r.s;
     if (s[i] !== 'd' && s[i] !== 'D') return false;
     const n = s[i + 1];
     if (n === undefined) return true;
@@ -303,25 +289,25 @@ class Parser {
 
   /** At the `d`; `count` is what was read before it, and `start` where the element began. */
   private dice(count: Node | null, start: number): Node {
-    const s = this.s;
-    this.i++;
-    const c = s[this.i];
+    const s = this.r.s;
+    this.r.i++;
+    const c = s[this.r.i];
     let faces: Faces;
     if (isDigit(c)) {
-      const value = this.numberValue(this.readDigits());
+      const value = this.r.readInteger() ?? 0;
       const noDice = count !== null && count.type === 'number' && count.value === 0;
       if (value === 0 && !noDice) throw new DiceError(t('error.noFaces'));
       faces = { kind: 'range', min: 1, max: value };
     } else if (c === '%') {
-      this.i++;
+      this.r.i++;
       faces = { kind: 'range', min: 1, max: 100 };
     } else if (c === 'F' || c === 'f') {
-      this.i++;
+      this.r.i++;
       faces = { kind: 'range', min: -1, max: 1 };
     } else if (c === '(') {
-      this.i++;
+      this.r.i++;
       const expr = this.expr();
-      this.skipSpaces();
+      this.r.skipSpaces();
       this.expect(')');
       faces = { kind: 'expr', expr };
     } else {
@@ -339,18 +325,11 @@ class Parser {
       draw: parts.draw,
       steps: this.steps(parts),
       start,
-      end: this.i,
+      end: this.r.i,
     };
   }
 
   // Modifiers
-
-  private startsWith(token: string): boolean {
-    for (let k = 0; k < token.length; k++) {
-      if (this.s[this.i + k]?.toLowerCase() !== token[k]) return false;
-    }
-    return true;
-  }
 
   private modifiers(isDie: boolean): Parts {
     const parts: Parts = {
@@ -370,20 +349,20 @@ class Parser {
       seen.add(kind);
     };
     for (;;) {
-      const start = this.i;
-      const op = OPERATORS.find((o) => this.s.startsWith(o, this.i));
+      const start = this.r.i;
+      const op = OPERATORS.find((o) => this.r.startsWith(o));
       if (op) {
         once('success', op, start);
         parts.first ??= start;
-        this.i += op.length;
+        this.r.i += op.length;
         parts.hits.push(this.target(op, op, true) as Target);
         continue;
       }
-      const token = [...(isDie ? DIE_ONLY : []), ...SHARED].find((tok) => this.startsWith(tok));
+      const token = [...(isDie ? DIE_ONLY : []), ...SHARED].find((tok) => this.r.startsWithIgnoreCase(tok));
       if (!token) break;
       parts.first ??= start;
-      const written = this.s.slice(start, start + token.length);
-      this.i += token.length;
+      const written = this.r.slice(start, start + token.length);
+      this.r.i += token.length;
       switch (token) {
         case '!!':
         case '!p':
@@ -414,11 +393,11 @@ class Parser {
         case 'mt':
         case 'm': {
           once('match', written, start);
-          const count = this.optionalInteger();
-          const cond = OPERATORS.find((o) => this.s.startsWith(o, this.i));
+          const count = this.r.readInteger();
+          const cond = OPERATORS.find((o) => this.r.startsWith(o));
           let target: Target | null = null;
           if (cond) {
-            this.i += cond.length;
+            this.r.i += cond.length;
             target = this.target(cond, cond, true);
           }
           parts.match = { type: 'match', distinct: token === 'mt', count: count ?? 2, target };
@@ -427,12 +406,12 @@ class Parser {
         case 'kh':
         case 'kl':
         case 'k':
-          parts.keep.push({ type: 'keep', which: token === 'kl' ? 'low' : 'high', count: this.optionalInteger() ?? 1, ties: 'first' });
+          parts.keep.push({ type: 'keep', which: token === 'kl' ? 'low' : 'high', count: this.r.readInteger() ?? 1, ties: 'first' });
           break;
         case 'dh':
         case 'dl':
         case 'd':
-          parts.drop.push({ type: 'drop', which: token === 'dh' ? 'high' : 'low', count: this.optionalInteger() ?? 1, ties: 'first' });
+          parts.drop.push({ type: 'drop', which: token === 'dh' ? 'high' : 'low', count: this.r.readInteger() ?? 1, ties: 'first' });
           break;
         default: {
           // 'f'
@@ -441,9 +420,9 @@ class Parser {
         }
       }
     }
-    if (isWord(this.s[this.i])) {
-      const name = /^\w+/.exec(this.s.slice(this.i))?.[0] ?? '';
-      throw new DiceError(t('error.unknownModifier', { name, pos: this.i + 1 }));
+    if (isWord(this.r.peek())) {
+      const name = /^\w+/.exec(this.r.rest())?.[0] ?? '';
+      throw new DiceError(t('error.unknownModifier', { name, pos: this.r.i + 1 }));
     }
     return parts;
   }
@@ -457,23 +436,18 @@ class Parser {
     return steps;
   }
 
-  private optionalInteger(): number | null {
-    if (!isDigit(this.s[this.i])) return null;
-    return this.numberValue(this.readDigits());
-  }
-
   /**
    * A condition after a modifier: `[op] target`. With `op` already read, only
    * the target is left. `name` is what the error shows when the target is
    * missing; `required` says whether it may be missing.
    */
   private target(op: Written | null, name: string, required: boolean): Target | null {
-    const start = op ? this.i - op.length : this.i;
+    const start = op ? this.r.i - op.length : this.r.i;
     let written = op;
     if (!written) {
-      written = OPERATORS.find((o) => this.s.startsWith(o, this.i)) ?? null;
+      written = OPERATORS.find((o) => this.r.startsWith(o)) ?? null;
       if (written) {
-        this.i += written.length;
+        this.r.i += written.length;
         name = written;
       }
     }
@@ -482,22 +456,22 @@ class Parser {
       if (!required && !written) return null;
       throw new DiceError(t('error.conditionNumber', { condition: name }));
     }
-    return { op: OPS[written ?? '='], value, start, end: this.i };
+    return { op: OPS[written ?? '='], value, start, end: this.r.i };
   }
 
   /** A target: a number (decimals included) or an expression in parentheses. */
   private targetValue(): Node | null {
-    const s = this.s;
-    const c = s[this.i];
-    if (isDigit(c) || (c === '.' && isDigit(s[this.i + 1]))) {
-      const start = this.i;
-      const value = this.numberValue(this.readNumberText());
-      return { type: 'number', value, start, end: this.i };
+    const s = this.r.s;
+    const c = s[this.r.i];
+    if (isDigit(c) || (c === '.' && isDigit(s[this.r.i + 1]))) {
+      const start = this.r.i;
+      const value = this.r.readNumber();
+      return { type: 'number', value, start, end: this.r.i };
     }
     if (c === '(') {
-      this.i++;
+      this.r.i++;
       const expr = this.expr();
-      this.skipSpaces();
+      this.r.skipSpaces();
       this.expect(')');
       return expr;
     }
@@ -506,42 +480,16 @@ class Parser {
 
   // Low level
 
-  private readDigits(): string {
-    const from = this.i;
-    while (isDigit(this.s[this.i])) this.i++;
-    return this.s.slice(from, this.i);
-  }
-
-  /** `digits ['.' digits]` or `'.' digits`. */
-  private readNumberText(): string {
-    const from = this.i;
-    if (this.s[this.i] !== '.') this.readDigits();
-    if (this.s[this.i] === '.' && isDigit(this.s[this.i + 1])) {
-      this.i++;
-      this.readDigits();
-    }
-    return this.s.slice(from, this.i);
-  }
-
-  private numberValue(text: string): number {
-    const value = Number(text);
-    if (value > MAX_NUMBER) throw new DiceError(t('error.tooLarge', { number: text }));
-    return value;
-  }
-
   /** Reads one of the operators, after any spaces, and returns it; otherwise leaves the cursor where it was. */
   private peekOperator(ops: string[], notPower = false): string | null {
-    let j = this.i;
-    while (isSpace(this.s[j])) j++;
-    const op = ops.find((o) => this.s.startsWith(o, j));
+    const { r } = this;
+    let j = r.i;
+    while (isSpace(r.s[j])) j++;
+    const op = ops.find((o) => r.startsWith(o, j));
     if (!op) return null;
-    if (notPower && op === '*' && this.s[j + 1] === '*') return null;
-    this.i = j + op.length;
+    if (notPower && op === '*' && r.s[j + 1] === '*') return null;
+    r.i = j + op.length;
     return op;
-  }
-
-  private skipSpaces(): void {
-    while (isSpace(this.s[this.i])) this.i++;
   }
 
   private enter(): void {
@@ -549,17 +497,17 @@ class Parser {
   }
 
   private expect(close: ')' | '}'): void {
-    if (this.i >= this.s.length) throw new DiceError(t('error.missing', { close }));
-    if (this.s[this.i] !== close) this.unexpected(this.i);
-    this.i++;
+    if (this.r.done) throw new DiceError(t('error.missing', { close }));
+    if (this.r.peek() !== close) this.unexpected(this.r.i);
+    this.r.i++;
   }
 
   private unexpected(i: number): never {
-    const c = this.s[i];
+    const c = this.r.s[i];
     if (c === undefined) throw new DiceError(t('error.endsEarly'));
     if (c === '^') throw new DiceError(t('error.usePower', { pos: i + 1 }));
     if (c === ')' && this.depth === 0) throw new DiceError(t('error.unmatchedClose'));
-    throw new DiceError(t('error.unexpected', { char: String.fromCodePoint(this.s.codePointAt(i) ?? 0), pos: i + 1 }));
+    throw new DiceError(t('error.unexpected', { char: String.fromCodePoint(this.r.s.codePointAt(i) ?? 0), pos: i + 1 }));
   }
 }
 

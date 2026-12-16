@@ -11,8 +11,8 @@
 import { t } from '../i18n.ts';
 import type { Formula, Node } from './ast.ts';
 import { DiceError } from './errors.ts';
-import { evaluateFormula, functionsOf } from './evaluate.ts';
-import type { ReadFormula } from './evaluate.ts';
+import { evaluateFormula, functionsOf } from './evaluator/index.ts';
+import type { ReadFormula } from './evaluator/index.ts';
 import type { RollFunction } from './functions/types.ts';
 import { parseFormula } from './legacy/notation.ts';
 import { parse } from './parser.ts';

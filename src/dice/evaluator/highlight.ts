@@ -4,8 +4,8 @@
  * face, or at its smallest. Only the kept dice that make up a result count
  * (see "Destaque" in the syntax).
  */
-import type { RolledDie } from './functions/types.ts';
-import type { Highlight } from './types.ts';
+import type { RolledDie } from '../functions/types.ts';
+import type { Highlight } from '../types.ts';
 
 /** What the rule reads from a die besides the contract: the evaluator's own dice carry it. */
 interface Critical {

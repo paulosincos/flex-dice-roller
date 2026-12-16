@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MAX_DICE } from '../src/dice/evaluate.ts';
+import { MAX_DICE } from '../src/dice/evaluator/index.ts';
 import { roll as rollOutcome } from '../src/dice/index.ts';
 import type { Outcome as RolledOutcome, Resolved } from '../src/dice/index.ts';
 import { formatNumber, formatTotal } from '../src/format.ts';

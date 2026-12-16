@@ -4,7 +4,7 @@
  */
 import type { Node, Step, Target } from './ast.ts';
 import { DiceError } from './errors.ts';
-import { functionsOf } from './evaluate.ts';
+import { functionsOf } from './evaluator/index.ts';
 import { parseFormula } from './legacy/notation.ts';
 import { parse } from './parser.ts';
 
