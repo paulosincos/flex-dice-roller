@@ -132,6 +132,12 @@ Todos os caminhos partem de `packages/dice-parsers/`, salvo quando dito. Os dado
 - **`(4d6)kh3`:** um parêntese com **um termo de dados sem modificadores** e nada mais aceita modificadores depois dele, como `4d6kh3`. O termo vai do `(` ao último modificador, e o detalhamento é `[1d, 4, 5, 6]`. `(4d6+1)kh3`, `(4d6kh3)!` e uma condição logo depois do parêntese (`(2d6)>3`) continuam erro.
 - **`F` sozinho** é `1dF`, só na notação Dice Roller e só sem letra, dígito ou `_` depois. Faça `reviewFormula` marcar como `changed`, porque no Roll20 `F` é um nome. Uma fórmula salva chamada `F` deixa de ser lida nessa notação; registre no CHANGELOG.
 
+### T8b. `i` seguido de outro modificador
+
+- **Hoje:** `4d6rikh3` e `4d6!idl1` dão `unknownModifier` (`ikh3`), porque `times()` só aceita o `i` quando não vem letra depois. No Dice Roller funcionam.
+- **Fazer:** aceitar o `i` também quando o que vem depois começa um modificador (`k`, `dl`, `dh`, `!`, `r`, `s`, `u`). `4d6rix`, `4d6ri3` e `4d6rid6` continuam erro.
+- **Acrescente a `observed`** (sem `task`): `4d6rikh3` com 4, 1, 3, 5 e 6 dá 15, `[4, 6r, 3d, 5]`; `4d6!idl1` com 4, 6, 2, 3, 6 e 5 dá 24, `[4, 6!, 6!, 5, 2d, 3]`.
+
 ### T9. Resultado infinito é erro
 
 - **Hoje:** `2^1024` dá `Infinity` e `(-8)^(1/3)` dá `NaN`. O Dice Roller falha.
