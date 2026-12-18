@@ -255,7 +255,7 @@ The notation decides what a formula means. Choose it in **Settings → Flex Dice
 
 - A marker wins over the setting. It also works in saved formulas, in the roll dialog and in the history.
 - Narrative dice work with either notation and need no marker.
-- **Default number of dice** and **Default number of faces**, in the same settings, are what a die of the Dice Roller notation has when it omits them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation never reads them, and `3d` is an error there.
+- **Default number of dice** and **Default number of faces**, under **Dice Roller notation** in the same settings, are what a die of that notation has when it omits them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation never reads them, and `3d` is an error there.
 - If a formula is not valid in one notation but is in the other, the error tells you which marker to add.
 
 ## Coming from Dice Roller or Dice Rolls
