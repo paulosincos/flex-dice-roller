@@ -2,12 +2,9 @@
 
 O que o dono do projeto precisa decidir ou conferir depois de executar [dice-parity.md](dice-parity.md). O resto está nos documentos e nos testes.
 
-## Falta conferir no Obsidian
+## Conferido no Obsidian
 
-O dono do projeto já conferiu os padrões novos, a importação e as rolagens inline. Falta:
-
-- Alt+clique numa rolagem, que mostra a média.
-- As tabelas na escrita do Dice Roller: `[[Nota^bloco]]`, `[[Nota^bloco]]|Cabeçalho`, `3d[[Nota^bloco]]` e a tabela de consulta com cabeçalho `dice: 2d6`.
+O dono do projeto conferiu no Obsidian os padrões novos e a importação, as rolagens inline, o Alt+clique e as tabelas na escrita do Dice Roller.
 
 ## Muda de sentido
 
