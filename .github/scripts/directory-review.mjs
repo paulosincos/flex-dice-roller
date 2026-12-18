@@ -2,19 +2,17 @@
 // Reads a plugin's public listing on community.obsidian.md: which version the
 // directory serves and the result of its automated review of that version.
 //
-// The Release workflow runs it after publishing. It came with Dice Rolls, the
-// plugin this one starts from.
+// The Release workflow runs it after publishing.
 //
 // The directory has no API for this. Both pages it reads are public and need
 // no login: the release feed (`/plugins/<id>/feed.xml`) and the listing page,
-// whose review section is server-rendered. Claude sessions cannot reach the
-// site, so this runs from GitHub Actions.
+// whose review section is server-rendered.
 //
 // Usage:
-//   node review.mjs <plugin-id>                       # report now, exit 1 if the review is not Passed
-//   node review.mjs <plugin-id> --wait 1.2.3          # wait until the directory serves 1.2.3 and has reviewed it
-//   node review.mjs <plugin-id> --wait 1.2.3 --timeout 60 --settle 10   # minutes
-//   node review.mjs <plugin-id> --json
+//   node directory-review.mjs <plugin-id>                       # report now, exit 1 if the review is not Passed
+//   node directory-review.mjs <plugin-id> --wait 1.2.3          # wait until the directory serves 1.2.3 and has reviewed it
+//   node directory-review.mjs <plugin-id> --wait 1.2.3 --timeout 60 --settle 10   # minutes
+//   node directory-review.mjs <plugin-id> --json
 //
 // Exit codes: 0 review passed, or the plugin is not listed yet (nothing to
 // review: submit it at community.obsidian.md); 1 review did not pass; 2 the
@@ -195,7 +193,7 @@ async function main() {
 	const args = process.argv.slice(2);
 	const id = args[0];
 	if (!id || id.startsWith('--')) {
-		console.error('Usage: node review.mjs <plugin-id> [--wait <version>] [--timeout <min>] [--settle <min>] [--json]');
+		console.error('Usage: node directory-review.mjs <plugin-id> [--wait <version>] [--timeout <min>] [--settle <min>] [--json]');
 		process.exit(3);
 	}
 	const version = arg(args, '--wait', null);

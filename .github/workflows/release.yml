@@ -15,8 +15,7 @@
 # the directory's scan runs) are all clean.
 #
 # There is no tag-push trigger on purpose: publishing a release creates its
-# tag, and that trigger used to fire this workflow again and leave a duplicate
-# draft behind.
+# tag, so that trigger would fire this workflow again.
 name: Release
 
 on:
@@ -134,7 +133,7 @@ jobs:
           cat > .review-lint.config.mjs <<'EOF'
           import obsidianmd from 'eslint-plugin-obsidianmd';
           export default [
-            { ignores: ['main.js', 'node_modules/**', 'tests/**', '**/*.mjs', '**/*.cjs', '**/*.test.*', '**/*.spec.*', '**/tests/**', 'src/web/sw.js'] },
+            { ignores: ['main.js', 'node_modules/**', 'tests/**', '**/*.mjs'] },
             ...obsidianmd.configs.recommended,
             { languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: process.cwd() } } },
           ];
@@ -160,17 +159,6 @@ jobs:
           fi
           cat release-notes.md
 
-      # styles.css is optional; the same workflow serves plugins with and
-      # without one.
-      - name: List the release assets
-        id: assets
-        if: steps.version.outputs.skip != 'true'
-        run: |
-          code=(main.js)
-          [ -f styles.css ] && code+=(styles.css)
-          { echo 'code<<EOF'; printf '%s\n' "${code[@]}"; echo EOF; } >> "$GITHUB_OUTPUT"
-          echo "all=${code[*]} manifest.json" >> "$GITHUB_OUTPUT"
-
       # Lets anyone verify with `gh attestation verify` that these files were
       # built by this workflow from this repository. The directory's scan
       # checks it too.
@@ -178,14 +166,15 @@ jobs:
         if: steps.version.outputs.skip != 'true'
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: ${{ steps.assets.outputs.code }}
+          subject-path: |
+            main.js
+            styles.css
 
       - name: Publish the release
         if: steps.version.outputs.skip != 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
           DRAFT: ${{ steps.version.outputs.draft }}
-          ASSETS: ${{ steps.assets.outputs.all }}
         run: |
           # An earlier draft of this same version is replaced by this build.
           if gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null | grep -qx true; then
@@ -198,7 +187,7 @@ jobs:
             --target "${{ github.sha }}" \
             --notes-file release-notes.md \
             "${flags[@]}" \
-            $ASSETS
+            main.js styles.css manifest.json
           echo "Released $TAG$( [ "$DRAFT" = true ] && echo ' as a draft')." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Releases are cumulative from main, so once one is published every
@@ -222,9 +211,7 @@ jobs:
   # and fails, which emails the repository owner, if the review does not pass.
   # The directory often takes longer than the wait to pick a release up (exit
   # code 2): that is a warning on the run, not a failure, because nothing in the
-  # repository is wrong and the daily directory status (ESTADO.md in
-  # morning-reports) keeps asking for "Check for new releases" until it serves
-  # the new version. Reading the listing needs no login; see
+  # repository is wrong. Reading the listing needs no login; see
   # .github/scripts/directory-review.mjs.
   directory-review:
     needs: release
