@@ -266,4 +266,4 @@ Section, tag, line, list and Dataview rollers (`dice: #tag`), the `|xy` and `|lo
 
 ## Credits
 
-Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller).
+Based on [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) [0.3.0](https://github.com/perezamadorluisenrique-gif/dice-rolls/releases/tag/0.3.0) by Siulved54, under the same [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller).
