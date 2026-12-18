@@ -3,11 +3,11 @@
  * points at, how a table is read out of the note's text, and which row a roll
  * picks. Pure, so it runs under plain Node; main.ts reads the note and draws.
  */
-import { findLinks, isInlineRoll, roll as rollFormula } from 'dice-parsers';
+import { findLinks, isInlineRoll, roll as rollFormula } from 'diceglot';
 import { t } from './i18n.ts';
 import { rollText } from './messages.ts';
 import type { SelectableNotation } from './notation.ts';
-import type { Defaults } from 'dice-parsers';
+import type { Defaults } from 'diceglot';
 
 export interface TableRoll {
   /** Link target of the note, without heading or block id; empty for this note. */

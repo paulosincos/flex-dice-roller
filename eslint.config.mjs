@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['main.js', 'esbuild.config.mjs', 'version-bump.mjs', 'eslint.config.mjs', '.github/**', 'packages/*/dist/**', 'packages/*/build.mjs'],
+    ignores: ['main.js', 'esbuild.config.mjs', 'version-bump.mjs', 'eslint.config.mjs', '.github/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -21,7 +21,7 @@ export default tseslint.config(
   {
     // tsconfig.json deliberately excludes the tests, so there is no type
     // information for them; the syntactic rules still apply.
-    files: ['tests/**/*.ts', 'packages/*/tests/**/*.ts'],
+    files: ['tests/**/*.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
 );

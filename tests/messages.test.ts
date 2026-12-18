@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 
-import { check, createRegistry, message, reviewFormula, roll, textMessage } from 'dice-parsers';
-import type { DiceMessage, Notation, FunctionResult, RollFunction, RollRequest } from 'dice-parsers';
+import { check, createRegistry, message, reviewFormula, roll, textMessage } from 'diceglot';
+import type { DiceMessage, Notation, FunctionResult, RollFunction, RollRequest } from 'diceglot';
 import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { MESSAGE_KEYS, checkText, failureText, messageText, noteTexts, rollText } from '../src/messages.ts';
 
@@ -234,9 +234,9 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
 const placeholders = (text: string): string[] => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 
 test('the plugin has a text for every code of the engine, and the table of samples has them all', () => {
-  const source = readFileSync(new URL('./messages.ts', import.meta.resolve('dice-parsers')), 'utf8');
+  const source = readFileSync(new URL('./messages.d.ts', import.meta.resolve('diceglot')), 'utf8');
   const block = /export interface MessageVars \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? '';
-  const codes = [...block.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]).sort();
+  const codes = [...block.matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]).sort();
   assert.ok(codes.length > 40);
   // `text` has no key: it is shown as it is.
   assert.deepEqual([...Object.keys(MESSAGE_KEYS), 'text'].sort(), codes);

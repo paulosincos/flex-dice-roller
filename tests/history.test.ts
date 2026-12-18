@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { addDie, addEntry, dieButton, notationLabel, entryNotation, historyFormula, importedFormulas, pickKnown, readHistory, readOtherFormulas, recentFormulas, renameSource, when } from '../src/history.ts';
 import type { HistoryEntry } from '../src/history.ts';
-import type { Notation } from 'dice-parsers';
+import type { Notation } from 'diceglot';
 import { formulaProblem, readNotation } from '../src/notation.ts';
 
 const entry = (formula: string, at = 1, source?: string, notation?: Notation): HistoryEntry => ({

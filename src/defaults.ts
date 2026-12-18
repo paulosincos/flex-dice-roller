@@ -3,7 +3,7 @@
  * them (`d6`, `3d`), which Dice Roller lets the user set. Pure, so it runs under
  * plain Node; the plugin keeps the values and reads the data file.
  */
-import type { Defaults } from 'dice-parsers';
+import type { Defaults } from 'diceglot';
 
 /** What a die has without a setting: one die, and 100 faces. */
 export const DEFAULT_COUNT = 1;

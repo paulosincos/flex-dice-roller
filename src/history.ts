@@ -1,6 +1,6 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
-import { check, isName, isNarrative } from 'dice-parsers';
-import type { Defaults, Notation } from 'dice-parsers';
+import { check, isName, isNarrative } from 'diceglot';
+import type { Defaults, Notation } from 'diceglot';
 import { NO_NAMES, flagFor, readingNotation, splitFormula } from './notation.ts';
 import type { SelectableNotation } from './notation.ts';
 import { NOTATION_NAMES } from './messages.ts';

@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test, { after as afterAll } from 'node:test';
 
-import { roll } from 'dice-parsers';
-import type { RollRequest } from 'dice-parsers';
+import { roll } from 'diceglot';
+import type { RollRequest } from 'diceglot';
 import { effectiveNotation, formulaProblem, splitFormula } from '../src/notation.ts';
 import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { importedFormulas } from '../src/history.ts';

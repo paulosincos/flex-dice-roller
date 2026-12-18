@@ -4,8 +4,8 @@
  * the Dice Roller one. Pure, so it runs under plain Node; the plugin reads
  * the notes and shows the result.
  */
-import { reviewFormula } from 'dice-parsers';
-import type { Defaults, Review } from 'dice-parsers';
+import { reviewFormula } from 'diceglot';
+import type { Defaults, Review } from 'diceglot';
 import { splitFormula } from './notation.ts';
 import { findInlineCode, isDiceRollerTable } from './inline.ts';
 import type { InlineRoll } from './inline.ts';

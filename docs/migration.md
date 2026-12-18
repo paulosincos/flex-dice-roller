@@ -83,7 +83,7 @@ The Dice Roller notation here follows the documentation of Dice Roller and, wher
 | `3d6=>4`, `3d6=<4` | never match | the same as `>=` and `<=` |
 | `1d[5,1,3]!` | explodes on the last face written | explodes on the highest |
 
-The [specification](../packages/dice-parsers/docs/syntax.md#a-notação-dice-roller) has the reasons and the few differences that have no test of their own.
+The [specification](https://github.com/paulosincos/diceglot/blob/main/docs/syntax.md#a-notação-dice-roller) has the reasons and the few differences that have no test of their own.
 
 ## What else is different
 

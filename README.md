@@ -121,7 +121,7 @@ In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [
 - **It is a table** in every other case: `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. So is anything with a `|` or a `#` inside, such as `[[Weapons#Damage|2]]`, and so is a link followed by a column, such as `dice: [[2d6]]|2`.
 - **A note named like a roll:** to read a note called `1d6`, write a column: `[[1d6|1]]`. Without it, `[[1d6]]` rolls a d6. Notes with a name such as `d20` or `5+3` change meaning the same way.
 
-An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two numbers. It shows in parentheses with its dice, such as `([3, 4])`. Its dice color the result, as in Roll20: see the [specification](packages/dice-parsers/docs/syntax.md#rolagem-inline).
+An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two numbers. It shows in parentheses with its dice, such as `([3, 4])`. Its dice color the result, as in Roll20: see the [specification](https://github.com/paulosincos/diceglot/blob/main/docs/syntax.md#rolagem-inline).
 
 ## Commands
 
@@ -138,7 +138,7 @@ An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two n
 
 The plugin reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result**, except a few `[[...]]` that are read as tables (see [Table or inline roll](#table-or-inline-roll)). The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. Inline rolls in `[[...]]` are: see [Table or inline roll](#table-or-inline-roll).
 
-The [full specification](packages/dice-parsers/docs/syntax.md), in Portuguese, has every rule, extension and difference.
+The [full specification](https://github.com/paulosincos/diceglot/blob/main/docs/syntax.md), in Portuguese, has every rule, extension and difference.
 
 ### Dice and math
 

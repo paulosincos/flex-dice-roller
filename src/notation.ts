@@ -2,8 +2,8 @@
  * Which dice notation reads a formula, and the markers that say so. Pure, so it
  * runs under plain Node; the plugin reads the setting and the code.
  */
-import { check, isName, isNarrative } from 'dice-parsers';
-import type { Defaults, Notation, SelectableNotation } from 'dice-parsers';
+import { check, isName, isNarrative } from 'diceglot';
+import type { Defaults, Notation, SelectableNotation } from 'diceglot';
 import { t } from './i18n.ts';
 import { unescapeCode } from './inline.ts';
 import { checkText } from './messages.ts';

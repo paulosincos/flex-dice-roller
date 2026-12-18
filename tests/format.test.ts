@@ -5,8 +5,8 @@ import { formatTotal, itemText, valueText } from '../src/format.ts';
 import type { ValueOptions } from '../src/format.ts';
 import { modReplacement, resultText, tooltipText, totalText } from '../src/inline.ts';
 import type { InlineRoll } from '../src/inline.ts';
-import { textMessage } from 'dice-parsers';
-import type { ItemValue, Outcome, ResultValue } from 'dice-parsers';
+import { textMessage } from 'diceglot';
+import type { ItemValue, Outcome, ResultValue } from 'diceglot';
 
 const plain: ValueOptions = { rounding: 'none', signed: false };
 

@@ -14,8 +14,8 @@ import {
   unescapeCode,
 } from '../src/inline.ts';
 import { parseTableRoll } from '../src/table.ts';
-import { isName, roll } from 'dice-parsers';
-import type { RollRequest } from 'dice-parsers';
+import { isName, roll } from 'diceglot';
+import type { RollRequest } from 'diceglot';
 import { faces, script } from './helpers.ts';
 
 const defaults = { rounding: 'none' as const, signed: false, showFormula: false };

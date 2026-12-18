@@ -9,7 +9,7 @@
  * random numbers (`recorder`), so waiting does not change the result. A formula
  * without a table never waits: it is rolled once, and the result is given as it is.
  */
-import type { Defaults, Notation, Outcome, RollResult, SelectableNotation, TableCell, TableSource } from 'dice-parsers';
+import type { Defaults, Notation, Outcome, RollResult, SelectableNotation, TableCell, TableSource } from 'diceglot';
 import { t } from './i18n.ts';
 import { findInlineCode, parseInline } from './inline.ts';
 import { rollText } from './messages.ts';
