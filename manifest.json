@@ -1,7 +1,7 @@
 {
   "id": "flex-dice-roller",
   "name": "Flex Dice Roller",
-  "version": "0.3.0",
+  "version": "0.1.0",
   "minAppVersion": "1.4.4",
   "description": "Roll dice inline in your notes with the Roll20 notation, and click a result to reroll. Has a roll dialog, a roll history and the Dice Roller notation for older notes.",
   "author": "paulosincos",
