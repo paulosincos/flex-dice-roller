@@ -1448,6 +1448,7 @@ class HistoryView extends ItemView {
 /** Names and descriptions shared by the declarative tab (1.13+) and the older one. */
 const TEXT = {
   notation: { name: tr('setting.notation.name'), desc: tr('setting.notation.desc') },
+  diceroller: tr('setting.diceroller'),
   defaultCount: { name: tr('setting.defaultCount.name'), desc: tr('setting.defaultCount.desc') },
   defaultFaces: { name: tr('setting.defaultFaces.name'), desc: tr('setting.defaultFaces.desc') },
   notes: tr('setting.notes'),
@@ -1492,8 +1493,6 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     return [
       { ...TEXT.notation, control: { type: 'dropdown', key: 'notation', options: NOTATION_OPTIONS, defaultValue: DEFAULT_SETTINGS.notation } },
-      { ...TEXT.defaultCount, control: this.defaultControl('defaultCount') },
-      { ...TEXT.defaultFaces, control: this.defaultControl('defaultFaces') },
       {
         type: 'group',
         heading: TEXT.notes,
@@ -1510,6 +1509,14 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         items: [
           { ...TEXT.modFormula, control: { type: 'toggle', key: 'modFormula', defaultValue: DEFAULT_SETTINGS.modFormula } },
           { ...TEXT.escapeMod, control: { type: 'toggle', key: 'escapeMod', defaultValue: DEFAULT_SETTINGS.escapeMod } },
+        ],
+      },
+      {
+        type: 'group',
+        heading: TEXT.diceroller,
+        items: [
+          { ...TEXT.defaultCount, control: this.defaultControl('defaultCount') },
+          { ...TEXT.defaultFaces, control: this.defaultControl('defaultFaces') },
         ],
       },
       {
@@ -1610,8 +1617,6 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
       .setName(TEXT.notation.name)
       .setDesc(TEXT.notation.desc)
       .addDropdown((d) => d.addOptions(NOTATION_OPTIONS).setValue(s.notation).onChange((v) => guard(this.setControlValue('notation', v))));
-    number('defaultCount', TEXT.defaultCount, 1);
-    number('defaultFaces', TEXT.defaultFaces, 1);
 
     new Setting(containerEl).setName(TEXT.notes).setHeading();
     toggle('showButton', TEXT.showButton);
@@ -1625,6 +1630,10 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName(TEXT.mod).setHeading();
     toggle('modFormula', TEXT.modFormula);
     toggle('escapeMod', TEXT.escapeMod);
+
+    new Setting(containerEl).setName(TEXT.diceroller).setHeading();
+    number('defaultCount', TEXT.defaultCount, 1);
+    number('defaultFaces', TEXT.defaultFaces, 1);
 
     new Setting(containerEl).setName(TEXT.history).setHeading();
     toggle('logNoteRolls', TEXT.logNoteRolls);
