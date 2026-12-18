@@ -2,8 +2,8 @@
  * Inline code such as `dice: 2d6+3|noform`: which codes are rolls, their
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
-import { findLinks, isInlineRoll } from 'dice-parsers';
-import type { Outcome } from 'dice-parsers';
+import { findLinks, isInlineRoll } from 'diceglot';
+import type { Outcome } from 'diceglot';
 import { t } from './i18n.ts';
 import type { SelectableNotation } from './notation.ts';
 import { valueText } from './format.ts';

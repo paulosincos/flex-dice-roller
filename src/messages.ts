@@ -4,8 +4,8 @@
  * code has the key of its text in `src/locales/`. The map has to be complete:
  * a code without a key is a type error, so it cannot ship without a translation.
  */
-import { isMessage } from 'dice-parsers';
-import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult, SymbolId } from 'dice-parsers';
+import { isMessage } from 'diceglot';
+import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, RollResult, SymbolId } from 'diceglot';
 import type { SelectableNotation } from './notation.ts';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';

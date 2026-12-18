@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import test, { after, beforeEach } from 'node:test';
 
-import { isNarrative, roll } from 'dice-parsers';
-import type { Notation, Outcome, Resolved, SelectableNotation } from 'dice-parsers';
+import { isNarrative, roll } from 'diceglot';
+import type { Notation, Outcome, Resolved, SelectableNotation } from 'diceglot';
 import { NO_NAMES, flagFor, formulaProblem, insertRollCode, readingNotation, splitFormula } from '../src/notation.ts';
 import { itemText, listSeparator, valueText } from '../src/format.ts';
 import { addEntry, dieButton, notationLabel, entryNotation, historyFormula, importedFormulas, readHistory, recentFormulas } from '../src/history.ts';

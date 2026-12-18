@@ -4,4 +4,3 @@ data.json
 *.log
 .DS_Store
 release-notes.md
-dist/

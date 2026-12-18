@@ -20,8 +20,6 @@
     "**/*.ts"
   ],
   "exclude": [
-    "tests",
-    "packages/*/tests",
-    "packages/*/dist"
+    "tests"
   ]
 }

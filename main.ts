@@ -30,8 +30,8 @@ import type { Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 
-import { check as checkFormula, isName, roll as rollFormula } from 'dice-parsers';
-import type { Defaults, Notation, Highlight, Outcome, RollRequest } from 'dice-parsers';
+import { check as checkFormula, isName, roll as rollFormula } from 'diceglot';
+import type { Defaults, Notation, Highlight, Outcome, RollRequest } from 'diceglot';
 import { Board } from './src/board.ts';
 import type { View } from './src/board.ts';
 import { DEFAULT_NOTATION, escapeInTable, formulaProblem, insertRollCode, readNotation, readingNotation, splitFormula } from './src/notation.ts';

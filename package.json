@@ -3,14 +3,11 @@
   "version": "0.3.0",
   "description": "Flex Dice Roller for Obsidian - Roll dice inline in your notes with the Roll20 notation, and click a result to reroll. Has a roll dialog, a roll history and the Dice Roller notation for older notes.",
   "main": "main.js",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "lint": "eslint .",
-    "build": "npm run build --workspace dice-parsers && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "node --test \"tests/*.test.ts\" \"packages/*/tests/*.test.ts\"",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node --test \"tests/*.test.ts\"",
     "version": "node version-bump.mjs && git add manifest.json versions.json CHANGELOG.md"
   },
   "devDependencies": {
@@ -19,7 +16,7 @@
     "@codemirror/view": "6.43.13",
     "@eslint/js": "^9.39.5",
     "@types/node": "^16.11.6",
-    "dice-parsers": "*",
+    "diceglot": "^0.1.0",
     "esbuild": "0.17.3",
     "eslint": "^9.39.5",
     "obsidian": "^1.13.1",

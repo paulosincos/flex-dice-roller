@@ -1,17 +1,15 @@
 /**
- * The dice engine is the package `dice-parsers` (`packages/dice-parsers/`).
- * Nothing in the plugin (`main.ts` and `src/`) may reach into it: it imports
- * the package by its name and nothing else, so the engine can change, or be
- * replaced by a package from the npm registry, without touching the plugin.
+ * The dice engine is the npm package `diceglot`. The plugin (`main.ts` and
+ * `src/`) imports it by its name and nothing else, never a file inside it, so
+ * a new version of the engine cannot break the plugin by moving a file.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
 
 const root = resolve(import.meta.dirname, '..');
-const packages = join(root, 'packages');
-const PACKAGE = 'dice-parsers';
+const PACKAGE = 'diceglot';
 
 /** Every module specifier a source imports or re-exports, static or dynamic. */
 function specifiers(source: string): string[] {
@@ -28,15 +26,9 @@ function specifiers(source: string): string[] {
   return found;
 }
 
-/** The imports of `source` (a file at `file`) that reach into the package by a path, or by a file of it, and not by its name. */
-function forbidden(file: string, source: string): string[] {
-  return specifiers(source).filter((spec) => {
-    if (spec.startsWith('.')) {
-      const target = resolve(dirname(file), spec);
-      return target === packages || target.startsWith(packages + sep);
-    }
-    return spec.startsWith(`${PACKAGE}/`) || (spec.includes(PACKAGE) && spec !== PACKAGE);
-  });
+/** The imports of `source` that name a file of the package, and not the package. */
+function forbidden(source: string): string[] {
+  return specifiers(source).filter((spec) => spec !== PACKAGE && spec.split('/').includes(PACKAGE));
 }
 
 /** `main.ts` and every `.ts` under `src/`. */
@@ -58,38 +50,26 @@ test('the plugin only imports the dice engine through the name of the package', 
   assert.ok(files.length > 5, 'the plugin files were not found');
   const offences: string[] = [];
   for (const file of files) {
-    for (const spec of forbidden(file, readFileSync(file, 'utf8'))) offences.push(`${relative(root, file)} imports ${spec}`);
+    for (const spec of forbidden(readFileSync(file, 'utf8'))) offences.push(`${relative(root, file)} imports ${spec}`);
   }
   assert.deepEqual(offences, []);
 });
 
 test('the check catches imports that bypass the name of the package', () => {
-  const file = join(root, 'src', 'inline.ts');
   const bad = [
-    "import { roll } from '../packages/dice-parsers/src/index.ts';",
-    "import type { Outcome } from '../packages/dice-parsers/src/types.ts';",
-    "export { check } from '../packages/dice-parsers';",
-    "export * from '../packages/dice-parsers/src/roll20/parser.ts';",
-    "import '../packages/dice-parsers/src/index.ts';",
-    "const m = await import('../packages/dice-parsers/src/index.ts');",
-    "import {\n  roll,\n  check,\n} from '../packages/dice-parsers/src/index.ts';",
-    "import { roll } from 'dice-parsers/src/index.ts';",
-    "import { roll } from 'dice-parsers/dist/index.js';",
-    "import { roll } from 'node_modules/dice-parsers/src/index.ts';",
+    "import { roll } from 'diceglot/dist/index.js';",
+    "import type { Outcome } from 'diceglot/dist/types.js';",
+    "export * from '../node_modules/diceglot/dist/index.js';",
+    "import '../node_modules/diceglot/dist/index.js';",
+    "const m = await import('diceglot/dist/index.js');",
+    "import {\n  roll,\n  check,\n} from 'diceglot/dist/index.js';",
   ];
-  for (const source of bad) assert.equal(forbidden(file, source).length, 1, source);
-  assert.equal(forbidden(join(root, 'main.ts'), "import { roll } from './packages/dice-parsers/src/index.ts';").length, 1);
-  assert.equal(forbidden(join(root, 'src', 'locales', 'en.ts'), "import { x } from '../../packages/dice-parsers/src/index.ts';").length, 1);
+  for (const source of bad) assert.equal(forbidden(source).length, 1, source);
 });
 
 test('the check allows the name of the package and everything else', () => {
-  const file = join(root, 'src', 'inline.ts');
-  assert.deepEqual(forbidden(file, "import { roll } from 'dice-parsers';"), []);
-  assert.deepEqual(forbidden(file, "import type { Outcome } from 'dice-parsers';"), []);
-  assert.deepEqual(forbidden(file, "export type { Outcome } from 'dice-parsers';"), []);
-  assert.deepEqual(forbidden(file, "import { formatTotal } from './format.ts';"), []);
-  assert.deepEqual(forbidden(file, "import { Plugin } from 'obsidian';"), []);
-  assert.deepEqual(forbidden(join(root, 'main.ts'), "import { roll } from 'dice-parsers';"), []);
-  // The engine is not part of the plugin files.
-  assert.ok(!pluginFiles().some((file) => file.startsWith(packages + sep)));
+  assert.deepEqual(forbidden("import { roll } from 'diceglot';"), []);
+  assert.deepEqual(forbidden("import type { Outcome } from 'diceglot';"), []);
+  assert.deepEqual(forbidden("import { formatTotal } from './format.ts';"), []);
+  assert.deepEqual(forbidden("import { Plugin } from 'obsidian';"), []);
 });
