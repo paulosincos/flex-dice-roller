@@ -25,7 +25,7 @@ Flex Dice Roller starts from Dice Rolls 0.3.0 by Siulved54, under its own plugin
 - The case of a block id no longer matters.
 - Tables in formulas: `1d6+[[Weapons#Damage|2]]` rolls a die and adds the cell picked from the table.
 - `dice: [[Weapons#Damage|2]]` showed the whole row → it shows the second column, as `dice: [[Weapons#Damage]]|2` does.
-- Inline rolls of the Roll20 notation: `[[2d6]]d5`, `1d[[2d4]]` and `3d6>[[1+3]]` were errors → they roll. `dice: [[2d6]]` showed the table of a note named `2d6` → it rolls 2d6, and so do `[[5+3]]` and `[[d20]]`. A link followed by a column (`dice: [[2d6]]|2`) is still that table, and `[[1d6|1]]` reads a note named `1d6`.
+- Inline rolls of the Roll20 notation: `[[2d6]]d5`, `1d[[2d4]]` and `3d6>[[1+3]]` were errors → they roll. `dice: [[2d6]]` showed the table of a note named `2d6` → it rolls 2d6, and so do `[[5+3]]` and `[[d20]]`. A link followed by a column (`dice: [[2d6]]|2`) is still that table, and `[[1d6|1]]` reads a note named `1d6`. With the Dice Roller notation, `dice: [[2d6]]` stays a table, and "Check dice rolls in this vault" lists it.
 
 ### Dice Roller notation
 

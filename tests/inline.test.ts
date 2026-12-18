@@ -57,6 +57,17 @@ test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: 1d20|xy'), null);
 });
 
+test('with the Dice Roller notation, a link alone is a table, as in Dice Roller', () => {
+  for (const code of ['dice: [[2d6]]', 'dice: [[d20]]', 'dice: [[5+3]]', 'dice: 3d[[2d6]]', 'dice: [[2d6]]|diceroller']) {
+    assert.equal(parseInline(code, 'diceroller'), null, code);
+  }
+  assert.equal(parseInline('dice: [[2d6]]|diceroller'), null);
+  // A marker wins over the selected notation, and a link inside a formula is still a roll.
+  assert.equal(parseInline('dice: [[2d6]]|roll20', 'diceroller')?.formula, '[[2d6]]');
+  assert.equal(parseInline('dice: [[2d6]]d5', 'diceroller')?.formula, '[[2d6]]d5');
+  assert.equal(parseInline('dice: 2d6', 'diceroller')?.formula, '2d6');
+});
+
 test('an inline roll of the Roll20 notation is a roll, and a table link alone or after the faces is not', () => {
   assert.equal(parseInline('dice: [[2d6]]')?.formula, '[[2d6]]');
   assert.equal(parseInline('dice: [[5+3]]')?.formula, '[[5+3]]');

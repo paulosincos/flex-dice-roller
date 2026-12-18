@@ -11,7 +11,7 @@ The old notation is still here, with the name **Dice Roller**. Add `|diceroller`
 3. **Fix each item:** rewrite it with the tables below, or add `|diceroller`. If a formula is already written for the new notation, such as `1d6!`, add `|roll20` to take it off the list.
 4. **Run the command again** until it says "No rolls to review".
 
-To take it slowly, select **Dice Roller** in **Settings → Flex Dice Roller → Dice notation** while you review. Your old notes keep the old notation. Mark the formulas already written in the new notation with `|roll20`: the Dice Roller notation ignores braces, so it can read `{4d6+5d8}k4` with another result and no error.
+To take it slowly, select **Dice Roller** in **Settings → Flex Dice Roller → Dice notation** while you review. Your old notes keep the old notation. Mark the formulas already written in the new notation with `|roll20`: the Dice Roller notation ignores braces, so it can read `{4d6+5d8}k4` with another result and no error. With the Dice Roller notation, `dice: [[2d6]]` stays the table of the note `2d6`; the Roll20 notation rolls it.
 
 ## Same writing, different meaning
 

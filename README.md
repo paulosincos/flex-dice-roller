@@ -49,7 +49,7 @@ Add flags after the formula with `|`, such as `dice: 1d20+5|signed|nodice`. A fl
 | `\|paren` | Shows the formula in parentheses after the result. |
 | `\|roll20`, `\|diceroller` | Chooses the [dice notation](#the-two-notations) for this roll. |
 
-To see the average of any roll, with or without `|avg`, click it with Alt held. The average does not go to the history.
+To see the average of a roll, with or without `|avg`, click it with Alt held. A `dice-mod:` code and a table roll still roll. The average does not go to the history.
 
 In the average, each die counts as the average of its faces, and explosions, rerolls and matches are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 
@@ -115,7 +115,7 @@ The links and names inside a cell start from the note of the roll, not from the 
 
 ### Table or inline roll
 
-In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [[2d6]]` rolls 2d6. The text inside decides which one it is.
+In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [[2d6]]` rolls 2d6. The text inside decides which one it is. In the Dice Roller notation, `[[...]]` alone is always a table, as in Dice Roller.
 
 - **It is a roll** when it has another `[[` inside, or when all of it reads as a Roll20 formula that has a die or a function (`[[2d6]]`, `[[d20]]`), or is a calculation of numbers with `+`, `*`, `%` or `**` (`[[5+3]]`).
 - **It is a table** in every other case: `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. So is anything with a `|` or a `#` inside, such as `[[Weapons#Damage|2]]`, and so is a link followed by a column, such as `dice: [[2d6]]|2`.
@@ -136,7 +136,7 @@ An inline roll is worth its total, as a number: `{[[1d6]], 5}kh1` compares two n
 
 ## Dice notation
 
-The plugin reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result.** The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. Inline rolls in `[[...]]` are: see [Table or inline roll](#table-or-inline-roll).
+The plugin reads the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result**, except a few `[[...]]` that are read as tables (see [Table or inline roll](#table-or-inline-roll)). The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. Inline rolls in `[[...]]` are: see [Table or inline roll](#table-or-inline-roll).
 
 The [full specification](packages/dice-parsers/docs/syntax.md), in Portuguese, has every rule, extension and difference.
 

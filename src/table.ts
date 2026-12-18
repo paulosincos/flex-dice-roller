@@ -6,6 +6,8 @@
 import { findLinks, isInlineRoll, roll as rollFormula } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { rollText } from './messages.ts';
+import type { SelectableNotation } from './notation.ts';
+import type { Defaults } from 'dice-parsers';
 
 export interface TableRoll {
   /** Link target of the note, without heading or block id; empty for this note. */
@@ -64,14 +66,14 @@ function columnOf(text: string | undefined): number | null {
   return column >= 1 ? column : null;
 }
 
-/** Null when the code is not a table roller. */
-export function parseTableRoll(code: string): TableRoll | null {
+/** Null when the code is not a table roller. `selected` is the notation of a code without a marker: only the Roll20 one has inline rolls. */
+export function parseTableRoll(code: string, selected: SelectableNotation = 'roll20'): TableRoll | null {
   const m = code.match(TABLE_CODE);
   if (!m) return null;
   const [, count, d, note, mark, name, inside, after] = m;
   const section = sectionOf(mark, name);
   // `[[2d6]]` and `[[5+3]]` are rolls of the formula, and only what has no `#` or `|`, inside or after the link, can be one.
-  if (!section && inside === undefined && after === undefined && isInlineRoll(note)) return null;
+  if (selected === 'roll20' && !section && inside === undefined && after === undefined && isInlineRoll(note)) return null;
   // Without a block id, Dice Roller reads these as rollers of sections (`3d[[Note]]`, `[[Note]]|line`), which stay code.
   const block = section?.kind === 'block';
   const many = count !== '' || d !== '';
@@ -237,9 +239,9 @@ export interface Pick {
 }
 
 /** What the die of a table, or the formula of a lookup table, gives. An error string when the formula cannot be rolled. */
-function rollDie(die: number | string, random: () => number): number | string {
+function rollDie(die: number | string, random: () => number, defaults?: Defaults): number | string {
   if (typeof die === 'number') return Math.floor(random() * die) + 1;
-  const rolled = rollText(rollFormula(die, { notation: 'diceroller', random }));
+  const rolled = rollText(rollFormula(die, { notation: 'diceroller', random, defaults }));
   if ('error' in rolled) return rolled.error;
   const { value } = rolled.outcome;
   return value.kind === 'number' ? value.value : t('error.notNumber');
@@ -255,19 +257,20 @@ function columnNamed(table: Table, name: string): number {
 /**
  * Picks a row; `random` returns [0, 1). An error string when no row covers the roll or the column is missing. A
  * column asked for by its name skips the rows where it is empty, as in Dice Roller, unless a die picks the row.
+ * `defaults` are the count and faces of a die the formula of a lookup table leaves out.
  */
-export function pickRow(table: Table, column: number | string | null, random: () => number): Pick | string {
+export function pickRow(table: Table, column: number | string | null, random: () => number, defaults?: Defaults): Pick | string {
   if (typeof column === 'string') {
     const at = columnNamed(table, column);
     if (at < 0) return t('table.noColumn', { column });
-    if (table.die) return pickRow(table, at + 1, random);
+    if (table.die) return pickRow(table, at + 1, random, defaults);
     const filled = table.rows.filter((row) => (row[at] ?? '') !== '');
-    return filled.length === 0 ? t('table.noColumn', { column }) : pickRow({ ...table, rows: filled }, at + 1, random);
+    return filled.length === 0 ? t('table.noColumn', { column }) : pickRow({ ...table, rows: filled }, at + 1, random, defaults);
   }
   let index: number;
   let roll: number | null = null;
   if (table.die) {
-    const rolled = rollDie(table.die.roll, random);
+    const rolled = rollDie(table.die.roll, random, defaults);
     if (typeof rolled === 'string') return rolled;
     roll = rolled;
     index = table.die.ranges.findIndex(([lo, hi]) => roll! >= lo && roll! <= hi);

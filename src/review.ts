@@ -7,7 +7,7 @@
 import { reviewFormula } from 'dice-parsers';
 import type { Defaults, Review } from 'dice-parsers';
 import { splitFormula } from './notation.ts';
-import { findInlineCode } from './inline.ts';
+import { findInlineCode, isDiceRollerTable } from './inline.ts';
 import type { InlineRoll } from './inline.ts';
 
 /** A formula to review and why. */
@@ -19,7 +19,8 @@ export interface Finding {
 /**
  * The formulas of a note's inline codes that need a look. Only the ones
  * without a notation marker count, since a marker already says which notation reads
- * them; table rolls are not formulas. A formula written twice shows once. `defaults` are the count and
+ * them; table rolls are not formulas. `readInline` reads with the Roll20 notation, so a table link alone that it rolls
+ * (`[[2d6]]`) is listed: Dice Roller read it as a table. A formula written twice shows once. `defaults` are the count and
  * faces a die that omits them has in the Dice Roller notation.
  */
 export function reviewNote(text: string, readInline: (code: string) => InlineRoll | null, defaults?: Defaults): Finding[] {
@@ -29,7 +30,7 @@ export function reviewNote(text: string, readInline: (code: string) => InlineRol
     const roll = readInline(span.content);
     if (!roll || roll.notation !== null || seen.has(roll.formula)) continue;
     seen.add(roll.formula);
-    const result = reviewFormula(roll.formula, defaults);
+    const result = isDiceRollerTable(roll.formula) ? { reason: 'changed' as const } : reviewFormula(roll.formula, defaults);
     if (result) found.push({ formula: roll.formula, result });
   }
   return found;

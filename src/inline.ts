@@ -46,13 +46,21 @@ const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
  */
 const NOT_DICE_LINK = /^(?:\[\[([^[\]]*)\]\]|\d*d\[\[([^\]]*)\]\])$/;
 
-/** Is the formula only a table link, alone or after a number of rows (`3d`, or `3` before a block id)? */
-function isTableLink(formula: string): boolean {
+/**
+ * Is the formula only a table link, alone or after a number of rows (`3d`, or `3` before a block id)? Only the Roll20
+ * notation has inline rolls: for the Dice Roller one, `[[2d6]]` is the table of a note named `2d6`, as in Dice Roller.
+ */
+function isTableLink(formula: string, roll20: boolean): boolean {
   if (isRowsOfTable(formula)) return true;
   const m = NOT_DICE_LINK.exec(formula);
   if (!m) return false;
   const inside = m[1] ?? m[2];
-  return inside.includes('[') || !isInlineRoll(inside);
+  return !roll20 || inside.includes('[') || !isInlineRoll(inside);
+}
+
+/** Is the formula a table link alone, which Dice Roller reads as a table even when the Roll20 notation rolls it (`[[2d6]]`)? */
+export function isDiceRollerTable(formula: string): boolean {
+  return isRowsOfTable(formula) || NOT_DICE_LINK.test(formula);
 }
 
 /** The formula with each `[[...]]` replaced by a space; a `#` inside one is a heading, not a tag. */
@@ -69,10 +77,11 @@ function withoutLinks(formula: string): string {
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
  * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
- * rolls: which notation reads a formula is for `readingNotation` to say. A table
+ * rolls: which notation reads a formula is for `readingNotation` to say. `selected` is the notation of a formula
+ * without a marker, which decides whether `[[2d6]]` is an inline roll or a table. A table
  * inside a formula (`1d6+[[Arms#Damage]]`) and an inline roll (`[[2d6]]d5`) are part of the roll.
  */
-export function parseInline(code: string): InlineRoll | null {
+export function parseInline(code: string, selected: SelectableNotation = 'roll20'): InlineRoll | null {
   const m = code.match(PREFIX);
   if (!m) return null;
   let body = m[2];
@@ -148,7 +157,8 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || isTableLink(result.formula) || NOT_DICE.test(withoutLinks(result.formula))) return null;
+  const roll20 = (result.notation === 'roll20' || result.notation === 'diceroller' ? result.notation : selected) === 'roll20';
+  if (result.formula === '' || isTableLink(result.formula, roll20) || NOT_DICE.test(withoutLinks(result.formula))) return null;
   return result;
 }
 

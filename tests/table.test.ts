@@ -78,6 +78,8 @@ test('an inline roll is not a table roller, and a text with no dice or calculati
   assert.deepEqual(parseTableRoll('dice: [[1d6|1]]'), { note: '1d6', section: null, column: 1 });
   assert.deepEqual(parseTableRoll('dice: [[Note#Heading]]'), { note: 'Note', section: { kind: 'heading', name: 'Heading' }, column: null });
   assert.equal(parseTableRoll('dice: 3d[[Note]]'), null);
+  // With the Dice Roller notation, there are no inline rolls: `[[2d6]]` is the table of the note `2d6`.
+  for (const note of ['2d6', 'd20', '5+3']) assert.deepEqual(parseTableRoll(`dice: [[${note}]]`, 'diceroller'), { note, section: null, column: null }, note);
 });
 
 test('the flags are split at the | outside the [[...]], table or inline roll', () => {
@@ -155,4 +157,10 @@ test('a lookup table rolls the formula of its first header', () => {
   assert.deepEqual(pickRow(percent, null, () => 0.99), { roll: 100, cells: ['y'] });
   assert.equal(pickRow(findTable('| dice: 1d6 | x |\n|---|---|\n| none | a |', null)!, null, () => 0), 'No row covers a roll of 1');
   assert.match(pickRow(findTable('| dice: 1d6+ | x |\n|---|---|\n| 1 | a |', null)!, null, () => 0) as string, /./);
+});
+
+test('the formula of a lookup table takes the default faces of a die that leaves them out', () => {
+  const table = findTable('| dice: d | x |\n|---|---|\n| 1-10 | low |\n| 11-20 | high |\n| 21-100 | out |', null)!;
+  assert.deepEqual(pickRow(table, null, () => 0.99, { count: 1, faces: 20 }), { roll: 20, cells: ['high'] });
+  assert.deepEqual(pickRow(table, null, () => 0.99), { roll: 100, cells: ['out'] });
 });

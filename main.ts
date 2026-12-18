@@ -449,6 +449,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const host: TableHost = {
       readNote: (link, from) => this.readNote(link, from),
       reading: (cell, marker) => readingNotation(cell, marker, this.settings.notation, known),
+      selected: this.settings.notation,
+      defaults: this.defaults(),
     };
     return rollWithTables(
       ({ random, table }) => rollFormula(formula, { ...request, random, table }),
@@ -475,8 +477,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /** Reads an inline code. */
-  readInline(code: string): InlineRoll | null {
-    return parseInline(code);
+  /** Reads an inline code; `selected` is the notation of one without a marker, the setting when left out. */
+  readInline(code: string, selected: SelectableNotation = this.settings.notation): InlineRoll | null {
+    return parseInline(code, selected);
   }
 
   /**
@@ -604,7 +607,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       } catch {
         continue;
       }
-      for (const f of reviewNote(text, (code) => this.readInline(code), this.defaults())) notes.push({ ...f, file });
+      for (const f of reviewNote(text, (code) => this.readInline(code, 'roll20'), this.defaults())) notes.push({ ...f, file });
     }
     const rows = [...saved, ...notes];
     if (rows.length === 0) new Notice(tr('review.none'));
@@ -848,7 +851,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       },
       fail: (error) => (drawn ? draw(drawn) : fail(error)),
     };
-    const pick = (): Promise<Pick[] | { error: string }> => pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random);
+    const pick = (): Promise<Pick[] | { error: string }> => pickAlone(table, place.source, (link, from) => this.readNote(link, from), Math.random, this.defaults());
     owner.register(this.rows.open(place.key, view, pick));
     this.onActivate(el, place.source, () => {
       this.rows.roll(place.key, pick, (picked) => {
@@ -921,7 +924,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     const seen = new Map<string, number>();
     for (const code of codes) {
       const content = unescapeCode(code.textContent ?? '');
-      const roll = this.readInline(content) ?? parseTableRoll(content);
+      const roll = this.readInline(content) ?? parseTableRoll(content, this.settings.notation);
       if (!roll) continue;
       const before = spans.filter((s) => s.from < sectionStart && s.content === content).length;
       const k = seen.get(content) ?? 0;
@@ -977,7 +980,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
       for (let i = 0; i < spans.length; i++) {
         const span = spans[i];
         if (!visible.some((r) => span.to >= r.from && span.from <= r.to)) continue;
-        const roll = plugin.readInline(span.content) ?? parseTableRoll(span.content);
+        const roll = plugin.readInline(span.content) ?? parseTableRoll(span.content, plugin.settings.notation);
         if (!roll) continue;
         if (state.selection.ranges.some((r) => r.from <= span.to && r.to >= span.from)) continue;
         const node = tree.resolveInner(span.from + 1, 1).type.name;
@@ -1595,7 +1598,9 @@ class FlexDiceRollerSettingTab extends PluginSettingTab {
         .setName(text.name)
         .setDesc(text.desc)
         .addText((t) =>
-          t.setValue(String(s[key])).onChange((v) => {
+          // Applied when the field is left or Enter is pressed: each change of the defaults rerolls the open notes.
+          t.setValue(String(s[key])).inputEl.addEventListener('change', () => {
+            const v = t.getValue();
             const n = Number(v);
             if (v.trim() !== '' && Number.isInteger(n) && n >= min) guard(this.setControlValue(key, n));
           }),
