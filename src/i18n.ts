@@ -1,15 +1,13 @@
-// Canonical copy: obsidian-dev/tools/i18n/i18n.ts. `node tools/i18n/rollout.mjs
-// <clone>...` writes it to `src/i18n.ts` in each plugin; edit it here, never in
-// a plugin. Per-plugin parts: `src/locales/<code>.ts`, one per language.
+// The languages of the interface. The texts are in `src/locales/<code>.ts`, one
+// file per language.
 //
 // English (`locales/en.ts`) is the source of the key type and the fallback: a
 // locale that lacks a key, or has an extra one, is a type error in the build,
 // and `t('key', { name })` checks the `{name}` placeholders of the English text.
 //
-// Language: Obsidian's `getLanguage()` is `@since 1.8.7`, so a plugin whose
-// `minAppVersion` is lower reads the same value from `localStorage`, where the
-// app keeps it, and never raises `minAppVersion` for this. Pass `getLanguage`
-// to `detectLocale` only in a plugin whose `minAppVersion` is 1.8.7 or higher.
+// Language: the one the app shows. Obsidian's `getLanguage()` is `@since 1.8.7`,
+// newer than our `minAppVersion`, so `detectLocale` does what it does: the
+// language chosen in the settings, or the system's when none was ever chosen.
 import de from './locales/de.ts';
 import en from './locales/en.ts';
 import es from './locales/es.ts';
@@ -48,11 +46,30 @@ export function resolveLocale(code: string | null | undefined): Locale | null {
  */
 const LANGUAGE_KEY = 'language';
 
+/** The language chosen in the app, or `null` when it follows the system. */
+function chosenLanguage(): string | null {
+	return typeof window === 'undefined' ? null : window.localStorage.getItem(LANGUAGE_KEY);
+}
+
+function systemLanguage(): string | null {
+	return typeof window === 'undefined' ? null : window.navigator.language;
+}
+
+/**
+ * The system's language as the app reads it: the exact code, else the part before
+ * the region (`de-AT` is `de`). The app has its own `zh-TW`, Traditional Chinese,
+ * which we do not translate, so that one is not `zh`.
+ */
+function resolveSystemLocale(code: string | null): Locale | null {
+	if (code?.toLowerCase() === 'zh-tw') return null;
+	return resolveLocale(code) ?? resolveLocale(code?.split('-')[0]);
+}
+
 /** The app's language if we translate it, else `en`. Never throws. */
-export function detectLocale(getLanguage?: () => string): Locale {
+export function detectLocale(chosen: () => string | null = chosenLanguage, system: () => string | null = systemLanguage): Locale {
 	try {
-		const code = getLanguage ? getLanguage() : typeof window === 'undefined' ? null : window.localStorage.getItem(LANGUAGE_KEY);
-		return resolveLocale(code) ?? 'en';
+		const code = chosen();
+		return (code ? resolveLocale(code) : resolveSystemLocale(system())) ?? 'en';
 	} catch {
 		return 'en';
 	}

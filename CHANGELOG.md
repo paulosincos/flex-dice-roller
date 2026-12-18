@@ -46,6 +46,7 @@ The Dice Roller notation follows Dice Roller 11.4.2 now, and not only what Dice 
 
 ### Other changes
 
+- The interface was in English when Obsidian follows the language of the system, with none chosen in its settings → it follows the system too.
 - Alt and a click on a roll show its average, with or without `|avg`, as in Dice Roller. Before, it rolled the dice.
 - Colors: a result was green or red only when every die was at its highest or lowest face → one such die is enough, and a result with both is blue. The Dice Roller notation keeps the old rule.
 - Markdown tables: `dice: 2d6+1\|form` in a table cell gave an error → it works.
