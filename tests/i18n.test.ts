@@ -1,6 +1,5 @@
-// Canonical copy: obsidian-dev/tools/i18n/i18n.test.ts, written to
-// `tests/i18n.test.ts` by tools/i18n/rollout.mjs. Every locale must have exactly
-// the English keys and the same {placeholders} in each message.
+// Every locale must have exactly the English keys and the same {placeholders} in
+// each message, and the language must be the one the app shows.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -56,6 +55,37 @@ test('detectLocale falls back to English and survives a failing lookup', () => {
 	assert.equal(detectLocale(() => 'xx'), 'en');
 	assert.equal(detectLocale(() => { throw new Error('no storage'); }), 'en');
 	assert.equal(detectLocale(), 'en'); // plain Node has no window
+});
+
+test('detectLocale follows the system when no language was chosen in the app', () => {
+	const system = (code: string | null) => detectLocale(() => null, () => code);
+	assert.equal(system('pt-BR'), 'pt-BR');
+	assert.equal(system('de-AT'), 'de');
+	assert.equal(system('zh-CN'), 'zh');
+	assert.equal(system('en-US'), 'en');
+	for (const other of ['zh-TW', 'pt-PT', 'it-IT', '', null]) assert.equal(system(other), 'en');
+	assert.equal(detectLocale(() => '', () => 'fr-FR'), 'fr');
+});
+
+test('detectLocale prefers the language chosen in the app to the one of the system', () => {
+	assert.equal(detectLocale(() => 'en', () => 'pt-BR'), 'en');
+	assert.equal(detectLocale(() => 'ja', () => 'pt-BR'), 'ja');
+	assert.equal(detectLocale(() => 'it', () => 'pt-BR'), 'en');
+});
+
+test('detectLocale reads the choice and the system language of the app window', () => {
+	const scope = globalThis as { window?: unknown };
+	const open = (chosen: string | null, language: string) => {
+		scope.window = { localStorage: { getItem: (key: string) => (key === 'language' ? chosen : null) }, navigator: { language } };
+	};
+	try {
+		open(null, 'pt-BR');
+		assert.equal(detectLocale(), 'pt-BR');
+		open('es', 'pt-BR');
+		assert.equal(detectLocale(), 'es');
+	} finally {
+		delete scope.window;
+	}
 });
 
 test('format replaces placeholders once and leaves unknown ones alone', () => {

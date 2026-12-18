@@ -1,7 +1,6 @@
 // The source of the message keys and the fallback language. Every other file in
 // this folder must have exactly these keys and the same {placeholders}; the
 // build fails on a missing or extra key and `tests/i18n.test.ts` checks the rest.
-// Generated from obsidian-dev/tools/i18n/catalogs/<plugin>.txt by catalogs.mjs.
 const en = {
   // Commands
   'command.roll': 'Roll dice…',

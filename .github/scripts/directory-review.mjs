@@ -2,10 +2,8 @@
 // Reads a plugin's public listing on community.obsidian.md: which version the
 // directory serves and the result of its automated review of that version.
 //
-// This file is copied verbatim into each public plugin repo as
-// `.github/scripts/directory-review.mjs`, where the Release workflow runs it
-// after publishing; the canonical copy lives in obsidian-dev under
-// tools/directory/. It is in English for that reason.
+// The Release workflow runs it after publishing. It came with Dice Rolls, the
+// plugin this one starts from.
 //
 // The directory has no API for this. Both pages it reads are public and need
 // no login: the release feed (`/plugins/<id>/feed.xml`) and the listing page,
