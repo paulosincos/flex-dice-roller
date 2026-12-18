@@ -4,7 +4,9 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
-## Unreleased
+## 0.1.0
+
+The first official version. It starts from [Dice Rolls 0.3.0](https://github.com/perezamadorluisenrique-gif/dice-rolls/releases/tag/0.3.0) by Siulved54, under its own plugin id, and these are the changes since then.
 
 ### Dice notation
 
@@ -52,9 +54,3 @@ The Dice Roller notation follows Dice Roller 11.4.2 now, and not only what Dice 
 - The option **Faces of a die written without them** → **Default number of faces**, with the new **Default number of dice**, for the Dice Roller notation only. `3d` is an error in the Roll20 notation.
 - **Import from Dice Roller** → **Import from Dice Roller or Dice Rolls**. Each formula is saved with `|diceroller`, so it keeps the Dice Roller notation. The import also brings the two default numbers from Dice Roller, unless you changed them here.
 - History: a roll remembers its notation and is rolled again with it. The d4 to d100 buttons rolled at once → they add the die to the formula, as in the roll dialog.
-
-## 0.3.0
-
-The first version: [Dice Rolls 0.3.0](https://github.com/perezamadorluisenrique-gif/dice-rolls/releases/tag/0.3.0) by Siulved54, under its own plugin id.
-
-- The interface is translated into Chinese, Japanese, Korean, Spanish, German, French, Brazilian Portuguese and Russian, following Obsidian's language setting.
