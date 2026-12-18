@@ -191,6 +191,7 @@ A group `{ }` joins rolls, to keep, drop or count them. Without a modifier, it a
 - **A label** `[text]` is a comment shown with the dice: `1d20+5[Attack]`. At the end of an item in `each` or in a group, it names that result.
 - **Free text** after a space does not change the result: `1d20+5 Initiative`.
 - **Text that looks like notation is an error.** Roll20 quietly ignores the `kh3` of `4d6 kh3` and adds all four dice. Here, join it to the formula (`4d6kh3`), or write a backslash before it if it is a comment (`4d6 \ kh3`).
+- **Some texts do not fit in a note:** a `|` starts a flag, and a code with `](`, `#word` or `dv(` outside a `[[...]]` stays plain code.
 
 ### Lists of results
 
