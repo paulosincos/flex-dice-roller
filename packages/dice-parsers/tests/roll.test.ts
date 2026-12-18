@@ -4,7 +4,7 @@ import test from 'node:test';
 import { MAX_DICE } from '../src/evaluator/index.ts';
 import { formatNumber, roll as rollOutcome } from '../src/index.ts';
 import type { Outcome as RolledOutcome, Resolved } from '../src/index.ts';
-import { faces, ranged, script } from './helpers.ts';
+import { english, faces, ranged, script } from './helpers.ts';
 
 interface RollOptions {
   random?: () => number;
@@ -70,6 +70,16 @@ const rollFormula = (formula: string, options: RollOptions = {}): Rolled => {
 };
 
 const roll = (formula: string, random: () => number, options: RollOptions = {}) => rollFormula(formula, { random, ...options });
+/** A small, fixed source of chance, so two rolls with the same seed draw the same. */
+function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
 const none = () => {
   throw new Error('no dice expected');
 };
@@ -89,6 +99,28 @@ test('arithmetic without dice', () => {
 test('division by zero is an error, not Infinity', () => {
   const r = tryRoll('1/0', { random: none });
   assert.deepEqual(r, { error: 'Division by zero.' });
+});
+
+test('a result that is not a number is an error, in the middle of a formula and in an average', () => {
+  for (const formula of ['2^1024', '2^1024*0', '(-8)^(1/3)', '0^-1', '1d6*2^1024', '2^1024-2^1024']) {
+    assert.deepEqual(tryRoll(formula, { random: () => 0.5 }), { error: english('error.notFinite') }, formula);
+    assert.deepEqual(tryRoll(formula, { random: () => 0.5, average: true }), { error: english('error.notFinite') }, formula);
+  }
+});
+
+test('of equal dice the first written stays, in every keep and drop, also after an explosion and in order', () => {
+  assert.equal(roll('2d20kh1', script(faces(20, 7, 7))).breakdown, '[7, 7d]');
+  assert.equal(roll('2d20kl1', script(faces(20, 7, 7))).breakdown, '[7, 7d]');
+  assert.equal(roll('2d20dl1', script(faces(20, 7, 7))).breakdown, '[7, 7d]');
+  assert.equal(roll('2d20dh1', script(faces(20, 7, 7))).breakdown, '[7, 7d]');
+  // The extra die of an explosion is written after the die that exploded.
+  assert.equal(roll('2d6!kh2', script(faces(6, 6, 3, 3))).breakdown, '[6!, 3, 3d]');
+  assert.equal(roll('2d6!dl1', script(faces(6, 6, 3, 3))).breakdown, '[6!, 3, 3d]');
+  // Each step acts on the dice still kept by the one before.
+  const steps = roll('4d6kh3dl1', script(faces(6, 5, 5, 5, 2)));
+  assert.equal(steps.breakdown, '[5, 5, 5d, 2d]');
+  assert.equal(steps.total, 10);
+  assert.equal(roll('4d6dh1kh2', script(faces(6, 2, 2, 2, 2))).breakdown, '[2, 2, 2d, 2d]');
 });
 
 test('standard dice: sum and breakdown', () => {
@@ -215,6 +247,21 @@ test('keeping more dice than rolled keeps them all; ties drop one die only', () 
   assert.equal(tie.total, 7);
   assert.equal(tie.dice[0].filter((r) => r.marks.includes('d')).length, 1);
   assert.equal(roll('3d6kh0', script(faces(6, 2, 2, 5))).total, 0);
+});
+
+test('a term with a single die at that moment is left as it is by keep and drop', () => {
+  assert.equal(roll('1d20dl1', script(faces(20, 9))).total, 9);
+  assert.equal(roll('1d20dh1+2', script(faces(20, 9))).total, 11);
+  assert.equal(roll('1d20kl0', script(faces(20, 9))).total, 9);
+  assert.equal(roll('1d20dl1', script(faces(20, 9)), { average: true }).total, 10.5);
+  // The explosion makes two dice, and the lowest one goes.
+  const exploded = roll('1d6!dl1', script(faces(6, 6, 2)));
+  assert.equal(exploded.total, 6);
+  assert.equal(exploded.breakdown, '[6!, 2d]');
+  // The dice already dropped count: the second drop sees two dice, and takes the last one.
+  assert.equal(roll('2d6dl1dl1', script(faces(6, 2, 5))).total, 0);
+  // The Roll20 notation drops it.
+  assert.deepEqual(rollOutcome('1d20dl1', { notation: 'roll20', random: script(faces(20, 9)) }).outcome?.value, { kind: 'number', value: 0 });
 });
 
 test('advantage and disadvantage', () => {
@@ -346,10 +393,68 @@ test('dropped dice do not count as successes', () => {
 });
 
 test('a rolled comparison value', () => {
-  // Compare against 1d6 = 4.
-  const r = roll('3d6>1d6', script(faces(6, 2, 5, 6), faces(6, 4)));
+  // Each die is compared against a 1d6 of its own: 4, 3 and 5.
+  const r = roll('3d6>1d6', script(faces(6, 2, 5, 6), faces(6, 4, 3, 5)));
   assert.equal(r.total, 2);
+  assert.equal(r.breakdown, '[2, 5*, 6*]');
   assert.equal(r.dice.length, 1);
+});
+
+test('every die kept draws its own targets, in the order written, even after one matched', () => {
+  // The dice are 2, 6 and 3, and the 2 is discarded. Each of the two dice draws `>1d6` and then `<1d4`.
+  const r = roll('3d6kh2>1d6<1d4', script(faces(6, 2, 6, 3), faces(6, 1), faces(4, 3), faces(6, 5), faces(4, 1)));
+  // 6: >1 is a hit, and <3 is not a failure. 3 is out. 2: >5 is no hit, and <1 is no failure.
+  assert.equal(r.total, 1);
+  assert.equal(r.breakdown, '[2d, 6*, 3]');
+});
+
+test('a die with a rolled target is not drawn without dice, and the draws count toward the limit', () => {
+  assert.equal(roll('0d6>1d6', none).total, 0);
+  assert.deepEqual(tryRoll('10000d6>1d6', { random: () => 0 }), { error: english('error.tooManyDice', { max: 10_000 }) });
+  assert.equal(rollFormula('5000d1>1d1', { random: () => 0 }).total, 0);
+  assert.deepEqual(tryRoll('5001d1>1d1', { random: () => 0 }), { error: english('error.tooManyDice', { max: 10_000 }) });
+});
+
+test('a target die with digits is the digits die, drawn for each die checked', () => {
+  // Three d6, then each die checks a `d66%`, which is two d6 read together (11 here, more than any die).
+  for (const formula of ['3d6>1d66%', '3d6>d66%']) {
+    const r = roll(formula, script(faces(6, 2, 5, 4), faces(6, 1, 1, 1, 1, 1, 1)));
+    assert.equal(r.total, 0, formula);
+    assert.equal(r.breakdown, '[2, 5, 4]', formula);
+  }
+});
+
+test('a saved formula with a rolled target keeps its way inside a Roll20 formula', () => {
+  const resolve = (name: string): Resolved | undefined => (name === 'ataque' ? { formula: '5d6>1d6', notation: 'diceroller' } : undefined);
+  for (let seed = 1; seed <= 50; seed++) {
+    const direct = roll('5d6>1d6', seeded(seed));
+    const inside = rollOutcome('ataque + 1', { notation: 'roll20', random: seeded(seed), resolve });
+    assert.ok('outcome' in inside);
+    assert.equal(inside.outcome.value.kind === 'number' ? inside.outcome.value.value : NaN, direct.total + 1, `seed ${seed}`);
+  }
+});
+
+test('a 0 digit of a percent die is always 0, draws nothing and does not count toward the limit', () => {
+  const twenty = roll('1d20%', script(faces(2, 2)));
+  assert.equal(twenty.total, 20);
+  assert.equal(twenty.breakdown, '[2,0]');
+  assert.equal(roll('1d60%', script(faces(6, 4))).total, 40);
+  const hundred = roll('1d100%', script(faces(1, 1)));
+  assert.equal(hundred.total, 100);
+  assert.equal(hundred.breakdown, '[1,0,0]');
+  // The zeros in front are not dice.
+  const leading = roll('1d06%', script(faces(6, 3)));
+  assert.equal(leading.total, 3);
+  assert.equal(leading.breakdown, '[3]');
+  assert.equal(roll('1d00%', script([])).total, 0);
+  assert.equal(roll('2d20%+1', script(faces(2, 1, 2))).total, 31);
+  // An average takes the 0 as 0: 1.5 and 0 read together.
+  assert.equal(roll('1d20%', script([]), { average: true }).total, 15);
+  assert.equal(roll('1d100%', script([]), { average: true }).total, 100);
+  // The 0 digits of 10000 dice are not drawn: only the 10000 digits 1 are.
+  assert.equal(rollFormula('10000d100%', { random: () => 0 }).total, 1_000_000);
+  // No highlight comes from a percent die.
+  assert.equal(roll('1d20%', script(faces(2, 1))).allMax, false);
 });
 
 test('a negative number of dice subtracts', () => {

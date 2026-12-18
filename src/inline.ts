@@ -2,13 +2,14 @@
  * Inline code such as `dice: 2d6+3|noform`: which codes are rolls, their
  * flags, where they sit in a note, and the text a `dice-mod:` code becomes.
  */
-import { t } from './i18n.ts';
+import { findLinks, isInlineRoll } from 'dice-parsers';
 import type { Outcome } from 'dice-parsers';
+import { t } from './i18n.ts';
 import type { SelectableNotation } from './notation.ts';
 import { valueText } from './format.ts';
 import type { Rounding } from './format.ts';
 import { noteTexts } from './messages.ts';
-import { splitFlags } from './table.ts';
+import { isRowsOfTable, splitFlags } from './table.ts';
 
 export interface InlineRoll {
   /** `dice-mod:` writes its result into the note instead of staying a roll. */
@@ -38,20 +39,49 @@ export interface InlineRoll {
 const PREFIX = /^dice(\+|-|-mod)?:\s*([\s\S]*?)\s*$/;
 /** Dice Roller's link, tag and Dataview rollers: not dice, so left as code. A `[[...]]` is looked at apart (see `NOT_DICE_LINK`). */
 const NOT_DICE = /\]\(|(^|[^\w])#[\p{L}\w/-]|\bdv\(/u;
-/** A table link of a formula; a `#` inside one is a heading, not a tag. */
-const TABLE_LINK = /\[\[[^[\]]+\]\]/g;
 /**
- * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: the plugin shows the first as a
- * table (see `parseTableRoll`), and leaves the second as code. Inside a formula, `[[...]]` is a table of the Roll20 notation.
+ * Dice Roller's table roller (`[[Note]]`, alone) and its `3d[[Note]]`: `parseTableRoll` says which of them is a
+ * table, and the others stay code. Inside a formula, `[[...]]` is a table of the Roll20 notation,
+ * or an inline roll (`[[2d6]]`, `1d[[2d4]]`), which is a dice roll like any other.
  */
-const NOT_DICE_LINK = /^(?:\[\[[^[\]]*\]\]|\d*d\[\[[^\]]*\]\])$/;
+const NOT_DICE_LINK = /^(?:\[\[([^[\]]*)\]\]|\d*d\[\[([^\]]*)\]\])$/;
+
+/**
+ * Is the formula only a table link, alone or after a number of rows (`3d`, or `3` before a block id)? Only the Roll20
+ * notation has inline rolls: for the Dice Roller one, `[[2d6]]` is the table of a note named `2d6`, as in Dice Roller.
+ */
+function isTableLink(formula: string, roll20: boolean): boolean {
+  if (isRowsOfTable(formula)) return true;
+  const m = NOT_DICE_LINK.exec(formula);
+  if (!m) return false;
+  const inside = m[1] ?? m[2];
+  return !roll20 || inside.includes('[') || !isInlineRoll(inside);
+}
+
+/** Is the formula a table link alone, which Dice Roller reads as a table even when the Roll20 notation rolls it (`[[2d6]]`)? */
+export function isDiceRollerTable(formula: string): boolean {
+  return isRowsOfTable(formula) || NOT_DICE_LINK.test(formula);
+}
+
+/** The formula with each `[[...]]` replaced by a space; a `#` inside one is a heading, not a tag. */
+function withoutLinks(formula: string): string {
+  let out = '';
+  let from = 0;
+  for (const link of findLinks(formula)) {
+    out += formula.slice(from, link.start) + ' ';
+    from = link.end;
+  }
+  return out + formula.slice(from);
+}
+
 /**
  * Reads the content of an inline code. Null when it is not a dice roll this
  * plugin handles; such codes stay plain code. Narrative dice (`2g1y`) are
- * rolls: which notation reads a formula is for `readingNotation` to say. A table
- * inside a formula (`1d6+[[Arms#Damage]]`) is part of the roll.
+ * rolls: which notation reads a formula is for `readingNotation` to say. `selected` is the notation of a formula
+ * without a marker, which decides whether `[[2d6]]` is an inline roll or a table. A table
+ * inside a formula (`1d6+[[Arms#Damage]]`) and an inline roll (`[[2d6]]d5`) are part of the roll.
  */
-export function parseInline(code: string): InlineRoll | null {
+export function parseInline(code: string, selected: SelectableNotation = 'roll20'): InlineRoll | null {
   const m = code.match(PREFIX);
   if (!m) return null;
   let body = m[2];
@@ -127,7 +157,8 @@ export function parseInline(code: string): InlineRoll | null {
     }
   }
   result.formula = formula.trim();
-  if (result.formula === '' || NOT_DICE_LINK.test(result.formula) || NOT_DICE.test(result.formula.replace(TABLE_LINK, ' '))) return null;
+  const roll20 = (result.notation === 'roll20' || result.notation === 'diceroller' ? result.notation : selected) === 'roll20';
+  if (result.formula === '' || isTableLink(result.formula, roll20) || NOT_DICE.test(withoutLinks(result.formula))) return null;
   return result;
 }
 
@@ -294,6 +325,14 @@ export function resultText(roll: InlineRoll, outcome: Outcome, defaults: Display
 /** The total alone, rounded and signed by the roll's flags or the settings. */
 export function totalText(roll: Pick<InlineRoll, 'rounding' | 'signed'>, outcome: Outcome, defaults: DisplayOptions): string {
   return valueText(outcome, { rounding: roll.rounding ?? defaults.rounding, signed: roll.signed ?? defaults.signed });
+}
+
+/**
+ * Does a click show the average instead of rolling? `|avg` is only where a roll starts, so once there is a result
+ * (`shown`) a click rolls the dice. Alt always gives the average, with the flag or without, as in Dice Roller.
+ */
+export function clickAverage(roll: Pick<InlineRoll, 'average'>, alt: boolean, shown: boolean): boolean {
+  return alt || (roll.average && !shown);
 }
 
 /** The tooltip: the formula, then how it rolled. */

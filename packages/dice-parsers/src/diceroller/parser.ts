@@ -1,5 +1,6 @@
 import { message } from '../messages.ts';
-import type { Faces, Formula, Node, Op, Rules, Step, Target } from '../ast.ts';
+import type { DiceNode, Faces, Formula, Node, Op, Rules, Step, Target } from '../ast.ts';
+import type { Defaults } from '../types.ts';
 import { DiceError } from '../errors.ts';
 import { MAX_NUMBER, Reader, isDigit, isNameStart, isWord } from '../reader.ts';
 
@@ -23,11 +24,18 @@ import { MAX_NUMBER, Reader, isDigit, isNameStart, isWord } from '../reader.ts';
 /** "Infinite" explosions and rerolls (`!i`, `ri`) stop here, as in Dice Roller. */
 export const INFINITE = 100;
 /** What holds for every formula of this notation. */
-export const DICEROLLER_RULES: Rules = { highlight: 'all', averageCounts: true, finite: false, countsNames: false, constantNames: true };
+export const DICEROLLER_RULES: Rules = { highlight: 'all', averageCounts: true, countsNames: false, constantNames: true };
+
+/** The count and the faces of a die that omits them, as Dice Roller lets them be set: 1 and 100 unless `defaults` says another whole number. */
+function withDefaults(defaults: Defaults | undefined): { count: number; faces: number } {
+  const whole = (value: number | undefined, fallback: number): number =>
+    value !== undefined && Number.isInteger(value) && value >= 1 && value <= MAX_NUMBER ? value : fallback;
+  return { count: whole(defaults?.count, 1), faces: whole(defaults?.faces, 100) };
+}
 
 /** Parses `formula`, throwing a `DiceError` with a short readable reason. */
-export function parseFormula(formula: string): Formula {
-  return new Parser(formula).parse();
+export function parseFormula(formula: string, defaults?: Defaults): Formula {
+  return new Parser(formula, withDefaults(defaults)).parse();
 }
 
 /** A condition as it was written. `negative` (`-=`) counts against the total, and inside `!` and `r` never matches. */
@@ -48,9 +56,12 @@ class Parser {
   /** `map[i]` is where the clean character `i` sits in the original formula; `map[length]` is its length. */
   private map: number[];
   private original: string;
+  /** What a die that omits its count or its faces has. A `%` is always 100, and never reads these. */
+  private defaults: { count: number; faces: number };
 
-  constructor(original: string) {
+  constructor(original: string, defaults: { count: number; faces: number }) {
     this.original = original;
+    this.defaults = defaults;
     let s = '';
     const map: number[] = [];
     for (let k = 0; k < original.length; k++) {
@@ -140,6 +151,9 @@ class Parser {
       if (this.r.peek() !== ')') throw new DiceError(message('missingClose'));
       this.r.i++;
       const paren: Node = { type: 'paren', expr, ...this.span(from) };
+      // `(4d6)kh3`, `(4d6!)kh3`: a parenthesis with a single dice term and nothing else takes the modifiers as the term does, after its own.
+      const term = this.whole(expr, from);
+      if (term && this.startsModifier()) return this.modifiers(from, term.count, term.faces, term.critical.faces, term.steps);
       // `(1d4)d6`: the parenthesis is the number of dice.
       if (this.isD(this.r.peek())) return this.dice(from, paren);
       return paren;
@@ -153,6 +167,11 @@ class Parser {
       return { type: 'number', value, ...this.span(from) };
     }
     if (this.isD(c) && this.diceWithoutCount()) return this.dice(from, null);
+    // `F` alone is one Fudge die, unless a letter, a digit or `_` follows: that is a name.
+    if (c === 'F' && !isWord(this.r.peek(1))) {
+      this.r.i++;
+      return this.modifiers(from, null, { kind: 'range', min: -1, max: 1 }, false);
+    }
     if (isNameStart(c)) {
       const name = this.r.readName();
       return { type: 'name', name, ...this.span(from) };
@@ -163,6 +182,24 @@ class Parser {
 
   private isD(c: string | undefined): boolean {
     return c === 'd' || c === 'D';
+  }
+
+  /**
+   * The dice term that is all of what a parenthesis holds, from `from` (its `(`) to the `)` just read: no
+   * condition, no sign, no other parenthesis. It may have modifiers. Null for anything else.
+   */
+  private whole(expr: Node, from: number): DiceNode | null {
+    if (expr.type !== 'dice' || expr.steps.some((step) => step.type === 'count')) return null;
+    const open = this.map[from + 1];
+    const close = this.map[this.r.i - 2];
+    return expr.start === open && expr.end === close + 1 ? expr : null;
+  }
+
+  /** Whether what comes `offset` places ahead is a modifier (and not a condition), such as `kh3`, `dl1`, `!` or `r`. */
+  private startsModifier(offset = 0): boolean {
+    const c = this.r.peek(offset);
+    if (c === 'd' || c === 'D') return this.r.peek(offset + 1) === 'l' || this.r.peek(offset + 1) === 'h';
+    return c === 'k' || c === '!' || c === 'r' || c === 's' || c === 'u';
   }
 
   /** Whether a `d` with no count starts a die (`d20`, `d%`, `dF`, `d`) rather than a name (`dex`). */
@@ -176,10 +213,18 @@ class Parser {
   private dice(from: number, count: Node | null): Node {
     this.r.i++; // the d
     const { faces, critical } = this.faces(count);
+    return this.modifiers(from, count, faces, critical);
+  }
+
+  /** The modifiers and conditions after the faces of a die, and the die. */
+  private modifiers(from: number, count: Node | null, faces: Faces, critical: boolean, written: Step[] = []): DiceNode {
     const regular = faces.kind !== 'digits' && faces.kind !== 'stunt';
-    /** The steps in the order written; keep and drop go after them. */
-    const steps: Step[] = [];
-    const late: Step[] = [];
+    /** The steps in the order written; keep and drop go after them. `written` are those of a term in parentheses, already in that order. */
+    const steps: Step[] = written.filter((step) => step.type !== 'keep' && step.type !== 'drop');
+    const late: Step[] = written.filter((step) => step.type === 'keep' || step.type === 'drop');
+    /** Where in `steps` each kind of modifier that exists once per die was written: a repeat takes its place. */
+    const placed = new Map<string, number>();
+    steps.forEach((step, at) => placed.set(kindOf(step), at));
     const conditions: Condition[] = [];
     /** Conditions written right after `!`, `!!` or `r` belong to it; any others to the die. */
     let owner: (condition: Condition) => void = (condition) => conditions.push(condition);
@@ -196,10 +241,10 @@ class Parser {
         this.r.i++;
         const which = this.r.peek() === 'l' ? 'low' : 'high';
         if (this.r.peek() === 'l' || this.r.peek() === 'h') this.r.i++;
-        step = { type: 'keep', which, count: this.r.readInteger() ?? 1, ties: 'last' };
+        step = { type: 'keep', which, count: this.r.readInteger() ?? 1, ties: 'first', skipLone: true };
       } else if (c === 'd' && (c2 === 'l' || c2 === 'h')) {
         this.r.i += 2;
-        step = { type: 'drop', which: c2 === 'l' ? 'low' : 'high', count: this.r.readInteger() ?? 1, ties: 'last' };
+        step = { type: 'drop', which: c2 === 'l' ? 'low' : 'high', count: this.r.readInteger() ?? 1, ties: 'last', skipLone: true };
       } else if (c === '!') {
         const merge = c2 === '!';
         this.r.i += merge ? 2 : 1;
@@ -227,7 +272,15 @@ class Parser {
         late.push(step);
         owner = (condition) => conditions.push(condition);
       } else {
-        steps.push(step);
+        const kind = kindOf(step);
+        const at = placed.get(kind);
+        if (at === undefined) {
+          placed.set(kind, steps.length);
+          steps.push(step);
+        } else {
+          // The last one written replaces the earlier one, and stays where the first was.
+          steps[at] = step;
+        }
         if (step.type === 'explode' || step.type === 'reroll') {
           const targets = step.targets;
           // Inside `!` and `r`, a negative condition never matches.
@@ -248,11 +301,12 @@ class Parser {
         hits: conditions.filter((c) => !c.negative).map((c) => c.target),
         misses: conditions.filter((c) => c.negative).map((c) => c.target),
         exclusive: true,
+        fresh: true,
       });
     }
     return {
       type: 'dice',
-      count,
+      count: this.counted(count, faces, from),
       quantity: 'truncate',
       faces,
       critical: { faces: critical, success: [], failure: [] },
@@ -263,9 +317,15 @@ class Parser {
     };
   }
 
-  /** The number after `!`, `!!` or `r`: absent means once, `i` means "infinitely" (capped). */
+  /** The count of a die: the one written, or the default when it is not 1. A stunt die is always three dice, and has none. */
+  private counted(count: Node | null, faces: Faces, at: number): Node | null {
+    if (count !== null || faces.kind === 'stunt' || this.defaults.count === 1) return count;
+    return { type: 'number', value: this.defaults.count, start: this.map[at], end: this.map[at] };
+  }
+
+  /** The number after `!`, `!!` or `r`: absent means once, `i` means "infinitely" (capped), also before another modifier (`rikh3`). */
   private times(): number {
-    if (this.r.peek() === 'i' && !isWord(this.r.peek(1))) {
+    if (this.r.peek() === 'i' && (!isWord(this.r.peek(1)) || this.startsModifier(1))) {
       this.r.i++;
       return INFINITE;
     }
@@ -284,7 +344,8 @@ class Parser {
           .slice(start, this.r.i - 1)
           .split('')
           .map(Number);
-        if (digits.includes(0)) throw new DiceError(message('zeroDigit'));
+        // A 0 digit is always 0, and the zeros in front are not dice: `d06%` is a `d6%`, and only zeros are a 0.
+        while (digits.length > 1 && digits[0] === 0) digits.shift();
         return { faces: { kind: 'digits', digits }, critical: false };
       }
       if (max < 1) throw new DiceError(message('noFaces'));
@@ -294,7 +355,8 @@ class Parser {
       this.r.i++;
       return { faces: { kind: 'range', min: 1, max: 100 }, critical: true };
     }
-    if (c === 'F' && !isWord(this.r.peek(1))) {
+    // With a count written the F is always a Fudge face and what follows is read as modifiers; alone, a letter after it makes it a name.
+    if (c === 'F' && (count !== null || !isWord(this.r.peek(1)))) {
       this.r.i++;
       return { faces: { kind: 'range', min: -1, max: 1 }, critical: false };
     }
@@ -306,7 +368,7 @@ class Parser {
       return { faces: { kind: 'stunt' }, critical: false };
     }
     if (c === '[') return this.customFaces();
-    return { faces: { kind: 'range', min: 1, max: 100 }, critical: true };
+    return { faces: { kind: 'range', min: 1, max: this.defaults.faces }, critical: true };
   }
 
   /** `[3,5]` or `[3-5]`: a die from 3 to 5; `[1,3,5]`: a die with exactly those faces. */
@@ -325,6 +387,18 @@ class Parser {
     if (values.some((v) => Math.abs(v) > MAX_NUMBER)) throw new DiceError(message('faceTooLarge'));
     if (values.length === 2) return orderedRange(values[0], values[1]);
     return { faces: { kind: 'list', values }, critical: true };
+  }
+
+  /**
+   * Whether the `d` at the cursor, right after a condition, makes the value a die. Its faces are
+   * simple: a number, `d66%`, `%`, `F`, or, when a count is written, `[...]` or none at all (100). `dS`
+   * is not a target face, and `dl` and `dh` after a count are a drop.
+   */
+  private isTargetDie(counted: boolean): boolean {
+    const next = this.r.peek(1);
+    if (isDigit(next) || next === '%' || next === 'F') return true;
+    if (!counted) return false;
+    return next !== 'S' && next !== 'l' && next !== 'h';
   }
 
   private condition(): Condition {
@@ -347,14 +421,14 @@ class Parser {
     const valueFrom = this.r.i;
     const n = this.r.readInteger();
     let value: Node;
-    if (this.isD(this.r.peek()) && (isDigit(this.r.peek(1)) || this.r.peek(1) === '%' || this.r.peek(1) === 'F')) {
-      // A rolled comparison value, such as `>1d6`.
+    if (this.isD(this.r.peek()) && this.isTargetDie(n !== null)) {
+      // A rolled comparison value, such as `>1d6`, `>1d` (100 faces) or `>1d[1,3]`.
       const count: Node | null = n === null ? null : { type: 'number', value: n, ...this.span(valueFrom) };
       this.r.i++;
       const { faces, critical } = this.faces(count);
       value = {
         type: 'dice',
-        count,
+        count: this.counted(count, faces, valueFrom),
         quantity: 'truncate',
         faces,
         critical: { faces: critical, success: [], failure: [] },
@@ -370,6 +444,11 @@ class Parser {
     const op = found[1];
     return { negative: op === 'neg', target: { op: op === 'neg' ? '=' : op, value, start: this.map[from], end: this.map[this.r.i - 1] + 1 } };
   }
+}
+
+/** The kind of a modifier that exists once per die: `!` and `!!` are two. */
+function kindOf(step: Step): string {
+  return step.type === 'explode' && step.merge ? '!!' : step.type;
 }
 
 function orderedRange(a: number, b: number): Die {

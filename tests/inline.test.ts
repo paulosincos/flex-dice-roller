@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  clickAverage,
   findInlineCode,
   modReplacement,
   noteFields,
@@ -54,6 +55,41 @@ test('leaves Dice Roller link, table, tag and Dataview rollers alone', () => {
   assert.equal(parseInline('dice: #tag|-'), null);
   assert.equal(parseInline('dice: dv(#tag)'), null);
   assert.equal(parseInline('dice: 1d20|xy'), null);
+});
+
+test('with the Dice Roller notation, a link alone is a table, as in Dice Roller', () => {
+  for (const code of ['dice: [[2d6]]', 'dice: [[d20]]', 'dice: [[5+3]]', 'dice: 3d[[2d6]]', 'dice: [[2d6]]|diceroller']) {
+    assert.equal(parseInline(code, 'diceroller'), null, code);
+  }
+  assert.equal(parseInline('dice: [[2d6]]|diceroller'), null);
+  // A marker wins over the selected notation, and a link inside a formula is still a roll.
+  assert.equal(parseInline('dice: [[2d6]]|roll20', 'diceroller')?.formula, '[[2d6]]');
+  assert.equal(parseInline('dice: [[2d6]]d5', 'diceroller')?.formula, '[[2d6]]d5');
+  assert.equal(parseInline('dice: 2d6', 'diceroller')?.formula, '2d6');
+});
+
+test('an inline roll of the Roll20 notation is a roll, and a table link alone or after the faces is not', () => {
+  assert.equal(parseInline('dice: [[2d6]]')?.formula, '[[2d6]]');
+  assert.equal(parseInline('dice: [[5+3]]')?.formula, '[[5+3]]');
+  assert.equal(parseInline('dice: [[2d6]]|avg')?.average, true);
+  // A column after the link is a table, which `parseTableRoll` reads.
+  assert.equal(parseInline('dice: [[2d6]]|2'), null);
+  assert.equal(parseInline('dice: [[2d6]]d5')?.formula, '[[2d6]]d5');
+  assert.equal(parseInline('dice: 1d[[2d4]]')?.formula, '1d[[2d4]]');
+  assert.equal(parseInline('dice: 3d6>[[1+3]]')?.formula, '3d6>[[1+3]]');
+  const spaced = parseInline('dice: [[ 3d6>[[1+3]] ]]|form');
+  assert.equal(spaced?.formula, '[[ 3d6>[[1+3]] ]]');
+  assert.equal(spaced?.showFormula, true);
+  const table = parseInline('dice: 1d6+[[Arms#Damage|2]]|form');
+  assert.equal(table?.formula, '1d6+[[Arms#Damage|2]]');
+  assert.equal(table?.showFormula, true);
+  assert.equal(parseInline('dice: [[1d6[fire]]]|avg')?.average, true);
+  // A `#` or a `|` inside an inline roll is not a tag or a flag.
+  assert.equal(parseInline('dice: [[ 1d6 + [[Arms#Damage]] ]]')?.formula, '[[ 1d6 + [[Arms#Damage]] ]]');
+  // Still table rollers and codes, as before.
+  for (const code of ['dice: [[Note]]', 'dice: [[Note]]|2', 'dice: 3d[[Note]]', 'dice: [[5]]', 'dice: [[2026-12-16]]', 'dice: [[Note#Heading]]', 'dice: [[1d6|1]]', 'dice: 3d[[Note|2]]']) {
+    assert.equal(parseInline(code), null, code);
+  }
 });
 
 test('narrative dice are rolls now: the notation that reads them is not for parseInline to say', () => {
@@ -125,6 +161,17 @@ test('average results are floored, as in Dice Roller', () => {
   const odd = rolled('1d20', { average: true });
   assert.equal(resultText(parseInline('dice: 1d20|avg')!, odd, defaults), '10');
   assert.equal(tooltipText(parseInline('dice: 1d20|avg')!, odd, defaults), '1d20\naverage: [10.5]');
+});
+
+test('a click rolls the dice after an average, and Alt gives the average of any roll, as in Dice Roller', () => {
+  const plain = parseInline('dice: 2d6')!;
+  const average = parseInline('dice: 2d6|avg')!;
+  // Without Alt, only a roll with the flag and no result yet gives the average.
+  assert.equal(clickAverage(plain, false, false), false);
+  assert.equal(clickAverage(plain, false, true), false);
+  assert.equal(clickAverage(average, false, false), true);
+  assert.equal(clickAverage(average, false, true), false);
+  for (const roll of [plain, average]) for (const shown of [false, true]) assert.equal(clickAverage(roll, true, shown), true);
 });
 
 test('stunt points follow the total', () => {

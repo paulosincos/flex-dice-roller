@@ -139,3 +139,15 @@ test('escapeInTable does not double a backslash that is already there', () => {
   // Alignment colons in the separator are still a separator.
   assert.equal(escapeInTable('a|b', ['| A | B |', '| :--- | ---: |', '| x | y |'], 2), 'a\\|b');
 });
+
+test('an inline roll is a Roll20 formula, and the Dice Roller notation says so instead of failing', () => {
+  assert.equal(formulaProblem('[[2d6]]', 'roll20'), null);
+  assert.equal(formulaProblem('[[2d6]]d5|form'.replace('|form', ''), 'roll20'), null);
+  assert.equal(formulaProblem('[[ 3d6>[[1+3]] ]]|roll20', 'diceroller'), null);
+  for (const marker of ['', '|diceroller']) {
+    const problem = formulaProblem(`[[2d6]]${marker}`, 'diceroller');
+    assert.equal(typeof problem, 'string', marker);
+    assert.match(problem ?? '', /Roll20/, marker);
+  }
+  assert.deepEqual(splitFormula('[[ 3d6>[[1+3]] ]]|diceroller'), { formula: '[[ 3d6>[[1+3]] ]]', flag: 'diceroller' });
+});

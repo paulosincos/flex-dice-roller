@@ -11,7 +11,8 @@
  * Nothing here is translated: a failure is a `DiceMessage`, with a code, its
  * values and the English text.
  */
-import type { Formula, Node } from './ast.ts';
+import { hasDiceOrCall } from './ast.ts';
+import type { Formula } from './ast.ts';
 import { DiceError } from './errors.ts';
 import { evaluateFormula, functionsOf } from './evaluator/index.ts';
 import type { ReadCell, ReadFormula } from './evaluator/index.ts';
@@ -21,8 +22,9 @@ import { modifiersOf } from './modifiers/registry.ts';
 import type { ModifierRegistry } from './modifiers/types.ts';
 import { parseFormula } from './diceroller/parser.ts';
 import { parseNarrative } from './narrative/parser.ts';
-import { parse } from './roll20/parser.ts';
-import type { Notation, Outcome, RollRequest, SelectableNotation } from './types.ts';
+import { findLinks as linksOf, isInlineRoll as readsAsRoll, parse } from './roll20/parser.ts';
+import type { Link } from './roll20/parser.ts';
+import type { Defaults, Notation, Outcome, RollRequest, SelectableNotation } from './types.ts';
 
 export { DiceError } from './errors.ts';
 export { formatNumber } from './format.ts';
@@ -32,6 +34,7 @@ export { isMessage, message, textMessage } from './messages.ts';
 export type { DiceMessage, MessageCode, MessageVars } from './messages.ts';
 export { isName } from './names.ts';
 export { reviewFormula } from './review.ts';
+export type { Link } from './roll20/parser.ts';
 export type { Review } from './review.ts';
 export { createModifiers } from './modifiers/registry.ts';
 export type { DiceModifier, ModifierArg, ModifierDice, ModifierRegistry, Piece } from './modifiers/types.ts';
@@ -47,7 +50,7 @@ export type {
   ValueFunction,
 } from './functions/types.ts';
 export type { SymbolId } from './ast.ts';
-export type { Notation, Highlight, ItemValue, Outcome, ResultItem, ResultValue, Resolved, RollRequest, SelectableNotation, TableCell, TableSource } from './types.ts';
+export type { Notation, Defaults, Highlight, ItemValue, Outcome, ResultItem, ResultValue, Resolved, RollRequest, SelectableNotation, TableCell, TableSource } from './types.ts';
 
 /**
  * Why a formula could not be checked or rolled. `otherNotation` is set when the
@@ -64,28 +67,15 @@ export type CheckResult = { ok: true; end: number } | Failure;
 export type RollResult = { outcome: Outcome } | Failure;
 
 /** Reads `formula` with the parser of `notation`. Throws a `DiceError`. */
-export function readFormula(formula: string, notation: Notation, functions: ReadonlyMap<string, RollFunction>, modifiers: ModifierRegistry): Formula {
+export function readFormula(
+  formula: string,
+  notation: Notation,
+  functions: ReadonlyMap<string, RollFunction>,
+  modifiers: ModifierRegistry,
+  defaults?: Defaults,
+): Formula {
   if (notation === 'narrative') return parseNarrative(formula);
-  return notation === 'diceroller' ? parseFormula(formula) : parse(formula, functions, modifiers);
-}
-
-/** Does the tree have a die, a table or a function call anywhere? */
-function hasDiceOrCall(node: Node): boolean {
-  switch (node.type) {
-    case 'dice':
-    case 'call':
-    case 'table':
-      return true;
-    case 'binary':
-      return hasDiceOrCall(node.left) || hasDiceOrCall(node.right);
-    case 'negate':
-    case 'paren':
-      return hasDiceOrCall(node.expr);
-    case 'group':
-      return node.args.some((arg) => hasDiceOrCall(arg.expr));
-    default:
-      return false;
-  }
+  return notation === 'diceroller' ? parseFormula(formula, defaults) : parse(formula, functions, modifiers);
 }
 
 /** The failure of `formula` with the notation of the request, and the other notation if it reads the formula and the formula has dice or a function. */
@@ -93,7 +83,7 @@ function failure(error: DiceError, formula: string, request: RollRequest): Failu
   if (request.notation === 'narrative') return { error: error.detail };
   const other: SelectableNotation = request.notation === 'diceroller' ? 'roll20' : 'diceroller';
   try {
-    const read = readFormula(formula, other, functionsOf(request), modifiersOf(request));
+    const read = readFormula(formula, other, functionsOf(request), modifiersOf(request), request.defaults);
     if (hasDiceOrCall(read.node)) return { error: error.detail, otherNotation: other };
   } catch (e) {
     if (!(e instanceof DiceError)) throw e;
@@ -109,7 +99,7 @@ function failure(error: DiceError, formula: string, request: RollRequest): Failu
 function readersOf(request: RollRequest): { read: ReadFormula; readCell: ReadCell } {
   const functions = functionsOf(request);
   const modifiers = modifiersOf(request);
-  const read: ReadFormula = (text, notation) => readFormula(text, notation, functions, modifiers);
+  const read: ReadFormula = (text, notation) => readFormula(text, notation, functions, modifiers, request.defaults);
   const readCell: ReadCell = (text) => {
     try {
       const cell = readFormula(text, 'roll20', functions, modifiers);
@@ -123,13 +113,26 @@ function readersOf(request: RollRequest): { read: ReadFormula; readCell: ReadCel
 }
 
 /**
+ * Is the text between `[[` and `]]` an inline roll of the Roll20 notation (`[[2d6]]`, `[[5+3]]`), and not a table of a
+ * note (`[[Armas]]`, `[[Note#Heading|2]]`, `[[5]]`)? The one rule for the parser and for a program that has to tell them apart.
+ */
+export function isInlineRoll(inside: string, request: Pick<RollRequest, 'functions' | 'modifiers'> = {}): boolean {
+  return readsAsRoll(inside, functionsOf(request), modifiersOf(request));
+}
+
+/** The outermost `[[...]]` of a text that are closed, in order, each one a table or an inline roll; brackets are counted until they balance. */
+export function findLinks(text: string, request: Pick<RollRequest, 'functions' | 'modifiers'> = {}): Link[] {
+  return linksOf(text, functionsOf(request), modifiersOf(request));
+}
+
+/**
  * Validates `formula` without rolling it. `end` is where the formula ends and
  * free text begins; the Dice Roller notation has no free text, so it is the length
  * of the formula.
  */
 export function check(formula: string, request: RollRequest): CheckResult {
   try {
-    return { ok: true, end: readFormula(formula, request.notation, functionsOf(request), modifiersOf(request)).end };
+    return { ok: true, end: readFormula(formula, request.notation, functionsOf(request), modifiersOf(request), request.defaults).end };
   } catch (e) {
     if (e instanceof DiceError) return failure(e, formula, request);
     throw e;

@@ -32,7 +32,6 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   selfRef: 'error.selfRef',
   savedFormula: 'error.savedFormula',
   tooManyDice: 'error.tooManyDice',
-  zeroDigit: 'error.zeroDigit',
   noFaces: 'error.noFaces',
   faceTooLarge: 'error.faceTooLarge',
   missing: 'error.missing',

@@ -209,11 +209,26 @@ test('a cell with a formula rolls, and one with a pipe in its flag works', async
 test('a table alone gives the row, the column, and the same errors', async () => {
   const host = vault({ Arms: '| d4 | Item | Cost |\n| --- | --- | --- |\n| 1-2 | Sword | 5 |\n| 3-4 | Bow | 7 |' });
   const found = await pickAlone({ note: 'Arms', section: null, column: null }, 'Here', host.readNote, () => 0);
-  assert.deepEqual(found, { roll: 1, cells: ['Sword', '5'] });
-  assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 2 }, 'Here', host.readNote, () => 0.9), { roll: 4, cells: ['7'] });
+  assert.deepEqual(found, [{ roll: 1, cells: ['Sword', '5'] }]);
+  assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 2 }, 'Here', host.readNote, () => 0.9), [{ roll: 4, cells: ['7'] }]);
   assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 3 }, 'Here', host.readNote, () => 0), { error: 'The table has no column 3' });
   assert.deepEqual(await pickAlone({ note: 'Nope', section: null, column: null }, 'Here', host.readNote, () => 0), { error: 'The note "Nope" was not found' });
   assert.deepEqual(await pickAlone({ note: '', section: { kind: 'heading', name: 'X' }, column: null }, 'Here', host.readNote, () => 0), { error: 'The note "Here" was not found' });
+  // Each row is picked on its own, and the note is read once.
+  const draws = [0, 0.9, 0];
+  const reads: string[] = [];
+  const many = vault({ Arms: '| d4 | Item |\n| --- | --- |\n| 1-2 | Sword |\n| 3-4 | Bow |\n^arms' }, reads);
+  const link = { note: 'Arms', section: { kind: 'block' as const, name: 'arms' }, column: 'Item' };
+  assert.deepEqual(await pickAlone({ ...link, rows: 3 }, 'Here', many.readNote, () => draws.shift()!), [{ roll: 1, cells: ['Sword'] }, { roll: 4, cells: ['Bow'] }, { roll: 1, cells: ['Sword'] }]);
+  assert.equal(reads.length, 1);
+  assert.deepEqual(await pickAlone({ ...link, rows: 101 }, 'Here', many.readNote, () => 0), { error: 'That is more than 100 results.' });
+});
+
+test('a block id without the # works inside a formula', async () => {
+  const host = vault({ Arms: '| Item | Cost |\n| --- | --- |\n| Sword | 5 |\n\n^arms' });
+  const source = await loadSource('Arms^arms', 'Here', host);
+  assert.ok('pick' in source);
+  assert.deepEqual(source.pick(() => 0, 2), { text: '5' });
 });
 
 // Which result counts

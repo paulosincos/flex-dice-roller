@@ -31,6 +31,17 @@ test('a note lists its formulas without a notation flag', () => {
   );
 });
 
+test('a table link alone that the Roll20 notation rolls is listed, since Dice Roller read it as a table', () => {
+  const found = reviewNote('`dice: [[d20]]` `dice: [[2d6]]` `dice: [[Table]]` `dice: [[2d6]]d5` `dice: [[2d6]]|roll20`', (code) => parseInline(code));
+  assert.deepEqual(
+    found.map((f) => [f.formula, f.result.reason]),
+    [
+      ['[[d20]]', 'changed'],
+      ['[[2d6]]', 'changed'],
+    ],
+  );
+});
+
 test('saved formulas are reviewed unless they carry a flag', () => {
   const found = reviewSaved({
     ataque: '1d20+5',

@@ -3,37 +3,53 @@
  * points at, how a table is read out of the note's text, and which row a roll
  * picks. Pure, so it runs under plain Node; main.ts reads the note and draws.
  */
+import { findLinks, isInlineRoll, roll as rollFormula } from 'dice-parsers';
 import { t } from './i18n.ts';
+import { rollText } from './messages.ts';
+import type { SelectableNotation } from './notation.ts';
+import type { Defaults } from 'dice-parsers';
 
 export interface TableRoll {
   /** Link target of the note, without heading or block id; empty for this note. */
   note: string;
   /** `#Heading` or `#^block-id`; null takes the first table of the note. */
   section: { kind: 'heading' | 'block'; name: string } | null;
-  /** `|2`: show only this column of the row (1-based); null shows the whole row. */
-  column: number | null;
+  /** `|2`: show only this column of the row (1-based). `|Damage`: the column with this header. null shows the whole row. */
+  column: number | string | null;
+  /** `3d[[Note^id]]`: how many rows to pick, each on its own; absent for one. */
+  rows?: number;
 }
 
-const TABLE_CODE = /^dice:\s*\[\[([^\]|#^]*)(?:#(\^?)([^\]|]+))?(?:\|([^\]]*))?\]\]\s*(?:\|\s*(\d+)\s*)?$/;
-
-/** A table link in a formula: `[[Note#Heading]]` or `[[Note#Heading|2]]`, with nothing but text between the brackets. */
-const LINK = /\[\[[^[\]]+\]\]/y;
-
-/** What is written inside the link of a table, before the `|`: the note, and the heading or block id. */
-const TARGET = /^([^\]|#^]*)(?:#(\^?)([^\]|]+))?$/;
+/** The rows to pick, the note, `#`, `#^` or `^`, the heading or block id, what is after the `|` inside the link, and what is after the link. */
+const TABLE_CODE = /^dice:\s*(?:(\d*)\s*([dD]?)\s*)\[\[([^\]|#^]*)(?:(#\^?|\^)([^\]|]+))?(?:\|([^\]]*))?\]\]\s*(?:\|([^|]*))?$/;
 
 /**
- * Splits a formula and its flags at the `|`, but not at the one inside a table link:
+ * What can follow the `|` of a table and is not the name of a column: the flags of a roll, and the table rollers of
+ * Dice Roller that are not read here (`|xy`, `|lookup=2d20`). Lower case only, as there, so `|Dice` is a column.
+ */
+const NOT_A_COLUMN = /^(?:(?:no)?(?:dice|render|form|paren|round|signed)|avg|none|ceil|floor|roll20|diceroller|xy|lookup=.*|text\(.*\))$/;
+
+/** What is written inside the link of a table, before the `|`: the note, and the heading or block id. */
+const TARGET = /^([^\]|#^]*)(?:(#\^?|\^)([^\]|]+))?$/;
+
+/** The section a link names. A block id can come without the `#`, as Dice Roller writes it: `[[Note^id]]`. */
+function sectionOf(mark: string | undefined, name: string | undefined): TableRoll['section'] {
+  if (mark === undefined || name === undefined) return null;
+  return { kind: mark === '#' ? 'heading' : 'block', name: name.trim() };
+}
+
+/**
+ * Splits a formula and its flags at the `|`, but not at the one inside a `[[...]]`, a table link or an inline roll:
  * `1d6+[[Arms#Damage|2]]|form` is two parts.
  */
 export function splitFlags(text: string): string[] {
   const parts: string[] = [];
+  const ends = new Map(findLinks(text).map((link) => [link.start, link.end]));
   let from = 0;
   for (let i = 0; i < text.length; i++) {
     if (text[i] === '[') {
-      LINK.lastIndex = i;
-      const link = LINK.exec(text);
-      if (link) i += link[0].length - 1;
+      const end = ends.get(i);
+      if (end !== undefined) i = end - 1;
     } else if (text[i] === '|') {
       parts.push(text.slice(from, i));
       from = i + 1;
@@ -50,18 +66,34 @@ function columnOf(text: string | undefined): number | null {
   return column >= 1 ? column : null;
 }
 
-/** Null when the code is not a table roller. */
-export function parseTableRoll(code: string): TableRoll | null {
+/** Null when the code is not a table roller. `selected` is the notation of a code without a marker: only the Roll20 one has inline rolls. */
+export function parseTableRoll(code: string, selected: SelectableNotation = 'roll20'): TableRoll | null {
   const m = code.match(TABLE_CODE);
   if (!m) return null;
-  const flag = m[5] ? Number(m[5]) : null;
-  if (flag !== null && flag < 1) return null;
-  return {
-    note: m[1].trim(),
-    section: m[3] ? { kind: m[2] ? 'block' : 'heading', name: m[3].trim() } : null,
+  const [, count, d, note, mark, name, inside, after] = m;
+  const section = sectionOf(mark, name);
+  // `[[2d6]]` and `[[5+3]]` are rolls of the formula, and only what has no `#` or `|`, inside or after the link, can be one.
+  if (selected === 'roll20' && !section && inside === undefined && after === undefined && isInlineRoll(note)) return null;
+  // Without a block id, Dice Roller reads these as rollers of sections (`3d[[Note]]`, `[[Note]]|line`), which stay code.
+  const block = section?.kind === 'block';
+  const many = count !== '' || d !== '';
+  const rows = count === '' ? 1 : Number(count);
+  if (many && (!block || rows < 1)) return null;
+  let column: TableRoll['column'] = columnOf(inside);
+  if (after !== undefined) {
+    const written = after.trim();
     // The column after the link wins over the one inside it, which only counts when it is a whole number.
-    column: flag ?? columnOf(m[4]),
-  };
+    column = columnOf(written) ?? (block && written !== '' && !/^\d+$/.test(written) && !NOT_A_COLUMN.test(written) ? written : null);
+    if (column === null) return null;
+  }
+  const table: TableRoll = { note: note.trim(), section, column };
+  if (rows > 1) table.rows = rows;
+  return table;
+}
+
+/** Is the formula `3[[Note^id]]`, the rows of a table? With a `d`, or without a number, it is a table link like any other. */
+export function isRowsOfTable(formula: string): boolean {
+  return /^\d+\s*\[\[[^\]|#^]*#?\^[^\]]+\]\]$/.test(formula);
 }
 
 /** The note and the section a `[[...]]` of a formula points at, from what is written before its `|`; null when it names neither. */
@@ -69,15 +101,18 @@ export function parseTarget(target: string): { note: string; section: TableRoll[
   const m = target.match(TARGET);
   if (!m) return null;
   const note = m[1].trim();
-  const section: TableRoll['section'] = m[3] ? { kind: m[2] ? 'block' : 'heading', name: m[3].trim() } : null;
+  const section = sectionOf(m[2], m[3]);
   return note === '' && section === null ? null : { note, section };
 }
 
 export interface Table {
   header: string[];
   rows: string[][];
-  /** Faces of the die named by the first header (`d6`, `d100`), with the rows' ranges; null when rows are equally likely. */
-  die: { faces: number; ranges: Array<[number, number]> } | null;
+  /**
+   * What picks the row, from the first header, with the rows' ranges: a die (`d6`, `d100`), or the formula of a lookup
+   * table of Dice Roller (`dice: 2d6`). null when rows are equally likely.
+   */
+  die: { roll: number | string; ranges: Array<[number, number]> } | null;
 }
 
 export const SEPARATOR = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
@@ -135,6 +170,15 @@ function tablesIn(lines: string[], from: number, to: number): Found[] {
   return found;
 }
 
+/** The first header of a lookup table of Dice Roller, with or without the backticks: `dice: 1d20`. */
+const LOOKUP = /^`?\s*dice:\s*([^`]+?)\s*`?$/i;
+
+/** The range of a row of a lookup table: `5`, `1-2`, `13,14`, `01–50`. A text without a number covers nothing. */
+function lookupRange(text: string): [number, number] {
+  const r = text.match(/(\d+)(?:\D+(\d+))?/);
+  return r ? [Number(r[1]), Number(r[2] ?? r[1])] : [NaN, NaN];
+}
+
 function build(lines: string[]): Table | null {
   const clean = lines.map((l) => l.replace(/\s\^[\w-]+\s*$/, ''));
   const header = splitRow(clean[0]);
@@ -149,8 +193,10 @@ function build(lines: string[]): Table | null {
       if (!r) break;
       ranges.push([Number(r[1]), Number(r[2] ?? r[1])]);
     }
-    if (ranges.length === rows.length) die = { faces: Number(faces[1]), ranges };
+    if (ranges.length === rows.length) die = { roll: Number(faces[1]), ranges };
   }
+  const lookup = header[0].match(LOOKUP);
+  if (lookup) die = { roll: lookup[1], ranges: rows.map((row) => lookupRange(row[0])) };
   return { header, rows, die };
 }
 
@@ -180,7 +226,8 @@ export function findTable(text: string, section: TableRoll['section']): Table | 
     if (level === 0) return null;
   }
   const tables = tablesIn(lines, from, to);
-  const hit = section?.kind === 'block' ? tables.find((t) => t.id === section.name) : tables[0];
+  // Obsidian does not tell the case of a block id.
+  const hit = section?.kind === 'block' ? tables.find((t) => t.id?.toLowerCase() === section.name.toLowerCase()) : tables[0];
   return hit ? build(hit.lines) : null;
 }
 
@@ -191,12 +238,41 @@ export interface Pick {
   cells: string[];
 }
 
-/** Picks a row; `random` returns [0, 1). An error string when no row covers the roll or the column is missing. */
-export function pickRow(table: Table, column: number | null, random: () => number): Pick | string {
+/** What the die of a table, or the formula of a lookup table, gives. An error string when the formula cannot be rolled. */
+function rollDie(die: number | string, random: () => number, defaults?: Defaults): number | string {
+  if (typeof die === 'number') return Math.floor(random() * die) + 1;
+  const rolled = rollText(rollFormula(die, { notation: 'diceroller', random, defaults }));
+  if ('error' in rolled) return rolled.error;
+  const { value } = rolled.outcome;
+  return value.kind === 'number' ? value.value : t('error.notNumber');
+}
+
+/** The position of the column with this header, among the ones that are shown: the same text, or else the same but for the case. -1 when there is none. */
+function columnNamed(table: Table, name: string): number {
+  const header = table.die ? table.header.slice(1) : table.header;
+  const exact = header.indexOf(name);
+  return exact >= 0 ? exact : header.findIndex((text) => text.toLowerCase() === name.toLowerCase());
+}
+
+/**
+ * Picks a row; `random` returns [0, 1). An error string when no row covers the roll or the column is missing. A
+ * column asked for by its name skips the rows where it is empty, as in Dice Roller, unless a die picks the row.
+ * `defaults` are the count and faces of a die the formula of a lookup table leaves out.
+ */
+export function pickRow(table: Table, column: number | string | null, random: () => number, defaults?: Defaults): Pick | string {
+  if (typeof column === 'string') {
+    const at = columnNamed(table, column);
+    if (at < 0) return t('table.noColumn', { column });
+    if (table.die) return pickRow(table, at + 1, random, defaults);
+    const filled = table.rows.filter((row) => (row[at] ?? '') !== '');
+    return filled.length === 0 ? t('table.noColumn', { column }) : pickRow({ ...table, rows: filled }, at + 1, random, defaults);
+  }
   let index: number;
   let roll: number | null = null;
   if (table.die) {
-    roll = Math.floor(random() * table.die.faces) + 1;
+    const rolled = rollDie(table.die.roll, random, defaults);
+    if (typeof rolled === 'string') return rolled;
+    roll = rolled;
     index = table.die.ranges.findIndex(([lo, hi]) => roll! >= lo && roll! <= hi);
     if (index < 0) return t('table.noRow', { roll });
   } else index = Math.min(table.rows.length - 1, Math.floor(random() * table.rows.length));

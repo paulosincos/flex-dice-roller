@@ -1,6 +1,6 @@
 /** The roll history kept in the plugin's data: newest first, capped. */
 import { check, isName, isNarrative } from 'dice-parsers';
-import type { Notation } from 'dice-parsers';
+import type { Defaults, Notation } from 'dice-parsers';
 import { NO_NAMES, flagFor, readingNotation, splitFormula } from './notation.ts';
 import type { SelectableNotation } from './notation.ts';
 import { NOTATION_NAMES } from './messages.ts';
@@ -146,12 +146,12 @@ export function addDie(text: string, faces: number, end = text.length): string {
 }
 
 /** A die button on a typed field: the die goes at the end of the formula, before the marker and any free text. */
-export function dieButton(text: string, faces: number, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES): string {
+export function dieButton(text: string, faces: number, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES, defaults?: Defaults): string {
   const typed = text.trim();
   const split = splitFormula(typed);
   let end = typed.length;
   if (!('error' in split)) {
-    const checked = check(split.formula, { notation: readingNotation(split.formula, split.flag, selected, isKnownName) });
+    const checked = check(split.formula, { notation: readingNotation(split.formula, split.flag, selected, isKnownName), defaults });
     end = 'ok' in checked ? checked.end : split.formula.length;
   }
   return addDie(typed, faces, end);

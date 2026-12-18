@@ -27,7 +27,7 @@ O teste monta o `random` a partir de `dice` e falha se faltar ou **sobrar** sort
 
 ## Paridade com o Roll20
 
-[parity-roll20.json](parity-roll20.json) tem quatro listas. `dice`, `value` e `highlight` são como em `notation-cases.json`.
+[parity-roll20.json](parity-roll20.json) tem cinco listas. `dice`, `value` e `highlight` são como em `notation-cases.json`.
 
 | Lista | Conteúdo | O teste confere |
 | --- | --- | --- |
@@ -35,12 +35,25 @@ O teste monta o `random` a partir de `dice` e falha se faltar ou **sobrar** sort
 | `recorded` | rolagens reais do Roll20: os dados que saíram e o total que ele mostrou | o mesmo |
 | `extensions` | escritas só nossas. `roll20` diz o que ele faz: `invalid` (recusa) ou `cut` (rola só o começo). | que rolam sem erro, com `ataque` = `1d20+5`, `dex` = 3 e uma `table` em que toda célula é `5` |
 | `refused` | escritas que o Roll20 aceita sem documentar, e aqui são erro | a chave em `error` |
+| `tabletop` | recursos da mesa virtual (`?{...}`, `@{...}`, `%{...}`, `#macro`, `/roll`, `1t[tabela]`), que dependem de personagens, janelas ou tabelas de lá e ficam fora do motor | a chave em `error`, o caractere e a posição em `char` e `pos` |
 
 Um caso sem `highlight` não confere o destaque, porque o Roll20 não mostra quais elementos de um grupo saíram.
 
 As fórmulas de `recorded` foram, em boa parte, geradas ao acaso. Se uma falhar, reduza-a até o menor trecho que ainda falha antes de mexer no código.
 
 ## Paridade com a notação Dice Roller
+
+[parity-diceroller-source.json](parity-diceroller-source.json) é a referência verdadeira: o que o Dice Roller 11.4.2 (commit `58b3857`) faz, conferido na documentação e no código dele. A regra de paridade está em [syntax.md](../../docs/syntax.md#a-regra-de-paridade): vale a documentação dele; onde ela se cala, o código; um defeito claro não é copiado.
+
+| Lista | Conteúdo | O teste confere |
+| --- | --- | --- |
+| `documented` | os exemplos da documentação, com dados escolhidos por nós | o total e o detalhamento, e as notas, quando há |
+| `observed` | o que o código dele dá onde a documentação se cala. | o mesmo |
+| `differences` | onde ficamos com a documentação e não com o código. `diceRoller` é só informativo, e `reason` diz o porquê | o mesmo, com o nosso resultado |
+
+Em `dice`, `[[3,5], 4]` é um dado com faces de 3 a 5 que mostra 4, e `names` alimenta o `resolve`.
+
+Os dois arquivos abaixo **não são paridade com o Dice Roller**. Eles provam que nada mudou desde a herança do Dice Rolls, e uma fórmula só foi regravada quando a paridade com o Dice Roller 11.4.2 pediu outro resultado.
 
 [parity-diceroller.json](parity-diceroller.json) foi gerado pelo motor do Dice Rolls 0.3.0, no commit `9f1cc26`.
 
@@ -54,4 +67,4 @@ As fórmulas de `recorded` foram, em boa parte, geradas ao acaso. Se uma falhar,
 
 O sorteio de cada semente é a função `seeded` de [parity-diceroller.test.ts](../parity-diceroller.test.ts), que lê este arquivo e o próximo.
 
-[parity-diceroller-more.json](parity-diceroller-more.json) tem o mesmo formato, sem o campo `roll20`, e foi gerado com a notação Dice Roller no commit `9839e54`, com as sementes 1, 2 e 3 e, para a média, a semente 1. Cobre cada modificador, os pares de modificadores, cada condição, cada tipo de dado, quantidades calculadas, nomes, resultados infinitos e os limites. Um `value` que é `"Infinity"` ou `"NaN"` está escrito como texto, porque o JSON não tem esses números.
+[parity-diceroller-more.json](parity-diceroller-more.json) tem o mesmo formato, sem o campo `roll20`, e foi gerado com a notação Dice Roller no commit `9839e54`, com as sementes 1, 2 e 3 e, para a média, a semente 1. Cobre cada modificador, os pares de modificadores, cada condição, cada tipo de dado, quantidades calculadas, nomes, resultados infinitos (hoje são erros) e os limites.

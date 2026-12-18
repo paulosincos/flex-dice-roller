@@ -9,7 +9,7 @@
  * random numbers (`recorder`), so waiting does not change the result. A formula
  * without a table never waits: it is rolled once, and the result is given as it is.
  */
-import type { Notation, Outcome, RollResult, SelectableNotation, TableCell, TableSource } from 'dice-parsers';
+import type { Defaults, Notation, Outcome, RollResult, SelectableNotation, TableCell, TableSource } from 'dice-parsers';
 import { t } from './i18n.ts';
 import { findInlineCode, parseInline } from './inline.ts';
 import { rollText } from './messages.ts';
@@ -139,6 +139,10 @@ export interface TableHost {
   readNote: (link: string, source: string) => Promise<string | null>;
   /** The notation that reads the formula of a cell (`marker` is the one it names, if any), as it would read it in the note. */
   reading: (formula: string, marker: SelectableNotation | null) => Notation;
+  /** The notation of a code without a marker, which says whether `[[2d6]]` in a cell is a roll; the Roll20 one when left out. */
+  selected?: SelectableNotation;
+  /** The count and faces of a die the formula of a lookup table leaves out. */
+  defaults?: Defaults;
 }
 
 /** Where a table is: the note (empty for the one the roll is in) and the heading or block in it. */
@@ -167,11 +171,11 @@ export async function loadTable(link: TableLink, source: string, readNote: Table
  * What a cell is for a formula: a cell that is only an inline code of a roll (`` `dice: 2d6` ``) is that formula,
  * with the notation that reads it; any other cell is its text, and the engine decides what it is worth.
  */
-export function cellOf(text: string, reading: TableHost['reading']): TableCell | { error: string } {
+export function cellOf(text: string, reading: TableHost['reading'], selected?: SelectableNotation): TableCell | { error: string } {
   const cell = text.trim();
   const spans = findInlineCode(cell);
   if (spans.length === 1 && spans[0].from === 0 && spans[0].to === cell.length) {
-    const roll = parseInline(spans[0].content);
+    const roll = parseInline(spans[0].content, selected);
     if (roll) {
       if (roll.notation === 'both') return { error: t('error.bothNotations') };
       return { text: cell, formula: { formula: roll.formula, notation: reading(roll.formula, roll.notation) } };
@@ -180,12 +184,12 @@ export function cellOf(text: string, reading: TableHost['reading']): TableCell |
   return { text: cell };
 }
 
-/** A table for the engine: a row is picked with one random number, and its cell is the column asked for, or the first. */
-export function sourceOf(table: Table, reading: TableHost['reading']): TableSource {
+/** A table for the engine: a row is picked, and its cell is the column asked for, or the first. */
+export function sourceOf(table: Table, reading: TableHost['reading'], options: Pick<TableHost, 'selected' | 'defaults'> = {}): TableSource {
   return {
     pick: (random, column) => {
-      const picked = pickRow(table, column ?? 1, random);
-      return typeof picked === 'string' ? { error: picked } : cellOf(picked.cells[0], reading);
+      const picked = pickRow(table, column ?? 1, random, options.defaults);
+      return typeof picked === 'string' ? { error: picked } : cellOf(picked.cells[0], reading, options.selected);
     },
   };
 }
@@ -195,13 +199,23 @@ export async function loadSource(target: string, source: string, host: TableHost
   const link = parseTarget(target);
   if (!link) return { error: t('error.tableShape', { target }) };
   const table = await loadTable(link, source, host.readNote);
-  return 'error' in table ? table : sourceOf(table, host.reading);
+  return 'error' in table ? table : sourceOf(table, host.reading, host);
 }
 
-/** A table roller alone in a note (`dice: [[Arms#Damage]]`): the row, or the error. */
-export async function pickAlone(roll: TableRoll, source: string, readNote: TableHost['readNote'], random: () => number): Promise<Row | { error: string }> {
+/** The most rows a table roller gives, as many as the results of a formula. */
+export const MAX_ROWS = 100;
+
+/** A table roller alone in a note (`dice: [[Arms#Damage]]`): the row, or the rows of `3d[[Arms^id]]`, or the error. The same row may come more than once. */
+export async function pickAlone(roll: TableRoll, source: string, readNote: TableHost['readNote'], random: () => number, defaults?: Defaults): Promise<Row[] | { error: string }> {
+  const count = roll.rows ?? 1;
+  if (count > MAX_ROWS) return { error: t('error.tooManyResults', { max: MAX_ROWS }) };
   const table = await loadTable(roll, source, readNote);
   if ('error' in table) return table;
-  const picked = pickRow(table, roll.column, random);
-  return typeof picked === 'string' ? { error: picked } : picked;
+  const rows: Row[] = [];
+  for (let i = 0; i < count; i++) {
+    const picked = pickRow(table, roll.column, random, defaults);
+    if (typeof picked === 'string') return { error: picked };
+    rows.push(picked);
+  }
+  return rows;
 }
