@@ -17,6 +17,7 @@ import { t } from './i18n.ts';
 import { coinFlag, coinText, hasWords, isOneCoin } from './coin.ts';
 import type { Faces } from './coin.ts';
 import { placeKey } from './note-codes.ts';
+import { flagProblem } from './roll-code.ts';
 import type { RollCode } from './roll-code.ts';
 import { showsAverage, shownBy, writtenResult } from './shown.ts';
 import type { Shown as ShownParts } from './shown.ts';
@@ -250,7 +251,7 @@ export class Spot {
 
   /** Can the players see it? Not a row of a table, an average, or what is written in the note. */
   get forScreen(): boolean {
-    return !this.table && !this.mod && !this.inline.average && this.inline.notation !== 'conflict' && this.plugin.screen.there;
+    return !this.table && !this.mod && !this.inline.average && flagProblem(this.inline) === null && this.plugin.screen.there;
   }
 
   /** A new result: what `work` gives shows, goes to the history and, for a `dice+:`, into the note. `first` gives the roll it was edited from. */
@@ -439,7 +440,7 @@ export class Spot {
 
   /** The average the formula has, if it has one. */
   private hasAverage(): boolean {
-    if (this.table || this.inline.notation === 'conflict') return false;
+    if (this.table || flagProblem(this.inline) !== null) return false;
     return tryRoll(this.formula, this.plugin.rollOptions(this.place.text, true, this.notation())).ok;
   }
 
@@ -466,7 +467,7 @@ export class Spot {
     if (data) add('copy', 'result', 'copy', t('view.copy'), () => this.copy());
     if (data && !mod) add('edit-roll', 'result', changedIcon(), t('edit.title'), () => this.editRoll());
     if (this.forScreen) add('screen', 'roll', 'monitor', t('menu.screen'), () => this.roll({ screen: true }));
-    if (!this.table && this.inline.notation !== 'conflict') {
+    if (!this.table && flagProblem(this.inline) === null) {
       const notation = this.notation();
       add('change', 'roll', 'sliders-horizontal', t('menu.change'), () => plugin.changeOnce(formula + flagFor(notation, plugin.settings.notation) + (this.inline.coin ? coinFlag(this.inline.coin) : ''), this.forScreen, (once) => this.roll(once)));
     }

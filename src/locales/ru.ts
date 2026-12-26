@@ -484,6 +484,7 @@ const ru: Messages = {
   'error.bothNotations': 'Используйте только один из флагов |roll20, |fvtt, |diceroller или |rpgdiceroller.',
   'error.coin': 'Напишите |coin(yn), |coin(+-), |coin(ht) или два текста через запятую, например |coin(Налево, Направо).',
   'error.flagsHere': 'Здесь работают только |roll20, |fvtt, |diceroller, |rpgdiceroller и |coin(…), а не |{flag}.',
+  'error.unknownFlag': 'Для этого броска нет флага |{name}.',
   'result.stuntPoints': 'Трюковых очков: {points}',
   'result.criticalFailure': 'Критический провал',
 

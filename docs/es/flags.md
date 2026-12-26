@@ -24,4 +24,6 @@ Para ver la media de una tirada, con o sin `|avg`, haz clic en ella con Alt puls
 
 En la media, cada dado cuenta como la media de sus caras, y las explosiones, las repeticiones y las coincidencias se ignoran: `dice: 2d6+3|avg` da 10. Una fórmula que cuenta éxitos, los dados narrativos y las tablas no tienen media, así que `|avg` es un error ahí.
 
+Una marca que no existe, como `|noicon`, es un error: la tirada muestra su código con una línea roja discontinua debajo, y los detalles dicen qué marca está mal.
+
 Un código tiene que estar en una sola línea, y uno que está en un comentario (`%%`) no es una tirada. En una tabla Markdown, escribe `\|` por cada barra vertical, como en `` `dice: 2d6+1\|form` ``.

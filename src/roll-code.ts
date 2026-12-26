@@ -4,7 +4,8 @@ import { readCoin } from './coin.ts';
 import type { Faces } from './coin.ts';
 import { markedNotation } from './engine.ts';
 import type { SelectableNotation } from './engine.ts';
-import { isTableLink, splitFlags } from './links.ts';
+import { t } from './i18n.ts';
+import { isDiceRollerTable, isTableLink, splitFlags } from './links.ts';
 import type { Rounding } from './number-text.ts';
 import { lowerDice, takeTexts } from './text-flags.ts';
 
@@ -33,6 +34,8 @@ export interface RollCode extends Marks {
   formula: string;
   /** The one of its marker, null with none, or `conflict` when two markers disagree, which is an error to show. */
   notation: SelectableNotation | 'conflict' | null;
+  /** The first flag that does not work here, as it was written, which is an error to show too. */
+  unknown: string | null;
   /** Shown in the place of the result. */
   text: string | null;
   /** Shown in the place of the formula. */
@@ -88,13 +91,13 @@ export function readRollCode(code: string, selected: SelectableNotation = 'roll2
 
   const { rest, text, label, coin: said } = takeTexts(body);
   const coin = said === null ? null : readCoin(said);
-  if (said !== null && !coin) return null;
 
   const [first, ...flags] = splitFlags(rest);
   const formula = first.trim();
   if (formula === '' || isForOthers(formula)) return null;
   const marks = { ...NO_MARKS };
   const notations = new Set<SelectableNotation>();
+  let unknown = said !== null && !coin ? `coin(${said})` : null;
   for (const written of flags) {
     const flag = written.trim().toLowerCase();
     if (flag === '') continue;
@@ -102,11 +105,20 @@ export function readRollCode(code: string, selected: SelectableNotation = 'roll2
     const mark = FLAGS.get(flag);
     if (notation) notations.add(notation);
     else if (mark) Object.assign(marks, mark);
-    else return null;
+    else unknown ??= written.trim();
   }
+
+  // It can be the column of a table: `[[2d6]]|2`.
+  if (unknown !== null && isDiceRollerTable(formula)) return null;
 
   const [marked = null] = notations;
   // When two markers disagree, it is enough that one of them rolls the link: then there is a roll to show the error in.
   if (isTableLink(formula, marked ? notations.has('roll20') : selected === 'roll20')) return null;
-  return { ...marks, showDice: marks.showDice ?? marks.showFormula, kind, formula, notation: notations.size > 1 ? 'conflict' : marked, text, label, coin };
+  return { ...marks, showDice: marks.showDice ?? marks.showFormula, kind, formula, notation: notations.size > 1 ? 'conflict' : marked, unknown, text, label, coin };
+}
+
+/** What is wrong with the flags of a roll, or null. */
+export function flagProblem(roll: Pick<RollCode, 'notation' | 'unknown'>): string | null {
+  if (roll.unknown !== null) return t('error.unknownFlag', { name: roll.unknown });
+  return roll.notation === 'conflict' ? t('error.bothNotations') : null;
 }

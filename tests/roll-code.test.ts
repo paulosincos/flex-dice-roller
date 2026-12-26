@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SelectableNotation } from '../src/engine.ts';
-import { readRollCode } from '../src/roll-code.ts';
+import { flagProblem, readRollCode } from '../src/roll-code.ts';
 import type { RollCode } from '../src/roll-code.ts';
 
 /** The roll that a code has to be. */
@@ -77,8 +77,13 @@ test('an empty flag is ignored, and a pipe inside a link does not separate', () 
   assert.deepEqual([code.formula, code.showFormula, code.signed], ['1d6+[[A|form]]', null, true]);
 });
 
-test('an unknown flag makes the code plain', () => {
-  plain('dice: 1d6|foo', 'dice: 1d6|form|2', 'dice: 1d6|no form', 'dice: 1d6|constructor', 'dice: 1d6|__proto__', 'dice: 1d6|xy', 'dice: [[2d6]]|2');
+test('a flag that does not exist is an error that says its name, and the first of them', () => {
+  for (const flag of ['noicon', '2', 'No Form', 'constructor', '__proto__', 'xy']) assert.equal(roll(`dice: 1d6|form| ${flag} |bar`).unknown, flag);
+  assert.equal(flagProblem(roll('dice: 1d6|noicon|noform')), 'There is no flag |noicon for this roll.');
+  assert.equal(flagProblem(roll('dice: 1d6|nodice|noform')), null);
+  assert.match(flagProblem(roll('dice: 1d6|roll20|fvtt')) ?? '', /only one/);
+  // It can be the column of a table, and what others read is never a roll.
+  plain('dice: [[2d6]]|2', 'dice: [a](b)|foo', 'dice: 1d6 #fire|foo');
 });
 
 test('a very long code takes little time', () => {
@@ -158,7 +163,7 @@ test('an escaped parenthesis is a character of the text', () => {
 
 test('with no pair the first ) ends it, and with no ) it is not such a flag', () => {
   assert.equal(roll('dice: 1d8|label(a (b)').label, 'a (b');
-  plain('dice: 1d8|label(a', 'dice: 1d8|text(', 'dice: 1d8|text', 'dice: 1d8|label (a)');
+  for (const flag of ['label(a', 'text(', 'text', 'label (a)']) assert.equal(roll(`dice: 1d8|${flag}`).unknown, flag);
 });
 
 test('the text can have pipes, spaces and emojis', () => {
@@ -178,7 +183,8 @@ test('a coin, and one that cannot be read', () => {
   assert.equal(roll('dice: 1d2|coin(YN)').coin, 'yesNo');
   assert.deepEqual(roll('dice: 1d2|coin(Left, Right)').coin, ['Left', 'Right']);
   assert.equal(roll('dice: 1d2|coin(x)|coin(ht)').coin, 'heads');
-  plain('dice: 1d2|coin(x)', 'dice: 1d2|coin()', 'dice: 1d2|coin(a, b, c)', 'dice: 1d2|coin(yn)|coin(x)');
+  for (const flag of ['coin(x)', 'coin()', 'coin(a, b, c)']) assert.equal(roll(`dice: 1d2|${flag}`).unknown, flag);
+  assert.equal(roll('dice: 1d2|coin(yn)|coin(x)').unknown, 'coin(x)');
 });
 
 test('what a flag says is not looked at, and a name can end in dv', () => {

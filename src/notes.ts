@@ -21,7 +21,7 @@ import { t } from './i18n.ts';
 import { onLongPress } from './press.ts';
 import { Spot, lineCode } from './spot.ts';
 import type { Make, RollPlace, Shown, Write } from './spot.ts';
-import { readTableCode } from './table-code.ts';
+import { readTableCode, wrongTableFlag } from './table-code.ts';
 import { inBoxes } from './text.ts';
 import { reason } from './tables.ts';
 import type { Maybe } from './tables.ts';
@@ -90,9 +90,10 @@ export class Notes {
     if (inline) return { inline, table: null };
     const { rest, text, label } = takeTexts(code.replace(/^dice(?:\+|-|-mod):/, 'dice:'));
     const table = text === null ? readTableCode(rest, selected) : null;
-    const base = table && readRollCode('dice: 0');
+    const unknown = table ? null : wrongTableFlag(text === null ? rest : `${rest}|text(${text})`);
+    const base = table || unknown !== null ? readRollCode('dice: 0') : null;
     // The link is not shown with a result, which says enough.
-    return base && { inline: { ...base, kind: code.startsWith('dice-mod:') ? 'write' : base.kind, formula: rest.replace(/^dice:\s*/, '').trim(), showFormula: false, label }, table };
+    return base && { inline: { ...base, unknown, kind: code.startsWith('dice-mod:') ? 'write' : base.kind, formula: rest.replace(/^dice:\s*/, '').trim(), showFormula: false, label }, table };
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────

@@ -24,4 +24,6 @@ To see the average of a roll, with or without `|avg`, click it with Alt held, or
 
 In the average, each die counts as the average of its faces, and explosions, rerolls and matches are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 
+A flag that does not exist, such as `|noicon`, is an error: the roll shows its code with a dashed red line under it, and its details say which flag is wrong.
+
 A code has to be in one line, and one in a comment (`%%`) is not a roll. In a Markdown table, write `\|` for each pipe, such as `` `dice: 2d6+1\|form` ``.

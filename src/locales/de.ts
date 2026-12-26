@@ -484,6 +484,7 @@ const de: Messages = {
   'error.bothNotations': 'Nur eines von |roll20, |fvtt, |diceroller oder |rpgdiceroller verwenden.',
   'error.coin': 'Schreibe |coin(yn), |coin(+-), |coin(ht) oder zwei Texte mit einem Komma dazwischen, wie in |coin(Links, Rechts).',
   'error.flagsHere': 'Hier funktionieren nur |roll20, |fvtt, |diceroller, |rpgdiceroller und |coin(…), nicht |{flag}.',
+  'error.unknownFlag': 'Für diesen Wurf gibt es kein Flag |{name}.',
   'result.stuntPoints': '{points} Stunt-Punkte',
   'result.criticalFailure': 'Kritischer Fehlschlag',
 

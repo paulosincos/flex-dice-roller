@@ -484,6 +484,7 @@ const ptBR: Messages = {
   'error.bothNotations': 'Use só um entre |roll20, |fvtt, |diceroller e |rpgdiceroller.',
   'error.coin': 'Escreva |coin(yn), |coin(+-), |coin(ht) ou dois textos separados por vírgula, como em |coin(Esquerda, Direita).',
   'error.flagsHere': 'Aqui só funcionam |roll20, |fvtt, |diceroller, |rpgdiceroller e |coin(…), não |{flag}.',
+  'error.unknownFlag': 'Esta rolagem não tem o marcador |{name}.',
   'result.stuntPoints': '{points} pontos de acrobacia',
   'result.criticalFailure': 'Falha crítica',
 

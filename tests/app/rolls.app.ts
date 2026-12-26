@@ -77,6 +77,22 @@ Writes \`dice-mod: 1d1+1|label(Dano)|noform\`
   await app.eval(`app.workspace.rightSplit.collapse(), document.querySelectorAll('.notice').forEach((n) => n.click())`);
 });
 
+test('a flag that does not exist shows as an error, in both modes, and a click says which one', async () => {
+  const entries = () => app.eval<number>("app.plugins.plugins['flex-dice-roller'].history.length");
+  await app.eval(`app.vault.create('flags.md', 'A \`dice: 1d6|noicon|noform\` and \`dice: [[rolls]]|noicon\` and \`dice: 1d6|nodice|noform\` end').then(() => null)`);
+  for (const [mode, roll] of [['read', ROLL], ['live', '.cm-content .flex-dice-roller-roll']] as const) {
+    await app.note('flags.md', mode);
+    await app.until(`document.querySelectorAll('${roll}').length === 3`);
+    assert.deepEqual(await app.eval<boolean[]>(`[...document.querySelectorAll('${roll}')].map((e) => e.classList.contains('is-error'))`), [true, true, false], mode);
+    assert.deepEqual((await texts(roll)).slice(0, 2), ['dice: 1d6|noicon|noform', 'dice: [[rolls]]|noicon'], mode);
+    const before = await entries();
+    await app.click(roll, 0);
+    await app.until("document.body.innerText.includes('There is no flag |noicon for this roll.')");
+    assert.equal(await entries(), before);
+    await app.eval("document.querySelectorAll('.notice').forEach((e) => e.remove())");
+  }
+});
+
 test('a click rolls again and goes to the history', async () => {
   await app.rolled('rolls.md');
   const count = () => app.eval<number>(`app.plugins.plugins['flex-dice-roller'].history.length`);

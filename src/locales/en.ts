@@ -492,6 +492,7 @@ const en = {
   'error.bothNotations': 'Use only one of |roll20, |fvtt, |diceroller or |rpgdiceroller.',
   'error.coin': 'Write |coin(yn), |coin(+-), |coin(ht), or two texts with a comma between them, as in |coin(Left, Right).',
   'error.flagsHere': 'Only |roll20, |fvtt, |diceroller, |rpgdiceroller and |coin(…) work here, not |{flag}.',
+  'error.unknownFlag': 'There is no flag |{name} for this roll.',
   'result.stuntPoints': '{points} Stunt Points',
   'result.criticalFailure': 'Critical failure',
 
