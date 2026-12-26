@@ -167,7 +167,8 @@ class Sheet extends Modal {
 
 /** The details that are open: one roll at a time. */
 export class Details {
-  private current: { key: string; el: HTMLElement; anchor: Anchor; close: () => void; inside: (node: Node | null) => boolean } | null = null;
+  /** The key is always asked to the roll: it changes with the name of the note. */
+  private current: { spot: Spot; el: HTMLElement; anchor: Anchor; close: () => void; inside: (node: Node | null) => boolean } | null = null;
   private readonly plugin: FlexDiceRollerPlugin;
 
   constructor(plugin: FlexDiceRollerPlugin) {
@@ -175,7 +176,7 @@ export class Details {
   }
 
   isOpen(key?: string): boolean {
-    return this.current !== null && (key === undefined || this.current.key === key);
+    return this.current !== null && (key === undefined || this.current.spot.key === key);
   }
 
   /** Is the element inside the details that are open? */
@@ -186,7 +187,7 @@ export class Details {
   /** The details of the roll, if they are open. `used`: the mouse or the keyboard is in them. */
   of(key: unknown): { el: HTMLElement; anchor: Anchor; used: () => boolean } | null {
     const { current } = this;
-    if (current === null || current.key !== key) return null;
+    if (current === null || current.spot.key !== key) return null;
     const { el, anchor, inside } = current;
     return { el, anchor, used: () => el.matches(':hover') || inside(el.doc.activeElement) };
   }
@@ -202,7 +203,7 @@ export class Details {
         if (this.current?.close === close) this.current = null;
       });
       const close = () => sheet.close();
-      this.current = { key: spot.key, el: sheet.modalEl, anchor, close, inside: (node) => sheet.containerEl.contains(node) };
+      this.current = { spot, el: sheet.modalEl, anchor, close, inside: (node) => sheet.containerEl.contains(node) };
       sheet.open();
       return;
     }
@@ -228,7 +229,7 @@ export class Details {
       if (inside(node)) return;
       // A menu that the details opened, and the roll itself, whose clicks draw them again.
       const own = node?.instanceOf(Element) ? node.closest('.menu, .flex-dice-roller-roll') : null;
-      if (own && (own.hasClass('menu') || this.plugin.notes.keys.get(own) === spot.key)) return;
+      if (own && (own.hasClass('menu') || this.plugin.notes.keyOf(own) === spot.key)) return;
       close();
     };
     const key = (e: KeyboardEvent) => {
@@ -253,7 +254,7 @@ export class Details {
     doc.addEventListener('pointerdown', away, true);
     doc.addEventListener('scroll', away, true);
     doc.addEventListener('keydown', key, true);
-    this.current = { key: spot.key, el, anchor, close, inside };
+    this.current = { spot, el, anchor, close, inside };
     place();
     this.plugin.tray.cover(spot.key, el);
     if (open.focus) el.querySelector('button')?.focus({ preventScroll: true });
