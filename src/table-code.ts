@@ -33,8 +33,11 @@ const ROLL_FLAGS: ReadonlySet<string> = new Set([
   'paren', 'noparen', 'render', 'norender', 'none',
 ]);
 
+/** The options of Dice Roller that are not read here: their codes stay as they are, for that plugin to roll. */
+const isForDiceRoller = (word: string): boolean => word === 'xy' || word.startsWith('lookup=');
+
 const canBeHeader = (word: string): boolean =>
-  !ROLL_FLAGS.has(word) && markedNotation(word) === null && word !== 'xy' && !word.startsWith('lookup=') && !/^(?:text|label|coin)\(/i.test(word);
+  !ROLL_FLAGS.has(word) && markedNotation(word) === null && !isForDiceRoller(word) && !/^(?:text|label|coin)\(/i.test(word);
 
 /** A number of 1 or more, or null. */
 function columnNumber(word: string): number | null {
@@ -118,7 +121,7 @@ export function wrongTableFlag(code: string): string | null {
   if (!text.startsWith('dice:')) return null;
   const [first, ...rest] = splitFlags(text.slice('dice:'.length)).map((part) => part.trim());
   const reads = (words: readonly string[]) => (first.startsWith('#') ? readTag(first.slice(1), words) : readLink(first, words, false)) !== null;
-  if (!reads([])) return null;
   const words = rest.filter((word) => word !== '');
+  if (words.some(isForDiceRoller) || !reads([])) return null;
   return words.find((_, i) => !reads(words.slice(0, i + 1))) ?? null;
 }
