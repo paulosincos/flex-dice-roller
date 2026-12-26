@@ -165,12 +165,14 @@ export class FlexDiceRollerSettingTab extends PluginSettingTab {
     const { containerEl: el, plugin } = this;
     el.empty();
     const add = (name = '', about = '') => new Setting(el).setName(name).setDesc(about);
+    // Whole, and not from `add`: up to 0.4.2, the linter of the directory breaks on a heading that starts with a call.
+    const head = (name: string, about = '') => new Setting(el).setName(name).setDesc(about).setHeading();
     for (const { title, rows } of this.parts()) {
-      if (title !== null) add(title).setHeading();
+      if (title !== null) head(title);
       for (const row of rows) this.drawRow(add(nameOf(row.key), aboutOf(row.key)), row);
     }
 
-    add(t('setting.formulas'), t('setting.formulasDesc')).setHeading();
+    head(t('setting.formulas'), t('setting.formulasDesc'));
     const saved = plugin.savedFormulas();
     saved.forEach((formula, at) => {
       const row = add();
