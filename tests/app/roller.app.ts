@@ -183,7 +183,7 @@ test('each template has its buttons, chosen in the menu of the tray', async () =
   };
   await type(PANEL, '');
   await app.click(explode);
-  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /no single die/);
+  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /does not end in a die that can explode/);
   await press(dice, 'd6');
   await click();
   await app.screenshot('template-basic');
