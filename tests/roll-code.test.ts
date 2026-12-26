@@ -79,7 +79,10 @@ test('an empty flag is ignored, and a pipe inside a link does not separate', () 
 
 test('a flag that does not exist is an error that says its name, and the first of them', () => {
   for (const flag of ['noicon', '2', 'No Form', 'constructor', '__proto__', 'xy']) assert.equal(roll(`dice: 1d6|form| ${flag} |bar`).unknown, flag);
-  assert.equal(flagProblem(roll('dice: 1d6|noicon|noform')), 'There is no flag |noicon for this roll.');
+  assert.equal(flagProblem(roll('dice: 1d6|noicon|noform')), 'There is no flag |noicon.');
+  // One that exists, and that a table does not take.
+  for (const unknown of ['nodice', 'FVTT', 'text(a)']) assert.equal(flagProblem({ notation: null, unknown }), `The flag |${unknown} does not work in this roll.`);
+  assert.match(flagProblem(roll('dice: 1d2|coin(x)')) ?? '', /^Write \|coin/);
   assert.equal(flagProblem(roll('dice: 1d6|nodice|noform')), null);
   assert.match(flagProblem(roll('dice: 1d6|roll20|fvtt')) ?? '', /only one/);
   // It can be the column of a table, and what others read is never a roll.

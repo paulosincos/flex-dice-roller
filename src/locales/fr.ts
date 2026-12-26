@@ -484,7 +484,8 @@ const fr: Messages = {
   'error.bothNotations': 'Utilisez un seul indicateur parmi |roll20, |fvtt, |diceroller et |rpgdiceroller.',
   'error.coin': 'Écrivez |coin(yn), |coin(+-), |coin(ht) ou deux textes séparés par une virgule, comme dans |coin(Gauche, Droite).',
   'error.flagsHere': 'Ici, seuls |roll20, |fvtt, |diceroller, |rpgdiceroller et |coin(…) fonctionnent, pas |{flag}.',
-  'error.unknownFlag': 'Ce lancer n’a pas d’indicateur |{name}.',
+  'error.unknownFlag': 'L’indicateur |{name} n’existe pas.',
+  'error.flagNotHere': 'L’indicateur |{name} ne fonctionne pas dans ce lancer.',
   'result.stuntPoints': '{points} points de cascade',
   'result.criticalFailure': 'Échec critique',
 

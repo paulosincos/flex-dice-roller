@@ -484,7 +484,8 @@ const zh: Messages = {
   'error.bothNotations': '|roll20、|fvtt、|diceroller 和 |rpgdiceroller 只能使用其中一个。',
   'error.coin': '请写 |coin(yn)、|coin(+-)、|coin(ht)，或用逗号隔开的两个词，例如 |coin(左, 右)。',
   'error.flagsHere': '这里只能使用 |roll20、|fvtt、|diceroller、|rpgdiceroller 和 |coin(…)，不能使用 |{flag}。',
-  'error.unknownFlag': '这个掷骰不能使用标记 |{name}。',
+  'error.unknownFlag': '标记 |{name} 不存在。',
+  'error.flagNotHere': '标记 |{name} 不能用于这个掷骰。',
   'result.stuntPoints': '特技点：{points}',
   'result.criticalFailure': '大失败',
 
