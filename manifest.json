@@ -1,7 +1,7 @@
 {
   "id": "flex-dice-roller",
   "name": "Flex Dice Roller",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.4.4",
   "description": "Roll dice in your notes, with buttons for your game, 3D dice, random tables and a history you can edit. Reads the notations of Roll20, Foundry VTT, Dice Roller and RPG Dice Roller.",
   "author": "paulosincos",

@@ -1,25 +1,19 @@
 # Changelog
 
-What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
+What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
-## 1.0.1-beta.2
+## 1.0.1
 
-Formulas roll as before.
+Fixes from the use on phones and tablets, and texts that are easier to read. Formulas roll as before.
 
-- A table with `|xy` or `|lookup=`, which only Dice Roller reads, stays as a plain code for that plugin. In 1.0.1-beta.1 it showed as an error.
 - The lines of a long roll no longer overlap, which made a darker band between them. It was seen most on phones and tablets, and in tables and headings.
 - On an iPhone, the dice of the dice tray no longer stop under the part of the note that stays in sight beside it.
-- Many texts of the plugin, in its nine languages, and of the docs, in their three, were written again: they read like a translation, or were hard to understand. **Roll with a change** is now **Change and roll**, and **Reset to the original**, in the colors of the dice, is **Restore the defaults**.
-
-## 1.0.1-beta.1
-
-Formulas roll as before.
-
 - A flag that does not exist, such as `|noicon`, shows as an error that says its name. Before, the code stayed as plain text, with nothing to click.
 - A long text of a table starts next to the icon of its roll, and the color of the roll is behind all of its lines.
-- The review of the Obsidian directory stopped before its end on the settings of this plugin. It reads all of the code now, and the styles that it warned about were written in another way.
-- With the look **Text only** and no icon, a text that came from a table also has the line under it.
 - A roll that goes on in the next line has round corners only at its two ends.
+- With the look **Text only** and no icon, a text that came from a table also has the line under it.
+- Many texts of the plugin, in its nine languages, and of the docs, in their three, were written again: they read like a translation, or were hard to understand. **Roll with a change** is now **Change and roll**, and **Reset to the original**, in the colors of the dice, is **Restore the defaults**.
+- The review of the Obsidian directory stopped before its end on the settings of this plugin. It reads all of the code now, and the styles that it warned about were written in another way.
 
 ## 1.0.0
 
