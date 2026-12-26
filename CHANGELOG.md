@@ -2,7 +2,7 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
 
-## 1.0.0-beta.19
+## 1.0.0-beta.20
 
 The first complete version: everything that 1.0 has. The [docs](https://paulosincos.github.io/flex-dice-roller/) say how to use it, and you can [tell what is wrong](https://github.com/paulosincos/flex-dice-roller/issues/new/choose).
 
