@@ -1,6 +1,6 @@
 # Notación de dados
 
-El plugin lee cuatro notaciones. Esta página trata de la que usa al empezar, y [las otras](#las-notaciones) están al final.
+El plugin admite cuatro notaciones. Esta página trata de la notación predeterminada, y [las otras](#las-notaciones) están al final.
 
 Es la notación de la [referencia de dados de Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Toda fórmula que documenta funciona aquí y da el mismo resultado**, excepto algunos `[[...]]` que se leen como tablas (mira [Tabla o tirada incrustada](tables.md#tabla-o-tirada-incrustada)). Lo que añade este plugin está marcado abajo como **extensión**, y nunca cambia lo que significa una fórmula de Roll20. Las funciones de la mesa virtual de Roll20, como `?{...}`, `@{...}`, `#macro` y `/roll`, no se admiten. Las tiradas incrustadas en `[[...]]` sí: mira [Tabla o tirada incrustada](tables.md#tabla-o-tirada-incrustada).
 
@@ -8,14 +8,14 @@ La [página de la notación Roll20](https://github.com/paulosincos/diceglot-roll
 
 ## Dados y cálculos
 
-| Escritura | Qué significa |
+| Escribes | Qué significa |
 | --- | --- |
 | `1d20`, `d20` | Un dado de veinte caras. |
 | `4dF` | Dados Fate: -1, 0 o +1 cada uno. |
 | `2d%` | Dados de porcentaje, lo mismo que `2d100`. Extensión. |
 | `(1d4)d6` | Tira 1d4 para decidir cuántos d6 tirar. |
 | `[[2d6]]d5` | Una tirada incrustada: tira 2d6 para decidir cuántos d5 tirar. También puede ser las caras (`1d[[2d4]]`) o el objetivo (`3d6>[[1+3]]`). |
-| `+ - * /` | Las operaciones de siempre. `7/2` es 3.5: nada se redondea por ti. |
+| `+ - * /` | Las operaciones de siempre. `7/2` es 3.5: nada se redondea automáticamente. |
 | `%`, `**` | Resto y potencia. `2**3` es 8. |
 | `floor(x)`, `ceil(x)`, `round(x)`, `abs(x)` | Redondeo y valor absoluto. `floor(7/2)` es 3. |
 | `max(x, ...)`, `min(x, ...)` | El resultado más alto o el más bajo. Extensión. |
@@ -24,12 +24,12 @@ La [página de la notación Roll20](https://github.com/paulosincos/diceglot-roll
 
 Escribe los modificadores justo después de los dados, sin espacio: `2d6kh1`. Actúan en un orden fijo, sea cual sea el orden en que los escribas.
 
-| Escritura | Qué hace |
+| Escribes | Qué hace |
 | --- | --- |
 | `1d6!` | Explota: un dado que muestra su cara más alta tira un dado más, una y otra vez. `!3` explota con un 3, y `!>5` con un 5 o un 6. |
 | `1d6!!` | Explota, sumándolo todo en el mismo dado. |
 | `1d6!p` | Explosión penetrante: a cada dado extra se le resta 1. |
-| `2d6r1` | Repite un 1 hasta que el dado sale del objetivo. Sin un número, repite la cara más baja. |
+| `2d6r1` | Repite un 1 hasta que sale otro número. Sin un número, repite la cara más baja. |
 | `2d6ro1` | Repite un 1 solo una vez. |
 | `4d6kh3`, `4d6k3` | Conserva los 3 dados más altos. `kl` conserva los más bajos. |
 | `4d6dl1`, `4d6d1` | Descarta el dado más bajo. `dh` descarta el más alto. |
@@ -46,10 +46,10 @@ Escribe los modificadores justo después de los dados, sin espacio: `2d6kh1`. Ac
 
 Un grupo `{ }` junta tiradas, para conservarlas, descartarlas o contarlas. Sin un modificador, las suma.
 
-| Escritura | Qué significa |
+| Escribes | Qué significa |
 | --- | --- |
-| `{4d6+2d8, 3d20+3}kh1` | Con comas, se compara el total de cada parte. Esto conserva el total más alto. |
-| `{4d6+3d8}k4` | Sin coma, se comparan los dados. Esto conserva los 4 dados más altos de todos. |
+| `{4d6+2d8, 3d20+3}kh1` | Con comas, se comparan los totales de las partes. Este ejemplo conserva el total más alto. |
+| `{4d6+3d8}k4` | Sin coma, se comparan los dados. Este ejemplo conserva los 4 dados más altos de todos. |
 | `{3d20+5}>21` | Cuenta los dados que, con el +5, llegan a 21 o más. |
 
 ## Etiquetas y texto libre
@@ -57,7 +57,7 @@ Un grupo `{ }` junta tiradas, para conservarlas, descartarlas o contarlas. Sin u
 - **Una etiqueta** `[texto]` es un comentario que se muestra con los dados: `1d20+5[Ataque]`. Al final de un elemento de `each` o de un grupo, da nombre a ese resultado.
 - **Un texto libre** después de un espacio no cambia el resultado: `1d20+5 Iniciativa`.
 - **Un texto que parece notación es un error.** Roll20 ignora en silencio el `kh3` de `4d6 kh3` y suma los cuatro dados. Aquí, júntalo a la fórmula (`4d6kh3`), o escribe una barra invertida delante si es un comentario (`4d6 \ kh3`).
-- **Algunos textos no caben en una nota:** un `|` empieza una marca, y un código con `](`, `#palabra` o `dv(` fuera de un `[[...]]` sigue siendo código normal.
+- **Algunos textos no funcionan en una nota:** un `|` empieza una marca, y un código con `](`, `#palabra` o `dv(` fuera de un `[[...]]` sigue siendo código normal.
 
 ## Listas de resultados
 
@@ -86,7 +86,7 @@ Cada dado escrito se tira una vez. En `repeat(3, 1d6)+1d4`, el mismo 1d4 se suma
 | `dice: wild(3d8!, 1d6!)+2` | Un ataque con Cadencia de Fuego 3: tres dados del rasgo y un dado salvaje, conservando los tres más altos como tres resultados. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | El primer chequeo con un d6 de Convicción. Los dados extra van después de la función, y no dentro de ella. |
 
-Es un **fallo crítico** cuando más de la mitad de los dados del rasgo **y** el dado salvaje muestran un 1 natural. El resultado es rojo y lo dice: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
+Es un **fallo crítico** cuando más de la mitad de los dados del rasgo **y** el dado salvaje muestran un 1 natural. El resultado aparece en rojo, con un aviso: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
 
 ## Call of Cthulhu
 
@@ -110,13 +110,13 @@ Los dados de Genesys y Star Wars, escritos como en Dice Roller: `dice: 2g1y1p` s
 
 - **`p` es pericia** cuando la fórmula tiene una `a`, una `c` o una `d` en cualquier lugar, como en `1a2p`, y dificultad en los demás casos, como en `2g1y1p`.
 - **Sin un número, es un solo dado:** `ggp` son dos dados de habilidad y uno de dificultad. Un dado solo necesita su número: `1w`.
-- **Toda la fórmula tiene que ser de dados narrativos,** sin cálculos: `2g1y+1` es un error. Una fórmula guardada o un número de la nota con el mismo nombre, como `cab`, gana a los dados.
+- **Toda la fórmula tiene que ser de dados narrativos,** sin cálculos: `2g1y+1` es un error. Una fórmula guardada o un número de la nota con el mismo nombre, como `cab`, tiene prioridad sobre los dados.
 
 El resultado lista lo que queda después de que los símbolos se anulen, como `2 Éxito, 1 Amenaza, 1 Triunfo`, o "Nada". El triunfo también cuenta como un éxito, y la desesperación como un fracaso. Un resultado con un triunfo es verde, uno con una desesperación es rojo, y uno con los dos es azul.
 
 ## Las notaciones
 
-La notación decide qué significa una fórmula. Elígela en **Opciones → Flex Dice Roller → Notación de dados**, o termina la fórmula de una única tirada con una marca, como en `2d6|fvtt`.
+La notación define cómo se lee una fórmula. Elígela en **Opciones → Flex Dice Roller → Notación de dados**, o termina la fórmula de una única tirada con una marca, como en `2d6|fvtt`.
 
 | Notación | Marca | Qué es |
 | --- | --- | --- |
@@ -129,19 +129,19 @@ La notación decide qué significa una fórmula. Elígela en **Opciones → Flex
 `dice: 1d6!|diceroller` explota una vez, y `dice: 1d6!|roll20` explota sin límite.
 ```
 
-- Una marca gana al ajuste. También funciona en las fórmulas guardadas, en la ventana de tiradas y en el historial.
+- Una marca tiene prioridad sobre el ajuste. También funciona en las fórmulas guardadas, en la ventana de tiradas y en el historial.
 - Los dados narrativos funcionan con cualquier notación y no necesitan marca.
 - `|obsidiandiceroller` es el nombre completo de `|diceroller`, y los dos funcionan.
-- **Cantidad predeterminada de dados** y **Cantidad predeterminada de caras**, en **Notación Dice Roller** de los mismos ajustes, son lo que tiene un dado de esa notación cuando las omite: `d6` tira un dado, y `3d` tiene 100 caras. Cada una es un número entero de 1 o más. La notación Roll20 nunca las lee, y `3d` es un error en ella.
+- **Cantidad predeterminada de dados** y **Cantidad predeterminada de caras**, en **Notación Dice Roller** de los mismos ajustes, son los valores que se usan cuando la fórmula no los indica: `d6` tira un dado, y `3d` tiene 100 caras. Cada una es un número entero de 1 o más. La notación Roll20 no usa estos ajustes, y `3d` es un error en ella.
 - Si una fórmula no es válida en una notación pero sí en otra, el error te dice qué marca añadir.
 
 ### Foundry VTT
 
 Para quien juega en Foundry VTT, o copia fórmulas de ahí:
 
-| Escritura | Qué hace |
+| Escribes | Qué hace |
 | --- | --- |
-| `1d6x`, `1d6xo` | Explota sin fin, o solo una vez. `x>=5` explota con un 5 o un 6. |
+| `1d6x`, `1d6xo` | Explota sin límite, o solo una vez. `x>=5` explota con un 5 o un 6. |
 | `5d10cs>=8` | Cuenta los dados de 8 o más. `cf` cuenta los fallos. |
 | `4d6kh3`, `4d6dl1` | Conserva los 3 dados más altos, o descarta el más bajo. |
 | `2d6r<3`, `2d6rr<3` | Vuelve a tirar un dado una vez, o hasta que no cumpla la condición. |
@@ -157,4 +157,4 @@ Para quien juega en Foundry VTT, o copia fórmulas de ahí:
 
 **`>` y `<` dejan fuera el número,** y en la notación Roll20 lo incluyen: `5d10cs>8` cuenta solo 9 y 10. Escribe `>=` para estar seguro en las dos.
 
-Sigue la documentación pública de Foundry VTT, y no se comparó con tiradas hechas en él. Lo que hace donde esa documentación deja dudas está en la [página de la notación Foundry VTT](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), en inglés, con todas las reglas y diferencias. Los valores de una hoja de personaje de Foundry VTT, como `@abilities.dex.mod`, no están en tu bóveda, así que usa los nombres de tu nota.
+Sigue la documentación pública de Foundry VTT, y no se comparó con tiradas hechas en él. Lo que hace cuando esa documentación no es clara está en la [página de la notación Foundry VTT](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), en inglés, con todas las reglas y diferencias. Los valores de una hoja de personaje de Foundry VTT, como `@abilities.dex.mod`, no están en tu bóveda, así que usa los nombres de tu nota.

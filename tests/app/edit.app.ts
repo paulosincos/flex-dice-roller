@@ -54,7 +54,7 @@ test('from a note: a +5 is a +7 and no die is rolled, and a 3d6 is a 4d6 with on
   await shut();
   assert.equal((await texts(ROLL))[0], '19');
   const why = () => app.eval<string | null>(`document.querySelector('${ROLL}').querySelector('.flex-dice-roller-changed')?.getAttribute('aria-label') ?? null`);
-  assert.equal(await why(), 'This roll was edited: it is not a result of 3d6+5, as in the note.');
+  assert.equal(await why(), 'This roll was edited: it is not a result of 3d6+5, the formula in the note.');
   let [made, first] = await history();
   assert.deepEqual([made.formula, made.text, made.from?.text, first.edited === made.id], ['3d6+7', '[4, 4, 4]+7=19', '17', true]);
 

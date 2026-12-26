@@ -201,7 +201,7 @@ test('a roll with a change counts once, and the note stays', async () => {
   await app.rolled('details.md', 'read');
   const original = await noteText();
   await app.click(READ, 0, { button: 'right' });
-  await menuItem('Roll with a change');
+  await menuItem('Change and roll');
   await appears('.flex-dice-roller-modal input');
   await app.eval(`(() => { const i = document.querySelector('.flex-dice-roller-modal input'); i.value = '7d1'; i.dispatchEvent(new Event('input')); })()`);
   await app.screenshot('change');
@@ -210,7 +210,7 @@ test('a roll with a change counts once, and the note stays', async () => {
   assert.equal(await shown('.flex-dice-roller-modal'), false);
   // It is not a result of the formula in the note, and says so until the next roll of that one.
   const why = () => app.eval<string | null>(`document.querySelector('${READ}').querySelector('.flex-dice-roller-changed')?.getAttribute('aria-label') ?? null`);
-  assert.equal(await why(), 'Rolled once with a change: it is not a result of 1d20+5, as in the note.');
+  assert.equal(await why(), 'Rolled once with a change: it is not a result of 1d20+5, the formula in the note.');
   await away();
   await app.hover(READ);
   await appears('.flex-dice-roller-popover');

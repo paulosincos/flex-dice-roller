@@ -1,6 +1,6 @@
 # Marcadores
 
-Acrescente marcadores depois da fórmula com `|`, como em `dice: 2d8+3|signed|nodice`. Um marcador vence as configurações do plugin naquela rolagem.
+Acrescente marcadores depois da fórmula com `|`, como em `dice: 2d8+3|signed|nodice`. Naquela rolagem, um marcador tem prioridade sobre as configurações do plugin.
 
 | Marcador | O que ele faz |
 | --- | --- |
@@ -10,7 +10,7 @@ Acrescente marcadores depois da fórmula com `|`, como em `dice: 2d8+3|signed|no
 | `\|rolls`, `\|norolls` | Mostra ou esconde só os dados rolados. `\|form\|norolls` mostra a fórmula e o resultado. |
 | `\|avg` | Mostra a média antes do primeiro clique. Um clique rola os dados. |
 | `\|text(Teste de Destreza)` | Mostra este texto em vez do resultado. O resultado fica nos detalhes. |
-| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Esquerda, Direita)` | O que dizem as duas faces de um `1d2`: sim ou não, + ou −, cara ou coroa, ou dois textos quaisquer. O resultado é o texto da face, como `Direita`. Veja [a moeda](dice-3d.md#a-moeda). |
+| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Esquerda, Direita)` | O que mostram as duas faces de um `1d2`: sim ou não, + ou −, cara ou coroa, ou dois textos quaisquer. O resultado é o texto da face, como `Direita`. Veja [a moeda](dice-3d.md#a-moeda). |
 | `\|signed`, `\|nosigned` | Mostra +3 em vez de 3, ou não. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Arredondamento de resultados com decimais. |
 | `\|paren`, `\|noparen` | Mostra a fórmula entre parênteses depois do resultado, ou não. |
@@ -22,7 +22,7 @@ Três marcadores são lidos só para que as notas escritas para o Dice Roller fu
 
 Para ver a média de uma rolagem, com ou sem `|avg`, clique nela com Alt pressionado, ou use o menu dela. Um código `dice-mod:` e uma rolagem de tabela ainda rolam. A média não vai para o histórico.
 
-Na média, cada dado vale a média das suas faces, e explosões, rerrolagens e combinações são ignoradas: `dice: 2d6+3|avg` dá 10. Uma fórmula que conta sucessos, dados narrativos e tabelas não têm média, então `|avg` é um erro neles.
+Na média, cada dado vale a média das suas faces, e explosões, rerrolagens e valores repetidos são ignorados: `dice: 2d6+3|avg` dá 10. Uma fórmula que conta sucessos, dados narrativos e tabelas não têm média, então `|avg` é um erro neles.
 
 Um marcador que não existe, como `|noicon`, é um erro: a rolagem mostra o código com um tracejado vermelho embaixo, e os detalhes dizem qual marcador está errado.
 

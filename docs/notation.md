@@ -1,6 +1,6 @@
 # Dice notation
 
-The plugin reads four notations. This page is about the one it starts with, and [the others](#the-notations) are at the end.
+The plugin accepts four notations. This page is about the default one, and [the others](#the-notations) are at the end.
 
 It is the notation of the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference). **Every formula it documents works here and gives the same result**, except a few `[[...]]` that are read as tables (see [Table or inline roll](tables.md#table-or-inline-roll)). The extras of this plugin are marked **extension** below, and they never change what a Roll20 formula means. Features of the Roll20 tabletop, such as `?{...}`, `@{...}`, `#macro` and `/roll`, are not supported. Inline rolls in `[[...]]` are: see [Table or inline roll](tables.md#table-or-inline-roll).
 
@@ -8,14 +8,14 @@ The [Roll20 notation page](https://github.com/paulosincos/diceglot-roll20/blob/m
 
 ## Dice and math
 
-| Writing | Meaning |
+| You write | Meaning |
 | --- | --- |
 | `1d20`, `d20` | A die of 20 faces. |
 | `4dF` | Four Fate dice, each one from -1 to +1. |
 | `2d%` | Percentile dice, the same as `2d100`. Extension. |
 | `(1d4)d6` | As many d6 as the 1d4 says. |
 | `[[2d6]]d5` | An inline roll: as many d5 as the 2d6 says. It can also be the faces (`1d[[2d4]]`) or the target (`3d6>[[1+3]]`). |
-| `+ - * /` | The usual operations. `7/2` is 3.5: nothing is rounded for you. |
+| `+ - * /` | The usual operations. `7/2` is 3.5: nothing is rounded automatically. |
 | `%`, `**` | Remainder and power. `2**3` is 8. |
 | `floor(x)`, `ceil(x)`, `round(x)`, `abs(x)` | Rounding and absolute value. `floor(7/2)` is 3. |
 | `max(x, ...)`, `min(x, ...)` | The highest or lowest result. Extension. |
@@ -24,12 +24,12 @@ The [Roll20 notation page](https://github.com/paulosincos/diceglot-roll20/blob/m
 
 Write modifiers right after the dice, with no space: `2d6kh1`. They work in a fixed order, whatever the order you write them.
 
-| Writing | What it does |
+| You write | What it does |
 | --- | --- |
 | `1d6!` | Explodes: the highest face brings one more die, which can explode too. `!3` explodes on a 3, and `!>5` on a 5 or a 6. |
 | `1d6!!` | Explodes, adding everything into the same die. |
 | `1d6!p` | Penetrating explosion: each extra die has 1 taken off. |
-| `2d6r1` | Rerolls a 1 until the die is out of the target. Without a number, it rerolls the lowest face. |
+| `2d6r1` | Rerolls a 1 until another number comes out. Without a number, it rerolls the lowest face. |
 | `2d6ro1` | Rerolls a 1 only once. |
 | `4d6kh3`, `4d6k3` | Keeps the 3 highest dice. `kl` keeps the lowest. |
 | `4d6dl1`, `4d6d1` | Drops the lowest die. `dh` drops the highest. |
@@ -46,10 +46,10 @@ Write modifiers right after the dice, with no space: `2d6kh1`. They work in a fi
 
 A group `{ }` joins rolls, to keep, drop or count them. Without a modifier, it adds them.
 
-| Writing | Meaning |
+| You write | Meaning |
 | --- | --- |
-| `{4d6+2d8, 3d20+3}kh1` | With commas, the total of each part is compared. This keeps the higher total. |
-| `{4d6+3d8}k4` | With no comma, the dice are compared. This keeps the 4 highest dice of all. |
+| `{4d6+2d8, 3d20+3}kh1` | With commas, the totals of the parts are compared. This example keeps the higher total. |
+| `{4d6+3d8}k4` | With no comma, the dice are compared. This example keeps the 4 highest dice of all. |
 | `{3d20+5}>21` | Counts the dice that, with the +5, reach 21 or more. |
 
 ## Labels and free text
@@ -57,7 +57,7 @@ A group `{ }` joins rolls, to keep, drop or count them. Without a modifier, it a
 - **A label** `[text]` is a comment shown with the dice: `1d20+5[Attack]`. At the end of an item in `each` or in a group, it names that result.
 - **Free text** after a space does not change the result: `1d20+5 Initiative`.
 - **Text that looks like notation is an error.** Roll20 quietly ignores the `kh3` of `4d6 kh3` and adds all four dice. Here, join it to the formula (`4d6kh3`), or write a backslash before it if it is a comment (`4d6 \ kh3`).
-- **Some texts do not fit in a note:** a `|` starts a flag, and a code with `](`, `#word` or `dv(` outside a `[[...]]` stays plain code.
+- **Some texts do not work in a note:** a `|` starts a flag, and a code with `](`, `#word` or `dv(` outside a `[[...]]` stays plain code.
 
 ## Lists of results
 
@@ -86,7 +86,7 @@ Each written die is rolled once. In `repeat(3, 1d6)+1d4`, the same 1d4 is added 
 | `dice: wild(3d8!, 1d6!)+2` | A Rate of Fire 3 attack: three trait dice and one wild die, keeping the three highest as three results. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | The first test with a d6 Conviction die. Extra dice go after the function, not inside it. |
 
-It is a **critical failure** when more than half of the trait dice **and** the wild die show a natural 1. The result is red and says so: `3 - Critical failure`. Otherwise a test has no color.
+It is a **critical failure** when more than half of the trait dice **and** the wild die show a natural 1. The result shows in red, with a notice: `3 - Critical failure`. Otherwise a test has no color.
 
 ## Call of Cthulhu
 
@@ -110,15 +110,15 @@ The dice of Genesys and Star Wars, written as in Dice Roller: `dice: 2g1y1p` is 
 
 - **`p` is proficiency** when the formula has an `a`, a `c` or a `d` anywhere, as in `1a2p`, and difficulty otherwise, as in `2g1y1p`.
 - **Without a number, you get one die:** `ggp` is two ability dice and one difficulty die. One die alone needs its number: `1w`.
-- **The whole formula must be narrative dice,** with no math: `2g1y+1` is an error. A saved formula or a number of the note with the same name, such as `cab`, wins over the dice.
+- **The whole formula must be narrative dice,** with no math: `2g1y+1` is an error. A saved formula or a number of the note with the same name, such as `cab`, takes priority over the dice.
 
 The result lists what is left after the symbols cancel out, such as `2 Success, 1 Threat, 1 Triumph`, or "Nothing". Triumph also counts as a success, and despair as a failure. A result with a triumph is green, one with a despair is red, and one with both is blue.
 
 ## The notations
 
-The notation decides what a formula means. Choose it in **Settings → Flex Dice Roller → Dice notation**, or end the formula of a single roll with a flag, as in `2d6|fvtt`.
+The notation sets how a formula is read. Choose it in **Settings → Flex Dice Roller → Dice notation**, or end the formula of a single roll with a flag, as in `2d6|fvtt`.
 
-| Notation | Marker | What it is |
+| Notation | Flag | What it is |
 | --- | --- | --- |
 | **Roll20** (the default), **Compatible with Roll20** in the settings | `\|roll20` | The [notation above](#dice-notation). |
 | **Foundry VTT**, **Compatible with Foundry VTT** in the settings | `\|fvtt` | The notation of [Foundry VTT](#foundry-vtt), where a name needs an `@`, and with no tables or inline rolls inside a formula. |
@@ -129,19 +129,19 @@ The notation decides what a formula means. Choose it in **Settings → Flex Dice
 `dice: 1d6!|diceroller` explodes once, and `dice: 1d6!|roll20` explodes without a limit.
 ```
 
-- A marker wins over the setting. It also works in saved formulas, in the roll dialog and in the history.
-- Narrative dice work with any notation and need no marker.
+- A flag takes priority over the setting. It also works in saved formulas, in the roll dialog and in the history.
+- Narrative dice work with any notation and need no flag.
 - `|obsidiandiceroller` is the full name of `|diceroller`, and both work.
-- **Default number of dice** and **Default number of faces**, under **Dice Roller notation** in the same settings, are what a die of that notation has when it omits them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation never reads them, and `3d` is an error there.
-- If a formula is not valid in one notation but is in another, the error tells you which marker to add.
+- **Default number of dice** and **Default number of faces**, under **Dice Roller notation** in the same settings, are the values used when the formula does not give them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation does not use these settings, and `3d` is an error there.
+- If a formula is not valid in one notation but is in another, the error tells you which flag to add.
 
 ### Foundry VTT
 
 For people who play in Foundry VTT, or copy formulas from it:
 
-| Writing | What it does |
+| You write | What it does |
 | --- | --- |
-| `1d6x`, `1d6xo` | Explodes with no end, or only once. `x>=5` explodes on a 5 or a 6. |
+| `1d6x`, `1d6xo` | Explodes with no limit, or only once. `x>=5` explodes on a 5 or a 6. |
 | `5d10cs>=8` | Counts the dice of 8 or more. `cf` counts the failures. |
 | `4d6kh3`, `4d6dl1` | Keeps the 3 highest dice, or drops the lowest. |
 | `2d6r<3`, `2d6rr<3` | Rolls a die again once, or until it does not match. |
@@ -157,4 +157,4 @@ For people who play in Foundry VTT, or copy formulas from it:
 
 **`>` and `<` leave the number out,** and in the Roll20 notation they include it: `5d10cs>8` counts only 9 and 10. Write `>=` to be sure in both.
 
-It follows the public documentation of Foundry VTT, and was not compared with rolls made in it. What it does where that documentation is in doubt is in the [Foundry VTT notation page](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), with every rule and difference. The values of a character sheet of Foundry VTT, such as `@abilities.dex.mod`, are not in your vault, so use the names of your note.
+It follows the public documentation of Foundry VTT, and was not compared with rolls made in it. What it does where that documentation is not clear is in the [Foundry VTT notation page](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), with every rule and difference. The values of a character sheet of Foundry VTT, such as `@abilities.dex.mod`, are not in your vault, so use the names of your note.

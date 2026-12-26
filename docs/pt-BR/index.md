@@ -21,13 +21,13 @@ hero:
       link: https://github.com/paulosincos/flex-dice-roller
 features:
   - title: No texto da nota
-    details: Uma rolagem mostra a sua fórmula, e um clique rola os dados. Eles ficam nos detalhes, e a nota continua em Markdown puro.
+    details: Uma rolagem mostra a fórmula, e um clique rola os dados. Cada dado aparece nos detalhes, e a nota continua em Markdown puro.
     link: /pt-BR/rolls
   - title: Botões para o seu jogo
     details: D&D, Savage Worlds, Fate, Daggerheart e outros têm seus próprios botões na bandeja de dados.
     link: /pt-BR/tray
   - title: Dados 3D
-    details: Eles atravessam a janela e param no resultado, com cores por regras que você escreve.
+    details: Eles atravessam a janela e param no resultado, com cores definidas por regras que você cria.
     link: /pt-BR/dice-3d
   - title: Textos das suas notas
     details: Sorteie uma linha de uma tabela, um item de uma lista, ou algo das notas com uma tag.
@@ -39,10 +39,10 @@ features:
     details: Envie uma rolagem para a segunda tela, com dados 3D grandes e nunca com a fórmula.
     link: /pt-BR/second-screen
   - title: Um histórico que você pode editar
-    details: Esqueceu um bônus? Mude a rolagem e mantenha os dados.
+    details: Esqueceu um bônus? Corrija a rolagem sem rolar os dados de novo.
     link: /pt-BR/history
   - title: Quatro notações
-    details: Roll20, Foundry VTT, Dice Roller e RPG Dice Roller. O que você escreveu para o Dice Roller pode manter o sentido.
+    details: Roll20, Foundry VTT, Dice Roller e RPG Dice Roller. O que você escreveu para o Dice Roller pode continuar igual.
     link: /pt-BR/notation
   - title: Com outros plugins
     details: Initiative Tracker, Fantasy Statblocks, Templater, DataviewJS, ou um plugin seu.

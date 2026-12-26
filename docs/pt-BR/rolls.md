@@ -1,8 +1,8 @@
 # Rolagens nas notas
 
-Uma rolagem é um código no texto que começa com `dice:`. Ela mostra a sua fórmula, e um clique rola os dados. Nada é rolado antes do seu clique.
+Uma rolagem é um texto entre crases que começa com `dice:`. Ela mostra a fórmula, e um clique rola os dados. Nada é rolado antes do seu clique.
 
-Funciona no modo de edição (Live Preview) e no modo de leitura. Passe o mouse sobre um resultado, ou toque e segure, para ver [cada dado rolado e o que mais ele pode fazer](#detalhes-e-menu). Ponha o cursor dentro de uma rolagem para editar a fórmula. Uma rolagem mantém o resultado enquanto você edita em volta dela, e também quando você fecha a nota e abre de novo, até o Obsidian fechar. Para manter um de vez, use [`dice+:`](#manter-um-resultado-na-nota).
+Funciona no modo de edição (Live Preview) e no modo de leitura. Passe o mouse sobre um resultado, ou toque e segure, para ver [cada dado rolado e mais ações](#detalhes-e-menu). Ponha o cursor dentro de uma rolagem para editar a fórmula. Uma rolagem mantém o resultado enquanto você edita em volta dela, e também quando você fecha a nota e abre de novo, até o Obsidian fechar. Para guardar um resultado de vez, use [`dice+:`](#manter-um-resultado-na-nota).
 
 Um resultado é **verde** quando um dado que conta mostra a sua maior face, **vermelho** quando um mostra a menor face, e **azul** quando acontecem as duas coisas. Onde os dados aparecem, cada um deles também tem um sinal: ▲ para a maior face e ▼ para a menor. Um dado descartado fica ~~riscado~~.
 
@@ -33,9 +33,9 @@ Uma fórmula que não pode ser rolada continua visível, sublinhada, com o motiv
 
 <img src="../images/details.png" width="204" alt="Os detalhes de seis valores de atributo: cada resultado com os seus quatro dados, e o menor deles riscado.">
 
-Os detalhes mostram cada resultado com os seus dados. O menu tem só o que a rolagem pode fazer:
+Os detalhes mostram cada resultado com os seus dados. O menu tem só as ações que valem para aquela rolagem:
 
-- **Rolar com vantagem** ou **com desvantagem**, para uma rolagem com um `1d20`, e **Rolar com uma mudança…**, que abre a fórmula para editar. Elas valem uma vez: a nota não muda, e o próximo clique rola a fórmula que está nela. Até lá, um pequeno lápis em um quadrado depois do resultado diz que ele não é um resultado da fórmula da nota.
+- **Rolar com vantagem** ou **com desvantagem**, para uma rolagem com um `1d20`, e **Alterar e rolar…**, que abre a fórmula para editar. Elas valem uma vez: a nota não muda, e o próximo clique rola a fórmula que está nela. Até lá, um pequeno lápis em um quadrado depois do resultado indica que ele não veio da fórmula da nota.
 - **Rolar na segunda tela** mostra a rolagem também para os seus [jogadores](second-screen.md), quando isso está configurado.
 - **Desfazer** volta ao resultado anterior, até 10 vezes, até o Obsidian fechar.
 - **Editar esta rolagem** muda a rolagem e mantém os dados: veja [Editar uma rolagem](history.md#editar-uma-rolagem).
@@ -63,13 +63,13 @@ A nota mostra a fórmula e +22 com um pequeno alfinete, e continua mostrando dep
 3d8 + 12 → [5, 2, 7] + 12 → 26
 ```
 
-Um aviso com **Desfazer** aparece por 10 segundos, e põe o código de volta se o texto ainda estiver lá. Com `|noform`, só o resultado é escrito; `|rolls` e `|norolls` são para os dados. As configurações **Escrever a fórmula** e **Escrever os dados rolados** escolhem o que é escrito quando não há marcador. `dice-:` rola como `dice:`.
+Um aviso com **Desfazer** aparece por 10 segundos, e põe o código de volta se o texto ainda estiver lá. Com `|noform`, só o resultado é escrito; `|rolls` e `|norolls` fazem o mesmo com os dados. As configurações **Escrever a fórmula** e **Escrever os dados rolados** escolhem o que é escrito quando não há marcador. `dice-:` rola como `dice:`.
 
 ## Nomes e fórmulas salvas
 
 Um nome representa um número ou uma fórmula salva, sozinho (`dice: ataque`) ou dentro de uma fórmula (`dice: ataque + 2`).
 
-- **Uma fórmula salva:** adicione com a estrela do [rolador](tray.md#o-rolador), ou em **Configurações → Flex Dice Roller → Fórmulas salvas**. O botão dela pode dizer qualquer texto, como `Ataque furtivo`. O nome usado em uma nota é uma palavra só que não se lê como dados, como `Ataque_furtivo`.
+- **Uma fórmula salva:** adicione com a estrela do [rolador](tray.md#o-rolador), ou em **Configurações → Flex Dice Roller → Fórmulas salvas**. O botão dela pode ter qualquer texto, como `Ataque furtivo`. O nome usado em uma nota é uma palavra só que não se lê como dados, como `Ataque_furtivo`.
 - **Um número da nota:** uma propriedade no início da nota (`des: 2`) ou um campo no texto (`des:: 2`), como em `dice: 1d20+des`.
 
 Um nome depois de um espaço é um comentário: `1d20 des` rola `1d20`. Na [notação Foundry VTT](notation.md#foundry-vtt), um nome leva um `@` antes: `1d20 + @des`.

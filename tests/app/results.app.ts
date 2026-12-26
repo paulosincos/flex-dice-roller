@@ -89,7 +89,7 @@ test('a row, a gap and a wrong table: shown, warned about and kept in the histor
   const wrong = await app.eval<number>(`[...document.querySelectorAll('${READ}')].findIndex((e) => e.querySelector('.flex-dice-roller-warning'))`);
   assert.ok(wrong >= 0);
   await app.click(READ, wrong);
-  await app.until(`[...document.querySelectorAll('.notice')].some((n) => n.textContent.includes('Two rows cover 2'))`);
+  await app.until(`[...document.querySelectorAll('.notice')].some((n) => n.textContent.includes('Two rows include 2'))`);
   await app.until(`${plugin}.history[0].formula === '[[#Wrong]]'`);
 });
 

@@ -10,7 +10,7 @@ if (roll.ok) console.log(roll.total, roll.breakdown);
 else console.log(roll.error);
 ```
 
-`roll` nunca lança uma exceção. Uma fórmula que não pode ser rolada dá `{ ok: false, error }`, com o texto que uma pessoa veria. Quando funciona:
+`roll` nunca lança uma exceção. Uma fórmula que não pode ser rolada devolve `{ ok: false, error }`, com o texto que uma pessoa veria. Quando funciona:
 
 | | O que é |
 | --- | --- |
@@ -34,7 +34,7 @@ Uma fórmula também pode ser uma [tabela, uma lista ou uma tag](tables.md), com
 
 ## Verificar uma fórmula
 
-`FlexDiceRoller.check('1d20+')` dá `{ ok: false, error }`, ou `{ ok: true }`, sem rolar. Ele não lê outras notas, então um link para uma tabela que não existe só é descoberto por `roll`.
+`FlexDiceRoller.check('1d20+')` devolve `{ ok: false, error }`, ou `{ ok: true }`, sem rolar. Ele não lê outras notas, então um link para uma tabela que não existe só é descoberto por `roll`.
 
 ## Desenhar uma rolagem que pode ser clicada
 
@@ -42,7 +42,7 @@ Uma fórmula também pode ser uma [tabela, uma lista ou uma tag](tables.md), com
 await FlexDiceRoller.render(el, 'dice: 1d20+des|label(Esquiva)', { component, source: 'Personagens/Ana.md' });
 ```
 
-Isso põe a rolagem dentro do elemento `el`, como em uma nota. `component` é um `Component` do Obsidian, e a rolagem para de funcionar quando ele é descarregado. Um código sem `dice:` o recebe. O que escreve em uma nota, `dice-mod:`, não é desenhado, e `dice+:` rola e não mantém nada.
+Isso põe a rolagem dentro do elemento `el`, como em uma nota. `component` é um `Component` do Obsidian, e a rolagem para de funcionar quando ele é descarregado. Se o código não começar com `dice:`, ele é acrescentado. Um código que escreve na nota, como `dice-mod:`, não é desenhado, e `dice+:` rola sem guardar o resultado.
 
 ## Eventos
 
@@ -54,8 +54,8 @@ this.registerEvent(this.app.workspace.on('flex-dice-roller:rolled', (roll) => {
 }));
 ```
 
-- **`flex-dice-roller:loaded`** quando a API está pronta. O seu plugin pode carregar antes, então olhe `window.FlexDiceRoller` e, se não estiver lá, espere por este.
-- **`flex-dice-roller:rolled`** para cada rolagem que vai para o histórico, também as de uma pessoa. Ele tem o que `roll` dá, e `formula`, `label` e `source` (o caminho da nota, ou `null`).
+- **`flex-dice-roller:loaded`** quando a API está pronta. O seu plugin pode carregar antes, então verifique `window.FlexDiceRoller` e, se ele não estiver lá, espere por este evento.
+- **`flex-dice-roller:rolled`** para cada rolagem que vai para o histórico, também as de uma pessoa. Ele tem o que `roll` devolve, e também `formula`, `label` e `source` (o caminho da nota, ou `null`).
 
 ## Exemplos
 
@@ -81,4 +81,4 @@ for (const page of dv.pages('"Monstros"').where((p) => p.ataque)) {
 
 Estes dois plugins rolam pela API do Dice Roller. Quando um deles está ativado e o Dice Roller não, este plugin responde no lugar dele, então eles rolam como antes: iniciativas, pontos de vida, quantidades de criaturas, e os dados dentro de um bloco de estatísticas. As fórmulas deles são lidas na [notação Dice Roller](notation.md#as-notações).
 
-Há só o que esses dois usam, e isso pode mudar com eles, então não está na promessa da 1.0. Para um plugin seu, use `FlexDiceRoller`. A configuração é **No lugar do Dice Roller**, em [Integrações](settings.md#integrações).
+Só o que esses dois usam está disponível, e isso pode mudar com eles, então não está na promessa da 1.0. Para um plugin seu, use `FlexDiceRoller`. A configuração é **No lugar do Dice Roller**, em [Integrações](settings.md#integrações).

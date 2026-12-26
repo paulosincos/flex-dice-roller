@@ -12,7 +12,7 @@
 | Roll every dice-mod of this note and write the results | At once, each `dice-mod:` code of the note is rolled and gives its place to its result. One undo takes all of them back. |
 | Roll the dice where the cursor is | Rolls that code, and shows its details. |
 | Show the details of the roll where the cursor is | Shows them without rolling. |
-| Roll on the second screen, where the cursor is | Rolls that code, and your [players](second-screen.md) see it too. |
+| Roll the dice where the cursor is and show them on the second screen | Rolls that code, and your [players](second-screen.md) see it too. |
 | Show the last roll on the second screen | Shows the last roll to your [players](second-screen.md), with nothing new rolled. |
 | Roll all the dice of this note again | Rolls everything in the note, clicked before or not, except the results kept by `dice+:`. One undo takes all of it back. |
 | Check dice rolls in this vault | Lists the rolls that need a look when you [come from Dice Roller or Dice Rolls](migration.md). It shows how many notes were read, and can be cancelled. |
@@ -21,11 +21,11 @@ A command can have a hotkey, in **Settings → Hotkeys**.
 
 ## Settings
 
-They are in **Settings → Flex Dice Roller**. A [flag](flags.md) in a roll wins over the setting. Beside a number, a text or a color that you changed, a small arrow goes back to the original one.
+They are in **Settings → Flex Dice Roller**. A [flag](flags.md) in a roll takes priority over the setting. Beside a number, a text or a color that you changed, a small arrow restores the default one.
 
 | Setting | What it does |
 | --- | --- |
-| Dice notation | How every formula without a marker is read: see [the notations](notation.md#the-notations). Changing it changes how they roll in all notes. |
+| Dice notation | How formulas without a flag are read: see [the notations](notation.md#the-notations). Changing it changes how these formulas roll in every note. |
 | Dice template | The buttons of the dice tray and of the roll dialog: see [templates](tray.md#templates). |
 | Your templates | Make a template with the buttons you choose, or edit the one in use: see [a template of your own](tray.md#a-template-of-your-own). |
 
@@ -45,19 +45,19 @@ They are in **Settings → Flex Dice Roller**. A [flag](flags.md) in a roll wins
 
 | Setting | What it does |
 | --- | --- |
-| Throw 3D dice | On, off, or only on a computer: see [3D dice](dice-3d.md). On a device where they were too slow, or whose system asks for less motion, it says so, and a button brings them back. |
+| Throw 3D dice | On, off, or only on a computer: see [3D dice](dice-3d.md). On a device where they were too slow, or whose system is set to reduce motion, it says so, and a button throws them again. |
 | Mark the dice that exploded | The tip of a [flame](dice-3d.md) rises from behind a die that exploded. |
 | Dice colors | Opens the window of the [colors](dice-3d.md#colors-of-the-3d-dice). |
 
-### Rolls that write their result
+### Rolls that write the result in the note
 
-These are for [`dice-mod:`](rolls.md#replacing-a-roll-with-its-result).
+These settings are for [`dice-mod:`](rolls.md#replacing-a-roll-with-its-result).
 
 | Setting | What it does | Flags |
 | --- | --- | --- |
 | Write the formula | Writes `2d6+3 → 10` instead of `10`. | `\|form`, `\|noform` |
 | Write the dice rolled | Writes `[3, 4]+3 → 10` instead of `10`. | `\|rolls`, `\|norolls` |
-| Keep the brackets as text | The dice are written as `\[3, 4\]`, because Obsidian can take `[3, 4]` for a link. | |
+| Keep the brackets as text | The dice are written as `\[3, 4\]`, because Obsidian can mistake `[3, 4]` for a link. | |
 
 ### Dice Roller notation
 
@@ -71,13 +71,13 @@ These are for [`dice-mod:`](rolls.md#replacing-a-roll-with-its-result).
 | Setting | What it does |
 | --- | --- |
 | Keep the rolls of the notes | A roll of a note goes to the [history](history.md) too. The ones of the dialog and of the dice tray always do. |
-| Size of the history | Older rolls are dropped. Pinned ones stay, and do not count. A smaller number asks before it deletes any roll. |
+| Size of the history | Older rolls are deleted. Pinned ones are kept, and do not count toward the limit. If you choose a smaller number, the plugin asks before it deletes any roll. |
 | Folder for the roll logs | While [**Write the rolls to a note**](history.md) is on, each session has a note in this folder, with its rolls. |
 | Name of each roll log | The name of that note. `{date}` becomes the day the session started. |
 
 ### Integrations
 
-Without the other plugin, these do nothing. One that fails three times in a row turns itself off, and tells you.
+Without the other plugin, these do nothing. One that fails three times in a row is turned off, and a notice tells you.
 
 | Setting | What it does |
 | --- | --- |

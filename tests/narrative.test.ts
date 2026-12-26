@@ -307,7 +307,7 @@ test('the errors of narrative dice are in the language of the user', () => {
   setLocale('pt-BR');
   assert.deepEqual(rollFor('2g1y', 'roll20', { average: true }), { error: 'A média não está disponível para dados narrativos.' });
   assert.deepEqual(rollFor('10001g', 'roll20'), { error: 'Uma rolagem tem no máximo 10000 dados.' });
-  assert.deepEqual(rollFor('2g1y', 'roll20', { marker: 'roll20' }), { error: '"g" não cabe na posição 2.' });
+  assert.deepEqual(rollFor('2g1y', 'roll20', { marker: 'roll20' }), { error: '"g" não é válido na posição 2.' });
   setLocale('en');
   assert.deepEqual(rollFor('2g1y', 'obsidiandiceroller', { average: true }), { error: 'The average is not available for narrative dice.' });
   assert.deepEqual(rollFor('10001g', 'obsidiandiceroller'), { error: 'A roll has at most 10000 dice.' });
@@ -371,7 +371,7 @@ test('a narrative saved formula alone, in repeat, and in a sum', () => {
 
   assert.deepEqual(rollFor('pericia+1', 'roll20', { saved, random: () => 0 }), { error: 'Este resultado não é um número e não pode ser usado aqui.' });
   // A marker of its own makes another notation read it, and it fails there.
-  assert.deepEqual(rollFor('pericia', 'roll20', { saved: { pericia: '2g1y|roll20' } }), { error: 'Na fórmula salva "pericia": "g" não cabe na posição 2.' });
+  assert.deepEqual(rollFor('pericia', 'roll20', { saved: { pericia: '2g1y|roll20' } }), { error: 'Na fórmula salva "pericia": "g" não é válido na posição 2.' });
   // A saved formula that is not narrative is read by the selected notation.
   assert.ok('outcome' in rollFor('forte', 'roll20', { saved: { forte: '1d6+1' }, random: () => 0 }));
 });

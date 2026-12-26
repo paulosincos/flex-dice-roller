@@ -89,7 +89,7 @@ test('the buttons build a formula, and the panel rolls it with the open note', a
   await type(PANEL, '2d6+3');
   await press(both, 'Advantage');
   assert.equal(await field(PANEL), '2d6+3');
-  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /no d20 alone/);
+  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /no 1d20 to roll twice/);
   await app.screenshot('panel-no-d20');
   await type(PANEL, '');
   for (const die of ['d20', 'd6', 'd6']) await press(dice, die);
@@ -183,7 +183,7 @@ test('each template has its buttons, chosen in the menu of the tray', async () =
   };
   await type(PANEL, '');
   await app.click(explode);
-  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /no die alone/);
+  assert.match((await texts(`${PANEL} .flex-dice-roller-status`))[0], /no single die/);
   await press(dice, 'd6');
   await click();
   await app.screenshot('template-basic');

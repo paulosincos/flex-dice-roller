@@ -19,14 +19,14 @@ Se o primeiro cabeçalho é um dado (`d6`, `d100`) e a primeira coluna tem núme
 - uma lista deles: `1, 3-5`;
 - `00`, que é 100 quando o dado vai até 100.
 
-Um número que nenhuma linha cobre dá `17 → nenhuma linha`. Quando uma célula não pode ser lida, ou duas linhas cobrem o mesmo número, um sinal de aviso aparece ao lado do resultado, e o primeiro clique diz o que está errado.
+Um número que não está em nenhuma linha mostra `17 → nenhuma linha`. Quando uma célula não pode ser lida, ou duas linhas incluem o mesmo número, um sinal de aviso aparece ao lado do resultado, e o primeiro clique mostra o que está errado.
 
-Um link com um id de bloco também lê a escrita do Dice Roller:
+Um link com um id de bloco também aceita a sintaxe do Dice Roller:
 
-| Escrita | O que ela dá |
+| Você escreve | O que ela sorteia |
 | --- | --- |
 | `[[Nota^id-da-tabela]]\|Dano` | Só a coluna com o cabeçalho `Dano`. As linhas em que ela está vazia são puladas, a não ser que um dado escolha a linha. |
-| `3d[[Nota^id-da-tabela]]`, `3[[Nota^id-da-tabela]]` | Três linhas, cada uma sorteada por si, então uma pode se repetir. No máximo 100. |
+| `3d[[Nota^id-da-tabela]]`, `3[[Nota^id-da-tabela]]` | Três linhas, cada uma sorteada separadamente, então uma pode se repetir. No máximo 100. |
 
 Se o primeiro cabeçalho é uma fórmula, como `dice: 2d6`, a tabela é uma tabela de consulta: a fórmula é rolada com a notação Dice Roller, e o total escolhe a linha, com as mesmas faixas.
 
@@ -37,13 +37,13 @@ Quando não há tabela onde o link aponta, a rolagem sorteia um item da primeira
 | Você escreve | O que ela sorteia |
 | --- | --- |
 | `dice: [[Rumores]]` | Uma linha da primeira tabela da nota, ou então um item da primeira lista, ou então um bloco. |
-| `dice: [[Rumores#Taverna]]` | O mesmo, abaixo desse título. |
+| `dice: [[Rumores#Taverna]]` | O mesmo, mas abaixo desse título. |
 | `dice: [[Rumores^porto]]` | Uma linha ou um item da tabela ou da lista com esse id de bloco. Um parágrafo, um callout ou um item com um id vem inteiro. |
 | `dice: [[Rumores]]\|list` | Um item da primeira lista, mesmo quando a nota tem uma tabela. `\|table` é só uma linha de tabela. |
 | `dice: [[Rumores]]\|line` | Uma linha de texto. |
 | `dice: [[Rumores]]\|block` | Um bloco que não é um título. |
 | `dice: [[Rumores]]\|paragraph,callout` | Um bloco de um destes tipos: `paragraph`, `list`, `callout`, `blockquote`, `code`, `table`, `heading`, e `heading-1` a `heading-6`. |
-| `dice: 3d[[Rumores]]` | Três, cada um sorteado por si, então um pode se repetir. No máximo 100. |
+| `dice: 3d[[Rumores]]` | Três, cada um sorteado separadamente, então um pode se repetir. No máximo 100. |
 
 - **Um item traz os que estão abaixo dele,** e só os itens do primeiro nível são sorteados.
 - **O que nunca é sorteado:** as propriedades, os comentários, e o bloco onde a própria rolagem está.
@@ -64,7 +64,7 @@ A tag pode estar no texto ou nas propriedades da nota, e `#npc` também acha `#n
 
 ## Uma tabela dentro de uma fórmula
 
-Na notação Roll20, uma tabela pode ficar onde fica um número, e a célula sorteada é usada no lugar dela. Sem o número de uma coluna, vale a primeira. Uma lista é uma tabela de uma coluna.
+Na notação Roll20, uma tabela pode ficar no lugar de um número, e a célula sorteada é usada no lugar dela. Sem o número de uma coluna, vale a primeira. Uma lista é uma tabela de uma coluna.
 
 ```markdown
 `dice: 1d6+[[Armas#Dano|2]]`        um dado mais a célula da segunda coluna
@@ -82,9 +82,9 @@ Os links e nomes dentro de uma célula partem da nota da rolagem, e não da nota
 
 ## Tabela ou rolagem embutida
 
-Na notação Roll20, `[[...]]` também é uma rolagem embutida, como no Roll20: `dice: [[2d6]]` rola 2d6. O texto de dentro decide qual das duas é. Na notação Dice Roller, `[[...]]` sozinho é sempre uma tabela, como no Dice Roller.
+Na notação Roll20, `[[...]]` também é uma rolagem embutida, como no Roll20: `dice: [[2d6]]` rola 2d6. O texto de dentro define qual das duas é. Na notação Dice Roller, `[[...]]` sozinho é sempre uma tabela, como no Dice Roller.
 
-- **É uma rolagem** quando tem outro `[[` dentro, ou quando ele todo se lê como uma fórmula do Roll20 que tem um dado ou uma função (`[[2d6]]`, `[[d20]]`), ou é uma conta de números com `+`, `*`, `%` ou `**` (`[[5+3]]`).
+- **É uma rolagem** quando tem outro `[[` dentro, ou quando o texto todo é uma fórmula do Roll20 com um dado ou uma função (`[[2d6]]`, `[[d20]]`), ou é uma conta de números com `+`, `*`, `%` ou `**` (`[[5+3]]`).
 - **É uma tabela** em todos os outros casos: `[[Armas]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. Também é qualquer coisa com um `|` ou um `#` dentro, como `[[Armas#Dano|2]]`, e um link seguido de uma coluna, como `dice: [[2d6]]|2`.
 - **Uma nota com nome de rolagem:** para ler uma nota chamada `1d6`, escreva uma coluna: `[[1d6|1]]`. Sem ela, `[[1d6]]` rola um d6. Notas com nomes como `d20` ou `5+3` mudam de sentido do mesmo jeito.
 

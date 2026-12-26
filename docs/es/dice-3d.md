@@ -14,15 +14,15 @@
 - **Una llama marca cada dado que explotó.** Su punta asoma por detrás del dado cuando se para. **Marcar los dados que explotaron,** en los ajustes, la desactiva.
 - **Colores de los dados** abre una ventana con los [colores](#colores-de-los-dados-3d).
 
-**Cuando tu sistema pide menos movimiento,** no se lanza nada, y **Lanzar dados 3D,** en los ajustes, lo dice. **Lanzarlos de todos modos,** a su lado, los lanza en ese dispositivo. El icono de una tirada tampoco gira: al hacer clic, el resultado antiguo se va, y el nuevo aparece un momento después. El Escritorio remoto a menudo apaga las animaciones de Windows, y el ahorro de batería de un móvil también puede hacerlo, así que los dados pueden faltar solo por un tiempo.
+**Cuando tu sistema está configurado para reducir el movimiento,** no se lanza nada, y **Lanzar dados 3D,** en los ajustes, lo indica. **Lanzarlos de todos modos,** a su lado, los lanza en ese dispositivo. El icono de una tirada tampoco gira: al hacer clic, el resultado antiguo se va, y el nuevo aparece un momento después. El Escritorio remoto a menudo apaga las animaciones de Windows, y el ahorro de batería de un móvil también puede hacerlo, así que los dados pueden faltar solo por un tiempo.
 
-**En un dispositivo lento** los dados se detienen solos: cuando dos lanzamientos seguidos no se mueven bien, ese dispositivo pasa a mostrar solo los resultados, y un aviso lo dice. El botón del aviso, o **Lanzarlos aquí** en los ajustes, los trae de vuelta para siempre. Tus otros dispositivos no cambian.
+**En un dispositivo lento** los dados se desactivan solos: cuando la animación va a tirones en dos lanzamientos seguidos, ese dispositivo pasa a mostrar solo los resultados, y un aviso lo indica. El botón del aviso, o **Lanzarlos aquí** en los ajustes, hace que se lancen siempre. Nada cambia en tus otros dispositivos.
 
 Los dados también pueden aparecer en [la ventana de tus jugadores](second-screen.md).
 
 ## La moneda
 
-Un `1d2` lanza una moneda. Sus caras son 1 y 2, y una marca le da otras:
+Un `1d2` lanza una moneda. Sus caras son 1 y 2, y una marca puede cambiarlas:
 
 | Marca | Caras |
 | --- | --- |
@@ -40,11 +40,11 @@ La marca funciona en un código de una nota, en el campo de la [bandeja de dados
 
 <img src="../images/colors.png" width="560" alt="La ventana de los colores: el color predeterminado, cuatro reglas con sus flechas, y una fórmula para probar, cuyos dados tienen los colores de las reglas.">
 
-El color de un dado se decide en el orden de una lista, de arriba abajo. Empieza por el **color predeterminado,** que es el color de acento de tu tema hasta que elijas otro. Después, cada regla que sirve para el dado pinta sobre las anteriores, así que gana la última que sirva. Las flechas cambian el orden.
+El color de un dado se decide en el orden de una lista, de arriba abajo. Empieza por el **color predeterminado,** que es el color de acento de tu tema hasta que elijas otro. Después, cada regla que se aplica al dado sustituye el color de las anteriores, así que vale la última que se aplique. Las flechas cambian el orden.
 
 Tres reglas están ahí desde el comienzo, y se pueden cambiar o eliminar:
 
-- **La moneda,** que es un d2. Es dorada, o plateada cuando los dados ya son casi dorados. Es la primera regla, así que cualquier otra pinta sobre ella.
+- **La moneda,** que es un d2. Es dorada, o plateada cuando los dados ya son casi dorados. Es la primera regla, así que cualquier otra tiene prioridad sobre ella.
 - **Los dados de una explosión.** Son naranjas, o azules cuando los dados ya son casi naranjas.
 - **El dado salvaje** de [Savage Worlds](notation.md#savage-worlds), que es el último de `wild(1d8!, 1d6!)`, y sus explosiones. Es verde, o rosa cuando el verde está demasiado cerca de los demás.
 
@@ -58,12 +58,12 @@ Tres reglas están ahí desde el comienzo, y se pueden cambiar o eliminar:
 | Etiqueta | El texto después de los dados, como `fuego` en `2d6[fuego]`. |
 | Fórmula guardada | Los dados que vienen de ella, como en `ataque+1d6`. |
 | Lugar en la fórmula | Dentro de un grupo `{ }` o de una tirada incrustada `[[ ]]`, restado del total, o de una tabla. |
-| Modificador de los dados | Explota, vuelve a tirar, conserva o descarta, cuenta éxitos, o coincide. |
-| Lo que le pasó | Como hecho por una explosión, descartado, un éxito o un crítico. |
+| Modificador de los dados | Explota, vuelve a tirar, conserva o descarta, cuenta éxitos, o marca valores repetidos. |
+| Lo que le pasó al dado | Como creado por una explosión, descartado, un éxito o un crítico. |
 
-- Para una cosa u otra, crea dos reglas con el mismo color.
-- Una regla que depende del resultado pinta el dado solo cuando se para, así que el color no cuenta el resultado antes.
+- Para usar «o» en vez de «y», crea dos reglas con el mismo color.
+- Una regla que depende del resultado colorea el dado solo cuando se para, así que el color no revela el resultado antes de tiempo.
 - **Probar una fórmula,** al final de la ventana, muestra sus dados con los colores de las reglas.
-- **Restablecer el original** trae de vuelta las tres primeras reglas y elimina las tuyas.
+- **Restablecer los valores predeterminados** recupera las tres reglas iniciales y elimina las tuyas.
 
 Las reglas son solo para los dados 3D, y no para el texto de un resultado. Los dados narrativos siempre mantienen sus propios colores.

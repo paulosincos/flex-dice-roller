@@ -21,13 +21,13 @@ hero:
       link: https://github.com/paulosincos/flex-dice-roller
 features:
   - title: In the text of the note
-    details: A roll shows its formula, and a click rolls it. Its dice are in the details, and the note stays plain Markdown.
+    details: A roll shows its formula, and a click rolls it. Each die is in the details, and the note stays plain Markdown.
     link: /rolls
   - title: Buttons for your game
     details: D&D, Savage Worlds, Fate, Daggerheart and others have their own buttons in the dice tray.
     link: /tray
   - title: 3D dice
-    details: They cross the window and stop on the result, with colors by rules that you write.
+    details: They cross the window and stop on the result, with colors set by rules that you make.
     link: /dice-3d
   - title: Texts of your notes
     details: Pick a row of a table, an item of a list, or something of the notes with a tag.
@@ -39,10 +39,10 @@ features:
     details: Send a roll to the second screen, with big 3D dice and never the formula.
     link: /second-screen
   - title: A history you can edit
-    details: Forgot a bonus? Change the roll and keep its dice.
+    details: Forgot a bonus? Fix the roll without rolling the dice again.
     link: /history
   - title: Four notations
-    details: Roll20, Foundry VTT, Dice Roller and RPG Dice Roller. What you wrote for Dice Roller can keep its meaning.
+    details: Roll20, Foundry VTT, Dice Roller and RPG Dice Roller. What you wrote for Dice Roller can stay as it is.
     link: /notation
   - title: With other plugins
     details: Initiative Tracker, Fantasy Statblocks, Templater, DataviewJS, or a plugin of yours.

@@ -9,8 +9,8 @@
 | `--flex-dice-roller-border` | A cor da borda, de uma rolagem preenchida ou de contorno. |
 | `--flex-dice-roller-radius` | Os cantos. |
 | `--flex-dice-roller-color` | A cor de um resultado sem crítico. |
-| `--flex-dice-roller-icon` | A cor do ícone. Uma escolhida nas configurações vence. |
-| `--flex-dice-roller-dice` | A cor dos dados 3D. Para esta e as próximas, uma cor escolhida nas configurações vence. |
+| `--flex-dice-roller-icon` | A cor do ícone. Se você escolher uma nas configurações, vale a das configurações. |
+| `--flex-dice-roller-dice` | A cor dos dados 3D. Nesta e nas próximas, se você escolher uma cor nas configurações, vale a das configurações. |
 | `--flex-dice-roller-dice-d2`, `-d4`, `-d6`, `-d8`, `-d10`, `-d12`, `-d20`, `-d100`, `-df`, `-other` | A cor de um tipo de dado 3D. `-other` é o pião. |
 | `--flex-dice-roller-dice-exploding`, `-wild` | As cores das regras para os dados de uma explosão e para o dado selvagem. |
 | `--flex-dice-roller-dice-ability`, `-proficiency`, `-difficulty`, `-challenge`, `-boost`, `-setback`, `-force` | As cores dos dados narrativos. |

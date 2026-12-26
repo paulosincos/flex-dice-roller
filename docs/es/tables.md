@@ -19,14 +19,14 @@ Si el primer encabezado es un dado (`d6`, `d100`) y la primera columna tiene nú
 - una lista de ellos: `1, 3-5`;
 - `00`, que es 100 cuando el dado llega a 100.
 
-Un número que ninguna fila cubre da `17 → ninguna fila`. Cuando no se puede leer una celda, o dos filas cubren el mismo número, aparece un signo de aviso junto al resultado, y el primer clic dice qué está mal.
+Un número que no está en ninguna fila muestra `17 → ninguna fila`. Cuando no se puede leer una celda, o dos filas incluyen el mismo número, aparece un signo de aviso junto al resultado, y el primer clic muestra qué está mal.
 
-Un enlace con un id de bloque también lee la escritura de Dice Roller:
+Un enlace con un id de bloque también admite la sintaxis de Dice Roller:
 
-| Escritura | Qué da |
+| Escribes | Qué elige |
 | --- | --- |
 | `[[Nota^id-de-la-tabla]]\|Daño` | Solo la columna con el encabezado `Daño`. Las filas en las que está vacía se saltan, a no ser que un dado elija la fila. |
-| `3d[[Nota^id-de-la-tabla]]`, `3[[Nota^id-de-la-tabla]]` | Tres filas, cada una elegida por su cuenta, así que una se puede repetir. Como máximo 100. |
+| `3d[[Nota^id-de-la-tabla]]`, `3[[Nota^id-de-la-tabla]]` | Tres filas, cada una elegida por separado, así que una se puede repetir. Como máximo 100. |
 
 Si el primer encabezado es una fórmula, como `dice: 2d6`, la tabla es una tabla de consulta: la fórmula se tira con la notación Dice Roller, y el total elige la fila, con los mismos rangos.
 
@@ -37,13 +37,13 @@ Cuando no hay ninguna tabla donde apunta el enlace, la tirada elige un elemento 
 | Escribes | Qué elige |
 | --- | --- |
 | `dice: [[Rumores]]` | Una fila de la primera tabla de la nota, o si no un elemento de su primera lista, o si no un bloque. |
-| `dice: [[Rumores#Taberna]]` | Lo mismo, bajo ese título. |
+| `dice: [[Rumores#Taberna]]` | Lo mismo, pero bajo ese título. |
 | `dice: [[Rumores^puerto]]` | Una fila o un elemento de la tabla o de la lista con ese id de bloque. Un párrafo, un callout o un elemento con un id se elige entero. |
 | `dice: [[Rumores]]\|list` | Un elemento de la primera lista, también cuando la nota tiene una tabla. `\|table` es solo una fila. |
 | `dice: [[Rumores]]\|line` | Una línea de texto. |
 | `dice: [[Rumores]]\|block` | Un bloque que no es un título. |
 | `dice: [[Rumores]]\|paragraph,callout` | Un bloque de uno de estos tipos: `paragraph`, `list`, `callout`, `blockquote`, `code`, `table`, `heading`, y de `heading-1` a `heading-6`. |
-| `dice: 3d[[Rumores]]` | Tres, cada uno elegido por su cuenta, así que uno se puede repetir. Como máximo 100. |
+| `dice: 3d[[Rumores]]` | Tres, cada uno elegido por separado, así que uno se puede repetir. Como máximo 100. |
 
 - **Un elemento trae los que tiene debajo,** y solo se eligen los elementos del primer nivel.
 - **Lo que nunca se elige:** las propiedades, los comentarios, y el bloque donde está la propia tirada.
@@ -64,7 +64,7 @@ La etiqueta puede estar en el texto o en las propiedades de la nota, y `#npc` ta
 
 ## Una tabla dentro de una fórmula
 
-En la notación Roll20, una tabla puede ir donde va un número, y se usa la celda elegida en su lugar. Sin un número de columna, es la primera. Una lista es una tabla de una columna.
+En la notación Roll20, una tabla puede ocupar el lugar de un número, y se usa la celda elegida en su lugar. Sin un número de columna, se usa la primera. Una lista es una tabla de una columna.
 
 ```markdown
 `dice: 1d6+[[Armas#Daño|2]]`        un dado más la celda de la segunda columna
@@ -82,9 +82,9 @@ Los enlaces y nombres de una celda parten de la nota de la tirada, y no de la no
 
 ## Tabla o tirada incrustada
 
-En la notación Roll20, `[[...]]` es también una tirada incrustada, como en Roll20: `dice: [[2d6]]` tira 2d6. El texto de dentro decide cuál de las dos es. En la notación Dice Roller, `[[...]]` solo es siempre una tabla, como en Dice Roller.
+En la notación Roll20, `[[...]]` es también una tirada incrustada, como en Roll20: `dice: [[2d6]]` tira 2d6. El texto de dentro define cuál de las dos es. En la notación Dice Roller, `[[...]]` solo es siempre una tabla, como en Dice Roller.
 
-- **Es una tirada** cuando tiene otro `[[` dentro, o cuando todo él se lee como una fórmula de Roll20 que tiene un dado o una función (`[[2d6]]`, `[[d20]]`), o es un cálculo de números con `+`, `*`, `%` o `**` (`[[5+3]]`).
+- **Es una tirada** cuando tiene otro `[[` dentro, o cuando todo el texto es una fórmula de Roll20 con un dado o una función (`[[2d6]]`, `[[d20]]`), o es un cálculo de números con `+`, `*`, `%` o `**` (`[[5+3]]`).
 - **Es una tabla** en todos los demás casos: `[[Armas]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. También lo es cualquier cosa con un `|` o un `#` dentro, como `[[Armas#Daño|2]]`, y un enlace seguido de una columna, como `dice: [[2d6]]|2`.
 - **Una nota con nombre de tirada:** para leer una nota llamada `1d6`, escribe una columna: `[[1d6|1]]`. Sin ella, `[[1d6]]` tira un d6. Las notas con nombres como `d20` o `5+3` cambian de sentido de la misma forma.
 

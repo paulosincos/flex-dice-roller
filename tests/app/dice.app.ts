@@ -484,7 +484,7 @@ test('with less motion in the system, the settings say why no dice are thrown, a
   t.after(() => app.lessMotion(false));
   const row = `[...app.setting.activeTab.containerEl.querySelectorAll('.setting-item')].find((e) => e.querySelector('.setting-item-name')?.textContent === 'Throw 3D dice')`;
   const said = () => app.eval<string[]>(`[...${row}.querySelectorAll('.flex-dice-roller-stopped, .setting-item-control > :not([aria-hidden])')].map((e) => e.tagName === 'SELECT' ? 'choice' : e.textContent)`);
-  const [still, moving] = ['Your system asks for less motion, so they are not thrown here.', 'Your system asks for less motion, and they are thrown here anyway.'];
+  const [still, moving] = ['Your system is set to reduce motion, so they are not thrown here.', 'Your system is set to reduce motion, but they are thrown here anyway.'];
   const open = async () => {
     await app.eval(`void (app.setting.open(), app.setting.openTabById('flex-dice-roller'))`);
     await app.until(`!!${row}`);
@@ -701,14 +701,14 @@ test('the settings open a window with the colors and their rules, which go back 
   assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, EXPLOSION, WILD_DIE]);
   // One button takes all of it back to the start, and its notice brings it back.
   await choose(EXPLOSION, '#123456');
-  await push2('Reset to the original');
+  await push2('Restore the defaults');
   assert.deepEqual(await rows(), started);
   assert.deepEqual((await rules()).map(({ color: own }) => own), ['', '', '']);
   await undo();
   await app.until(`${plugin}.settings.diceRules[2]?.color === '#123456'`);
   assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, EXPLOSION, WILD_DIE]);
-  await push2('Reset to the original');
-  assert.equal(await app.eval(`${all('button')}.find((b) => b.textContent === 'Reset to the original').disabled`), true);
+  await push2('Restore the defaults');
+  assert.equal(await app.eval(`${all('button')}.find((b) => b.textContent === 'Restore the defaults').disabled`), true);
   await app.key('Escape');
   await app.eval(`void app.setting.close()`);
 

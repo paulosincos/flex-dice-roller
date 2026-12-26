@@ -8,16 +8,16 @@
 
 Há outras duas formas:
 
-- **À mão:** baixe `main.js`, `manifest.json` e `styles.css` da [última versão](https://github.com/paulosincos/flex-dice-roller/releases/latest) para `.obsidian/plugins/flex-dice-roller` no seu cofre, e ative o plugin em **Configurações → Plugins não oficiais**.
+- **Manualmente:** baixe `main.js`, `manifest.json` e `styles.css` da [última versão](https://github.com/paulosincos/flex-dice-roller/releases/latest) para `.obsidian/plugins/flex-dice-roller` no seu cofre, e ative o plugin em **Configurações → Plugins não oficiais**.
 - **[BRAT](https://github.com/TfTHacker/obsidian42-brat),** para testar os betas das próximas versões: adicione o plugin beta `paulosincos/flex-dice-roller`.
 
-Até agora ele foi usado no Windows, em um celular Android, em um tablet Android e em um iPhone, e não no macOS, no Linux ou em um iPad. Se você tem um desses, as [verificações à mão](manual-checks.md) dizem o que olhar.
+Até agora ele foi testado no Windows, em um celular Android, em um tablet Android e em um iPhone, e não no macOS, no Linux ou em um iPad. Se você tem um desses, as [verificações manuais](manual-checks.md) dizem o que conferir.
 
 ## Sua primeira rolagem
 
 1. **Escreva.** Em qualquer nota, digite `` `dice: 1d20+5` ``, com as crases. O texto vira uma caixinha com a fórmula.
 2. **Clique.** Os dados são rolados, e o resultado aparece depois da fórmula. Os dados também atravessam a janela. Outro clique rola de novo.
-3. **Veja os dados.** Passe o mouse sobre o resultado, ou toque e segure. Os detalhes mostram cada dado, e o menu, no botão direito, tem o que mais a rolagem pode fazer.
+3. **Veja os dados.** Passe o mouse sobre o resultado, ou toque e segure. Os detalhes mostram cada dado, e o menu, no botão direito, tem as outras ações.
 
 Para mudar a fórmula, ponha o cursor dentro do código.
 

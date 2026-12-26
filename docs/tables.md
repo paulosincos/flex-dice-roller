@@ -19,11 +19,11 @@ A table can have a die of its own: a first header such as `d6` or `d100`, over a
 - a list of them: `1, 3-5`;
 - `00`, which is 100 when the die goes to 100.
 
-A number that no row covers gives `17 → no row`. When a cell cannot be read, or two rows cover the same number, a warning sign shows next to the result, and the first click says what is wrong.
+A number that is in no row shows `17 → no row`. When a cell cannot be read, or two rows include the same number, a warning sign shows next to the result, and the first click shows what is wrong.
 
-A link with a block id also reads the writing of Dice Roller:
+A link with a block id also accepts the syntax of Dice Roller:
 
-| Writing | What it gives |
+| You write | What it picks |
 | --- | --- |
 | `[[Note^table-id]]\|Damage` | Only the column with the header `Damage`. Rows where it is empty are skipped, unless a die picks the row. |
 | `3d[[Note^table-id]]`, `3[[Note^table-id]]` | Three rows, each picked on its own, so one can repeat. At most 100. |
@@ -37,7 +37,7 @@ When there is no table where the link points, the roll picks an item of the firs
 | You write | What it picks |
 | --- | --- |
 | `dice: [[Rumors]]` | A row of the first table of the note, or else an item of its first list, or else a block. |
-| `dice: [[Rumors#Tavern]]` | The same, under that heading. |
+| `dice: [[Rumors#Tavern]]` | The same, but under that heading. |
 | `dice: [[Rumors^harbor]]` | A row or an item of the table or of the list with that block id. A paragraph, a callout or an item with an id is picked whole. |
 | `dice: [[Rumors]]\|list` | An item of the first list, also when the note has a table. `\|table` is only a row. |
 | `dice: [[Rumors]]\|line` | One line of text. |
@@ -64,7 +64,7 @@ The tag can be in the text or in the properties of the note, and `#npc` also fin
 
 ## A table inside a formula
 
-In the Roll20 notation, a table can go where a number goes, and the picked cell is used in its place. Without a column number, it is the first column. A list is a table with one column.
+In the Roll20 notation, a table can take the place of a number, and the picked cell is used in its place. Without a column number, the first one is used. A list is a table with one column.
 
 ```markdown
 `dice: 1d6+[[Weapons#Damage|2]]`    a die plus the cell of the second column
@@ -84,7 +84,7 @@ The links and names inside a cell start from the note of the roll, not from the 
 
 In the Roll20 notation, `[[...]]` is also an inline roll, as in Roll20: `dice: [[2d6]]` rolls 2d6. The text inside decides which one it is. In the Dice Roller notation, `[[...]]` alone is always a table, as in Dice Roller.
 
-- **It is a roll** when it has another `[[` inside, or when all of it reads as a Roll20 formula that has a die or a function (`[[2d6]]`, `[[d20]]`), or is a calculation of numbers with `+`, `*`, `%` or `**` (`[[5+3]]`).
+- **It is a roll** when it has another `[[` inside, or when the whole text is a Roll20 formula with a die or a function (`[[2d6]]`, `[[d20]]`), or is a calculation of numbers with `+`, `*`, `%` or `**` (`[[5+3]]`).
 - **It is a table** in every other case: `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]`, `[[10/12]]`. So is anything with a `|` or a `#` inside, such as `[[Weapons#Damage|2]]`, and so is a link followed by a column, such as `dice: [[2d6]]|2`.
 - **A note named like a roll:** to read a note called `1d6`, write a column: `[[1d6|1]]`. Without it, `[[1d6]]` rolls a d6. Notes with a name such as `d20` or `5+3` change meaning the same way.
 

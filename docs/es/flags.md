@@ -1,6 +1,6 @@
 # Marcas
 
-Añade marcas después de la fórmula con `|`, como en `dice: 2d8+3|signed|nodice`. Una marca gana a los ajustes del plugin en esa tirada.
+Añade marcas después de la fórmula con `|`, como en `dice: 2d8+3|signed|nodice`. En esa tirada, una marca tiene prioridad sobre los ajustes del plugin.
 
 | Marca | Qué hace |
 | --- | --- |
@@ -10,7 +10,7 @@ Añade marcas después de la fórmula con `|`, como en `dice: 2d8+3|signed|nodic
 | `\|rolls`, `\|norolls` | Muestra u oculta solo los dados tirados. `\|form\|norolls` muestra la fórmula y el resultado. |
 | `\|avg` | Muestra la media antes del primer clic. Un clic tira los dados. |
 | `\|text(Salvación de Destreza)` | Muestra este texto en vez del resultado. El resultado está en los detalles. |
-| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Izquierda, Derecha)` | Lo que dicen las dos caras de un `1d2`: sí o no, + o −, cara o cruz, o dos textos cualesquiera. El resultado es el texto de la cara, como `Derecha`. Mira [la moneda](dice-3d.md#la-moneda). |
+| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Izquierda, Derecha)` | Lo que muestran las dos caras de un `1d2`: sí o no, + o −, cara o cruz, o dos textos cualesquiera. El resultado es el texto de la cara, como `Derecha`. Mira [la moneda](dice-3d.md#la-moneda). |
 | `\|signed`, `\|nosigned` | Muestra +3 en vez de 3, o no. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Redondeo de los resultados con decimales. |
 | `\|paren`, `\|noparen` | Muestra la fórmula entre paréntesis después del resultado, o no. |
@@ -22,7 +22,7 @@ Tres marcas se leen solo para que funcionen las notas escritas para Dice Roller:
 
 Para ver la media de una tirada, con o sin `|avg`, haz clic en ella con Alt pulsado, o usa su menú. Un código `dice-mod:` y una tirada de tabla siguen tirando. La media no va al historial.
 
-En la media, cada dado cuenta como la media de sus caras, y las explosiones, las repeticiones y las coincidencias se ignoran: `dice: 2d6+3|avg` da 10. Una fórmula que cuenta éxitos, los dados narrativos y las tablas no tienen media, así que `|avg` es un error ahí.
+En la media, cada dado cuenta como la media de sus caras, y las explosiones, las repeticiones y los valores repetidos se ignoran: `dice: 2d6+3|avg` da 10. Una fórmula que cuenta éxitos, los dados narrativos y las tablas no tienen media, así que `|avg` es un error ahí.
 
 Una marca que no existe, como `|noicon`, es un error: la tirada muestra su código con una línea roja discontinua debajo, y los detalles dicen qué marca está mal.
 

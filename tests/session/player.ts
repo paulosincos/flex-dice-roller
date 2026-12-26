@@ -467,7 +467,7 @@ export class Player {
   /** The formula of the roll, changed for this time only. */
   async change(name: string, formula: string): Promise<Last> {
     return this.step(`roll ${name} once as ${formula}`, async () => {
-      await this.menu(name, 'Roll with a change');
+      await this.menu(name, 'Change and roll');
       await this.app.until(`!!document.querySelector('.modal .flex-dice-roller-input')`);
       await this.field('.modal', formula);
       const last = await this.makes(() => this.app.key('Enter', { text: '\r' }));

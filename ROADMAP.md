@@ -18,7 +18,7 @@ All of it is made. The [docs](docs/index.md) say how to use each one.
 
 ## What was not checked yet
 
-- **macOS, Linux and the iPad.** The plugin was checked on Windows and in its mobile emulation, and used on an Android phone, an Android tablet and an iPhone. The [checks by hand](docs/manual-checks.md) say what to look at, and a [report](https://github.com/paulosincos/flex-dice-roller/issues/new/choose) from one of those systems helps, also when all is right.
+- **macOS, Linux and the iPad.** The plugin was checked on Windows and in its mobile emulation, and tested on an Android phone, an Android tablet and an iPhone. The [manual checks](docs/manual-checks.md) say what to look at, and a [report](https://github.com/paulosincos/flex-dice-roller/issues/new/choose) from one of those systems helps, also when all is right.
 
 A lost roll, a damaged note, a wrong result, or a roll that cannot be used on one of the systems comes before anything new.
 
@@ -71,7 +71,7 @@ These are made once and used everywhere, so two places never disagree.
 
 - **No die is rolled before a click,** and a result is remembered until Obsidian closes. What has to stay is a `dice+:`, which writes only at a click, and a text of it that cannot be read is never deleted.
 - **A label always shows,** also when the formula is hidden, because whoever wrote it wants to see it.
-- **Advantage and "Roll with a change" count once:** the note does not change.
+- **Advantage and "Change and roll" count once:** the note does not change.
 - **Undo** goes back one result at a time, up to 10 for each roll. The history deletes nothing: what was undone stays there, marked.
 - **A long press opens the details and the menu together,** so there is one gesture to learn.
 - **A link picks from where it points:** a row of the first table, else an item of the first list, else a block. A word after it asks for one of them. A block of a tag comes first, because what a note with a tag has is text.
@@ -85,7 +85,7 @@ These are made once and used everywhere, so two places never disagree.
 - **The order is the same in every template:** the buttons of the game, then d4 to d100 (d2 to d100 in the games where a `1d2` is an amount), then − and + with the explosion button, because these three change what is in the formula. So a template only says if the explosion button is there.
 - **A switch is on when the formula has what it writes,** also when it was typed, and another click takes it back. It can always be used: with no formula it writes one, and with nothing to change a notice says so.
 - **The explosion button acts on the last die** and shows its state. Only Dice Roller and Foundry VTT can write an explosion that happens once, and no writing of our own is made for the others.
-- **What the chosen notation does not read as the game means it** gets a marker, such as `|roll20`. A formula that would mean something else with it gets an error, and never another result in silence: the `>` of Foundry VTT leaves its number out, and the one of Roll20 does not.
+- **What the chosen notation does not read as the game means it** gets a flag, such as `|roll20`. A formula that would mean something else with it gets an error, and never another result in silence: the `>` of Foundry VTT leaves its number out, and the one of Roll20 does not.
 - **`wild` has two parts:** no rule of Savage Worlds mixes dice of different sizes in one roll.
 - **A button says what a click does,** and not where it writes. **A click sinks it** at once and it comes back slowly, so a quick one is seen too, in any theme. With reduced motion, the text changes its color. In a note, where the icon turns at a click, the old result goes away and the new one shows a moment later.
 - **The templates of the plugin cannot be changed.** A new one starts from any of them.
@@ -96,7 +96,7 @@ These are made once and used everywhere, so two places never disagree.
 
 - **Its own file,** `history.json`, with a format number, so a roll on a phone does not write old settings over new ones. Two synced devices are joined by the id of each roll.
 - **Size:** the parts of a roll are kept up to 6 KB, for the newest 100 and the pinned ones. Above that, a roll cannot be edited, and the button says why.
-- **A new card is seen to enter:** it opens its place and is lit for about a second. Only a roll that was just made does it, and not one that comes from another device or shows because of a filter. With less motion, it is only lit.
+- **A new card is seen to enter:** it opens its place and is highlighted for about a second. Only a roll that was just made does it, and not one that comes from another device or shows because of a filter. With reduced motion, it is only highlighted.
 - **A session** ends after 4 hours with no roll, so a game that passes midnight stays whole.
 - **An edit is a new roll,** linked to the first one, so the history stays honest. Only the missing dice are rolled, and before that each die shows if it stays, moves, is new or is discarded.
 - **What belongs to one device** is not in a file that may be synced: a notice that was seen, and whether the rolls are being written to a note.
@@ -104,9 +104,9 @@ These are made once and used everywhere, so two places never disagree.
 ### 3D dice
 
 - **The roll comes first, and the animation only shows it.** The engine picks the faces at the click, and the physics never decides anything. A second click shows the result at once.
-- **On a 2D canvas, with no 3D library.** With more than 20 dice, or when the system asks for less motion, the result just shows. Never when a note opens. A device that does not throw them says why in the settings, and the answer of a person wins there.
+- **On a 2D canvas, with no 3D library.** With more than 20 dice, or when the system is set to reduce motion, the result just shows. Never when a note opens. A device that does not throw them says why in the settings, and the answer of a person wins there.
 - **A d2 is a coin, and any other die with no solid is a spinner.** The faces of the coin are 1 and 2, and a roll can ask for others: they are not a setting, because the question changes at each roll. The word is in the place of the number, which says nothing there, and the coin is in the place of the formula. In the API, `value` is still the number. Yes, + and heads are the 2, the face that explodes, and are still said first.
-- **The button of the coin goes round the coins that say something,** and never stops at the plain d2, which has the button of a die. A coin answers a question, so it takes the place of the formula and gives it back.
+- **The button of the coin goes through the coins that say something,** and never stops at the plain d2, which has the button of a die. A coin answers a question, so it takes the place of the formula and gives it back.
 - **On from the start, on phones too.** Where two throws in a row have fewer than 12 pictures a second, that device stops throwing them, and the answer of a person wins from then on. A smaller canvas did not make them faster.
 - **On a phone they stop over what floats at the bottom:** the roller when the dice tray is open, or else the bar of Obsidian.
 - **In an edit, only the new dice are thrown.**
@@ -126,7 +126,7 @@ These are made once and used everywhere, so two places never disagree.
 
 - **The README is for people who do not know the plugin,** and the pages of `docs/` are the manual. The site is made from the same Markdown, so nothing is written twice.
 - **Tests keep them true:** every formula is read by the engine, every link exists, and every command, flag and setting is in a page.
-- **English is the source.** `docs/pt-BR` and `docs/es` have the same pages, with the same names of files, and a test says when one has a title, a row or an example that the other has not. The names of buttons and settings are the ones of the interface in that language. The checks by hand, this file, the ideas and the changelog are only in English.
+- **English is the source.** `docs/pt-BR` and `docs/es` have the same pages, with the same names of files, and a test says when one has a title, a row or an example that the other has not. The names of buttons and settings are the ones of the interface in that language. The manual checks, this file, the ideas and the changelog are only in English.
 
 ## How the work goes
 
@@ -135,7 +135,7 @@ These are made once and used everywhere, so two places never disagree.
 - Logic in `src/` with tests. `npm test`, `npm run lint` and `npm run build` pass.
 - The page of the feature, in its three languages, and the [changelog](CHANGELOG.md) say what changed, and the new texts of the interface are in the nine languages.
 - New results are announced to screen readers, only after a gesture. Everything is reached by the keyboard, with a visible focus.
-- Checked in Obsidian and in its mobile emulation, with the test vault: Live Preview, Reading view, a light and a dark theme, a sidebar 300 px wide. What only a real device can show goes to the [checks by hand](docs/manual-checks.md).
+- Checked in Obsidian and in its mobile emulation, with the test vault: Live Preview, Reading view, a light and a dark theme, a sidebar 300 px wide. What only a real device can show goes to the [manual checks](docs/manual-checks.md).
 
 **The test vault.** `npm run test:app` copies `tests/vault` and the build to a temporary folder, and opens them in an Obsidian with a profile of its own, so no other vault is touched. It saves screenshots in the folder of the variable `SHOTS`.
 
