@@ -63,7 +63,7 @@ A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and 
 
 ### It works where you play
 
-- **Phones and tablets:** the dice tray can write the roll in the note, so you do not need to find the backtick on the keyboard.
+- **Phones and tablets:** used on an iPhone, and on a phone and a tablet with Android. The dice tray can write the roll in the note, so you do not need to find the backtick on the keyboard.
 - **No internet:** the plugin [sends nothing out of your vault](docs/help.md#does-it-send-anything-out-of-my-vault).
 - **The keyboard and screen readers,** and less motion when your system asks for it.
 - **Nine languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский.

@@ -1,6 +1,6 @@
 # Roadmap
 
-[What 1.0 has](#what-10-has), [what is left before it](#before-100) and [what can come later](#after-10). Then the [decisions](#decisions) that every change follows, and [how the work goes](#how-the-work-goes). There are no dates.
+[What 1.0 has](#what-10-has), [what was not checked yet](#what-was-not-checked-yet) and [what can come later](#after-10). Then the [decisions](#decisions) that every change follows, and [how the work goes](#how-the-work-goes). There are no dates.
 
 ## What 1.0 has
 
@@ -16,14 +16,11 @@ All of it is made. The [docs](docs/index.md) say how to use each one.
 - **Other plugins:** dice for the players with TTRPG Tools - Player Screen, an API, and the place of Dice Roller for Initiative Tracker and Fantasy Statblocks.
 - **Phones, tablets, the keyboard and screen readers,** and the interface in nine languages.
 
-## Before 1.0.0
+## What was not checked yet
 
-Nothing new goes in 1.0: only fixes of the bugs that show up, and what is in this list:
+- **macOS, Linux and the iPad.** The plugin was checked on Windows and in its mobile emulation, and used on an Android phone, an Android tablet and an iPhone. The [checks by hand](docs/manual-checks.md) say what to look at, and a [report](https://github.com/paulosincos/flex-dice-roller/issues/new/choose) from one of those systems helps, also when all is right.
 
-- [ ] The [checks by hand](docs/manual-checks.md) on macOS and Linux, and the rest of them on phones and tablets. Until now it was checked on Windows and in its mobile emulation, and used on an Android phone, an Android tablet and an iPhone.
-- [ ] Used in real games with no serious problem: a lost roll, a damaged note, a wrong result, or a roll that cannot be used on one of the systems.
-- [x] The docs in Brazilian Portuguese and Spanish.
-- [ ] Submitted to the community directory of Obsidian, when 1.0.0 is out.
+A lost roll, a damaged note, a wrong result, or a roll that cannot be used on one of the systems comes before anything new.
 
 From 1.0 on, the [promise](docs/promise.md) says what works the same in every 1.x.
 

@@ -63,7 +63,7 @@ Una tabla puede tener un dado con rangos, como `1-3` y `4-6`. [Tablas, listas y 
 
 ### Funciona donde juegas
 
-- **Móviles y tabletas:** la bandeja de dados puede escribir la tirada en la nota, así que no tienes que buscar el acento grave en el teclado.
+- **Móviles y tabletas:** usado en un iPhone, y en un móvil y una tableta con Android. La bandeja de dados puede escribir la tirada en la nota, así que no tienes que buscar el acento grave en el teclado.
 - **Sin internet:** el plugin [no envía nada fuera de tu bóveda](docs/es/help.md#envía-algo-fuera-de-mi-bóveda).
 - **El teclado y los lectores de pantalla,** y menos movimiento cuando tu sistema lo pide.
 - **Nueve idiomas:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) y Русский.

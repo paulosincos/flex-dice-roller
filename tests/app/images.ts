@@ -50,12 +50,12 @@ try {
 
   // The first image of the README moves: `frames.txt` has its frames for ffmpeg, which makes the GIF:
   // ffmpeg -f concat -i frames.txt -vf "fps=20,scale=732:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" roll.gif
-  await app.eval(`(async () => { ${plugin}.settings.dice3d = 'on'; await app.vault.create('Goblin.md', 'The goblin jumps from the tree and attacks!\\n\\nTo hit: \`dice: 1d20+4\`\\n\\nIts sword: \`dice: 2d6+2\`\\n\\n&nbsp;'); })()`);
-  await app.note('Goblin.md', 'read');
+  await app.eval(`(async () => { ${plugin}.settings.dice3d = 'on'; await app.vault.create('Ogre.md', 'The door falls, and the ogre behind it is not happy.\\n\\nIts club: \`dice: 1d20+6\`\\n\\nDamage: \`dice: 2d8+4\`\\n\\n&nbsp;'); })()`);
+  await app.note('Ogre.md', 'read');
   await app.send('Emulation.setDeviceMetricsOverride', { width: 732, height: 400, deviceScaleFactor: 1, mobile: false });
   await sleep(800);
-  const goblin = await box('.workspace-leaf.mod-active .markdown-preview-view');
-  await app.film('roll', { ...goblin, width: goblin.width - 14, height: 400 - goblin.y - 30 }, async () => {
+  const ogre = await box('.workspace-leaf.mod-active .markdown-preview-view');
+  await app.film('roll', { ...ogre, width: ogre.width - 14, height: 400 - ogre.y - 30 }, async () => {
     await sleep(500);
     for (const i of [0, 1]) {
       await app.click('.markdown-preview-view .flex-dice-roller-roll', i);
