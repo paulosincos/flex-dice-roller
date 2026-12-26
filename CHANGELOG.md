@@ -6,6 +6,7 @@ What each version brought. The text of a version is also the text of its release
 
 Nothing changes in how you roll.
 
+- A long text of a table starts next to the icon of its roll, and the color of the roll is behind all of its lines.
 - The review of the Obsidian directory stopped before its end on the settings of this plugin. It reads all of the code now, and the styles that it warned about were written in another way.
 - With the look **Text only** and no icon, a text that came from a table also has the line under it.
 - A roll that goes on in the next line has round corners only at its two ends.
