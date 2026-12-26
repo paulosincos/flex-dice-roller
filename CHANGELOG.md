@@ -2,6 +2,12 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
+## Unreleased
+
+- A table whose first header has more than one die, such as `2d6` or `2D6+1`, is picked by the total of its dice. Before, only a header with a single die was read, and with any other each row had the same chance. The [page of the tables](https://paulosincos.github.io/flex-dice-roller/tables) says which formulas a header can have.
+- The details of a roll and its card in the history say how the row of a table was picked: with dice, and with which formula, or by row. For a table inside a formula, such as `1d6+[[Arms^id]]`, they also say the total that picked the row.
+- A formula with a table whose header is a lookup formula, such as `dice: 2d6`, can be edited after it is rolled.
+
 ## 1.0.1
 
 Fixes from the use on phones and tablets, and texts that are easier to read. Formulas roll as before.

@@ -7,6 +7,7 @@ import { SHOWN_DICE, SHOWN_RESULTS, isPinned, notationLabel } from './history.ts
 import type { HistoryEntry } from './entry.ts';
 import { t } from './i18n.ts';
 import type { SelectableNotation } from './notation.ts';
+import { pickTexts } from './picks.ts';
 import { formulaText } from './text.ts';
 import { appLink, changedIcon, noteName } from './ui.ts';
 
@@ -80,6 +81,7 @@ export function drawCard(list: HTMLElement, entry: HistoryEntry, state: CardStat
   if (source && openNote) facts.push((el) => void appLink(el, noteName(source), () => openNote(source)));
   const label = entry.table ? null : notationLabel(entry, selected);
   if (label !== null) facts.push((el) => el.appendText(label));
+  for (const text of pickTexts(entry.roll?.picks)) facts.push((el) => el.appendText(text));
   // The other roll of an edit, with a link while it is there.
   const other = (id: string, text: string) => {
     const run = go?.(id);

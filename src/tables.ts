@@ -9,6 +9,7 @@
  * random numbers (`recorder`), so waiting does not change the result. A formula
  * without a table never waits: it is rolled once, and the result is given as it is.
  */
+import { random as randoms } from 'diceglot';
 import type { DicerollerDefaults, Outcome, TableCell, TableSource, TryRollResult } from 'diceglot';
 import { t } from './i18n.ts';
 import { codesOf } from './note-codes.ts';
@@ -17,6 +18,8 @@ import { flagProblem, readRollCode } from './roll-code.ts';
 import type { NotationName, SelectableNotation } from './notation.ts';
 import { listRows, pickPart } from './pick.ts';
 import type { NoteParts } from './pick.ts';
+import { keepPicks } from './picks.ts';
+import type { PickedCell, TablePick } from './picks.ts';
 import { readTarget } from './table-code.ts';
 import type { TableCode } from './table-code.ts';
 import { drawRow, warningOf } from './table-pick.ts';
@@ -95,9 +98,28 @@ export function reason(e: unknown): string {
 export function rollWithTables(run: (attempt: Attempt) => TryRollResult, load: LoadTable, source: () => number = Math.random): Maybe<Settled> {
   const random = recorder(source);
   const loaded = new Map<string, TableSource | { error: string }>();
+  /** The rows of the last run. */
+  let picks: TablePick[] = [];
+  const watched = (target: string): ReturnType<Attempt['table']> => {
+    const table = loaded.get(target);
+    if (!table || 'error' in table) return table;
+    return {
+      pick: (draw, column) => {
+        const cell: PickedCell | { error: string } = table.pick(draw, column);
+        if ('picked' in cell && cell.picked) {
+          const { by, roll } = cell.picked;
+          picks.push({ by, table: target, ...(roll === null ? {} : { rolls: [roll] }) });
+        }
+        return cell;
+      },
+    };
+  };
   const once = (): TryRollResult => {
     random.rewind();
-    return run({ random: random.random, table: (target) => loaded.get(target) });
+    picks = [];
+    const result = run({ random: random.random, table: watched });
+    if (result.ok) keepPicks(result, picks);
+    return result;
   };
   const first = once();
   if (missing(first) === null) return rollText(first);
@@ -199,7 +221,7 @@ export async function loadTable(link: TableLink, source: string, host: PickHost)
   if (found) return found;
   const parts = await partsOf(link.note, source, host);
   const rows = parts && listRows(parts, link.section);
-  return rows ? { headers: [''], rows, die: null } : noTable(link);
+  return rows ? { headers: [''], rows, die: null, list: true } : noTable(link);
 }
 
 /**
@@ -220,15 +242,25 @@ export function cellOf(text: string, reading: TableHost['reading'], selected?: S
   return { text: cell };
 }
 
+/**
+ * The random numbers of the dice in a header, all from one number of the engine. The engine wants each pick to use only
+ * one, or else it cannot keep the row when the roll is edited.
+ */
+function fromOne(draw: () => number): () => number {
+  const source = randoms.seeded(String(draw()));
+  return () => source.next();
+}
+
 /** A table for the engine: a row is picked, and its cell is the column asked for, or the first. */
 export function sourceOf(table: NoteTable, reading: TableHost['reading'], options: Pick<TableHost, 'selected' | 'defaults'> = {}): TableSource {
   return {
     pick: (random, column) => {
-      const picked = drawRow(table, column ?? 1, random, options.defaults);
+      const picked = drawRow(table, column ?? 1, typeof table.die?.roll === 'string' ? fromOne(random) : random, options.defaults);
       if (typeof picked === 'string') return { error: picked };
       // There is nothing to put in the formula.
       if (picked.none) return { error: t('table.uncovered', { roll: picked.roll ?? '' }) };
-      return cellOf(picked.cells[0], reading, options.selected);
+      const cell = cellOf(picked.cells[0], reading, options.selected);
+      return 'error' in cell || !picked.by ? cell : ({ ...cell, picked: { by: picked.by, roll: picked.roll } } satisfies PickedCell);
     },
   };
 }

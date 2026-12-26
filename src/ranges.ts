@@ -6,28 +6,31 @@
 /** From, to. An open end is infinite: `19+` covers 19 and all above. */
 export type Range = [number, number];
 
-const NUMBER = String.raw`(\d+)`;
+const NUMBER = String.raw`([-−+]?\d+)`;
 const BETWEEN = new RegExp(`^${NUMBER}\\s*[-–—]\\s*${NUMBER}$`);
 const FROM = new RegExp(`^(?:${NUMBER}\\s*\\+|(?:≥|>=)\\s*${NUMBER})$`);
 const UP_TO = new RegExp(`^(?:≤|<=)\\s*${NUMBER}$`);
 const ONE = new RegExp(`^${NUMBER}$`);
+/** Does any of its numbers have a sign? */
+const SIGNED = /(?:^|[-–—≥≤=])\s*[-−+]\s*\d/;
 
 /** The number written; `00` is 100 where the die has 100 faces. */
 function read(text: string, hundred: boolean): number {
-  return hundred && /^0+$/.test(text) ? 100 : Number(text);
+  return hundred && /^0+$/.test(text) ? 100 : Number(text.replace('−', '-'));
 }
 
 /**
  * The numbers a cell covers: `5`, `2-3`, `19+`, `≥19`, `≤5`, and lists of them (`1, 3-5`). Null when any part of it
- * is something else. `hundred`: the die goes to 100, where `00` is 100.
+ * is something else. `hundred`: the die goes to 100, where `00` is 100. `signed`: a number can have a sign, as `-2`.
  */
-export function readRanges(cell: string, hundred = false): Range[] | null {
+export function readRanges(cell: string, hundred = false, signed = false): Range[] | null {
   // Bold or italic numbers are still numbers.
   const text = cell.replace(/[*_]/g, '').trim();
   if (text === '') return null;
   const out: Range[] = [];
   for (const raw of text.split(/[,;]/)) {
     const part = raw.trim();
+    if (!signed && SIGNED.test(part)) return null;
     const between = BETWEEN.exec(part);
     const from = FROM.exec(part);
     const upTo = UP_TO.exec(part);

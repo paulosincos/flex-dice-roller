@@ -60,6 +60,8 @@ const en = {
   'pick.noTag': 'No other note has the tag #{tag}',
   'pick.tooMany': '{count} notes have the tag #{tag}, and a roll has at most {max} results. Write |- after it for one of them.',
   'pick.here': 'this note',
+  'pick.byDice': 'Picked with dice: {formula}',
+  'pick.byRow': 'Picked by row',
   'pick.notKept': 'A text of several lines cannot be kept in the code, so it is only shown.',
   'pick.noCell': 'A text of several lines does not fit in the cell of a table, so nothing was written.',
   'block.all': 'Roll all',

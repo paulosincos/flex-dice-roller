@@ -57,6 +57,8 @@ const es: Messages = {
   'pick.noTag': 'Ninguna otra nota tiene la etiqueta #{tag}',
   'pick.tooMany': '{count} notas tienen la etiqueta #{tag}, y una tirada tiene como máximo {max} resultados. Escribe |- después para usar solo una.',
   'pick.here': 'esta nota',
+  'pick.byDice': 'Elegido con dados: {formula}',
+  'pick.byRow': 'Elegido por fila',
   'pick.notKept': 'Un texto de varias líneas no se puede guardar en el código, así que solo se muestra.',
   'pick.noCell': 'Un texto de varias líneas no cabe en la celda de una tabla, así que no se escribió nada.',
   'block.all': 'Tirar todo',

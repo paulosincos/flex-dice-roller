@@ -12,14 +12,25 @@ Uma rolagem pode sortear um texto das suas notas: uma linha de uma tabela, um it
 
 Escreva `[[Nota#Título|2]]` para usar só a segunda coluna.
 
-Se o primeiro cabeçalho é um dado (`d6`, `d100`) e a primeira coluna tem números, esse dado escolhe a linha, e a coluna dele não é mostrada nem contada. Se não, todas as linhas têm a mesma chance. A primeira coluna pode ter:
+Uma tabela pode ter os seus próprios dados: um primeiro cabeçalho como `d6`, `d100` ou `2d6+1`, em cima de uma coluna de números. O total dos dados escolhe a linha, e a coluna deles não é mostrada nem contada. Sem um cabeçalho assim, todas as linhas têm a mesma chance. Os detalhes da rolagem e o cartão dela no histórico dizem qual dos dois foi: **Sorteio por dado: 2d6+1** ou **Sorteio por linha**. Para uma tabela [dentro de uma fórmula](#uma-tabela-dentro-de-uma-fórmula), eles também dizem o total dos dados e qual foi a tabela. A primeira coluna pode ter:
 
 - um número ou uma faixa: `5`, `2-3`;
 - uma faixa aberta: `19+` ou `≥19`, e `≤5`;
 - uma lista deles: `1, 3-5`;
-- `00`, que é 100 quando o dado vai até 100.
+- `00`, que é 100 quando o dado vai até 100;
+- com uma fórmula que pode ficar abaixo de zero, como `1d6-3`, números com sinal: `-2`.
 
 Um número que não está em nenhuma linha mostra `17 → nenhuma linha`. Quando uma célula não pode ser lida, ou duas linhas incluem o mesmo número, um sinal de aviso aparece ao lado do resultado, e o primeiro clique mostra o que está errado.
+
+O cabeçalho de uma tabela não é de nenhuma notação, então ele só aceita o que é igual em todas:
+
+| No cabeçalho | |
+| --- | --- |
+| Dados, com D maiúsculo ou minúsculo | `2d6`, `D20`, `d%` |
+| Números inteiros, `+`, `-`, `*` e parênteses | `2d6+1`, `1d4+1d8`, `(1d6-1)*10+1d10` |
+| **Não são aceitos:** modificadores, divisões, funções, dados Fate e qualquer texto | `4d6kh3`, `2d6!`, `1d6/2`, `floor(1d6)`, `4dF`, `2d6 dano` |
+
+Com um cabeçalho que não é aceito, a primeira coluna é como qualquer outra, e o sorteio da tabela é por linha.
 
 Um link com um id de bloco também aceita a sintaxe do Dice Roller:
 
@@ -28,7 +39,7 @@ Um link com um id de bloco também aceita a sintaxe do Dice Roller:
 | `[[Nota^id-da-tabela]]\|Dano` | Só a coluna com o cabeçalho `Dano`. As linhas em que ela está vazia são puladas, a não ser que um dado escolha a linha. |
 | `3d[[Nota^id-da-tabela]]`, `3[[Nota^id-da-tabela]]` | Três linhas, cada uma sorteada separadamente, então uma pode se repetir. No máximo 100. |
 
-Se o primeiro cabeçalho é uma fórmula, como `dice: 2d6`, a tabela é uma tabela de consulta: a fórmula é rolada com a notação Dice Roller, e o total escolhe a linha, com as mesmas faixas.
+Se o primeiro cabeçalho começa com `dice:`, como `dice: 4d6kh3`, a tabela é uma tabela de consulta do Dice Roller: a fórmula é rolada com a notação Dice Roller, com os modificadores dela, e o total escolhe a linha, com as mesmas faixas.
 
 ## Um item, uma linha ou um bloco
 

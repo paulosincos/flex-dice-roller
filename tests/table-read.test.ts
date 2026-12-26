@@ -148,8 +148,20 @@ test('the formula of a lookup table', () => {
   for (const header of ['dice: 2d6', '`dice: 2d6`', '`dice:2d6 `']) assert.equal(picked(header, '2-7', '8-12').die?.roll, '2d6', header);
 });
 
+test('a formula in the first header, with no `dice:`', () => {
+  for (const [header, formula] of [['2D6', '2d6'], ['2d6 + 1', '2d6+1'], ['1d4+D8', '1d4+1d8']] as const) {
+    const table = picked(header, '2-7', '8+');
+    assert.deepEqual([table.die?.roll, table.die?.written, table.die?.problem], [formula, header, null]);
+    assert.deepEqual([table.headers, table.rows], [['Name'], [['row 1'], ['row 2']]]);
+  }
+  assert.deepEqual(picked('2d6', 'low', 'high').headers, ['2d6', 'Name']);
+  assert.deepEqual(picked('1d6-3', '-2--1', '≤−3', '0', '+1').die?.ranges, [[[-2, -1]], [[-Infinity, -3]], [[0, 0]], [[1, 1]]]);
+  // A die alone has no number below 1.
+  assert.deepEqual(picked('d6', '-1').die?.problem, { cell: '-1' });
+});
+
 test('a column like any other', () => {
-  for (const header of ['2d6', 'd0', 'd', 'Item', 'dice', 'dice:', 'd6 roll', `d${'9'.repeat(400)}`]) {
+  for (const header of ['2d6 roll', '4d6kh3', '2d6!', 'd0', 'd', 'Item', 'dice', 'dice:', 'd6 roll', `d${'9'.repeat(400)}`]) {
     const table = picked(header, '1');
     assert.equal(table.die, null, header);
     assert.deepEqual(table.rows, [['1', 'row 1']]);

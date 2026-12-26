@@ -57,6 +57,8 @@ const de: Messages = {
   'pick.noTag': 'Keine andere Notiz hat den Tag #{tag}',
   'pick.tooMany': '{count} Notizen haben den Tag #{tag}, und ein Wurf hat höchstens {max} Ergebnisse. Schreibe |- dahinter, um nur eine zu nehmen.',
   'pick.here': 'diese Notiz',
+  'pick.byDice': 'Mit Würfeln gewählt: {formula}',
+  'pick.byRow': 'Nach Zeile gewählt',
   'pick.notKept': 'Ein Text mit mehreren Zeilen kann nicht im Code aufbewahrt werden und wird nur angezeigt.',
   'pick.noCell': 'Ein Text mit mehreren Zeilen passt nicht in eine Tabellenzelle, daher wurde nichts geschrieben.',
   'block.all': 'Alles würfeln',

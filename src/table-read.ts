@@ -4,12 +4,15 @@ import { sectionUnder, unquoted } from './headings.ts';
 import { overlap, readRanges } from './ranges.ts';
 import type { Range } from './ranges.ts';
 import type { Section } from './table-code.ts';
+import { headerFormula } from './table-formula.ts';
 import { lowerDice } from './text-flags.ts';
 
 /** What picks a row, from the first column. */
 export interface TableDie {
-  /** The faces of a die, or the formula of a lookup table. */
+  /** The faces of a die, or a formula. */
   roll: number | string;
+  /** The die or the formula as the header has it, to be shown. */
+  written: string;
   /** The numbers of each row; none when its cell cannot be read. */
   ranges: Range[][];
   /** The first cell that cannot be read, or else a number that two rows cover. */
@@ -23,6 +26,8 @@ export interface NoteTable {
   rows: string[][];
   /** Null when each row has the same chance. */
   die: TableDie | null;
+  /** It is a list, with an item in each row. */
+  list?: true;
 }
 
 /** The cells of a line, where a `\|` is still written so. */
@@ -114,15 +119,18 @@ function looseRange(cell: string, hundred: boolean): Range[] | null {
 function readDie(header: string, cells: readonly string[]): TableDie | null {
   const lookup = lookupOf(header);
   const faces = facesOf(lookup ?? header);
-  const roll = lookup ?? faces;
+  const formula = lookup === null && faces === null ? headerFormula(header) : null;
+  const roll = lookup ?? faces ?? formula;
   if (roll === null || !cells.some((cell) => /\d/.test(cell))) return null;
 
-  const read = cells.map((cell) => readRanges(cell, faces === 100) ?? (lookup === null ? null : looseRange(cell, faces === 100)));
+  const written = lookup ?? header;
+  // A formula can go below zero, as `1d6-3`.
+  const read = cells.map((cell) => readRanges(cell, faces === 100, formula !== null) ?? (lookup === null ? null : looseRange(cell, faces === 100)));
   const ranges = read.map((range) => range ?? []);
   const bad = read.indexOf(null);
-  if (bad >= 0) return { roll, ranges, problem: { cell: cells[bad] } };
+  if (bad >= 0) return { roll, written, ranges, problem: { cell: cells[bad] } };
   const value = overlap(ranges);
-  return { roll, ranges, problem: value === null ? null : { value } };
+  return { roll, written, ranges, problem: value === null ? null : { value } };
 }
 
 function readTable(headerLine: string, rowLines: readonly string[]): NoteTable {

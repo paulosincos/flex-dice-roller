@@ -8,6 +8,7 @@ import type { Line, Lines, Piece } from './lines.ts';
 import { flagFor } from './notation.ts';
 import type { SelectableNotation } from './notation.ts';
 import { NOTATION_NAMES } from './messages.ts';
+import { readPicks } from './picks.ts';
 import { cutPieces, resultText, withCoin, writtenText } from './text.ts';
 import type { RollData } from './text.ts';
 
@@ -129,7 +130,8 @@ export function readRoll(raw: unknown): HistoryEntry['roll'] | null {
   });
   if (!good || !pieces(raw.whole ?? null)) return null;
   const lines = raw as unknown as Lines;
-  return { lines: lines.lines.map((line) => (line.coin ? withCoin(line, line.coin) : line)), whole: lines.whole ?? null, notes: Array.isArray(raw.notes) ? raw.notes.filter((note) => typeof note === 'string') : [], average: raw.average === true };
+  const picks = readPicks(raw.picks);
+  return { lines: lines.lines.map((line) => (line.coin ? withCoin(line, line.coin) : line)), whole: lines.whole ?? null, notes: Array.isArray(raw.notes) ? raw.notes.filter((note) => typeof note === 'string') : [], average: raw.average === true, ...(picks.length > 0 ? { picks } : {}) };
 }
 
 /** The notation an entry was rolled with: the Dice Roller one when it has no such field. */

@@ -4,6 +4,7 @@ import type { DicerollerDefaults } from 'diceglot';
 import { notationChoice } from './engine.ts';
 import { t } from './i18n.ts';
 import { rollText } from './messages.ts';
+import type { PickedBy } from './picks.ts';
 import { covers } from './ranges.ts';
 import { columnCalled } from './table-read.ts';
 import type { NoteTable, TableDie } from './table-read.ts';
@@ -12,6 +13,8 @@ import type { NoteTable, TableDie } from './table-read.ts';
 export interface Drawn {
   /** The number that picked the row; null when it was only chance. */
   roll: number | null;
+  /** How the row of a table was picked. */
+  by?: PickedBy;
   /** Its texts: the cells of a row, or only the one of the column. */
   cells: string[];
   /** No row covers the number, and `cells` says so. */
@@ -57,7 +60,7 @@ export function drawRow(table: NoteTable, column: number | string | null, random
   if (!die) {
     const from = typeof column === 'string' ? rows.filter((row) => cellsOf(row)[0] !== '') : rows;
     // A column with nothing in it is as one that is not there.
-    return from.length === 0 ? t('table.noColumn', { column: column ?? 1 }) : { roll: null, cells: cellsOf(from[below(from.length, random)]) };
+    return from.length === 0 ? t('table.noColumn', { column: column ?? 1 }) : { roll: null, ...(table.list ? {} : { by: 'row' as const }), cells: cellsOf(from[below(from.length, random)]) };
   }
   const roll = rollDie(die, random, defaults);
   if (typeof roll === 'string') return roll;
@@ -65,6 +68,7 @@ export function drawRow(table: NoteTable, column: number | string | null, random
   const warning = warningOf(die);
   return {
     roll,
+    by: { formula: die.written },
     ...(at < 0 ? { cells: [t('table.noRow')], none: true as const } : { cells: cellsOf(rows[at]) }),
     ...(warning === null ? {} : { warning }),
   };
