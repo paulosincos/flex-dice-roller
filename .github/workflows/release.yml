@@ -74,10 +74,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # The directory does not say which version it runs. An old one broke on a line that the new one accepts.
       - name: Review linter of Obsidian
         run: |
-          npm install --no-save --legacy-peer-deps --ignore-scripts eslint-plugin-obsidianmd@0.6.0
-          npx eslint --config scripts/review.eslint.config.mjs .
+          for version in 0.4.2 0.6.0; do
+            npm install --no-save --legacy-peer-deps --ignore-scripts "eslint-plugin-obsidianmd@$version"
+            npx eslint --config scripts/review.eslint.config.mjs .
+          done
 
   # On a machine of its own, that never had the packages of the review linter.
   build:
