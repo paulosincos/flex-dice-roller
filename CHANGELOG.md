@@ -2,7 +2,7 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
 
-## Unreleased
+## 1.0.1-beta.2
 
 Formulas roll as before.
 
