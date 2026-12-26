@@ -20,6 +20,15 @@ Una tabla puede tener sus propios dados: un primer encabezado como `d6`, `d100` 
 - `00`, que es 100 cuando el dado llega a 100;
 - con una fórmula que puede bajar de cero, como `1d6-3`, números con signo: `-2`.
 
+**La columna de los dados no tiene número.** En una tabla que se elige con dados, `|1` es la primera columna después de ella:
+
+| 2d6 | Arma | Daño |
+| --- | --- | --- |
+| 2-7 | Cuchillo | 1d4 |
+| 8-12 | Espada | 1d8 |
+
+Aquí `|1` es `Arma` y `|2` es `Daño`, así que `1d6+[[Nota^id-de-la-tabla|2]]` suma el daño, y `|3` es un error. En una tabla que se elige por fila, todas las columnas cuentan: con `Tirada` en lugar de `2d6`, `Daño` sería `|3`.
+
 Un número que no está en ninguna fila muestra `17 → ninguna fila`. Cuando no se puede leer una celda, o dos filas incluyen el mismo número, aparece un signo de aviso junto al resultado, y el primer clic muestra qué está mal.
 
 El encabezado de una tabla no es de ninguna notación, así que solo admite lo que es igual en todas:

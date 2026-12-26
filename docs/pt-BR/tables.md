@@ -20,6 +20,15 @@ Uma tabela pode ter os seus próprios dados: um primeiro cabeçalho como `d6`, `
 - `00`, que é 100 quando o dado vai até 100;
 - com uma fórmula que pode ficar abaixo de zero, como `1d6-3`, números com sinal: `-2`.
 
+**A coluna dos dados não tem número.** Em uma tabela com sorteio por dado, `|1` é a primeira coluna depois dela:
+
+| 2d6 | Arma | Dano |
+| --- | --- | --- |
+| 2-7 | Faca | 1d4 |
+| 8-12 | Espada | 1d8 |
+
+Aqui `|1` é `Arma` e `|2` é `Dano`, então `1d6+[[Nota^id-da-tabela|2]]` soma o dano, e `|3` é um erro. Em uma tabela com sorteio por linha, todas as colunas contam: com `Rolagem` no lugar de `2d6`, `Dano` seria `|3`.
+
 Um número que não está em nenhuma linha mostra `17 → nenhuma linha`. Quando uma célula não pode ser lida, ou duas linhas incluem o mesmo número, um sinal de aviso aparece ao lado do resultado, e o primeiro clique mostra o que está errado.
 
 O cabeçalho de uma tabela não é de nenhuma notação, então ele só aceita o que é igual em todas:

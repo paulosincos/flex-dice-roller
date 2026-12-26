@@ -20,6 +20,15 @@ A table can have dice of its own: a first header such as `d6`, `d100` or `2d6+1`
 - `00`, which is 100 when the die goes to 100;
 - with a formula that can go below zero, such as `1d6-3`, numbers with a sign: `-2`.
 
+**The column of the dice has no number.** In a table that is picked with dice, `|1` is the first column after it:
+
+| 2d6 | Weapon | Damage |
+| --- | --- | --- |
+| 2-7 | Knife | 1d4 |
+| 8-12 | Sword | 1d8 |
+
+Here `|1` is `Weapon` and `|2` is `Damage`, so `1d6+[[Note^table-id|2]]` adds the damage, and `|3` is an error. In a table that is picked by row, every column counts: with `Roll` in the place of `2d6`, `Damage` would be `|3`.
+
 A number that is in no row shows `17 → no row`. When a cell cannot be read, or two rows include the same number, a warning sign shows next to the result, and the first click shows what is wrong.
 
 The header of a table belongs to no notation, so it takes only what is the same in all of them:
