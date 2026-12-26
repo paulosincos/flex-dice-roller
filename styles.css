@@ -42,11 +42,9 @@ body {
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
-  /* One block that goes on in the next line, with its padding and its corners in each. */
+  /* One block that goes on in the next line. */
   white-space: normal;
   overflow-wrap: anywhere;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 /* A little more to touch, but not a whole target: the ones of two lines would overlap. */
@@ -69,8 +67,7 @@ body.is-mobile .flex-dice-roller-roll {
 }
 
 .flex-dice-roller-roll.is-text > .flex-dice-roller-result:first-child {
-  text-decoration: underline dotted var(--text-faint);
-  text-underline-offset: 0.2em;
+  background: linear-gradient(90deg, var(--text-faint) 50%, transparent 50%) 0 100% / 0.25em 0.1em repeat-x content-box;
 }
 
 @media (hover: hover) {
@@ -142,7 +139,7 @@ body.is-mobile .flex-dice-roller-roll {
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
@@ -150,8 +147,10 @@ body.is-mobile .flex-dice-roller-roll {
 .flex-dice-roller-roll.is-error {
   cursor: help;
   font: var(--font-normal) 0.95em var(--font-monospace);
-  text-decoration: underline dashed var(--flex-dice-roller-red);
-  text-underline-offset: 0.25em;
+  background-image: linear-gradient(90deg, var(--flex-dice-roller-red) 60%, transparent 60%);
+  background-position: 0 100%;
+  background-size: 0.45em 0.1em;
+  background-repeat: repeat-x;
 }
 
 .flex-dice-roller-button {
@@ -193,25 +192,23 @@ body.is-mobile .flex-dice-roller-roll {
  * The room of the marks, and of the padding after them, is in the end of the result, and they go back over it: with no
  * width of their own, they never go alone to the next line.
  */
-@supports selector(:has(a)) {
-  .flex-dice-roller-result:has(+ .flex-dice-roller-marks) {
-    padding-inline-end: 1.6em;
-  }
+.flex-dice-roller-result.has-marks {
+  padding-inline-end: 1.6em;
+}
 
-  .flex-dice-roller-result + .flex-dice-roller-marks {
-    display: inline-block;
-    width: 0.9em;
-    margin-inline-start: -1.35em;
-  }
+.flex-dice-roller-result + .flex-dice-roller-marks {
+  display: inline-block;
+  width: 0.9em;
+  margin-inline-start: -1.35em;
+}
 
-  .flex-dice-roller-result:has(+ .flex-dice-roller-marks.is-two) {
-    padding-inline-end: 2.7em;
-  }
+.flex-dice-roller-result.has-marks.is-two {
+  padding-inline-end: 2.7em;
+}
 
-  .flex-dice-roller-result + .flex-dice-roller-marks.is-two {
-    width: 2em;
-    margin-inline-start: -2.45em;
-  }
+.flex-dice-roller-result + .flex-dice-roller-marks.is-two {
+  width: 2em;
+  margin-inline-start: -2.45em;
 }
 
 /* The icons go with the size of the text around them. */
@@ -803,9 +800,14 @@ body.is-mobile .flex-dice-roller-list button {
   justify-content: center;
   overflow: hidden;
   background-color: var(--background-primary);
-  background-color: color-mix(in srgb, var(--background-primary) 80%, transparent);
   color: var(--text-normal);
   pointer-events: none;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .flex-dice-roller-stage {
+    background-color: color-mix(in srgb, var(--background-primary) 80%, transparent);
+  }
 }
 
 .flex-dice-roller-stage__dice {
@@ -1448,9 +1450,9 @@ body.is-mobile .flex-dice-roller-answers > button {
   margin-inline-start: 1ch;
 }
 
-/* Its paragraphs have no box of their own, and so no margins. */
+/* Its paragraphs go on in the line, and so have no margins. */
 .flex-dice-roller-table-cell > p {
-  display: contents;
+  display: inline;
 }
 
 .flex-dice-roller-table-cell img {

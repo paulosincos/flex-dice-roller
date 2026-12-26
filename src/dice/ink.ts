@@ -29,10 +29,10 @@ export function middleOfInk(pixels: ArrayLike<number>, width: number): number | 
 const known = new Map<string, number>();
 
 /** How far below the middle of its line a text is drawn for its ink to be in the middle of a face, for a letter 1 pixel tall. */
-export function dropOf(doc: Document, text: string): number {
+export function dropOf(text: string): number {
   let drop = known.get(text);
   if (drop === undefined) {
-    const canvas = doc.createElement('canvas');
+    const canvas = createEl('canvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
     const font = `700 ${TALL}px sans-serif`;
     if (!context) return 0;

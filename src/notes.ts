@@ -195,8 +195,15 @@ export class Notes {
       // With a text in the place of the result, there is no result to explain.
       const why = inline.text === null ? spot.why : null;
       if (!kept && why === null) return;
+      const two = kept && why !== null;
+      const result = el.lastElementChild;
       const marks = el.createSpan({ cls: 'flex-dice-roller-marks' });
-      marks.toggleClass('is-two', kept && why !== null);
+      marks.toggleClass('is-two', two);
+      // The room of the marks is in the result, when it is just before them.
+      if (result?.hasClass('flex-dice-roller-result')) {
+        result.addClass('has-marks');
+        result.toggleClass('is-two', two);
+      }
       if (why !== null) setIcon(marks.createSpan({ cls: 'flex-dice-roller-changed', attr: { role: 'img', 'aria-label': why } }), changedIcon());
       if (kept) setIcon(marks.createSpan({ cls: 'flex-dice-roller-pin' }), 'pin');
     };

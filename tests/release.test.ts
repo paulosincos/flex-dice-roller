@@ -325,7 +325,7 @@ test('release 6 to 12: the workflows say what they should', () => {
   for (const command of ['npm run lint', 'npm test']) assert.ok(scripts(job('check')).includes(command), command);
   assert.match(
     scripts(job('check')),
-    /npm install --no-save --legacy-peer-deps --ignore-scripts eslint-plugin-obsidianmd@0\.6\.0\n +npx eslint --config scripts\/review\.eslint\.config\.mjs \./,
+    /for version in 0\.4\.1 0\.6\.0; do\n +rm -rf node_modules\/\.cache\n +npm install --no-save --legacy-peer-deps --ignore-scripts "eslint-plugin-obsidianmd@\$version"\n +npx eslint --config scripts\/review\.eslint\.config\.mjs \.\n/,
   );
   assert.ok(readFileSync(join(ROOT, 'scripts/review.eslint.config.mjs'), 'utf8').includes('configs.recommended'));
 
