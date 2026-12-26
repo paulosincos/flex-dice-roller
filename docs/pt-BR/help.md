@@ -1,0 +1,59 @@
+# Problemas e dúvidas
+
+## O código aparece como texto comum
+
+- **Ele tem que começar com `dice:`,** com os dois-pontos, dentro de um par de crases e em uma linha só. `Dice:` também funciona. Um acento agudo (`´`) ou um apóstrofo não é uma crase: no celular, há [formas de não precisar dela](getting-started.md#no-celular).
+- **Ele não pode estar em um comentário** (`%%`), e um bloco de código com três crases não é uma rolagem.
+- **O plugin está ativado?** Veja em **Configurações → Plugins não oficiais**.
+- **Uma consulta do Dataview** do Dice Roller não é lida: veja [o que não está incluído](migration.md#o-que-não-está-incluído).
+
+## A rolagem está sublinhada
+
+A fórmula não pode ser rolada. Passe o mouse sobre ela, ou toque e segure, para ler o motivo. Os mais comuns:
+
+- **Um espaço antes de um modificador:** `4d6 kh3` é um erro, e `4d6kh3` não é.
+- **Outra notação:** a mensagem diz qual marcador acrescentar, como `|diceroller` ou `|fvtt`.
+- **Um nome que não existe:** uma fórmula salva, ou uma propriedade da nota, foi renomeada ou excluída.
+- **Uma barra vertical em uma tabela Markdown:** escreva `\|` para cada uma, como em `` `dice: 2d6+1\|form` ``.
+
+## O resultado sumiu
+
+Um resultado fica até o Obsidian fechar. Para mantê-lo na nota, use [`dice+:`](rolls.md#manter-um-resultado-na-nota). Toda rolagem também está no [histórico](history.md), e **Desfazer**, no menu de uma rolagem, volta ao resultado anterior.
+
+## Um clique rola sem querer
+
+Configure **Ao clicar em uma rolagem** para abrir os detalhes. Veja as [configurações](settings.md#rolagens-nas-notas).
+
+## Os dados 3D não aparecem
+
+- Olhe **Lançar dados 3D** nas configurações. Quando este aparelho não os lança, porque ficaram lentos ou porque o sistema pede menos movimento, ela avisa, com um botão que os traz de volta.
+- O sistema pode pedir menos movimento só por um tempo: a Área de Trabalho Remota muitas vezes desliga as animações do Windows.
+- Com mais de 20 dados, o resultado aparece direto.
+
+## São os dados 3D que decidem o resultado?
+
+Não. Os números são sorteados no clique, e os dados são uma animação que para neles.
+
+## Uma fórmula dá outro resultado que no Dice Roller
+
+O plugin começa com a notação Roll20, em que algumas fórmulas querem dizer outra coisa: `1d6!` explode várias vezes seguidas. Acrescente `|diceroller` à rolagem, ou escolha essa notação nas configurações. O [guia de migração](migration.md) tem todas as diferenças.
+
+## Posso usar as minhas fórmulas do Foundry VTT?
+
+Sim. Acrescente `|fvtt` à rolagem, como em `` `dice: 5d10x10cs>=8|fvtt` ``, ou escolha **Compatível com Foundry VTT** em **Configurações → Flex Dice Roller → Notação dos dados**. Um número da nota leva um `@` antes do nome ali: `1d20 + @des`. A [página da notação](notation.md#foundry-vtt) tem o que pode ser escrito, e o que é diferente.
+
+## Posso usá-lo com o Dice Roller instalado?
+
+Sim, mas os dois desenham os códigos que os dois leem. Para mudar, siga o [guia de migração](migration.md).
+
+## Os meus jogadores não veem os dados
+
+[Dados para os jogadores](second-screen.md) precisa do plugin TTRPG Tools - Player Screen ativado, e de um computador. Se um aviso disse que a integração foi desativada, ative-a em **Configurações → Flex Dice Roller → Integrações**.
+
+## Ele envia alguma coisa para fora do meu cofre?
+
+Não. Ele não usa a rede, e só escreve na pasta do plugin, e nas notas quando você pede.
+
+## Outra coisa
+
+[Conte o que está errado](https://github.com/paulosincos/flex-dice-roller/issues/new/choose), em português ou em inglês, com a fórmula e o aparelho.

@@ -1,0 +1,3242 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "mxzm8aex-b-kzie1u",
+   "formula": "1d20",
+   "at": 1797999081657,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 17
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "17"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d20",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        17
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d20",
+      "notation": "roll20",
+      "rollId": "roll-23",
+      "terms": [
+       "1d20"
+      ],
+      "draws": [
+       0.8286548617220993
+      ],
+      "faces": [
+       17
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aew-a-lgapyg",
+   "formula": "2d6",
+   "at": 1797999081656,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 8
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       ", ",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "2d6",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d6",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "d6",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        1
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "2d6",
+      "notation": "roll20",
+      "rollId": "roll-22",
+      "terms": [
+       "2d6"
+      ],
+      "draws": [
+       0.5533514447354091,
+       0.5444249254443193
+      ],
+      "faces": [
+       4,
+       4
+      ],
+      "thrown": [
+       [
+        0
+       ],
+       [
+        1
+       ]
+      ],
+      "free": 2,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ],
+   "pin": 1797999082164
+  },
+  {
+   "id": "mxzm8aew-9-7w9i1n",
+   "formula": "1d6",
+   "at": 1797999081656,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 1
+      },
+      "highlight": "min",
+      "pieces": [
+       "[",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d6",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d6",
+      "notation": "roll20",
+      "rollId": "roll-21",
+      "terms": [
+       "1d6"
+      ],
+      "draws": [
+       0.00951613858500866
+      ],
+      "faces": [
+       1
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ],
+   "undone": true
+  },
+  {
+   "id": "mxzm8aeu-8-48jgad",
+   "formula": "1d6",
+   "at": 1797999081654,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 5
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "5"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d6",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d6",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d6",
+      "notation": "roll20",
+      "rollId": "roll-20",
+      "terms": [
+       "1d6"
+      ],
+      "draws": [
+       0.7437615493960071
+      ],
+      "faces": [
+       5
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aes-7-ndizod",
+   "formula": "1d6!",
+   "at": 1797999081652,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 2
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "2"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d6!",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d6",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d6!",
+      "notation": "roll20",
+      "rollId": "roll-19",
+      "terms": [
+       "1d6!"
+      ],
+      "draws": [
+       0.21979957083706103
+      ],
+      "faces": [
+       2
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aeo-6-z3n58g",
+   "formula": "repeat(50, 1d20)",
+   "at": 1797999081648,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 15
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "15"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 4
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 18
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "18"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 15
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "15"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 4
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 16
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "16"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 18
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "18"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "9"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 18
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "18"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 18
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "18"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 2
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "2"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 14
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "14"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 16
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "16"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 14
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "14"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "9"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 1
+      },
+      "highlight": "min",
+      "pieces": [
+       "[",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 19
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "19"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 5
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "5"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 7
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "7"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "9"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 7
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "7"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 2
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "2"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 16
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "16"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 17
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "17"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 6
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "6"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 14
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "14"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 13
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "13"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 12
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "12"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 8
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "8"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 12
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "12"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 11
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "11"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "9"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 13
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "13"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 8
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "8"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 4
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 7
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "7"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 16
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "16"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 7
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "7"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 17
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "17"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 4
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 1
+      },
+      "highlight": "min",
+      "pieces": [
+       "[",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 11
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "11"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 20
+      },
+      "highlight": "max",
+      "pieces": [
+       "[",
+       {
+        "die": "20",
+        "critical": "max"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 4
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 3
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "3"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 3
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "3"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 10
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "10"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 6
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "6"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "9"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 12
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "12"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "repeat(50, 1d20)",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        15
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "d20",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        1
+       ],
+       "term": 0,
+       "turn": 1
+      },
+      {
+       "id": 2,
+       "die": "d20",
+       "rolls": [
+        18
+       ],
+       "explosions": [],
+       "thrownIds": [
+        2
+       ],
+       "term": 0,
+       "turn": 2
+      },
+      {
+       "id": 3,
+       "die": "d20",
+       "rolls": [
+        15
+       ],
+       "explosions": [],
+       "thrownIds": [
+        3
+       ],
+       "term": 0,
+       "turn": 3
+      },
+      {
+       "id": 4,
+       "die": "d20",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        4
+       ],
+       "term": 0,
+       "turn": 4
+      },
+      {
+       "id": 5,
+       "die": "d20",
+       "rolls": [
+        16
+       ],
+       "explosions": [],
+       "thrownIds": [
+        5
+       ],
+       "term": 0,
+       "turn": 5
+      },
+      {
+       "id": 6,
+       "die": "d20",
+       "rolls": [
+        18
+       ],
+       "explosions": [],
+       "thrownIds": [
+        6
+       ],
+       "term": 0,
+       "turn": 6
+      },
+      {
+       "id": 7,
+       "die": "d20",
+       "rolls": [
+        9
+       ],
+       "explosions": [],
+       "thrownIds": [
+        7
+       ],
+       "term": 0,
+       "turn": 7
+      },
+      {
+       "id": 8,
+       "die": "d20",
+       "rolls": [
+        18
+       ],
+       "explosions": [],
+       "thrownIds": [
+        8
+       ],
+       "term": 0,
+       "turn": 8
+      },
+      {
+       "id": 9,
+       "die": "d20",
+       "rolls": [
+        18
+       ],
+       "explosions": [],
+       "thrownIds": [
+        9
+       ],
+       "term": 0,
+       "turn": 9
+      },
+      {
+       "id": 10,
+       "die": "d20",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        10
+       ],
+       "term": 0,
+       "turn": 10
+      },
+      {
+       "id": 11,
+       "die": "d20",
+       "rolls": [
+        14
+       ],
+       "explosions": [],
+       "thrownIds": [
+        11
+       ],
+       "term": 0,
+       "turn": 11
+      },
+      {
+       "id": 12,
+       "die": "d20",
+       "rolls": [
+        16
+       ],
+       "explosions": [],
+       "thrownIds": [
+        12
+       ],
+       "term": 0,
+       "turn": 12
+      },
+      {
+       "id": 13,
+       "die": "d20",
+       "rolls": [
+        14
+       ],
+       "explosions": [],
+       "thrownIds": [
+        13
+       ],
+       "term": 0,
+       "turn": 13
+      },
+      {
+       "id": 14,
+       "die": "d20",
+       "rolls": [
+        9
+       ],
+       "explosions": [],
+       "thrownIds": [
+        14
+       ],
+       "term": 0,
+       "turn": 14
+      },
+      {
+       "id": 15,
+       "die": "d20",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        15
+       ],
+       "term": 0,
+       "turn": 15
+      },
+      {
+       "id": 16,
+       "die": "d20",
+       "rolls": [
+        19
+       ],
+       "explosions": [],
+       "thrownIds": [
+        16
+       ],
+       "term": 0,
+       "turn": 16
+      },
+      {
+       "id": 17,
+       "die": "d20",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        17
+       ],
+       "term": 0,
+       "turn": 17
+      },
+      {
+       "id": 18,
+       "die": "d20",
+       "rolls": [
+        7
+       ],
+       "explosions": [],
+       "thrownIds": [
+        18
+       ],
+       "term": 0,
+       "turn": 18
+      },
+      {
+       "id": 19,
+       "die": "d20",
+       "rolls": [
+        9
+       ],
+       "explosions": [],
+       "thrownIds": [
+        19
+       ],
+       "term": 0,
+       "turn": 19
+      },
+      {
+       "id": 20,
+       "die": "d20",
+       "rolls": [
+        7
+       ],
+       "explosions": [],
+       "thrownIds": [
+        20
+       ],
+       "term": 0,
+       "turn": 20
+      },
+      {
+       "id": 21,
+       "die": "d20",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        21
+       ],
+       "term": 0,
+       "turn": 21
+      },
+      {
+       "id": 22,
+       "die": "d20",
+       "rolls": [
+        16
+       ],
+       "explosions": [],
+       "thrownIds": [
+        22
+       ],
+       "term": 0,
+       "turn": 22
+      },
+      {
+       "id": 23,
+       "die": "d20",
+       "rolls": [
+        17
+       ],
+       "explosions": [],
+       "thrownIds": [
+        23
+       ],
+       "term": 0,
+       "turn": 23
+      },
+      {
+       "id": 24,
+       "die": "d20",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        24
+       ],
+       "term": 0,
+       "turn": 24
+      },
+      {
+       "id": 25,
+       "die": "d20",
+       "rolls": [
+        14
+       ],
+       "explosions": [],
+       "thrownIds": [
+        25
+       ],
+       "term": 0,
+       "turn": 25
+      },
+      {
+       "id": 26,
+       "die": "d20",
+       "rolls": [
+        13
+       ],
+       "explosions": [],
+       "thrownIds": [
+        26
+       ],
+       "term": 0,
+       "turn": 26
+      },
+      {
+       "id": 27,
+       "die": "d20",
+       "rolls": [
+        12
+       ],
+       "explosions": [],
+       "thrownIds": [
+        27
+       ],
+       "term": 0,
+       "turn": 27
+      },
+      {
+       "id": 28,
+       "die": "d20",
+       "rolls": [
+        8
+       ],
+       "explosions": [],
+       "thrownIds": [
+        28
+       ],
+       "term": 0,
+       "turn": 28
+      },
+      {
+       "id": 29,
+       "die": "d20",
+       "rolls": [
+        12
+       ],
+       "explosions": [],
+       "thrownIds": [
+        29
+       ],
+       "term": 0,
+       "turn": 29
+      },
+      {
+       "id": 30,
+       "die": "d20",
+       "rolls": [
+        11
+       ],
+       "explosions": [],
+       "thrownIds": [
+        30
+       ],
+       "term": 0,
+       "turn": 30
+      },
+      {
+       "id": 31,
+       "die": "d20",
+       "rolls": [
+        9
+       ],
+       "explosions": [],
+       "thrownIds": [
+        31
+       ],
+       "term": 0,
+       "turn": 31
+      },
+      {
+       "id": 32,
+       "die": "d20",
+       "rolls": [
+        13
+       ],
+       "explosions": [],
+       "thrownIds": [
+        32
+       ],
+       "term": 0,
+       "turn": 32
+      },
+      {
+       "id": 33,
+       "die": "d20",
+       "rolls": [
+        8
+       ],
+       "explosions": [],
+       "thrownIds": [
+        33
+       ],
+       "term": 0,
+       "turn": 33
+      },
+      {
+       "id": 34,
+       "die": "d20",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        34
+       ],
+       "term": 0,
+       "turn": 34
+      },
+      {
+       "id": 35,
+       "die": "d20",
+       "rolls": [
+        7
+       ],
+       "explosions": [],
+       "thrownIds": [
+        35
+       ],
+       "term": 0,
+       "turn": 35
+      },
+      {
+       "id": 36,
+       "die": "d20",
+       "rolls": [
+        16
+       ],
+       "explosions": [],
+       "thrownIds": [
+        36
+       ],
+       "term": 0,
+       "turn": 36
+      },
+      {
+       "id": 37,
+       "die": "d20",
+       "rolls": [
+        7
+       ],
+       "explosions": [],
+       "thrownIds": [
+        37
+       ],
+       "term": 0,
+       "turn": 37
+      },
+      {
+       "id": 38,
+       "die": "d20",
+       "rolls": [
+        17
+       ],
+       "explosions": [],
+       "thrownIds": [
+        38
+       ],
+       "term": 0,
+       "turn": 38
+      },
+      {
+       "id": 39,
+       "die": "d20",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        39
+       ],
+       "term": 0,
+       "turn": 39
+      },
+      {
+       "id": 40,
+       "die": "d20",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        40
+       ],
+       "term": 0,
+       "turn": 40
+      },
+      {
+       "id": 41,
+       "die": "d20",
+       "rolls": [
+        11
+       ],
+       "explosions": [],
+       "thrownIds": [
+        41
+       ],
+       "term": 0,
+       "turn": 41
+      },
+      {
+       "id": 42,
+       "die": "d20",
+       "rolls": [
+        20
+       ],
+       "explosions": [],
+       "thrownIds": [
+        42
+       ],
+       "term": 0,
+       "turn": 42
+      },
+      {
+       "id": 43,
+       "die": "d20",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        43
+       ],
+       "term": 0,
+       "turn": 43
+      },
+      {
+       "id": 44,
+       "die": "d20",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        44
+       ],
+       "term": 0,
+       "turn": 44
+      },
+      {
+       "id": 45,
+       "die": "d20",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        45
+       ],
+       "term": 0,
+       "turn": 45
+      },
+      {
+       "id": 46,
+       "die": "d20",
+       "rolls": [
+        10
+       ],
+       "explosions": [],
+       "thrownIds": [
+        46
+       ],
+       "term": 0,
+       "turn": 46
+      },
+      {
+       "id": 47,
+       "die": "d20",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        47
+       ],
+       "term": 0,
+       "turn": 47
+      },
+      {
+       "id": 48,
+       "die": "d20",
+       "rolls": [
+        9
+       ],
+       "explosions": [],
+       "thrownIds": [
+        48
+       ],
+       "term": 0,
+       "turn": 48
+      },
+      {
+       "id": 49,
+       "die": "d20",
+       "rolls": [
+        12
+       ],
+       "explosions": [],
+       "thrownIds": [
+        49
+       ],
+       "term": 0,
+       "turn": 49
+      }
+     ],
+     "rolled": {
+      "text": "repeat(50, 1d20)",
+      "notation": "roll20",
+      "rollId": "roll-18",
+      "terms": [
+       "1d20"
+      ],
+      "draws": [
+       0.7121313629756715,
+       0.18168282130995506,
+       0.8707999099140482,
+       0.7208372416540872,
+       0.19073335006281078,
+       0.7678414058267679,
+       0.8831543506129504,
+       0.4172629776168877,
+       0.8633589957321642,
+       0.8783016859970711,
+       0.07084968267841629,
+       0.6718193973919571,
+       0.79218596065527,
+       0.6762934191063734,
+       0.40582128008364904,
+       0.02140007113387965,
+       0.9402477121171654,
+       0.230682012034504,
+       0.33378073449383305,
+       0.447880886192885,
+       0.34298789740627744,
+       0.08374606288013597,
+       0.775371460143898,
+       0.8336903121551515,
+       0.2918591767376095,
+       0.69683002049912,
+       0.6454488713634196,
+       0.5775710288341422,
+       0.3671938597724492,
+       0.5865929660428304,
+       0.5416670167380827,
+       0.403235171420118,
+       0.6002591272057415,
+       0.3574935813794411,
+       0.1780915988051196,
+       0.3374298980546757,
+       0.7988585992386544,
+       0.3191726964614493,
+       0.8393981403456837,
+       0.18224433721054678,
+       0.017377558163462314,
+       0.5018118863162606,
+       0.9610239968345935,
+       0.19256398824092313,
+       0.13231748478633942,
+       0.12653483745947314,
+       0.47392271003956277,
+       0.2552455193024261,
+       0.43844887993436843,
+       0.5701526483197497
+      ],
+      "faces": [
+       15,
+       4,
+       18,
+       15,
+       4,
+       16,
+       18,
+       9,
+       18,
+       18,
+       2,
+       14,
+       16,
+       14,
+       9,
+       1,
+       19,
+       5,
+       7,
+       9,
+       7,
+       2,
+       16,
+       17,
+       6,
+       14,
+       13,
+       12,
+       8,
+       12,
+       11,
+       9,
+       13,
+       8,
+       4,
+       7,
+       16,
+       7,
+       17,
+       4,
+       1,
+       11,
+       20,
+       4,
+       3,
+       3,
+       10,
+       6,
+       9,
+       12
+      ],
+      "thrown": [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ],
+       [
+        7
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ],
+       [
+        11
+       ],
+       [
+        12
+       ],
+       [
+        13
+       ],
+       [
+        14
+       ],
+       [
+        15
+       ],
+       [
+        16
+       ],
+       [
+        17
+       ],
+       [
+        18
+       ],
+       [
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21
+       ],
+       [
+        22
+       ],
+       [
+        23
+       ],
+       [
+        24
+       ],
+       [
+        25
+       ],
+       [
+        26
+       ],
+       [
+        27
+       ],
+       [
+        28
+       ],
+       [
+        29
+       ],
+       [
+        30
+       ],
+       [
+        31
+       ],
+       [
+        32
+       ],
+       [
+        33
+       ],
+       [
+        34
+       ],
+       [
+        35
+       ],
+       [
+        36
+       ],
+       [
+        37
+       ],
+       [
+        38
+       ],
+       [
+        39
+       ],
+       [
+        40
+       ],
+       [
+        41
+       ],
+       [
+        42
+       ],
+       [
+        43
+       ],
+       [
+        44
+       ],
+       [
+        45
+       ],
+       [
+        46
+       ],
+       [
+        47
+       ],
+       [
+        48
+       ],
+       [
+        49
+       ]
+      ],
+      "free": 50,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8ael-5-rypwp8",
+   "formula": "2g1y1p",
+   "at": 1797999081645,
+   "notation": "narrative",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "tally",
+       "items": [
+        {
+         "symbol": "success",
+         "count": 3
+        },
+        {
+         "symbol": "advantage",
+         "count": 2
+        }
+       ]
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "Advantage"
+       },
+       ", ",
+       {
+        "die": "Success + Advantage"
+       },
+       "][",
+       {
+        "die": "2 Success"
+       },
+       "][",
+       {
+        "die": "–"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "2g1y1p",
+     "dice": [
+      {
+       "id": 0,
+       "die": "ability",
+       "rolls": [
+        6
+       ],
+       "symbols": [
+        "advantage"
+       ],
+       "explosions": [],
+       "thrownIds": [],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "ability",
+       "rolls": [
+        7
+       ],
+       "symbols": [
+        "success",
+        "advantage"
+       ],
+       "explosions": [],
+       "thrownIds": [],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 2,
+       "die": "proficiency",
+       "rolls": [
+        5
+       ],
+       "symbols": [
+        "success",
+        "success"
+       ],
+       "explosions": [],
+       "thrownIds": [],
+       "term": 1,
+       "turn": 0
+      },
+      {
+       "id": 3,
+       "die": "difficulty",
+       "rolls": [
+        1
+       ],
+       "symbols": [],
+       "explosions": [],
+       "thrownIds": [],
+       "term": 2,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "2g1y1p",
+      "notation": "narrative",
+      "rollId": "roll-17",
+      "terms": [
+       "2g",
+       "1y",
+       "1p"
+      ],
+      "draws": [
+       0.64968826571414,
+       0.8332443774394657,
+       0.3669837738315155,
+       0.06710231333272165
+      ],
+      "faces": [
+       6,
+       7,
+       5,
+       1
+      ],
+      "thrown": [],
+      "free": 0,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aek-4-d8kfar",
+   "formula": "each({1d20+5[Attack], 2d6+3[Damage]})",
+   "at": 1797999081644,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "label": "Attack",
+      "value": {
+       "kind": "number",
+       "value": 22
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "17"
+       },
+       "]+5"
+      ]
+     },
+     {
+      "label": "Damage",
+      "value": {
+       "kind": "number",
+       "value": 5
+      },
+      "highlight": "min",
+      "pieces": [
+       "[",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       ", ",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       "]+3"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "each({1d20+5[Attack], 2d6+3[Damage]})",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        17
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        1
+       ],
+       "term": 1,
+       "turn": 0
+      },
+      {
+       "id": 2,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        2
+       ],
+       "term": 1,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "each({1d20+5[Attack], 2d6+3[Damage]})",
+      "notation": "roll20",
+      "rollId": "roll-16",
+      "terms": [
+       "1d20",
+       "2d6"
+      ],
+      "draws": [
+       0.8017271885018166,
+       0.0378532076026884,
+       0.1253929547837498
+      ],
+      "faces": [
+       17,
+       1,
+       1
+      ],
+      "thrown": [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ]
+      ],
+      "free": 3,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aeh-3-w4hxgl",
+   "formula": "repeat(6, 4d6dl1)",
+   "at": 1797999081641,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 14
+      },
+      "highlight": "max",
+      "pieces": [
+       "[",
+       {
+        "die": "5"
+       },
+       ", ",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "3"
+       },
+       ", ",
+       {
+        "die": "6",
+        "critical": "max"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 7
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "3"
+       },
+       ", ",
+       {
+        "die": "2"
+       },
+       ", ",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "2"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 9
+      },
+      "highlight": "mixed",
+      "pieces": [
+       "[",
+       {
+        "die": "6",
+        "critical": "max"
+       },
+       ", ",
+       {
+        "die": "2"
+       },
+       ", ",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "1",
+        "critical": "min"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 13
+      },
+      "highlight": "max",
+      "pieces": [
+       "[",
+       {
+        "die": "3",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "3"
+       },
+       ", ",
+       {
+        "die": "6",
+        "critical": "max"
+       },
+       ", ",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 16
+      },
+      "highlight": "max",
+      "pieces": [
+       "[",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "5"
+       },
+       ", ",
+       {
+        "die": "6",
+        "critical": "max"
+       },
+       ", ",
+       {
+        "die": "5"
+       },
+       "]"
+      ]
+     },
+     {
+      "value": {
+       "kind": "number",
+       "value": 15
+      },
+      "highlight": "max",
+      "pieces": [
+       "[",
+       {
+        "die": "5"
+       },
+       ", ",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       ", ",
+       {
+        "die": "6",
+        "critical": "max"
+       },
+       ", ",
+       {
+        "die": "4"
+       },
+       "]"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "repeat(6, 4d6dl1)",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d6",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        1
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 2,
+       "die": "d6",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        2
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 3,
+       "die": "d6",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        3
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 4,
+       "die": "d6",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        4
+       ],
+       "term": 0,
+       "turn": 1
+      },
+      {
+       "id": 5,
+       "die": "d6",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        5
+       ],
+       "term": 0,
+       "turn": 1
+      },
+      {
+       "id": 6,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        6
+       ],
+       "term": 0,
+       "turn": 1
+      },
+      {
+       "id": 7,
+       "die": "d6",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        7
+       ],
+       "term": 0,
+       "turn": 1
+      },
+      {
+       "id": 8,
+       "die": "d6",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        8
+       ],
+       "term": 0,
+       "turn": 2
+      },
+      {
+       "id": 9,
+       "die": "d6",
+       "rolls": [
+        2
+       ],
+       "explosions": [],
+       "thrownIds": [
+        9
+       ],
+       "term": 0,
+       "turn": 2
+      },
+      {
+       "id": 10,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        10
+       ],
+       "term": 0,
+       "turn": 2
+      },
+      {
+       "id": 11,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        11
+       ],
+       "term": 0,
+       "turn": 2
+      },
+      {
+       "id": 12,
+       "die": "d6",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        12
+       ],
+       "term": 0,
+       "turn": 3
+      },
+      {
+       "id": 13,
+       "die": "d6",
+       "rolls": [
+        3
+       ],
+       "explosions": [],
+       "thrownIds": [
+        13
+       ],
+       "term": 0,
+       "turn": 3
+      },
+      {
+       "id": 14,
+       "die": "d6",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        14
+       ],
+       "term": 0,
+       "turn": 3
+      },
+      {
+       "id": 15,
+       "die": "d6",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        15
+       ],
+       "term": 0,
+       "turn": 3
+      },
+      {
+       "id": 16,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        16
+       ],
+       "term": 0,
+       "turn": 4
+      },
+      {
+       "id": 17,
+       "die": "d6",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        17
+       ],
+       "term": 0,
+       "turn": 4
+      },
+      {
+       "id": 18,
+       "die": "d6",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        18
+       ],
+       "term": 0,
+       "turn": 4
+      },
+      {
+       "id": 19,
+       "die": "d6",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        19
+       ],
+       "term": 0,
+       "turn": 4
+      },
+      {
+       "id": 20,
+       "die": "d6",
+       "rolls": [
+        5
+       ],
+       "explosions": [],
+       "thrownIds": [
+        20
+       ],
+       "term": 0,
+       "turn": 5
+      },
+      {
+       "id": 21,
+       "die": "d6",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        21
+       ],
+       "term": 0,
+       "turn": 5
+      },
+      {
+       "id": 22,
+       "die": "d6",
+       "rolls": [
+        6
+       ],
+       "explosions": [],
+       "thrownIds": [
+        22
+       ],
+       "term": 0,
+       "turn": 5
+      },
+      {
+       "id": 23,
+       "die": "d6",
+       "rolls": [
+        4
+       ],
+       "explosions": [],
+       "thrownIds": [
+        23
+       ],
+       "term": 0,
+       "turn": 5
+      }
+     ],
+     "rolled": {
+      "text": "repeat(6, 4d6dl1)",
+      "notation": "roll20",
+      "rollId": "roll-15",
+      "terms": [
+       "4d6dl1"
+      ],
+      "draws": [
+       0.8080955647035075,
+       0.06706411461694917,
+       0.459365472606024,
+       0.9644722753458047,
+       0.3835264615106333,
+       0.32239276945506123,
+       0.0810092224145994,
+       0.3187395265885751,
+       0.8450489878806925,
+       0.32833861949854637,
+       0.06233810000268414,
+       0.13886453916797892,
+       0.44579972715624083,
+       0.49872936191988737,
+       0.8973836317139111,
+       0.5138824995732856,
+       0.09685931452968799,
+       0.683377683173866,
+       0.9065254424791492,
+       0.7215321322842755,
+       0.6752316465878423,
+       0.1663750804395192,
+       0.8335347977530984,
+       0.5238788504378403
+      ],
+      "faces": [
+       5,
+       1,
+       3,
+       6,
+       3,
+       2,
+       1,
+       2,
+       6,
+       2,
+       1,
+       1,
+       3,
+       3,
+       6,
+       4,
+       1,
+       5,
+       6,
+       5,
+       5,
+       1,
+       6,
+       4
+      ],
+      "thrown": [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ],
+       [
+        5
+       ],
+       [
+        6
+       ],
+       [
+        7
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ],
+       [
+        11
+       ],
+       [
+        12
+       ],
+       [
+        13
+       ],
+       [
+        14
+       ],
+       [
+        15
+       ],
+       [
+        16
+       ],
+       [
+        17
+       ],
+       [
+        18
+       ],
+       [
+        19
+       ],
+       [
+        20
+       ],
+       [
+        21
+       ],
+       [
+        22
+       ],
+       [
+        23
+       ]
+      ],
+      "free": 24,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aee-2-pcap9h",
+   "formula": "1d20+dex",
+   "at": 1797999081638,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 10
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "8"
+       },
+       "]+2"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d20",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        8
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d20",
+      "notation": "roll20",
+      "rollId": "roll-14",
+      "terms": [
+       "1d20"
+      ],
+      "draws": [
+       0.3700759888017744
+      ],
+      "faces": [
+       8
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    },
+    {
+     "op": "+",
+     "text": "dex",
+     "dice": [],
+     "rolled": {
+      "text": "dex",
+      "notation": "roll20",
+      "rollId": "roll-14",
+      "terms": [],
+      "draws": [],
+      "faces": [],
+      "thrown": [],
+      "free": 1,
+      "names": [
+       [
+        "dex",
+        2
+       ]
+      ],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aed-1-qw2j0u",
+   "formula": "2d20kh1+5",
+   "at": 1797999081637,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 18
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "13"
+       },
+       ", ",
+       {
+        "die": "1",
+        "dropped": true
+       },
+       "]+5"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "2d20kh1",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        13
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      },
+      {
+       "id": 1,
+       "die": "d20",
+       "rolls": [
+        1
+       ],
+       "explosions": [],
+       "thrownIds": [
+        1
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "2d20kh1",
+      "notation": "roll20",
+      "rollId": "roll-13",
+      "terms": [
+       "2d20kh1"
+      ],
+      "draws": [
+       0.6123989642814683,
+       0.008397385602844976
+      ],
+      "faces": [
+       13,
+       1
+      ],
+      "thrown": [
+       [
+        0
+       ],
+       [
+        1
+       ]
+      ],
+      "free": 2,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    },
+    {
+     "op": "+",
+     "text": "5",
+     "dice": [],
+     "rolled": {
+      "text": "5",
+      "notation": "roll20",
+      "rollId": "roll-13",
+      "terms": [],
+      "draws": [],
+      "faces": [],
+      "thrown": [],
+      "free": 2,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mxzm8aeb-0-bfd7rg",
+   "formula": "1d20+5",
+   "at": 1797999081635,
+   "notation": "roll20",
+   "source": "rolls.md",
+   "roll": {
+    "lines": [
+     {
+      "value": {
+       "kind": "number",
+       "value": 20
+      },
+      "highlight": null,
+      "pieces": [
+       "[",
+       {
+        "die": "15"
+       },
+       "]+5"
+      ]
+     }
+    ],
+    "whole": null,
+    "notes": [],
+    "average": false
+   },
+   "parts": [
+    {
+     "op": "+",
+     "text": "1d20",
+     "dice": [
+      {
+       "id": 0,
+       "die": "d20",
+       "rolls": [
+        15
+       ],
+       "explosions": [],
+       "thrownIds": [
+        0
+       ],
+       "term": 0,
+       "turn": 0
+      }
+     ],
+     "rolled": {
+      "text": "1d20",
+      "notation": "roll20",
+      "rollId": "roll-12",
+      "terms": [
+       "1d20"
+      ],
+      "draws": [
+       0.7226035429575537
+      ],
+      "faces": [
+       15
+      ],
+      "thrown": [
+       [
+        0
+       ]
+      ],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    },
+    {
+     "op": "+",
+     "text": "5",
+     "dice": [],
+     "rolled": {
+      "text": "5",
+      "notation": "roll20",
+      "rollId": "roll-12",
+      "terms": [],
+      "draws": [],
+      "faces": [],
+      "thrown": [],
+      "free": 1,
+      "names": [],
+      "tables": [],
+      "block": false
+     }
+    }
+   ]
+  }
+ ]
+}

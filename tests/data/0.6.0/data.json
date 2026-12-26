@@ -1,0 +1,28 @@
+{
+ "showButton": false,
+ "showFormula": true,
+ "showRolls": true,
+ "rounding": "up",
+ "signed": true,
+ "modFormula": false,
+ "modRolls": false,
+ "escapeMod": false,
+ "click": "details",
+ "look": "outline",
+ "logNoteRolls": true,
+ "historySize": 250,
+ "notation": "roll20",
+ "defaultCount": 2,
+ "defaultFaces": 8,
+ "formulas": {
+  "attack": "1d20+5",
+  "damage": "2d6+3"
+ },
+ "labels": {
+  "attack": "Attack!"
+ },
+ "logFolder": "Rolls",
+ "logName": "Day {date}",
+ "redistribute": "all",
+ "version": 1
+}

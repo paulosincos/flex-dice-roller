@@ -1,0 +1,78 @@
+name: Something does not work
+description: A wrong result, a roll that cannot be used, a damaged note, or anything that is not as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. You can write in English or in Portuguese.
+        This page is public: leave out names and texts of your notes that are private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Say the steps, from the note to the problem. An image or a video helps.
+    validations:
+      required: true
+  - type: textarea
+    id: formula
+    attributes:
+      label: The formula
+      description: The whole code, as it is in the note, with its flags. For a table, the table too.
+      render: markdown
+      placeholder: "`dice: 4d6dl1|form`"
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - iPhone
+        - iPad
+        - Android phone
+        - Android tablet
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Version of Flex Dice Roller
+      description: In Settings → Community plugins.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: obsidian
+    attributes:
+      label: Version of Obsidian
+      description: In Settings → General. On a phone, also the version of the system.
+      placeholder: 1.13.1, Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: view
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Reading view
+        - Live Preview
+        - The dice tray
+        - The roll dialog
+        - The editor of a roll
+        - 3D dice
+        - The settings
+  - type: checkboxes
+    id: lost
+    attributes:
+      label: Was something lost?
+      options:
+        - label: A roll or a text of a note was lost or changed by itself.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: The theme, other plugins that draw in notes, and what the console says (Ctrl+Shift+I), if you know how to open it.

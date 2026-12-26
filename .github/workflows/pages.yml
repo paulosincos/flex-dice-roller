@@ -1,0 +1,77 @@
+# The docs on GitHub Pages, made from the Markdown files of docs/:
+# - the root is the newest stable release that has them, or the newest beta until there is one;
+# - /next/ is the main branch.
+#
+# A release published by a workflow does not start another one by a `release` event, so this one waits for the end of
+# "Release".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/workflows/pages.yml', '.github/scripts/pages-tag.mjs']
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      # The main branch, with every tag.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Build /next/ from the main branch
+        working-directory: docs
+        env:
+          DOCS_BASE: /flex-dice-roller/next/
+        run: |
+          npm ci
+          npm run build -- --outDir ../site-next
+
+      - name: Build the root from the newest release
+        run: |
+          tag="$(node .github/scripts/pages-tag.mjs)"
+          mkdir -p site
+          if [ -n "$tag" ]; then
+            echo "The root shows $tag." | tee -a "$GITHUB_STEP_SUMMARY"
+            git worktree add site-src "$tag"
+            (cd site-src/docs && npm ci && npm run build -- --outDir ../../site)
+          else
+            echo "No release has the docs yet: the root goes to /next/." | tee -a "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Flex Dice Roller</title><meta http-equiv="refresh" content="0; url=./next/"><a href="./next/">Flex Dice Roller</a>' > site/index.html
+          fi
+          mv site-next site/next
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

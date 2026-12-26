@@ -1,0 +1,115 @@
+{
+ "showButton": false,
+ "showFormula": true,
+ "rounding": "up",
+ "signed": true,
+ "modFormula": false,
+ "escapeMod": false,
+ "logNoteRolls": true,
+ "historySize": 250,
+ "notation": "roll20",
+ "defaultCount": 2,
+ "defaultFaces": 8,
+ "formulas": {
+  "attack": "1d20+5",
+  "damage": "2d6+3"
+ },
+ "history": [
+  {
+   "formula": "1d20",
+   "notation": "roll20",
+   "total": "+4",
+   "breakdown": "[4]",
+   "at": 1797999072710,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "2d6",
+   "notation": "roll20",
+   "total": "+12",
+   "breakdown": "[6, 6]",
+   "at": 1797999072710,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "1d6",
+   "notation": "roll20",
+   "total": "+1",
+   "breakdown": "[1]",
+   "at": 1797999072710,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "1d6",
+   "notation": "roll20",
+   "total": "+3",
+   "breakdown": "[3]",
+   "at": 1797999072709,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "1d6!",
+   "notation": "roll20",
+   "total": "+7",
+   "breakdown": "[6!, 1]",
+   "at": 1797999072709,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "repeat(50, 1d20)",
+   "notation": "roll20",
+   "total": "+15, +13, +20, +17, +11, +8, +11, +4, +15, +13, +14, +18, +5, +12, +4, +4, +13, +4, +5, +16, +5, +10, +12, +9, +19, +8, +7, +13, +6, +7, +15, +12, +14, +19, +17, +5, +3, +8, +7, +9, +5, +5, +8, +4, +15, +10, +18, +9, +13, +20",
+   "breakdown": "repeat(50, [15]; [13]; [20]; [17]; [11]; [8]; [11]; [4]; [15]; [13]; [14]; [18]; [5]; [12]; [4]; [4]; [13]; [4]; [5]; [16]; [5]; [10]; [12]; [9]; [19]; [8]; [7]; [13]; [6]; [7]; [15]; [12]; [14]; [19]; [17]; [5]; [3]; [8]; [7]; [9]; [5]; [5]; [8]; [4]; [15]; [10]; [18]; [9]; [13]; [20])",
+   "at": 1797999072706,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "2g1y1p",
+   "notation": "narrative",
+   "total": "1 Failure, 4 Advantage",
+   "breakdown": "[Advantage, Advantage][2 Advantage][Failure]",
+   "at": 1797999072705,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "each({1d20+5[Attack], 2d6+3[Damage]})",
+   "notation": "roll20",
+   "total": "Attack: +7, Damage: +12",
+   "breakdown": "each({[2]+5[Attack], [6, 3]+3[Damage]})",
+   "at": 1797999072705,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "repeat(6, 4d6dl1)",
+   "notation": "roll20",
+   "total": "+14, +10, +17, +14, +7, +11",
+   "breakdown": "repeat(6, [4, 6, 3d, 4]; [2d, 2, 5, 3]; [6, 5, 6, 1d]; [1d, 4, 6, 4]; [2, 3, 1d, 2]; [2d, 5, 2, 4])",
+   "at": 1797999072704,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "1d20+dex",
+   "notation": "roll20",
+   "total": "+6",
+   "breakdown": "[4]+2",
+   "at": 1797999072704,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "2d20kh1+5",
+   "notation": "roll20",
+   "total": "+9",
+   "breakdown": "[3d, 4]+5",
+   "at": 1797999072703,
+   "source": "rolls.md"
+  },
+  {
+   "formula": "1d20+5",
+   "notation": "roll20",
+   "total": "+19",
+   "breakdown": "[14]+5",
+   "at": 1797999072703,
+   "source": "rolls.md"
+  }
+ ]
+}

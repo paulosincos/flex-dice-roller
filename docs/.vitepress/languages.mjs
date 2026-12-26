@@ -1,0 +1,183 @@
+// What the site says around the pages, in each language, and its menu. The tests read it too.
+
+/** The menu: each title, and its pages with the name of the file. The same in every language. */
+const MENU = [
+  ['start', ['getting-started', 'games', 'help', 'migration']],
+  ['use', ['rolls', 'block', 'tables', 'tray', 'history', 'dice-3d', 'second-screen']],
+  ['reference', ['notation', 'flags', 'settings', 'look', 'api', 'promise']],
+  ['project', ['contributing', 'manual-checks']],
+];
+
+/** `folder` is the one of the pages, inside `docs`: English is the source, and is in `docs` itself. */
+export const LANGUAGES = [
+  {
+    key: 'root',
+    folder: '',
+    label: 'English',
+    lang: 'en',
+    description: 'Roll dice in your Obsidian notes: inline rolls, a dice tray, 3D dice, random tables and a history.',
+    menu: {
+      start: 'Start',
+      'getting-started': 'First steps',
+      games: 'What to write in each game',
+      help: 'Problems and questions',
+      migration: 'Coming from Dice Roller',
+      use: 'Use',
+      rolls: 'Rolls in notes',
+      block: 'A block of rolls',
+      tables: 'Tables, lists and tags',
+      tray: 'The dice tray',
+      history: 'The history',
+      'dice-3d': '3D dice',
+      'second-screen': 'Dice for the players',
+      reference: 'Reference',
+      notation: 'Dice notation',
+      flags: 'Flags',
+      settings: 'Commands and settings',
+      look: 'Look of the rolls',
+      api: 'For other plugins and scripts',
+      promise: 'What keeps working',
+      project: 'Help the plugin',
+      contributing: 'How to contribute',
+      'manual-checks': 'Checks by hand',
+    },
+    top: { games: 'Games', next: 'Next version', released: 'Released version' },
+    edit: 'Change this page on GitHub',
+    footer: 'MIT license. Not made, endorsed or sponsored by Roll20, Foundry Gaming LLC, Dice Roller or RPG Dice Roller.',
+    theme: {},
+    search: null,
+  },
+  {
+    key: 'pt-BR',
+    folder: 'pt-BR',
+    label: 'Português (Brasil)',
+    lang: 'pt-BR',
+    description: 'Role dados nas suas notas do Obsidian: rolagens no texto, bandeja de dados, dados 3D, tabelas aleatórias e histórico.',
+    menu: {
+      start: 'Começo',
+      'getting-started': 'Primeiros passos',
+      games: 'O que escrever em cada jogo',
+      help: 'Problemas e dúvidas',
+      migration: 'Vindo do Dice Roller',
+      use: 'Uso',
+      rolls: 'Rolagens nas notas',
+      block: 'Um bloco de rolagens',
+      tables: 'Tabelas, listas e tags',
+      tray: 'A bandeja de dados',
+      history: 'O histórico',
+      'dice-3d': 'Dados 3D',
+      'second-screen': 'Dados para os jogadores',
+      reference: 'Referência',
+      notation: 'Notação dos dados',
+      flags: 'Marcadores',
+      settings: 'Comandos e configurações',
+      look: 'Aparência das rolagens',
+      api: 'Para outros plugins e scripts',
+      promise: 'O que continua funcionando',
+      project: 'Ajude o plugin',
+      contributing: 'Como contribuir',
+      'manual-checks': 'Verificações à mão',
+    },
+    top: { games: 'Jogos', next: 'Próxima versão', released: 'Versão lançada' },
+    edit: 'Mudar esta página no GitHub',
+    footer: 'Licença MIT. Não é feito, endossado nem patrocinado por Roll20, Foundry Gaming LLC, Dice Roller ou RPG Dice Roller.',
+    theme: {
+      outline: { level: [2, 3], label: 'Nesta página' },
+      docFooter: { prev: 'Página anterior', next: 'Próxima página' },
+      darkModeSwitchLabel: 'Tema',
+      lightModeSwitchTitle: 'Mudar para o tema claro',
+      darkModeSwitchTitle: 'Mudar para o tema escuro',
+      sidebarMenuLabel: 'Menu',
+      returnToTopLabel: 'Voltar ao topo',
+      langMenuLabel: 'Mudar o idioma',
+      skipToContentLabel: 'Ir para o conteúdo',
+      notFound: { title: 'PÁGINA NÃO ENCONTRADA', quote: 'Esta página não existe, ou mudou de endereço.', linkLabel: 'Ir para o início', linkText: 'Ir para o início' },
+    },
+    search: {
+      button: { buttonText: 'Buscar', buttonAriaLabel: 'Buscar' },
+      modal: {
+        displayDetails: 'Mostrar os detalhes',
+        resetButtonTitle: 'Limpar a busca',
+        backButtonTitle: 'Fechar a busca',
+        noResultsText: 'Nenhum resultado para',
+        footer: { selectText: 'para escolher', navigateText: 'para navegar', closeText: 'para fechar' },
+      },
+    },
+  },
+  {
+    key: 'es',
+    folder: 'es',
+    label: 'Español',
+    lang: 'es',
+    description: 'Tira dados en tus notas de Obsidian: tiradas en el texto, bandeja de dados, dados 3D, tablas aleatorias e historial.',
+    menu: {
+      start: 'Inicio',
+      'getting-started': 'Primeros pasos',
+      games: 'Qué escribir en cada juego',
+      help: 'Problemas y preguntas',
+      migration: 'Si vienes de Dice Roller',
+      use: 'Uso',
+      rolls: 'Tiradas en las notas',
+      block: 'Un bloque de tiradas',
+      tables: 'Tablas, listas y etiquetas',
+      tray: 'La bandeja de dados',
+      history: 'El historial',
+      'dice-3d': 'Dados 3D',
+      'second-screen': 'Dados para los jugadores',
+      reference: 'Referencia',
+      notation: 'Notación de dados',
+      flags: 'Marcas',
+      settings: 'Comandos y ajustes',
+      look: 'Aspecto de las tiradas',
+      api: 'Para otros plugins y scripts',
+      promise: 'Lo que sigue funcionando',
+      project: 'Ayuda al plugin',
+      contributing: 'Cómo contribuir',
+      'manual-checks': 'Comprobaciones a mano',
+    },
+    top: { games: 'Juegos', next: 'Próxima versión', released: 'Versión publicada' },
+    edit: 'Cambiar esta página en GitHub',
+    footer: 'Licencia MIT. No está hecho, avalado ni patrocinado por Roll20, Foundry Gaming LLC, Dice Roller o RPG Dice Roller.',
+    theme: {
+      outline: { level: [2, 3], label: 'En esta página' },
+      docFooter: { prev: 'Página anterior', next: 'Página siguiente' },
+      darkModeSwitchLabel: 'Tema',
+      lightModeSwitchTitle: 'Cambiar al tema claro',
+      darkModeSwitchTitle: 'Cambiar al tema oscuro',
+      sidebarMenuLabel: 'Menú',
+      returnToTopLabel: 'Volver arriba',
+      langMenuLabel: 'Cambiar el idioma',
+      skipToContentLabel: 'Ir al contenido',
+      notFound: { title: 'PÁGINA NO ENCONTRADA', quote: 'Esta página no existe, o cambió de dirección.', linkLabel: 'Ir al inicio', linkText: 'Ir al inicio' },
+    },
+    search: {
+      button: { buttonText: 'Buscar', buttonAriaLabel: 'Buscar' },
+      modal: {
+        displayDetails: 'Mostrar los detalles',
+        resetButtonTitle: 'Borrar la búsqueda',
+        backButtonTitle: 'Cerrar la búsqueda',
+        noResultsText: 'No hay resultados para',
+        footer: { selectText: 'para elegir', navigateText: 'para navegar', closeText: 'para cerrar' },
+      },
+    },
+  },
+];
+
+const linkOf = (language, page) => `${language.folder && `/${language.folder}`}/${page}`;
+
+export const sidebarOf = (language) =>
+  MENU.map(([title, pages]) => ({ text: language.menu[title], items: pages.map((page) => ({ text: language.menu[page], link: linkOf(language, page) })) }));
+
+/** `next` says if this is the site of the main branch, and `site` is the address of the released one. */
+export const navOf = (language, next, site) => {
+  const home = language.folder && `${language.folder}/`;
+  const { games, next: coming, released } = language.top;
+  return [
+    { text: language.menu['getting-started'], link: linkOf(language, 'getting-started') },
+    { text: games, link: linkOf(language, 'games') },
+    {
+      text: next ? coming : released,
+      items: [{ text: next ? released : coming, link: next ? `${site}/${home}` : `${site}/next/${home}`, target: '_self' }],
+    },
+  ];
+};

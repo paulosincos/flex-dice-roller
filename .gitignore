@@ -1,0 +1,10 @@
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+main.js
+data.json
+# The saved files of each version, which the tests read.
+!tests/data/*/data.json
+*.log
+.DS_Store
+release-notes.md

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "lib": ["ES2019", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": [],
+
+    "strict": true,
+    // `translate` in src/messages.ts takes `t` with looser parameters.
+    "strictFunctionTypes": false,
+    // `hasOwn` in main.ts has a cast that both linters find needless with this on.
+    "strictBindCallApply": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+
+    // esbuild reads each file alone and makes the bundle, so tsc only checks.
+    "isolatedModules": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // For the tests, which import scripts/*.mjs.
+    "allowJs": true,
+    "skipLibCheck": true
+  },
+  "include": ["main.ts", "src/**/*.ts"]
+}

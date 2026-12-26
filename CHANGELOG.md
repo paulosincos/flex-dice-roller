@@ -1,0 +1,37 @@
+# Changelog
+
+What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
+
+## 1.0.0-beta.19
+
+The first complete version: everything that 1.0 has. The [docs](https://paulosincos.github.io/flex-dice-roller/) say how to use it, and you can [tell what is wrong](https://github.com/paulosincos/flex-dice-roller/issues/new/choose).
+
+**Rolls in notes**
+
+- `dice: 1d20+5` in inline code rolls with a click, in Reading view and in Live Preview. Hover, touch and hold, or press Shift+Enter to see each die, and use the right button for the rest: advantage, a change for one roll, undo, copy, edit.
+- `dice+:` keeps its result in the note, and `dice-mod:` writes it in the place of the code.
+- `dice: [[Note]]` picks a row of a table, an item of a list, a line or a block, and `dice: #tag` picks from the notes with a tag.
+- A `dice` code block has one roll on each line, with names, titles and a button that rolls everything.
+- Labels, averages, rounding and other flags, and numbers from the properties of the note.
+
+**Dice tray and history**
+
+- A panel and a dialog with the same buttons, saved formulas, and templates for Basic, D&D, Savage Worlds, Fate, games of 2d6, Daggerheart, Call of Cthulhu, Successes, Genesys and Star Wars. You can make your own.
+- A history with sessions, pinned rolls and a filter for the open note. It can also be written to a note.
+- A roll that was already made can be edited: a bonus or a die more, and the other dice stay.
+
+**3D dice**
+
+- They cross the window and stop on the result, with colors by rules that you make and a flame behind each die that exploded. A `1d2` is a coin that can answer yes or no, + or −, heads or tails, or with any two texts, and a die of any other number of faces is a spinner. A device where they are slow stops throwing them by itself, and one whose system asks for less motion does not throw them until you say so.
+- On a computer, your players can see them on a second screen, with TTRPG Tools - Player Screen.
+
+**Notations**
+
+- Roll20 is the one from the start, and Foundry VTT, Dice Roller and RPG Dice Roller can be chosen, for everything or for one roll. With them, narrative dice, `wild` for Savage Worlds, `bonus` and `penalty` for Call of Cthulhu, `each` and `repeat`. In a vault that had Dice Roller, the first opening offers to check the notes.
+
+**And also**
+
+- An API for Templater, DataviewJS and other plugins. Initiative Tracker and Fantasy Statblocks roll with this plugin when Dice Roller is not on.
+- Made for phones and tablets, the keyboard and screen readers, in nine languages. The docs are in English, Brazilian Portuguese and Spanish.
+
+The idea of it came from [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54. If you come from it or from Dice Roller, see the [migration guide](https://github.com/paulosincos/flex-dice-roller/blob/main/docs/migration.md).

@@ -1,0 +1,164 @@
+# Releases the version of package.json, if it has no release yet. What decides is in scripts/release.mjs.
+#
+# Packages of others run in "check" and "build", which can only read. "publish" can write, and runs none of them.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json, manifest.json]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'A tag that exists, to release what it has (empty: the branch above)'
+        type: string
+        default: ''
+      draft:
+        description: 'Make a draft, to publish by hand'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      # The API hides the drafts from who can only read.
+      contents: write
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
+      options: ${{ steps.plan.outputs.options }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: List the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+      - name: Is there something to release?
+        id: plan
+        env:
+          TAG: ${{ inputs.tag }}
+          DRAFT: ${{ inputs.draft }}
+        run: node scripts/release.mjs plan "$RUNNER_TEMP/releases.json" >> "$GITHUB_OUTPUT"
+      - name: Check the numbers, the words and the changelog
+        if: steps.plan.outputs.go == 'true'
+        run: node scripts/release.mjs check
+
+  check:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Review linter of Obsidian
+        run: |
+          npm install --no-save --legacy-peer-deps --ignore-scripts eslint-plugin-obsidianmd@0.6.0
+          npx eslint --config scripts/review.eslint.config.mjs .
+
+  # On a machine of its own, that never had the packages of the review linter.
+  build:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - name: Gather the files
+        run: |
+          mkdir assets
+          cp main.js styles.css assets/
+          node scripts/release.mjs manifest > assets/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assets
+          path: assets/
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: assets
+          path: assets
+      - name: Write the text of the release
+        run: node scripts/release.mjs notes > release-notes.md
+      - name: Prove where the files were built
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            assets/main.js
+            assets/styles.css
+            assets/manifest.json
+      - name: List the releases of before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          OPTIONS: ${{ needs.plan.outputs.options }}
+        # OPTIONS has no quotes because it is a list of words.
+        run: |
+          gh release create "$VERSION" assets/main.js assets/styles.css assets/manifest.json \
+            --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$VERSION" --notes-file release-notes.md $OPTIONS
+      - name: Choose the drafts to take away
+        env:
+          DRAFT: ${{ inputs.draft }}
+        run: node scripts/release.mjs stale-drafts "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/drafts.txt"
+      - name: Take them away
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r id; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done < "$RUNNER_TEMP/drafts.txt"
+      - name: Say where to look
+        run: |
+          echo "$VERSION is done. The review of the directory is at https://community.obsidian.md/plugins/flex-dice-roller, in Scorecard, some minutes after it is public." | tee -a "$GITHUB_STEP_SUMMARY"

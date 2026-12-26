@@ -1,0 +1,1684 @@
+/*
+ * The look of Flex Dice Roller, in the order of the screen: a roll in a note, its details, the roller, the dice tray, the settings.
+ *
+ * A theme or a snippet can set these variables on `body`. The README explains each one:
+ * --flex-dice-roller-background, --flex-dice-roller-background-hover, --flex-dice-roller-border,
+ * --flex-dice-roller-radius, --flex-dice-roller-color, --flex-dice-roller-icon, --flex-dice-roller-max, --flex-dice-roller-min,
+ * --flex-dice-roller-mixed, --flex-dice-roller-dice and the ones that start with it
+ */
+
+/*
+ * The colors of the theme, closer to its text until they can be read on every background (4.5 to 1). They are made for
+ * marks, not for words: the green of a light theme has 2.6. An old Obsidian that cannot mix keeps them as they are.
+ */
+body {
+  --flex-dice-roller-green: var(--color-green);
+  --flex-dice-roller-red: var(--color-red);
+  --flex-dice-roller-blue: var(--color-blue);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  body {
+    --flex-dice-roller-green: color-mix(in srgb, var(--color-green) 90%, var(--text-normal));
+    --flex-dice-roller-red: color-mix(in srgb, var(--color-red) 70%, var(--text-normal));
+    --flex-dice-roller-blue: color-mix(in srgb, var(--color-blue) 60%, var(--text-normal));
+  }
+
+  body.theme-light {
+    --flex-dice-roller-green: color-mix(in srgb, var(--color-green) 55%, var(--text-normal));
+    --flex-dice-roller-red: color-mix(in srgb, var(--color-red) 70%, var(--text-normal));
+    --flex-dice-roller-blue: color-mix(in srgb, var(--color-blue) 75%, var(--text-normal));
+  }
+}
+
+.flex-dice-roller-roll {
+  padding: 0.05em 0.35em;
+  border: 1px solid transparent;
+  border-radius: var(--flex-dice-roller-radius, var(--radius-s));
+  color: var(--flex-dice-roller-color, var(--text-normal));
+  cursor: pointer;
+  /* A long press opens the details, and does not select the text. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  /* One block that goes on in the next line, with its padding and its corners in each. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A little more to touch, but not a whole target: the ones of two lines would overlap. */
+body.is-mobile .flex-dice-roller-roll {
+  padding-block: 0.2em;
+}
+
+.flex-dice-roller-roll.is-filled {
+  border-color: var(--flex-dice-roller-border, transparent);
+  background-color: var(--flex-dice-roller-background, var(--background-modifier-hover));
+}
+
+.flex-dice-roller-roll.is-outline {
+  border-color: var(--flex-dice-roller-border, var(--background-modifier-border-hover));
+}
+
+/* In a text the result is told apart by its icon, or by the line under it. */
+.flex-dice-roller-roll.is-text {
+  padding-inline: 0.1em;
+}
+
+.flex-dice-roller-roll.is-text > .flex-dice-roller-result:first-child {
+  text-decoration: underline dotted var(--text-faint);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .flex-dice-roller-roll:hover {
+    background-color: var(--flex-dice-roller-background-hover, var(--background-modifier-active-hover));
+  }
+}
+
+.flex-dice-roller-roll:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 1px;
+}
+
+.flex-dice-roller-result {
+  font-weight: var(--font-semibold);
+}
+
+/* The dice are quieter than the result. */
+.flex-dice-roller-rolled,
+.flex-dice-roller-formula,
+.flex-dice-roller-arrow,
+.flex-dice-roller-notes,
+.flex-dice-roller-item-label {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+}
+
+.flex-dice-roller-together {
+  white-space: nowrap;
+}
+
+.flex-dice-roller-die.is-dropped {
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-sign {
+  margin-left: 0.15em;
+  font-size: 0.7em;
+  vertical-align: 0.1em;
+}
+
+.flex-dice-roller-roll.is-max > .flex-dice-roller-result,
+.flex-dice-roller-item.is-max .flex-dice-roller-value,
+.flex-dice-roller-die.is-max,
+.flex-dice-roller-chip.is-max,
+.flex-dice-roller-total.is-max {
+  color: var(--flex-dice-roller-max, var(--flex-dice-roller-green));
+}
+
+.flex-dice-roller-roll.is-min > .flex-dice-roller-result,
+.flex-dice-roller-item.is-min .flex-dice-roller-value,
+.flex-dice-roller-die.is-min,
+.flex-dice-roller-chip.is-min,
+.flex-dice-roller-total.is-min {
+  color: var(--flex-dice-roller-min, var(--flex-dice-roller-red));
+}
+
+.flex-dice-roller-roll.is-mixed > .flex-dice-roller-result,
+.flex-dice-roller-item.is-mixed .flex-dice-roller-value,
+.flex-dice-roller-die.is-mixed,
+.flex-dice-roller-chip.is-mixed,
+.flex-dice-roller-total.is-mixed {
+  color: var(--flex-dice-roller-mixed, var(--flex-dice-roller-blue));
+}
+
+/* Read out by a screen reader, and not seen. */
+.flex-dice-roller-speaker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A code with an error is still the code that the person wrote, and the pointer says that there is something to read. */
+.flex-dice-roller-roll.is-error {
+  cursor: help;
+  font: var(--font-normal) 0.95em var(--font-monospace);
+  text-decoration: underline dashed var(--flex-dice-roller-red);
+  text-underline-offset: 0.25em;
+}
+
+.flex-dice-roller-button {
+  display: inline-flex;
+  margin-inline-end: 0.25em;
+  /* The one of the 3D dice, when nobody chose another. */
+  color: var(--flex-dice-roller-icon, var(--flex-dice-roller-icon-auto, var(--flex-dice-roller-dice, var(--text-accent))));
+  vertical-align: -0.1em;
+}
+
+.flex-dice-roller-formula + .flex-dice-roller-button {
+  margin-inline-start: 0.35em;
+}
+
+.flex-dice-roller-button:last-child {
+  margin-inline-end: 0;
+}
+
+.flex-dice-roller-arrow {
+  margin-inline: 0.35em;
+}
+
+.flex-dice-roller-warning {
+  margin-inline-start: 0.25em;
+  color: var(--text-warning);
+}
+
+.flex-dice-roller-marks {
+  margin-inline-start: 0.25em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.flex-dice-roller-changed + .flex-dice-roller-pin {
+  margin-inline-start: 0.2em;
+}
+
+/*
+ * The room of the marks, and of the padding after them, is in the end of the result, and they go back over it: with no
+ * width of their own, they never go alone to the next line.
+ */
+@supports selector(:has(a)) {
+  .flex-dice-roller-result:has(+ .flex-dice-roller-marks) {
+    padding-inline-end: 1.6em;
+  }
+
+  .flex-dice-roller-result + .flex-dice-roller-marks {
+    display: inline-block;
+    width: 0.9em;
+    margin-inline-start: -1.35em;
+  }
+
+  .flex-dice-roller-result:has(+ .flex-dice-roller-marks.is-two) {
+    padding-inline-end: 2.7em;
+  }
+
+  .flex-dice-roller-result + .flex-dice-roller-marks.is-two {
+    width: 2em;
+    margin-inline-start: -2.45em;
+  }
+}
+
+/* The icons go with the size of the text around them. */
+.flex-dice-roller-button,
+.flex-dice-roller-marks,
+.flex-dice-roller-warning {
+  --icon-size: 0.9em;
+}
+
+.flex-dice-roller-marks svg,
+.flex-dice-roller-warning svg {
+  vertical-align: -0.1em;
+}
+
+/* Once at the click: with 3D dice, when they are thrown, and not when they land. */
+.flex-dice-roller-roll:is(.is-rolled, .is-flying) .flex-dice-roller-button svg {
+  animation: flex-dice-roller-spin 0.35s ease-out;
+}
+
+@keyframes flex-dice-roller-spin {
+  0% {
+    rotate: -0.5turn;
+  }
+}
+
+/* While the dice are in the air the old result leaves only its room. */
+.flex-dice-roller-roll.is-blank > :is(.flex-dice-roller-result, .flex-dice-roller-marks, .flex-dice-roller-warning),
+.flex-dice-roller-modal-result.is-flying {
+  visibility: hidden;
+}
+
+.flex-dice-roller-roll.is-dots > .flex-dice-roller-result::before {
+  content: '…';
+  position: absolute;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flex-dice-roller-roll:is(.is-rolled, .is-flying) .flex-dice-roller-button svg {
+    animation: none;
+  }
+
+  /* With no icon that turns, the old result goes away before the new one shows, or a click would not be seen. Nothing moves. */
+  .flex-dice-roller-roll.is-rolled > :is(.flex-dice-roller-result, .flex-dice-roller-marks, .flex-dice-roller-warning) {
+    animation: flex-dice-roller-appear 350ms linear;
+  }
+}
+
+@keyframes flex-dice-roller-appear {
+  from,
+  45% {
+    opacity: 0;
+  }
+}
+
+/* The details wait for the 3D dice that are in their place. */
+.flex-dice-roller-popover.is-covered {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The details of a roll in a note. */
+.flex-dice-roller-details {
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+}
+
+.flex-dice-roller-popover {
+  position: fixed;
+  z-index: var(--layer-popover);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 180px;
+  max-width: min(420px, calc(100vw - 12px));
+  max-height: min(60vh, 480px);
+  padding: var(--size-4-2) var(--size-4-3);
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-s);
+}
+
+.flex-dice-roller-details__formula {
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+
+/* What explains or accompanies is smaller and quieter than what was rolled. */
+.flex-dice-roller-details__note,
+.flex-dice-roller-label,
+.flex-dice-roller-meta,
+.flex-dice-roller-status {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-details__note.is-warning {
+  color: var(--text-warning);
+}
+
+.flex-dice-roller-details__error {
+  color: var(--flex-dice-roller-red);
+}
+
+.flex-dice-roller-details__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-2);
+}
+
+.flex-dice-roller-details__action.is-more .flex-dice-roller-card__icon {
+  margin-inline-end: 0;
+}
+
+.flex-dice-roller-details button:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+/* The actions for a finger: one for each line, and advantage and disadvantage together. */
+.flex-dice-roller-details__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-3);
+}
+
+.flex-dice-roller-details__list button.flex-dice-roller-details__action {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  height: auto;
+  min-height: var(--touch-size-m, 44px);
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
+}
+
+.flex-dice-roller-details__list button.flex-dice-roller-details__action:is(.is-advantage, .is-disadvantage, .is-plain) {
+  grid-column: auto;
+}
+
+/* The bottom of a phone, low enough for the note to be seen. */
+.modal-container.flex-dice-roller-sheet {
+  align-items: flex-end;
+}
+
+.modal-container.flex-dice-roller-sheet .modal {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: 60vh;
+  margin: 0;
+  padding: var(--size-4-4);
+  padding-bottom: max(var(--size-4-4), env(safe-area-inset-bottom));
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+}
+
+/* The formula is on the line of the button that closes. */
+.modal-container.flex-dice-roller-sheet .modal-header {
+  display: none;
+}
+
+.flex-dice-roller-sheet .flex-dice-roller-details__formula {
+  padding-inline-end: var(--touch-size-m, 44px);
+}
+
+.modal-container.flex-dice-roller-sheet .modal-content {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* A formula is code, where it is written and where it is offered. */
+.flex-dice-roller-input,
+.flex-dice-roller-recent button {
+  font-family: var(--font-monospace);
+}
+
+.flex-dice-roller-input {
+  inline-size: 100%;
+}
+
+/* The roller: the same in the panel and in the dialog. */
+.flex-dice-roller-roller {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+}
+
+/* The saved formulas are apart from what builds a formula: under a title, with a line after them, and quieter. */
+.flex-dice-roller-roller__block {
+  padding-bottom: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+  margin-bottom: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__block.is-folded,
+body.is-phone .flex-dice-roller-roller__block {
+  padding-bottom: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__block.is-empty,
+.flex-dice-roller-roller__block.is-folded .flex-dice-roller-roller__saved {
+  display: none;
+}
+
+.flex-dice-roller-roller button.flex-dice-roller-roller__title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--size-2-2);
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-roller__title .flex-dice-roller-card__icon {
+  transition: transform 100ms ease-in-out;
+}
+
+.flex-dice-roller-roller__title[aria-expanded="true"] .flex-dice-roller-card__icon {
+  transform: rotate(90deg);
+}
+
+.flex-dice-roller-roller__saved {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__saved .is-left {
+  display: none;
+}
+
+.flex-dice-roller-roller__saved button {
+  max-width: 100%;
+  background: none;
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: none;
+  font-size: var(--font-ui-smaller);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.flex-dice-roller-roller__saved .is-more {
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-roller__row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.flex-dice-roller-roller__field input.flex-dice-roller-input {
+  padding-inline-end: 30px;
+}
+
+.flex-dice-roller-roller__field button.flex-dice-roller-roller__clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-input:placeholder-shown + button.flex-dice-roller-roller__clear {
+  display: none;
+}
+
+/* A line that is always there, so what is below it does not move while the formula is typed. */
+.flex-dice-roller-roller .flex-dice-roller-status {
+  min-height: 1.4em;
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-roller__dice {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--size-4-1);
+}
+
+/* One more die, in the same two rows. */
+.flex-dice-roller-roller__dice.has-d2 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.flex-dice-roller-roller__dice.has-d2 > :last-child {
+  grid-column: span 2;
+}
+
+/* The buttons of the game, over the dice that every game has. */
+.flex-dice-roller-roller__game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__game:empty {
+  display: none;
+}
+
+.flex-dice-roller-roller__game button {
+  flex: 1 1 auto;
+}
+
+.flex-dice-roller-roller__mods {
+  display: flex;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-roller__mods button {
+  flex: 1 1 0;
+}
+
+/* The shape and the color of a die of symbols. */
+.flex-dice-roller-roller__kind {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: var(--size-4-1);
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+}
+
+.flex-dice-roller-roller__switch.is-upgrade > * {
+  margin-inline: 2px;
+}
+
+/* A template that is being made: its buttons are only to be tried. */
+.flex-dice-roller-roller.is-preview .flex-dice-roller-roller__go {
+  display: none;
+}
+
+.flex-dice-roller-template__try {
+  container: flex-dice-roller / inline-size;
+  margin-bottom: var(--size-4-2);
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+/* What a click on a button does: one of two. */
+.flex-dice-roller-choice {
+  margin: 0;
+  padding: var(--size-4-3) 0;
+  border: 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-choice legend {
+  float: left;
+  width: 100%;
+  padding: 0 0 var(--size-4-1);
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+}
+
+.flex-dice-roller-choice label {
+  clear: both;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+}
+
+.flex-dice-roller-choice input {
+  flex: none;
+  margin: 2px 0 0;
+}
+
+/* The whole line is touched. */
+body.is-mobile .flex-dice-roller-choice label {
+  min-height: var(--touch-size-m, 44px);
+}
+
+.flex-dice-roller-template .flex-dice-roller-invalid {
+  color: var(--flex-dice-roller-red);
+}
+
+/* A die that explodes when its button adds it, and how the last one does. */
+.flex-dice-roller-roller__sign {
+  display: inline-flex;
+  margin-inline-start: 2px;
+  opacity: 0.7;
+}
+
+.flex-dice-roller-roller__sign svg.svg-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.flex-dice-roller-roller__state:not(:empty) {
+  margin-inline-start: var(--size-4-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flex-dice-roller-roller__game button,
+.flex-dice-roller-roller__dice button,
+.flex-dice-roller-roller__mods button {
+  min-width: 0;
+  padding-inline: var(--size-4-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flex-dice-roller-roller button.is-active,
+.flex-dice-roller-head button.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+/* The buttons with a background of their own do not get the one that Obsidian gives under the mouse. */
+@media (hover: hover) {
+  .flex-dice-roller-roller__saved button:hover {
+    background-color: var(--background-modifier-hover);
+    border-color: var(--background-modifier-border-hover);
+  }
+
+  .flex-dice-roller-roller button.is-active:hover,
+  .flex-dice-roller-head button.is-active:hover {
+    background-color: var(--interactive-accent-hover);
+  }
+
+  .flex-dice-roller-roller button.flex-dice-roller-roller__title:hover,
+  .flex-dice-roller-roller__field button.flex-dice-roller-roller__clear:hover {
+    color: var(--text-normal);
+  }
+}
+
+/* A button sinks at once under the finger, and comes back slowly, so a quick click is seen too. The title that folds the
+   saved formulas is a line of text, and its arrow turns. */
+.flex-dice-roller-roller button:not(.flex-dice-roller-roller__title),
+.flex-dice-roller-recent button {
+  transition: transform 180ms ease-out, background-color 150ms ease-in-out, box-shadow 150ms ease-in-out;
+}
+
+.flex-dice-roller-roller button:not(.flex-dice-roller-roller__title):active,
+.flex-dice-roller-recent button:active {
+  transform: scale(0.95);
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flex-dice-roller-roller button:not(.flex-dice-roller-roller__title):active,
+  .flex-dice-roller-recent button:active {
+    transform: none;
+  }
+
+  .flex-dice-roller-roller button:not(.is-active, .mod-cta):active,
+  .flex-dice-roller-recent button:active {
+    color: var(--text-accent);
+  }
+}
+
+.flex-dice-roller-roller button:focus-visible,
+.flex-dice-roller-head button:focus-visible,
+.flex-dice-roller-list button:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+.flex-dice-roller-roller__more,
+.flex-dice-roller-roller__screen.is-absent,
+.flex-dice-roller-roller.is-typing > :not(.flex-dice-roller-roller__row, .flex-dice-roller-status),
+.flex-dice-roller-roller.is-short:not(.is-whole, .has-base) .flex-dice-roller-roller__mods,
+.flex-dice-roller-roller.is-short.has-base:not(.is-whole) .flex-dice-roller-roller__dice {
+  display: none;
+}
+
+.flex-dice-roller-roller.is-short .flex-dice-roller-roller__more {
+  display: flex;
+}
+
+/* Many buttons in a small screen: they scroll, and the half of a row says so. */
+.flex-dice-roller-roller.is-short:not(.is-whole) .flex-dice-roller-roller__game {
+  max-height: calc(3.5 * (var(--touch-size-m, 44px) + var(--size-4-1)));
+  overflow-y: auto;
+}
+
+body.is-mobile .flex-dice-roller-roller button,
+body.is-mobile .flex-dice-roller-roller input,
+body.is-mobile .flex-dice-roller-head button,
+body.is-mobile .flex-dice-roller-list button {
+  min-width: var(--touch-size-m, 44px);
+  height: auto;
+  min-height: var(--touch-size-m, 44px);
+}
+
+/* Wide enough for one row. */
+@container flex-dice-roller (min-width: 480px) {
+  .flex-dice-roller-roller__dice {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .flex-dice-roller-roller__dice.has-d2 {
+    grid-template-columns: repeat(9, 1fr);
+  }
+
+  .flex-dice-roller-roller__dice.has-d2 > :last-child {
+    grid-column: auto;
+  }
+}
+
+.flex-dice-roller-status {
+  margin-block: var(--size-2-2) var(--size-4-2);
+}
+
+.flex-dice-roller-status.is-error {
+  color: var(--flex-dice-roller-red);
+}
+
+/* The last formulas, in as many lines as they need. */
+.flex-dice-roller-recent {
+  display: flex;
+  flex-flow: row wrap;
+  place-items: center start;
+  gap: var(--size-2-3);
+  margin-block-end: var(--size-4-3);
+}
+
+.flex-dice-roller-modal-result .flex-dice-roller-card {
+  cursor: auto;
+}
+
+/* The dialog has one card, and room to read it from afar. */
+.flex-dice-roller-modal-result .flex-dice-roller-detail {
+  font-size: 1.4em;
+}
+
+/* The number that everybody at the table wants to see. */
+.flex-dice-roller-total {
+  font-size: 2em;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-bold);
+  line-height: 1.15;
+}
+
+.flex-dice-roller-modal {
+  container: flex-dice-roller / inline-size;
+}
+
+/* The dice that cross the window. Their colors are in src/dice/rules.ts. */
+.flex-dice-roller-tray {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--layer-tooltip, 70);
+  pointer-events: none;
+}
+
+/* A roll over the window of the players, with the colors of its theme. */
+.flex-dice-roller-stage {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-tooltip, 70);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--background-primary);
+  background-color: color-mix(in srgb, var(--background-primary) 80%, transparent);
+  color: var(--text-normal);
+  pointer-events: none;
+}
+
+.flex-dice-roller-stage__dice {
+  flex: none;
+  width: 90%;
+}
+
+.flex-dice-roller-stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.flex-dice-roller-stage__text {
+  flex: none;
+  max-width: 90%;
+  font-size: clamp(20px, 5vmin, 64px);
+  text-align: center;
+  visibility: hidden;
+}
+
+/* Away from the shadows of the dice. */
+.flex-dice-roller-stage__dice + .flex-dice-roller-stage__text {
+  margin-top: 3vmin;
+}
+
+.flex-dice-roller-stage.is-landed .flex-dice-roller-stage__text {
+  visibility: visible;
+}
+
+.flex-dice-roller-stage__label {
+  color: var(--text-muted);
+}
+
+/* A few results are as large as a single one, and with more of them they are smaller, to fit. */
+.flex-dice-roller-stage .flex-dice-roller-chips {
+  gap: 0.35em;
+  justify-content: center;
+}
+
+.flex-dice-roller-stage .flex-dice-roller-chips .flex-dice-roller-chip {
+  padding: 0.05em 0.35em;
+  border-radius: 0.2em;
+  font-size: 2em;
+  font-weight: var(--font-bold);
+  line-height: 1.2;
+}
+
+.flex-dice-roller-stage .flex-dice-roller-chips .flex-dice-roller-chip:first-child:nth-last-child(n + 5),
+.flex-dice-roller-stage .flex-dice-roller-chips .flex-dice-roller-chip:first-child:nth-last-child(n + 5) ~ .flex-dice-roller-chip {
+  font-size: 1.4em;
+}
+
+.flex-dice-roller-stage .flex-dice-roller-chips .flex-dice-roller-chip.is-text {
+  padding: 0;
+  font-size: 1.4em;
+}
+
+.flex-dice-roller-stage a.flex-dice-roller-from {
+  font-size: 0.6em;
+}
+
+/* The time is in src/dice/stage.ts too. */
+.flex-dice-roller-stage.is-leaving {
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+/* The colors of the 3D dice. */
+.flex-dice-roller-colors .setting-item {
+  padding: var(--size-4-2) 0;
+}
+
+/* The content of a window is a column in a phone, which would squeeze the text. */
+.flex-dice-roller-colors > * {
+  flex: none;
+}
+
+.flex-dice-roller-colors .setting-item-control {
+  flex-wrap: nowrap;
+}
+
+/* The buttons and the field beside a value of the settings are there only when they do something. */
+.setting-item .flex-dice-roller-hidden {
+  display: none;
+}
+
+.flex-dice-roller-colors .clickable-icon.is-disabled {
+  opacity: 0.35;
+}
+
+.flex-dice-roller-colors input[type='color']:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 2px;
+}
+
+body.is-mobile .flex-dice-roller-colors .clickable-icon {
+  justify-content: center;
+  min-width: var(--touch-size-m, 44px);
+  min-height: var(--touch-size-m, 44px);
+}
+
+body.is-mobile .modal .flex-dice-roller-colors .mod-toggle .setting-item-control {
+  gap: 0;
+}
+
+body.is-mobile .modal .flex-dice-roller-colors input[type='color'] {
+  flex: none;
+  width: var(--touch-size-m, 44px);
+  height: var(--touch-size-m, 44px);
+}
+
+.flex-dice-roller-colors__try {
+  margin-top: var(--size-4-2);
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-colors__dice {
+  display: block;
+}
+
+.flex-dice-roller-colors__dice.is-empty {
+  display: none;
+}
+
+/* A condition of a rule: its lists share the line, and go to the next one in a narrow window. */
+.flex-dice-roller-rule .setting-item-control {
+  flex: 1 1 70%;
+  flex-wrap: wrap;
+}
+
+.flex-dice-roller-rule .setting-item-control > :is(select:not(.is-measuring), input[type='text']) {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+.flex-dice-roller-rule input[type='number'] {
+  flex: 0 0 auto;
+  width: 4.5em;
+}
+
+/* The part of a function has a line, with its number. */
+.flex-dice-roller-rule .setting-item-control > select.flex-dice-roller-rule__from {
+  flex-basis: 60%;
+}
+
+/* What the condition looks at has a line, and what it has to be is below it. */
+body.is-phone .modal .flex-dice-roller-rule .setting-item-control > :is(select:first-child, select.flex-dice-roller-rule__function) {
+  flex-basis: 100%;
+}
+
+body.is-phone .modal .flex-dice-roller-rule .setting-item-control > select.flex-dice-roller-rule__from {
+  flex-basis: 50%;
+}
+
+body.is-phone .modal .flex-dice-roller-rule .setting-item-control > input[type='number'] {
+  flex: 0 0 auto;
+  width: 5em;
+}
+
+/* The editor of a roll. */
+.flex-dice-roller-edit__formula {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-edit__part {
+  padding: var(--size-4-1) 0;
+}
+
+body.is-phone .flex-dice-roller-edit__part {
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+/* Where a part can be put: a dashed line, with its button in the middle. */
+.flex-dice-roller-edit__gap {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.flex-dice-roller-edit__gap::before,
+.flex-dice-roller-edit__gap::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--background-modifier-border-hover);
+}
+
+.flex-dice-roller-edit__gap .flex-dice-roller-edit__insert {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-edit__insert svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.flex-dice-roller-edit__gap .flex-dice-roller-edit__insert:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+/* A number with its two buttons, as one field. */
+.flex-dice-roller-edit__field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  background: var(--background-modifier-form-field);
+}
+
+.flex-dice-roller-edit__field:focus-within {
+  border-color: var(--background-modifier-border-focus);
+  box-shadow: 0 0 0 1px var(--background-modifier-border-focus);
+}
+
+.flex-dice-roller-edit__field input.flex-dice-roller-edit__text,
+.flex-dice-roller-edit__field input.flex-dice-roller-edit__text:is(:hover, :focus) {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.flex-dice-roller-edit__field button.clickable-icon {
+  border-radius: 0;
+}
+
+.flex-dice-roller-edit__field button.clickable-icon:first-child {
+  border-inline-end: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-edit__field button.clickable-icon:last-child {
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-edit__line {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-edit__line > .flex-dice-roller-edit__text,
+.flex-dice-roller-edit__field .flex-dice-roller-edit__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-edit__line button:disabled {
+  opacity: 0.35;
+}
+
+.flex-dice-roller-edit__part.is-removed .flex-dice-roller-edit__text {
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+}
+
+.flex-dice-roller-edit__dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
+}
+
+.flex-dice-roller-edit__dice:empty,
+.flex-dice-roller-edit .flex-dice-roller-status:empty {
+  display: none;
+}
+
+.flex-dice-roller-edit__dice .flex-dice-roller-edit__die {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: auto;
+  min-height: 32px;
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  box-shadow: none;
+  color: var(--text-normal);
+  white-space: normal;
+}
+
+.flex-dice-roller-edit__dice .flex-dice-roller-edit__die.is-new {
+  border-style: dashed;
+  border-color: var(--interactive-accent);
+  background: none;
+  font-weight: var(--font-bold);
+}
+
+.flex-dice-roller-edit__dice .flex-dice-roller-edit__die.is-moved {
+  border-color: var(--interactive-accent);
+}
+
+.flex-dice-roller-edit__dice .flex-dice-roller-edit__die.is-gone,
+.flex-dice-roller-edit__dice .flex-dice-roller-edit__die.is-discarded {
+  background: none;
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-edit button:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+/* The choices of the whole roll are away from its parts, below a line that goes from one side of the window to the other. */
+.flex-dice-roller-edit__foot {
+  margin: var(--size-4-5) calc(-1 * var(--size-4-4)) 0;
+  padding: var(--size-4-4) var(--size-4-4) 0;
+  border-top: 2px solid var(--background-modifier-border-hover);
+}
+
+.flex-dice-roller-edit__foot > .setting-item {
+  border-top: none;
+}
+
+.flex-dice-roller-edit__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}
+
+body.is-mobile .flex-dice-roller-edit button,
+body.is-mobile .flex-dice-roller-edit input,
+body.is-mobile .flex-dice-roller-edit__dice .flex-dice-roller-edit__die {
+  min-width: var(--touch-size-m, 44px);
+  min-height: var(--touch-size-m, 44px);
+}
+
+/* The panel: the cards scroll, and the roller stays. */
+.flex-dice-roller-history.view-content {
+  container: flex-dice-roller / inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.flex-dice-roller-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.is-phone .flex-dice-roller-history .flex-dice-roller-roller {
+  margin: 0;
+  padding-top: var(--size-4-2);
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--size-4-1);
+}
+
+.flex-dice-roller-head button.flex-dice-roller-head__filter {
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-list__title {
+  padding: var(--size-4-1) 0;
+}
+
+.flex-dice-roller-list button.flex-dice-roller-session {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--size-4-1) 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-card__pin {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-card__pin svg {
+  width: 14px;
+  height: 14px;
+}
+
+.flex-dice-roller-empty {
+  padding: var(--size-4-6) var(--size-4-2);
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A card of the history. */
+.flex-dice-roller-card {
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+}
+
+/* A roll that was just made: its card opens its place while the ones below go down, and is lit for a moment. The list can
+   be drawn again meanwhile, so the animations start at the time that already passed. */
+.flex-dice-roller-card.is-entering {
+  position: relative;
+  animation: flex-dice-roller-enter 220ms ease-out var(--flex-dice-roller-past, 0ms) backwards;
+}
+
+.flex-dice-roller-card.is-entering::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-s);
+  background-color: var(--interactive-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: flex-dice-roller-lit 1200ms ease-out var(--flex-dice-roller-past, 0ms) backwards;
+}
+
+@keyframes flex-dice-roller-enter {
+  from {
+    margin-bottom: calc(-1 * var(--flex-dice-roller-tall, 0px));
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 0;
+  }
+}
+
+@keyframes flex-dice-roller-lit {
+  from,
+  25% {
+    opacity: 0.18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flex-dice-roller-card.is-entering {
+    animation: none;
+  }
+}
+
+/* Quiet, but not dimmed: it can still be read. The card says in words that it was undone. */
+.flex-dice-roller-card.is-undone .flex-dice-roller-card__formula,
+.flex-dice-roller-card.is-undone .flex-dice-roller-card__body {
+  --flex-dice-roller-max: var(--text-muted);
+  --flex-dice-roller-min: var(--text-muted);
+  --flex-dice-roller-mixed: var(--text-muted);
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-card div.flex-dice-roller-card__formula {
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-card button.flex-dice-roller-card__formula {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: var(--size-2-1) 0;
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* What the note calls the roll, over its formula. */
+.flex-dice-roller-card__label {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  text-overflow: ellipsis;
+}
+
+.flex-dice-roller-card.is-undone .flex-dice-roller-card__label {
+  color: inherit;
+}
+
+.flex-dice-roller-card.is-open button.flex-dice-roller-card__formula {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.flex-dice-roller-card a:focus-visible,
+.flex-dice-roller-review-source:focus-visible,
+.flex-dice-roller-card button:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+.flex-dice-roller-card .flex-dice-roller-total {
+  font-size: 1.4em;
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-old {
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.flex-dice-roller-card__icon {
+  display: inline-flex;
+  margin-inline-end: var(--size-4-1);
+}
+
+.flex-dice-roller-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.flex-dice-roller-chip,
+.flex-dice-roller-chips button.flex-dice-roller-chip {
+  height: auto;
+  padding: var(--size-2-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  box-shadow: none;
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* A text of a table is read as a text. */
+.flex-dice-roller-chip.is-text {
+  flex-basis: 100%;
+  padding: 0;
+  background: none;
+}
+
+.flex-dice-roller-chips button.flex-dice-roller-chip.is-more {
+  color: var(--text-muted);
+}
+
+.flex-dice-roller-detail {
+  margin-top: var(--size-4-1);
+  font-size: var(--font-ui-medium);
+  overflow-wrap: anywhere;
+}
+
+.flex-dice-roller-detail-line {
+  padding: var(--size-2-1) 0;
+}
+
+.flex-dice-roller-detail .flex-dice-roller-value {
+  font-weight: var(--font-semibold);
+}
+
+.flex-dice-roller-meta {
+  margin-top: var(--size-2-1);
+}
+
+/* The name of a note can be longer than the tray. */
+.flex-dice-roller-source {
+  overflow-wrap: anywhere;
+}
+
+/* The size of what is touched, wherever there is a finger. */
+body.is-mobile .flex-dice-roller-card button,
+body.is-mobile .flex-dice-roller-detail button {
+  min-width: var(--touch-size-m, 44px);
+  min-height: var(--touch-size-m, 44px);
+}
+
+.flex-dice-roller-undo {
+  margin-inline-start: var(--size-4-2);
+}
+
+body.is-mobile .flex-dice-roller-undo {
+  min-height: var(--touch-size-m, 44px);
+}
+
+/* The answers of a question, in a notice. */
+.flex-dice-roller-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+body.is-mobile .flex-dice-roller-answers > button {
+  min-height: var(--touch-size-m, 44px);
+}
+
+.setting-item input.flex-dice-roller-invalid {
+  border-color: var(--flex-dice-roller-red);
+  outline-color: var(--flex-dice-roller-red);
+}
+
+/* What came from a table is Markdown of a note, and it stays in the line of the roll. */
+.flex-dice-roller-table-cell {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.flex-dice-roller-table-cell ~ .flex-dice-roller-table-cell {
+  margin-inline-start: 1ch;
+}
+
+/* Its paragraphs have no box of their own, and so no margins. */
+.flex-dice-roller-table-cell > p {
+  display: contents;
+}
+
+.flex-dice-roller-table-cell img {
+  max-block-size: 8em;
+  vertical-align: text-bottom;
+}
+
+/* The `dice` block: one roll in each row, and the whole row is the roll. */
+.flex-dice-roller-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-1);
+}
+
+.flex-dice-roller-block__title {
+  font-weight: var(--font-semibold);
+}
+
+.flex-dice-roller-block__all {
+  margin-inline-start: auto;
+}
+
+/* Obsidian puts its button that edits the block in this corner. */
+.markdown-source-view .flex-dice-roller-block__head {
+  padding-inline-end: 36px;
+}
+
+.flex-dice-roller-block hr.flex-dice-roller-block__rule {
+  margin-block: var(--size-4-2);
+}
+
+.flex-dice-roller-block .flex-dice-roller-block__row {
+  display: flex;
+  font-family: inherit;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-block: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-4-2);
+  text-decoration: none;
+}
+
+.flex-dice-roller-block__name {
+  margin-inline-end: auto;
+  padding-inline-end: var(--size-4-3);
+}
+
+.flex-dice-roller-block__row.is-boxed > .flex-dice-roller-result,
+.flex-dice-roller-block__error {
+  flex-basis: 100%;
+}
+
+.flex-dice-roller-block__error {
+  color: var(--flex-dice-roller-red);
+  font-family: var(--font-text);
+  font-size: var(--font-ui-smaller);
+}
+
+body.is-mobile .flex-dice-roller-block .flex-dice-roller-block__row {
+  align-items: center;
+  min-height: var(--touch-size-m, 44px);
+}
+
+body.is-mobile .flex-dice-roller-block__all {
+  min-height: var(--touch-size-m, 44px);
+}
+
+/* A text of a note: a box under the formula, as wide as the text around it. */
+.flex-dice-roller-roll.is-boxed:not(.flex-dice-roller-block__row) {
+  display: block;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.flex-dice-roller-roll.is-boxed > .flex-dice-roller-result {
+  display: block;
+  padding: 0;
+  font-weight: inherit;
+}
+
+.flex-dice-roller-box {
+  padding: var(--size-4-1) 0;
+}
+
+.flex-dice-roller-box + .flex-dice-roller-box {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-box__text {
+  /* Room for a tag, which is taller than its line. */
+  padding-block: 0.25em;
+  overflow: auto hidden;
+  white-space: normal;
+}
+
+.flex-dice-roller-box__text > :first-child {
+  margin-block-start: 0;
+}
+
+.flex-dice-roller-box__text > :last-child {
+  margin-block-end: 0;
+}
+
+a.flex-dice-roller-from {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+
+a.flex-dice-roller-from:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 1px;
+}
+
+.flex-dice-roller-box > a.flex-dice-roller-from {
+  display: inline-block;
+  margin-top: var(--size-2-2);
+}
+
+body.is-mobile .flex-dice-roller-box > a.flex-dice-roller-from {
+  padding-block: 0.6em;
+}
+
+/* In a closed card only the start of a long text shows. */
+.flex-dice-roller-boxes.is-short .flex-dice-roller-box__text {
+  max-height: 7.5em;
+  overflow: hidden;
+}
+
+.flex-dice-roller-review {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.flex-dice-roller-review:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+/* It grows as the rolls are found: from the top, so the button to cancel stays where it is. */
+body:not(.is-mobile) .modal.flex-dice-roller-review-modal {
+  align-self: flex-start;
+  margin-top: 10vh;
+}
+
+.flex-dice-roller-review-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+  padding-bottom: var(--size-4-2);
+}
+
+.flex-dice-roller-review-progress > progress {
+  flex: 1 1 100%;
+  overflow: hidden;
+  width: 100%;
+  height: 6px;
+  border: none;
+  border-radius: 3px;
+  background-color: var(--background-modifier-border);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.flex-dice-roller-review-progress > progress::-webkit-progress-bar {
+  background-color: var(--background-modifier-border);
+}
+
+.flex-dice-roller-review-progress > progress::-webkit-progress-value {
+  background-color: var(--interactive-accent);
+}
+
+.flex-dice-roller-review-progress > span {
+  flex: 1;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+body.is-mobile .flex-dice-roller-review-progress > button {
+  min-height: var(--touch-size-m, 44px);
+}
+
+/* What can be done about the list, apart from it. */
+.flex-dice-roller-review-note {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin: var(--size-4-3) 0 var(--size-4-1);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.flex-dice-roller-review-note > span:first-child {
+  display: flex;
+  flex: none;
+  color: var(--text-accent);
+}
+
+.flex-dice-roller-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.flex-dice-roller-review-item:last-child {
+  border-bottom: none;
+}
+
+.flex-dice-roller-review-source {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+a.flex-dice-roller-review-source {
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.flex-dice-roller-review-reason {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.flex-dice-roller-review-reason.is-error {
+  color: var(--flex-dice-roller-red);
+}

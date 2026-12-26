@@ -1,0 +1,34 @@
+{
+  "name": "flex-dice-roller",
+  "version": "1.0.0-beta.19",
+  "description": "Flex Dice Roller for Obsidian - Roll dice in your notes, with buttons for your game, 3D dice, random tables and a history you can edit. Reads the notations of Roll20, Foundry VTT, Dice Roller and RPG Dice Roller.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node scripts/build.mjs dev",
+    "lint": "eslint . && tsc -p tests/tsconfig.json",
+    "build": "tsc && node scripts/build.mjs release",
+    "test": "node --test \"tests/*.test.ts\"",
+    "test:app": "npm run build && node --test \"tests/app/*.app.ts\"",
+    "test:session": "npm run build && node --test --test-reporter=spec \"tests/session/*.session.ts\"",
+    "version": "node scripts/version.mjs && git add manifest.json versions.json CHANGELOG.md"
+  },
+  "devDependencies": {
+    "@codemirror/language": "6.11.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "diceglot": "2.2.3",
+    "diceglot-fvtt": "2.0.2",
+    "diceglot-narrative": "2.0.3",
+    "diceglot-roll20": "2.0.4",
+    "esbuild": "0.17.3",
+    "eslint": "^9.39.5",
+    "obsidian": "^1.13.1",
+    "typescript": "5.6.3",
+    "typescript-eslint": "^8.70.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

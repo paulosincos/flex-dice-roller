@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How it works
+    url: https://paulosincos.github.io/flex-dice-roller/
+    about: Every formula, flag, command and setting.
+  - name: Coming from Dice Roller or Dice Rolls
+    url: https://github.com/paulosincos/flex-dice-roller/blob/main/docs/migration.md
+    about: Formulas that read differently here, and what to write in place of them.
