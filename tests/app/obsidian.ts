@@ -92,7 +92,12 @@ export class Obsidian {
       // The 3D dice and the formula start on, and only the tests about them have them.
       const { data, build } = options;
       const off = Object.entries({ dice3d: 'off', showFormula: false }).filter(([key]) => !(data && key in (data as object)));
-      if (!build && off.length > 0) await app.eval(`(() => { const p = app.plugins.plugins['${PLUGIN}']; Object.assign(p.settings, ${JSON.stringify(Object.fromEntries(off))}); return p.saveSettings(); })()`);
+      if (!build && off.length > 0) {
+        const plugin = `app.plugins.plugins['${PLUGIN}']`;
+        const drawn = await app.eval<number>(`(async () => { const p = ${plugin}; const { epoch } = p.notes; Object.assign(p.settings, ${JSON.stringify(Object.fromEntries(off))}); await p.saveSettings(); return epoch; })()`);
+        // New settings draw the open notes again a moment later, and a test that began before it would see a note with no rolls.
+        await app.until(`${plugin}.notes.epoch > ${drawn}`);
+      }
       return app;
     } catch (e) {
       await app.close();

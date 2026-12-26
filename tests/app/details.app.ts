@@ -240,6 +240,17 @@ test('the note rolled again is taken back whole, and a new name keeps its result
   await sleep(900);
 });
 
+test('the details that are open when the note gets another name still close with the mouse', async () => {
+  await app.note('details.md');
+  await away();
+  await app.hover(READ, 0);
+  await app.until(`document.querySelector('.flex-dice-roller-details')`);
+  await app.eval(`app.fileManager.renameFile(app.vault.getAbstractFileByPath('details.md'), 'renamed.md')`);
+  await app.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+  await app.until(`!document.querySelector('.flex-dice-roller-details')`, 2000);
+  await app.eval(`app.fileManager.renameFile(app.vault.getAbstractFileByPath('renamed.md'), 'details.md')`);
+});
+
 test('a note that was closed does not stay in the memory because of its results', async () => {
   // With the mouse on a roll, the details stay open, and they need it.
   await app.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });

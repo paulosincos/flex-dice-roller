@@ -431,11 +431,9 @@ export default class FlexDiceRollerPlugin extends Plugin {
     return past < ENTERING ? past : null;
   }
 
-  /** A note has another path now. Its results stay with it, and so does what can be taken back. */
+  /** A note has another path now. Its results stay with it, and so does what can be taken back. The rolls that are drawn have the new path already. */
   private follow(before: string, path: string) {
     this.rolls.rename(noteKeys(before), noteKeys(path));
-    // The rolls that are drawn have the old path.
-    this.refreshSoon();
     if (this.history.some(({ source }) => source === before)) guard(this.changeHistory((history) => followNote(history, before, path)));
   }
 

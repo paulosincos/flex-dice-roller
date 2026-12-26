@@ -40,10 +40,15 @@ export type Make = (raw: string, inTable: boolean, around: { before: string; aft
 /** Puts what `make` gives in the place of a code as it is written (`raw`), and gives what takes it back; null if the code is gone. */
 export type Write = (make: Make) => Promise<Edit[] | null>;
 
+/** A note by its path. The file of Obsidian is one, and it has the new path as soon as the note has another name. */
+export interface NoteAt {
+  readonly path: string;
+}
+
 /** Where a roll is. */
 export interface RollPlace {
-  /** The note, where its links start and its history belongs. */
-  path: string;
+  /** The note, where its links start and its history belongs. It changes with the name of the note. */
+  readonly path: string;
   /** The code, without the result it keeps. */
   code: string;
   /** How many places with the same code come before it. */
@@ -108,7 +113,6 @@ const NOTHING = { highlight: null, notation: null, coin: null, parts: null, entr
 export const lineCode = (text: string): string => `\u0001${text}`;
 
 export class Spot {
-  readonly key: string;
   private readonly turn = new Turn();
   private readonly plugin: FlexDiceRollerPlugin;
   readonly place: RollPlace;
@@ -124,8 +128,13 @@ export class Spot {
     this.inline = inline;
     this.table = table;
     this.formula = inline.formula;
+  }
+
+  /** What tells its place from the others. The note can get another name while the roll is drawn, so it is made at each time. */
+  get key(): string {
+    const { path, code, nth, line } = this.place;
     // A line of a block is not the inline code with the same text.
-    this.key = placeKey(place.path, place.line ? lineCode(place.code) : place.code, place.nth);
+    return placeKey(path, line ? lineCode(code) : code, nth);
   }
 
   // ── What it shows ──────────────────────────────────────────────────────
