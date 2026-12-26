@@ -119,6 +119,11 @@ export function readRollCode(code: string, selected: SelectableNotation = 'roll2
 
 /** What is wrong with the flags of a roll, or null. */
 export function flagProblem(roll: Pick<RollCode, 'notation' | 'unknown'>): string | null {
-  if (roll.unknown !== null) return t('error.unknownFlag', { name: roll.unknown });
+  const name = roll.unknown;
+  if (name !== null) {
+    if (/^coin\(/i.test(name)) return t('error.coin');
+    const exists = FLAGS.has(name.toLowerCase()) || markedNotation(name.toLowerCase()) !== null || /^text\(.*\)$/is.test(name);
+    return t(exists ? 'error.flagNotHere' : 'error.unknownFlag', { name });
+  }
   return roll.notation === 'conflict' ? t('error.bothNotations') : null;
 }

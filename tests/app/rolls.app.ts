@@ -87,7 +87,7 @@ test('a flag that does not exist shows as an error, in both modes, and a click s
     assert.deepEqual((await texts(roll)).slice(0, 2), ['dice: 1d6|noicon|noform', 'dice: [[rolls]]|noicon'], mode);
     const before = await entries();
     await app.click(roll, 0);
-    await app.until("document.body.innerText.includes('There is no flag |noicon for this roll.')");
+    await app.until("document.body.innerText.includes('There is no flag |noicon.')");
     assert.equal(await entries(), before);
     await app.eval("document.querySelectorAll('.notice').forEach((e) => e.remove())");
   }

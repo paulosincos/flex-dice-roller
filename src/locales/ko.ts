@@ -484,7 +484,8 @@ const ko: Messages = {
   'error.bothNotations': '|roll20, |fvtt, |diceroller, |rpgdiceroller 중 하나만 쓰세요.',
   'error.coin': '|coin(yn), |coin(+-), |coin(ht) 또는 |coin(왼쪽, 오른쪽)처럼 쉼표로 구분한 두 단어를 쓰세요.',
   'error.flagsHere': '여기서는 |roll20, |fvtt, |diceroller, |rpgdiceroller, |coin(…)만 쓸 수 있습니다. 쓸 수 없는 것: |{flag}',
-  'error.unknownFlag': '이 굴림에는 |{name} 플래그를 쓸 수 없습니다.',
+  'error.unknownFlag': '|{name} 플래그는 없습니다.',
+  'error.flagNotHere': '이 굴림에는 |{name} 플래그를 쓸 수 없습니다.',
   'result.stuntPoints': '스턴트 포인트 {points}',
   'result.criticalFailure': '대실패',
 

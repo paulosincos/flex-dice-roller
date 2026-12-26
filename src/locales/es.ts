@@ -484,7 +484,8 @@ const es: Messages = {
   'error.bothNotations': 'Usa solo uno de |roll20, |fvtt, |diceroller o |rpgdiceroller.',
   'error.coin': 'Escribe |coin(yn), |coin(+-), |coin(ht) o dos textos separados por una coma, como en |coin(Izquierda, Derecha).',
   'error.flagsHere': 'Aquí solo funcionan |roll20, |fvtt, |diceroller, |rpgdiceroller y |coin(…), no |{flag}.',
-  'error.unknownFlag': 'Esta tirada no tiene la marca |{name}.',
+  'error.unknownFlag': 'La marca |{name} no existe.',
+  'error.flagNotHere': 'La marca |{name} no funciona en esta tirada.',
   'result.stuntPoints': '{points} puntos de acrobacia',
   'result.criticalFailure': 'Fallo crítico',
 
