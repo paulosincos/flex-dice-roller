@@ -8,16 +8,16 @@
 
 Hay otras dos formas:
 
-- **A mano:** descarga `main.js`, `manifest.json` y `styles.css` de la [última versión](https://github.com/paulosincos/flex-dice-roller/releases/latest) en `.obsidian/plugins/flex-dice-roller` de tu bóveda, y activa el plugin en **Opciones → Complementos comunitarios**.
+- **Manualmente:** descarga `main.js`, `manifest.json` y `styles.css` de la [última versión](https://github.com/paulosincos/flex-dice-roller/releases/latest) en `.obsidian/plugins/flex-dice-roller` de tu bóveda, y activa el plugin en **Opciones → Complementos comunitarios**.
 - **[BRAT](https://github.com/TfTHacker/obsidian42-brat),** para probar las betas de las próximas versiones: añade el plugin beta `paulosincos/flex-dice-roller`.
 
-Hasta ahora se ha usado en Windows, en un móvil Android, en una tableta Android y en un iPhone, y no en macOS, en Linux ni en un iPad. Si tienes uno de esos, las [comprobaciones a mano](manual-checks.md) dicen qué mirar.
+Hasta ahora se ha probado en Windows, en un móvil Android, en una tableta Android y en un iPhone, y no en macOS, en Linux ni en un iPad. Si tienes uno de esos, las [comprobaciones manuales](manual-checks.md) dicen qué mirar.
 
 ## Tu primera tirada
 
 1. **Escríbela.** En cualquier nota, escribe `` `dice: 1d20+5` ``, con los acentos graves. Se convierte en una cajita con la fórmula.
 2. **Haz clic.** Se tiran los dados, y el resultado aparece después de la fórmula. Los dados también cruzan la ventana. Otro clic vuelve a tirar.
-3. **Mira los dados.** Pasa el ratón por encima del resultado, o mantenlo pulsado. Los detalles muestran cada dado, y el menú, en el botón derecho, tiene lo demás que puede hacer la tirada.
+3. **Mira los dados.** Pasa el ratón por encima del resultado, o mantenlo pulsado. Los detalles muestran cada dado, y el menú, en el botón derecho, tiene las demás acciones.
 
 Para cambiar la fórmula, pon el cursor dentro del código.
 

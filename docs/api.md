@@ -10,7 +10,7 @@ if (roll.ok) console.log(roll.total, roll.breakdown);
 else console.log(roll.error);
 ```
 
-`roll` never throws. For a formula with an error, it gives `{ ok: false, error }`, with the text that a person would see. When it works:
+`roll` never throws. For a formula with an error, it returns `{ ok: false, error }`, with the text that a person would see. When it works:
 
 | | What it is |
 | --- | --- |
@@ -25,7 +25,7 @@ The options, all of them optional:
 | Option | What it does | Without it |
 | --- | --- | --- |
 | `source` | The path of the note where the names and the links of the formula are looked for. | The open note. |
-| `notation` | `'roll20'`, `'fvtt'`, `'diceroller'` or `'rpgdiceroller'`, for a formula with no marker. | The one of the settings. |
+| `notation` | `'roll20'`, `'fvtt'`, `'diceroller'` or `'rpgdiceroller'`, for a formula with no flag. | The one of the settings. |
 | `label` | The label of the card in the history. | None. |
 | `history` | Adds the roll to the history. | It is not added. |
 | `dice3d` | Throws the 3D dice, if the settings have them on. The answer comes when they stop. | They are not thrown. |
@@ -34,7 +34,7 @@ A formula can also be a [table, a list or a tag](tables.md), as in `roll('[[Rumo
 
 ## Check a formula
 
-`FlexDiceRoller.check('1d20+')` gives `{ ok: false, error }`, or `{ ok: true }`, without rolling. It does not read other notes, so a link to a table that does not exist is only found by `roll`.
+`FlexDiceRoller.check('1d20+')` returns `{ ok: false, error }`, or `{ ok: true }`, without rolling. It does not read other notes, so a link to a table that does not exist is only found by `roll`.
 
 ## Draw a roll that can be clicked
 
@@ -42,7 +42,7 @@ A formula can also be a [table, a list or a tag](tables.md), as in `roll('[[Rumo
 await FlexDiceRoller.render(el, 'dice: 1d20+dex|label(Dodge)', { component, source: 'Characters/Ana.md' });
 ```
 
-It puts the roll inside the element `el`, as in a note. `component` is a `Component` of Obsidian, and the roll stops working when that is unloaded. A code without `dice:` gets it. What writes in a note, `dice-mod:`, is not drawn, and `dice+:` rolls and keeps nothing.
+It puts the roll inside the element `el`, as in a note. `component` is a `Component` of Obsidian, and the roll stops working when that is unloaded. If the code does not start with `dice:`, it is added. A code that writes in the note, such as `dice-mod:`, is not drawn, and `dice+:` rolls without keeping the result.
 
 ## Events
 
@@ -54,8 +54,8 @@ this.registerEvent(this.app.workspace.on('flex-dice-roller:rolled', (roll) => {
 }));
 ```
 
-- **`flex-dice-roller:loaded`** when the API is ready. Your plugin may load first, so look at `window.FlexDiceRoller` and, if it is not there, wait for this.
-- **`flex-dice-roller:rolled`** for each roll that goes to the history, also the ones of a person. It has what `roll` gives, and `formula`, `label` and `source` (the path of the note, or `null`).
+- **`flex-dice-roller:loaded`** when the API is ready. Your plugin may load first, so check `window.FlexDiceRoller` and, if it is not there, wait for this event.
+- **`flex-dice-roller:rolled`** for each roll that goes to the history, also the ones of a person. It has what `roll` returns, and also `formula`, `label` and `source` (the path of the note, or `null`).
 
 ## Examples
 
@@ -81,4 +81,4 @@ for (const page of dv.pages('"Monsters"').where((p) => p.attack)) {
 
 These two plugins roll through the API of Dice Roller. When one of them is on and Dice Roller is not, this plugin answers in its place, so they roll as before: initiatives, hit points, numbers of creatures, and the dice inside a stat block. Their formulas are read in the [Dice Roller notation](notation.md#the-notations).
 
-There is only what these two use, and it can change with them, so it is not in the promise of 1.0. For a plugin of yours, use `FlexDiceRoller`. The setting is **In place of Dice Roller**, in [Integrations](settings.md#integrations).
+Only what these two use is available, and it can change with them, so it is not in the promise of 1.0. For a plugin of yours, use `FlexDiceRoller`. The setting is **In place of Dice Roller**, in [Integrations](settings.md#integrations).

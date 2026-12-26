@@ -26,8 +26,8 @@ Configura **Al hacer clic en una tirada** para que abra los detalles. Mira los [
 
 ## Los dados 3D no aparecen
 
-- Mira **Lanzar dados 3D** en los ajustes. Cuando este dispositivo no los lanza, porque iban lentos o porque el sistema pide menos movimiento, lo dice, con un botón que los trae de vuelta.
-- El sistema puede pedir menos movimiento solo por un tiempo: el Escritorio remoto a menudo apaga las animaciones de Windows.
+- Mira **Lanzar dados 3D** en los ajustes. Cuando los dados no se lanzan en este dispositivo, porque iban lentos o porque el sistema está configurado para reducir el movimiento, lo indica, con un botón para volver a lanzarlos.
+- El sistema puede reducir el movimiento solo por un tiempo: el Escritorio remoto a menudo apaga las animaciones de Windows.
 - Con más de 20 dados, el resultado simplemente aparece.
 
 ## ¿Son los dados 3D los que deciden el resultado?
@@ -36,15 +36,15 @@ No. Los números se sortean al hacer clic, y los dados son una animación que se
 
 ## Una fórmula da otro resultado que en Dice Roller
 
-El plugin empieza con la notación Roll20, en la que algunas fórmulas significan otra cosa: `1d6!` explota una y otra vez. Añade `|diceroller` a la tirada, o elige esa notación en los ajustes. La [guía de migración](migration.md) tiene todas las diferencias.
+El plugin empieza con la notación Roll20, en la que algunas fórmulas tienen otro significado: `1d6!` explota una y otra vez. Añade `|diceroller` a la tirada, o elige esa notación en los ajustes. La [guía de migración](migration.md) tiene todas las diferencias.
 
 ## ¿Puedo usar mis fórmulas de Foundry VTT?
 
-Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Compatible con Foundry VTT** en **Opciones → Flex Dice Roller → Notación de dados**. Un número de la nota lleva ahí un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) tiene lo que se puede escribir, y lo que es distinto.
+Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Compatible con Foundry VTT** en **Opciones → Flex Dice Roller → Notación de dados**. En esa notación, un número de la nota lleva un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) muestra lo que se puede escribir, y lo que es distinto.
 
 ## ¿Puedo usarlo con Dice Roller instalado?
 
-Sí, pero los dos dibujan los códigos que ambos leen. Para cambiarte, sigue la [guía de migración](migration.md).
+Sí, pero los dos actúan en los códigos que ambos admiten. Para cambiarte, sigue la [guía de migración](migration.md).
 
 ## Mis jugadores no ven los dados
 
@@ -54,6 +54,6 @@ Sí, pero los dos dibujan los códigos que ambos leen. Para cambiarte, sigue la 
 
 No. No usa la red, y solo escribe en la carpeta del plugin, y en las notas cuando tú lo pides.
 
-## Otra cosa
+## Otro problema
 
 [Cuenta qué va mal](https://github.com/paulosincos/flex-dice-roller/issues/new/choose), en inglés o en portugués, con la fórmula y el dispositivo.

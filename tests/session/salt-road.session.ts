@@ -138,7 +138,7 @@ const SCENES: Record<string, (night: number) => Promise<void>> = {
     await me.roll('Brave');
     await me.roll('Pocket');
     await me.roll('Prayer');
-    await me.rollWith('Sneaking', 'Roll with neither');
+    await me.rollWith('Sneaking', 'Roll without advantage or disadvantage');
     // A pinned tab stays: another note opens beside it.
     await me.open('Tables.md', 'read');
     await me.close();

@@ -26,7 +26,7 @@ Con `des: 3` en las propiedades de la nota del personaje, `dice: 1d20+des` lo us
 | Daño | `dice: 2d6!+1` |
 | Un chequeo con un d6 de Convicción | `dice: wild(1d8!, 1d6!)+1d6!+2` |
 
-Un fallo crítico es rojo, y lo dice. La [notación](notation.md#savage-worlds) dice cuándo ocurre.
+Un fallo crítico aparece en rojo, con un aviso. La [notación](notation.md#savage-worlds) explica cuándo ocurre.
 
 ## Fate
 
@@ -57,7 +57,7 @@ Un fallo crítico es rojo, y lo dice. La [notación](notation.md#savage-worlds) 
 | Un dado de bonificación, dos de penalización | `dice: bonus(1)`, `dice: penalty(2)` |
 | Daño | `dice: 1d10+1d4` |
 
-El resultado no se compara con la habilidad. La [notación](notation.md#call-of-cthulhu) dice cómo se tiran los dados.
+El resultado no se compara con la habilidad. La [notación](notation.md#call-of-cthulhu) explica cómo se tiran los dados.
 
 ## Genesys y Star Wars
 
@@ -85,4 +85,4 @@ Las letras están en [dados narrativos](notation.md#dados-narrativos).
 | Alguien de las notas con una etiqueta | `dice: #npc\|link` |
 | Un nombre en lugar de la fórmula | `dice: 1d8+2\|label(⚔️ Espada)` |
 | Un resultado que se queda en la nota | `dice+: 1d100` |
-| Un resultado que ocupa el lugar del código | `dice-mod: 3d6*10` |
+| Un resultado que sustituye al código | `dice-mod: 3d6*10` |

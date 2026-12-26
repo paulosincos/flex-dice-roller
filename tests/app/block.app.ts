@@ -54,7 +54,7 @@ test('a block draws its lines, and a wrong one does not stop the others', async 
     assert.equal(rows[0], 'Attack1d1+4');
     assert.equal(rows[2], '2d1');
     assert.match(rows[5], /^Wrong1d6\+\(.+/);
-    assert.match(rows[6], /never writes into the note/);
+    assert.match(rows[6], /never writes in the note/);
     assert.deepEqual(await texts(`${mode === 'read' ? '.markdown-preview-view' : '.cm-content'} .flex-dice-roller-block__title`), ['Goblin']);
     // A click on the name rolls its line, and the same line of the other block is another roll.
     await app.click(ROWS[mode], 0);

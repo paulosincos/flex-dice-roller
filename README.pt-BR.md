@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md)
 
-Role dados dentro das suas notas do Obsidian, para o jogo que você joga. Escreva uma fórmula em um código no texto que comece com `dice:`, e clique nela.
+Role dados dentro das suas notas do Obsidian, para o jogo que você joga. Escreva `dice:` e uma fórmula entre crases, e clique nela.
 
 ```markdown
 O ogro gira o porrete: `dice: 1d20+6` contra a sua armadura, e depois `dice: 2d8+4`.
@@ -14,8 +14,8 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Leia a documentação](https://paulosincos.github.io/flex-dice-roller/pt-BR/)**, ou as mesmas páginas [aqui no repositório](docs/pt-BR/getting-started.md). Elas estão em inglês, português e espanhol.
 
-- **[Ele conhece o seu jogo.](#ele-conhece-o-seu-jogo)** Vantagem, dado selvagem, Esperança e Medo, dados de bônus, dados narrativos e paradas de sucessos têm seus próprios botões.
-- **[Uma rolagem pode ser corrigida.](#uma-rolagem-pode-ser-corrigida)** Esqueceu um bônus, ou rolou um dado a mais? Mude, e os outros dados ficam.
+- **[Ele conhece o seu jogo.](#ele-conhece-o-seu-jogo)** Vantagem, dado selvagem, Esperança e Medo, dados de bônus, dados narrativos e paradas de dados têm seus próprios botões.
+- **[Uma rolagem pode ser corrigida.](#uma-rolagem-pode-ser-corrigida)** Esqueceu um bônus, ou rolou um dado a mais? Corrija só isso, e os outros dados ficam como estão.
 - **[Dados 3D com as suas cores](#dados-3d-com-as-suas-cores)** atravessam a nota, e podem ir para uma segunda tela, para os seus jogadores.
 - **[Suas notas são as tabelas aleatórias.](#suas-notas-são-as-tabelas-aleatórias)** Linhas, itens de uma lista, parágrafos ou notas com uma tag, sem nenhum outro plugin.
 - **[Funciona onde você joga:](#funciona-onde-você-joga)** em um computador, celular ou tablet, sem internet, em nove idiomas.
@@ -45,7 +45,7 @@ As regras também estão nas fórmulas: [dados que explodem, rerrolagens, sucess
 
 [Os dados](docs/pt-BR/dice-3d.md) param no resultado, perto da rolagem. [Regras que você cria](docs/pt-BR/dice-3d.md#cores-dos-dados-3d) dão cores a eles: o dado selvagem, o dano de fogo, um 20 natural. Um dado que explodiu tem uma chama, e um `1d2` é [uma moeda](docs/pt-BR/dice-3d.md#a-moeda) que pode responder sim ou não.
 
-Em um computador, você pode enviar uma rolagem para [a tela dos seus jogadores](docs/pt-BR/second-screen.md), com dados grandes e nunca com a fórmula. Isso precisa do plugin TTRPG Tools - Player Screen.
+Em um computador, você pode enviar uma rolagem para [a tela dos seus jogadores](docs/pt-BR/second-screen.md), com dados grandes e nunca com a fórmula. Para isso, é preciso o plugin TTRPG Tools - Player Screen.
 
 ### Suas notas são as tabelas aleatórias
 
@@ -53,7 +53,7 @@ Em um computador, você pode enviar uma rolagem para [a tela dos seus jogadores]
 - `dice: #npc|-` sorteia de uma das notas com uma tag.
 - `dice: 1d6+[[Armas#Bônus|2]]` usa uma tabela dentro de uma fórmula.
 
-Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e tags](docs/pt-BR/tables.md) tem o resto.
+Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e tags](docs/pt-BR/tables.md) explica tudo.
 
 ### Todas as rolagens de um personagem juntas
 
@@ -63,9 +63,9 @@ Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e t
 
 ### Funciona onde você joga
 
-- **Celulares e tablets:** usado em um iPhone, e em um celular e um tablet com Android. A bandeja de dados pode escrever a rolagem na nota, então você não precisa procurar a crase no teclado.
+- **Celulares e tablets:** testado em um iPhone, e em um celular e um tablet com Android. A bandeja de dados pode escrever a rolagem na nota, então você não precisa procurar a crase no teclado.
 - **Sem internet:** o plugin [não envia nada para fora do seu cofre](docs/pt-BR/help.md#ele-envia-alguma-coisa-para-fora-do-meu-cofre).
-- **O teclado e os leitores de tela,** e menos movimento quando o seu sistema pede.
+- **Acessível:** funciona com o teclado e com leitores de tela, e reduz as animações quando o seu sistema está configurado para isso.
 - **Nove idiomas:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) e Русский.
 - **Markdown puro:** uma nota só muda quando você pede, como para [manter um resultado nela](docs/pt-BR/rolls.md#manter-um-resultado-na-nota).
 
@@ -80,7 +80,7 @@ Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e t
 
 ## Instalar
 
-No Obsidian, abra **Configurações → Plugins não oficiais → Procurar**, busque por [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), instale e ative. [Primeiros passos](docs/pt-BR/getting-started.md#instalar) tem as outras formas, como à mão.
+No Obsidian, abra **Configurações → Plugins não oficiais → Procurar**, busque por [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), instale e ative. [Primeiros passos](docs/pt-BR/getting-started.md#instalar) tem as outras formas, como a instalação manual.
 
 O que você escreve nas suas notas [continua funcionando](docs/pt-BR/promise.md) em toda versão 1.x.
 
@@ -88,7 +88,7 @@ O que você escreve nas suas notas [continua funcionando](docs/pt-BR/promise.md)
 
 1. Digite `` `dice: 1d20+5` `` em uma nota, com as crases.
 2. Clique. Outro clique rola de novo.
-3. Passe o mouse sobre o resultado, ou toque e segure, para ver os dados e o que mais ele pode fazer.
+3. Passe o mouse sobre o resultado, ou toque e segure, para ver os dados e mais ações.
 
 Para os botões e o histórico, use o comando **Abrir a bandeja de dados**.
 
@@ -109,11 +109,11 @@ Há [mais para cada jogo](docs/pt-BR/games.md). Os nomes pertencem aos seus dono
 
 ## Vindo do Dice Roller
 
-O plugin importa as suas fórmulas salvas, e um comando lista as rolagens do cofre que são lidas de outro jeito aqui. Acrescente `|diceroller` a uma rolagem, ou escolha essa notação nas configurações, e ela rola como antes. O [guia de migração](docs/pt-BR/migration.md) vai passo a passo.
+O plugin importa as suas fórmulas salvas, e um comando lista as rolagens do cofre que dão resultados diferentes aqui. Acrescente `|diceroller` a uma rolagem, ou escolha essa notação nas configurações, e ela rola como antes. O [guia de migração](docs/pt-BR/migration.md) explica o passo a passo.
 
 ## O que pode vir depois
 
-Estes são desejos para depois da 1.0, e não promessas. As [ideias](IDEAS.md) têm as anotações de cada um, em inglês.
+Estas são ideias para depois da 1.0, e não promessas. As [anotações](IDEAS.md) de cada uma estão em inglês.
 
 - **Uma sessão de rolagens na rede local:** pessoas na mesma mesa compartilham as rolagens dos seus próprios aparelhos, com todos ou em particular.
 - **As tabelas do Dice Roller que ainda não são lidas:** `|xy`, `|lookup=`, e uma fórmula como quantidade de linhas.
@@ -124,12 +124,12 @@ Estes são desejos para depois da 1.0, e não promessas. As [ideias](IDEAS.md) t
 
 ## Ajuda
 
-- **[Problemas e dúvidas](docs/pt-BR/help.md)** tem os mais comuns.
+- **[Problemas e dúvidas](docs/pt-BR/help.md)** responde às perguntas mais comuns.
 - **Alguma coisa está errada?** [Me conte](https://github.com/paulosincos/flex-dice-roller/issues/new/choose), em português ou em inglês, com a fórmula e o aparelho.
 - **Para ajudar,** veja [como contribuir](docs/pt-BR/contributing.md). O [roadmap](ROADMAP.md) diz o que foi decidido e o que pode vir, e o [changelog](CHANGELOG.md) o que mudou, os dois em inglês.
 
 ## Créditos
 
-Inspirado no [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. O plugin está sob a [licença MIT](LICENSE). A notação segue a [referência de dados do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), a do Foundry VTT segue a [documentação pública](https://foundryvtt.com/article/dice/) dele, e a notação Dice Roller é a do [Dice Roller](https://github.com/javalent/dice-roller). Os dados 3D vêm da ideia do [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. O motor é o [diceglot](https://github.com/paulosincos/diceglot), também MIT. A licença de cada motor está nas primeiras linhas do `main.js`.
+Inspirado no [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. O plugin está sob a [licença MIT](LICENSE). A notação segue a [referência de dados do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), a do Foundry VTT segue a [documentação pública](https://foundryvtt.com/article/dice/) dele, e a notação Dice Roller é a do [Dice Roller](https://github.com/javalent/dice-roller). A ideia dos dados 3D veio do [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. O motor é o [diceglot](https://github.com/paulosincos/diceglot), também MIT. A licença de cada motor está nas primeiras linhas do `main.js`.
 
-Este plugin não é feito, endossado nem patrocinado por Roll20, Foundry Gaming LLC, Dice Roller ou RPG Dice Roller. Os nomes deles só dizem qual notação é lida.
+Este plugin não é feito, endossado nem patrocinado por Roll20, Foundry Gaming LLC, Dice Roller ou RPG Dice Roller. Os nomes deles só indicam qual notação é aceita.

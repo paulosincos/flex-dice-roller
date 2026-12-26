@@ -51,7 +51,7 @@ test('the notice says which plugin was there, reads no note, and "Not now" is fo
   await arrive('dice-rolls');
   assert.match((await asked()) ?? '', /^This vault has used Dice Rolls\./);
   await arrive('obsidian-dice-roller');
-  assert.equal(await asked(), 'This vault has used Dice Roller. Some of its formulas can roll differently in Flex Dice Roller. Check your notes?CheckNot now');
+  assert.equal(await asked(), 'This vault has used Dice Roller. Some of its formulas can give different results in Flex Dice Roller. Check your notes?CheckNot now');
   assert.equal(await app.eval(`window.reads`), 0);
   await app.screenshot('arrival-notice');
   // Without an answer, it asks again.

@@ -7,6 +7,7 @@ What each version brought. The text of a version is also the text of its release
 Formulas roll as before.
 
 - A table with `|xy` or `|lookup=`, which only Dice Roller reads, stays as a plain code for that plugin. In 1.0.1-beta.1 it showed as an error.
+- Many texts of the plugin, in its nine languages, and of the docs, in their three, were written again: they read like a translation, or were hard to understand. **Roll with a change** is now **Change and roll**, and **Reset to the original**, in the colors of the dice, is **Restore the defaults**.
 
 ## 1.0.1-beta.1
 

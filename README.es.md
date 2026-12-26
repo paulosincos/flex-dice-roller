@@ -2,7 +2,7 @@
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español**
 
-Tira dados dentro de tus notas de Obsidian, para el juego al que juegas. Escribe una fórmula en un código en el texto que empiece por `dice:`, y haz clic en ella.
+Tira dados dentro de tus notas de Obsidian, para el juego al que juegas. Escribe `dice:` y una fórmula entre acentos graves, y haz clic en ella.
 
 ```markdown
 El ogro blande su garrote: `dice: 1d20+6` contra tu armadura, y luego `dice: 2d8+4`.
@@ -14,8 +14,8 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Lee la documentación](https://paulosincos.github.io/flex-dice-roller/es/)**, o las mismas páginas [aquí en el repositorio](docs/es/getting-started.md). Están en inglés, portugués y español.
 
-- **[Conoce tu juego.](#conoce-tu-juego)** La ventaja, el dado salvaje, la Esperanza y el Miedo, los dados de bonificación, los dados narrativos y las reservas de éxitos tienen sus propios botones.
-- **[Una tirada se puede corregir.](#una-tirada-se-puede-corregir)** ¿Olvidaste una bonificación, o tiraste un dado de más? Cámbialo, y los demás dados se quedan.
+- **[Conoce tu juego.](#conoce-tu-juego)** La ventaja, el dado salvaje, la Esperanza y el Miedo, los dados de bonificación, los dados narrativos y las reservas de dados tienen sus propios botones.
+- **[Una tirada se puede corregir.](#una-tirada-se-puede-corregir)** ¿Olvidaste una bonificación, o tiraste un dado de más? Corrige solo eso, y los demás dados se quedan como están.
 - **[Dados 3D con tus colores](#dados-3d-con-tus-colores)** cruzan la nota, y pueden ir a una segunda pantalla para tus jugadores.
 - **[Tus notas son las tablas aleatorias.](#tus-notas-son-las-tablas-aleatorias)** Filas, elementos de una lista, párrafos o notas con una etiqueta, sin ningún otro plugin.
 - **[Funciona donde juegas:](#funciona-donde-juegas)** en un ordenador, un móvil o una tableta, sin internet, en nueve idiomas.
@@ -45,7 +45,7 @@ Las reglas también están en las fórmulas: [dados que explotan, repeticiones, 
 
 [Los dados](docs/es/dice-3d.md) se detienen en el resultado, cerca de la tirada. [Reglas que tú creas](docs/es/dice-3d.md#colores-de-los-dados-3d) les dan colores: el dado salvaje, el daño de fuego, un 20 natural. Un dado que explotó tiene una llama, y un `1d2` es [una moneda](docs/es/dice-3d.md#la-moneda) que puede responder sí o no.
 
-En un ordenador, puedes enviar una tirada a [la pantalla de tus jugadores](docs/es/second-screen.md), con dados grandes y nunca con la fórmula. Necesita el plugin TTRPG Tools - Player Screen.
+En un ordenador, puedes enviar una tirada a [la pantalla de tus jugadores](docs/es/second-screen.md), con dados grandes y nunca con la fórmula. Para eso hace falta el plugin TTRPG Tools - Player Screen.
 
 ### Tus notas son las tablas aleatorias
 
@@ -53,7 +53,7 @@ En un ordenador, puedes enviar una tirada a [la pantalla de tus jugadores](docs/
 - `dice: #npc|-` elige de una de las notas con una etiqueta.
 - `dice: 1d6+[[Armas#Bono|2]]` usa una tabla dentro de una fórmula.
 
-Una tabla puede tener un dado con rangos, como `1-3` y `4-6`. [Tablas, listas y etiquetas](docs/es/tables.md) tiene el resto.
+Una tabla puede tener un dado con rangos, como `1-3` y `4-6`. [Tablas, listas y etiquetas](docs/es/tables.md) lo explica todo.
 
 ### Todas las tiradas de un personaje juntas
 
@@ -63,9 +63,9 @@ Una tabla puede tener un dado con rangos, como `1-3` y `4-6`. [Tablas, listas y 
 
 ### Funciona donde juegas
 
-- **Móviles y tabletas:** usado en un iPhone, y en un móvil y una tableta con Android. La bandeja de dados puede escribir la tirada en la nota, así que no tienes que buscar el acento grave en el teclado.
+- **Móviles y tabletas:** probado en un iPhone, y en un móvil y una tableta con Android. La bandeja de dados puede escribir la tirada en la nota, así que no tienes que buscar el acento grave en el teclado.
 - **Sin internet:** el plugin [no envía nada fuera de tu bóveda](docs/es/help.md#envía-algo-fuera-de-mi-bóveda).
-- **El teclado y los lectores de pantalla,** y menos movimiento cuando tu sistema lo pide.
+- **Accesible:** funciona con el teclado y con lectores de pantalla, y reduce el movimiento cuando tu sistema está configurado para ello.
 - **Nueve idiomas:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) y Русский.
 - **Markdown puro:** una nota solo cambia cuando tú lo pides, como para [conservar un resultado en ella](docs/es/rolls.md#conservar-un-resultado-en-la-nota).
 
@@ -80,7 +80,7 @@ Una tabla puede tener un dado con rangos, como `1-3` y `4-6`. [Tablas, listas y 
 
 ## Instalar
 
-En Obsidian, abre **Opciones → Complementos comunitarios → Buscar**, busca [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), instálalo y actívalo. [Primeros pasos](docs/es/getting-started.md#instalar) tiene las otras formas, como hacerlo a mano.
+En Obsidian, abre **Opciones → Complementos comunitarios → Buscar**, busca [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), instálalo y actívalo. [Primeros pasos](docs/es/getting-started.md#instalar) tiene las otras formas, como la instalación manual.
 
 Lo que escribes en tus notas [sigue funcionando](docs/es/promise.md) en todas las versiones 1.x.
 
@@ -88,7 +88,7 @@ Lo que escribes en tus notas [sigue funcionando](docs/es/promise.md) en todas la
 
 1. Escribe `` `dice: 1d20+5` `` en una nota, con los acentos graves.
 2. Haz clic. Otro clic vuelve a tirar.
-3. Pasa el ratón por encima del resultado, o mantenlo pulsado, para ver los dados y qué más puede hacer.
+3. Pasa el ratón por encima del resultado, o mantenlo pulsado, para ver los dados y más acciones.
 
 Para los botones y el historial, usa el comando **Abrir la bandeja de dados**.
 
@@ -109,11 +109,11 @@ Hay [más para cada juego](docs/es/games.md). Sus nombres pertenecen a sus dueñ
 
 ## Si vienes de Dice Roller
 
-El plugin importa tus fórmulas guardadas, y un comando lista las tiradas de la bóveda que aquí se leen de otra forma. Añade `|diceroller` a una tirada, o elige esa notación en los ajustes, y se tira como antes. La [guía de migración](docs/es/migration.md) va paso a paso.
+El plugin importa tus fórmulas guardadas, y un comando lista las tiradas de la bóveda que aquí dan resultados distintos. Añade `|diceroller` a una tirada, o elige esa notación en los ajustes, y se tira como antes. La [guía de migración](docs/es/migration.md) lo explica paso a paso.
 
 ## Lo que podría venir después
 
-Son deseos para después de la 1.0, y no promesas. Las [ideas](IDEAS.md) tienen las notas de cada uno, en inglés.
+Son ideas para después de la 1.0, y no promesas. Las [notas](IDEAS.md) de cada una están en inglés.
 
 - **Una sesión de tiradas en la red local:** las personas de una misma mesa comparten las tiradas desde sus propios dispositivos, con todos o en privado.
 - **Las tablas de Dice Roller que aún no se leen:** `|xy`, `|lookup=`, y una fórmula como cantidad de filas.
@@ -130,6 +130,6 @@ Son deseos para después de la 1.0, y no promesas. Las [ideas](IDEAS.md) tienen 
 
 ## Créditos
 
-Inspirado en [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. El plugin tiene la [licencia MIT](LICENSE). La notación sigue la [referencia de dados de Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), la de Foundry VTT sigue su [documentación pública](https://foundryvtt.com/article/dice/), y la notación Dice Roller es la de [Dice Roller](https://github.com/javalent/dice-roller). Los dados 3D vienen de la idea de [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. El motor es [diceglot](https://github.com/paulosincos/diceglot), también MIT. La licencia de cada motor está en las primeras líneas de `main.js`.
+Inspirado en [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. El plugin tiene la [licencia MIT](LICENSE). La notación sigue la [referencia de dados de Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), la de Foundry VTT sigue su [documentación pública](https://foundryvtt.com/article/dice/), y la notación Dice Roller es la de [Dice Roller](https://github.com/javalent/dice-roller). La idea de los dados 3D viene de [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. El motor es [diceglot](https://github.com/paulosincos/diceglot), también MIT. La licencia de cada motor está en las primeras líneas de `main.js`.
 
-Este plugin no está hecho, avalado ni patrocinado por Roll20, Foundry Gaming LLC, Dice Roller o RPG Dice Roller. Sus nombres solo dicen qué notación se lee.
+Este plugin no está hecho, avalado ni patrocinado por Roll20, Foundry Gaming LLC, Dice Roller o RPG Dice Roller. Sus nombres solo indican qué notación se admite.

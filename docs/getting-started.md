@@ -8,16 +8,16 @@
 
 There are two other ways:
 
-- **By hand:** make the folder `.obsidian/plugins/flex-dice-roller` in your vault, and put in it the three files of the [latest release](https://github.com/paulosincos/flex-dice-roller/releases/latest): `main.js`, `manifest.json` and `styles.css`. Then turn the plugin on in **Settings → Community plugins**.
+- **Manually:** make the folder `.obsidian/plugins/flex-dice-roller` in your vault, and put in it the three files of the [latest release](https://github.com/paulosincos/flex-dice-roller/releases/latest): `main.js`, `manifest.json` and `styles.css`. Then turn the plugin on in **Settings → Community plugins**.
 - **[BRAT](https://github.com/TfTHacker/obsidian42-brat),** to try the betas of the next versions: add the beta plugin `paulosincos/flex-dice-roller`.
 
-It was used on Windows, an Android phone, an Android tablet and an iPhone so far, and not on macOS, Linux or an iPad. If you have one of those, the [checks by hand](manual-checks.md) say what to look at.
+It was tested on Windows, an Android phone, an Android tablet and an iPhone so far, and not on macOS, Linux or an iPad. If you have one of those, the [manual checks](manual-checks.md) say what to look at.
 
 ## Your first roll
 
 1. **Write it.** In any note, type `` `dice: 1d20+5` ``, with the backticks. It becomes a small box with the formula.
 2. **Click it.** The dice are rolled, and the result shows after the formula. The dice also cross the window. Another click rolls again.
-3. **Look at the dice.** Hover over the result, or touch and hold it. The details show each die, and the menu, in the right button, has what else the roll can do.
+3. **Look at the dice.** Hover over the result, or touch and hold it. The details show each die, and the menu, on the right button, has the other actions.
 
 To change the formula, put the cursor inside the code.
 

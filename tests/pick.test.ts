@@ -149,7 +149,7 @@ test('a table still comes first, and a word asks for the others', async () => {
   assert.equal(await picked('[[Inn]]|table', vault), 'No table was found in the note');
   assert.equal(await picked('[[Inn]]|2', vault), 'No table was found in the note');
   assert.equal(await picked('[[Inn]]|heading-1', vault), 'No heading-1 was found in Inn');
-  assert.equal(await picked('[[Inn#Nowhere]]', vault), 'Nothing to pick was found in Nowhere');
+  assert.equal(await picked('[[Inn#Nowhere]]', vault), 'There is nothing to pick in Nowhere');
   assert.equal(await picked('[[Gone]]|line', vault), 'There is no note named "Gone"');
 });
 
@@ -170,7 +170,7 @@ test('a tag gives a part of each note, of one of them, or a link', async () => {
   assert.deepEqual(await picked('#npc|heading', vault), ['Who', 'Who', 'Who']);
   // A note with nothing to pick gives its place to another one.
   assert.deepEqual(await picked('#few|-', vault), ['I am Bo']);
-  assert.equal(await picked('#none', vault), 'Nothing to pick was found in #none');
+  assert.equal(await picked('#none', vault), 'There is nothing to pick in #none');
   assert.equal(await picked('#nobody', vault), 'No other note has the tag #nobody');
   assert.match(String(await picked('#many', vault)), /101 notes .* 100 .*\|-/);
   assert.deepEqual(await picked('#many|-', vault), ['I am Ann']);

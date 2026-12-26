@@ -1,6 +1,6 @@
-# Checks by hand
+# Manual checks
 
-What a program cannot check, for a person to do on a real device. `npm run test:app` does the rest: it opens the plugin in an Obsidian of its own, with a copy of `tests/vault`, also with the emulation of a phone.
+What a program cannot check, for a person to check on a real device. `npm run test:app` does the rest: it opens the plugin in an Obsidian of its own, with a copy of `tests/vault`, also with the emulation of a phone.
 
 To prepare: install the plugin in a new vault, and copy the notes of `tests/vault` into it. Each list says which note it uses.
 
@@ -43,7 +43,7 @@ With the note `details`, in Reading view and in Live Preview:
 
 - [ ] Touch and hold a roll: the details open, the roll does not change, no text is selected, the menu of the system does not open and the keyboard stays closed. **If text is selected in Live Preview, say so in the issue:** the default of "When a roll is clicked" then has to change.
 - [ ] The details stay when the finger goes up, "Roll again" rolls without closing them, and the back button of the phone closes them.
-- [ ] The first roll with a tap shows, once, "Touch and hold a roll to see its dice and what else it can do."
+- [ ] The first roll with a tap shows, once, "Touch and hold a roll to see its dice and more actions."
 - [ ] A roll made with advantage from the menu has a small pencil in a square after the result, and the next click takes it away.
 
 ## Results written in the note
@@ -138,7 +138,7 @@ With "reduce motion" on in the system, or the battery saver of a phone that has 
 On a computer with a second monitor, with TTRPG Tools - Player Screen on and the note `rolls`:
 
 - [ ] "Roll on the second screen", in the menu of a roll, with the window of the players closed: it opens, the dice fall on it, and what you type still goes to your note.
-- [ ] "Roll with a change", in the menu of a roll, has the button of the second screen too, and the changed roll goes there.
+- [ ] "Change and roll", in the menu of a roll, has the button of the second screen too, and the changed roll goes there.
 - [ ] Put that window on the second monitor, full screen, and send another roll: the dice and the total can be read from the other side of the table.
 - [ ] Send `wild(2d6!, 1d6!)`: each result is as large as a single one.
 - [ ] "Show on the second screen", in a card of the history: the dice stop on the faces of the card.

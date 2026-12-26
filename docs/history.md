@@ -1,11 +1,11 @@
 # The history
 
-Every roll is a card, with the note it came from. Click it to see each result with its dice, to copy it, to [edit it](#editing-a-roll), to use its formula, and, in its **…**, to pin it, to save its formula, to show it to your [players](second-screen.md) or to delete it.
+Each roll shows in a card, with the note it came from. Click it to see each result with its dice, to copy it, to [edit it](#editing-a-roll), to use its formula, and, in its **…**, to pin it, to save its formula, to show it to your [players](second-screen.md) or to delete it.
 
-- **A new roll** opens its place on top, and is lit for a moment.
+- **A new roll** shows on top, and is highlighted for a moment.
 - **Sessions:** a new one starts after 4 hours with no roll. The older ones are folded.
 - **Only this note** shows the rolls of the note that is open.
-- **Pinned** rolls stay on top, are never dropped, and stay when you clear the history.
+- **Pinned** rolls stay on top, are never deleted automatically, and stay when you clear the history.
 - **Size of the history** in the settings is 500 at first.
 - **Write the rolls to a note,** in the **…** above the cards, adds a line for each new roll to a note such as `Dice rolls/Rolls 2026-12-23`. It is only for the device where you turn it on. The folder and the name are in the settings, as **Folder for the roll logs** and **Name of each roll log**, and nothing already in the note is changed.
 
@@ -13,7 +13,7 @@ Every roll is a card, with the note it came from. Click it to see each result wi
 - 21:04 · [[Session 12]] · 1d20+5 → [17]+5 → 22
 ```
 
-The history is in a file of its own, `history.json`, in the folder of the plugin. If your vault is synced between devices, plugin files included, the rolls of all of them are joined. A roll that was taken back stays in the history, marked. Very large rolls keep only the first 20 dice of each result.
+The history is in a file of its own, `history.json`, in the folder of the plugin. If your vault is synced between devices, plugin files included, the history brings together the rolls of all of them. A roll that was taken back stays in the history, marked. Very large rolls keep only the first 20 dice of each result.
 
 ## Editing a roll
 
@@ -23,7 +23,7 @@ The bonus was +7 and not +5, or one die was missing? **Edit this roll**, in the 
 
 - **Each part of the formula has a line.** Write in it, or use − and + in it for the bonus or the number of dice. The trash takes the part out, the **+** between two lines inserts one there, and the **…** moves it. A minus at the start (`-1d8`) subtracts.
 - **Select a die to take it out.** With the same text, a new die is rolled in its place. With fewer dice in the text, it is the one that leaves.
-- **A die that lost its place** can be discarded, or used in another place that needs a die of the same kind.
+- **A die left without a place** can be discarded, or used in another place that needs a die of the same kind.
 - **Before you apply it,** each die shows if it stays, moves, is new (`?`) or is discarded.
 
 The result is a new card, "edited from 17", and the first one stays, marked as edited. In a note, the new result shows, with a small pencil in a square after it, and the formula does not change. A `dice+:` writes the new result.

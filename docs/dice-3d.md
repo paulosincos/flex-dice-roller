@@ -14,15 +14,15 @@
 - **A flame marks each die that exploded.** Its tip rises from behind the die when it stops. **Mark the dice that exploded** in the settings turns it off.
 - **Dice colors** opens a window with the [colors](#colors-of-the-3d-dice).
 
-**With less motion in the settings of your system,** nothing is thrown, and **Throw 3D dice** in the settings says so. **Throw them anyway,** beside it, throws them on that device. The icon of a roll does not turn either: at a click the old result goes away, and the new one shows a moment later. Remote Desktop often turns the animations of Windows off, and the battery saver of a phone can do it too, so the dice can be missing only for a while.
+**When your system is set to reduce motion,** nothing is thrown, and **Throw 3D dice** in the settings says so. **Throw them anyway,** beside it, throws them on that device. The icon of a roll does not turn either: at a click the old result goes away, and the new one shows a moment later. Remote Desktop often turns the animations of Windows off, and the battery saver of a phone can do it too, so the dice can be missing only for a while.
 
-**On a slow device** the dice stop by themselves: when two throws in a row do not move well, that device only shows the results from then on, and a notice says so. The button of the notice, or **Throw them here** in the settings, brings them back for good. Your other devices are not changed.
+**On a slow device** the dice are turned off by themselves: when the animation stutters in two throws in a row, that device only shows the results from then on, and a notice says so. The button of the notice, or **Throw them here** in the settings, makes it throw them again, always. Nothing changes on your other devices.
 
 The dice can also show on [the window of your players](second-screen.md).
 
 ## The coin
 
-A `1d2` throws a coin. Its faces are 1 and 2, and a flag gives it others:
+A `1d2` throws a coin. Its faces are 1 and 2, and a flag can change them:
 
 | Flag | Faces |
 | --- | --- |
@@ -40,11 +40,11 @@ The flag works in a code of a note, in the field of the [dice tray](tray.md#the-
 
 <img src="./images/colors.png" width="560" alt="The window of the colors: the default color, four rules with their arrows, and a formula to try, whose dice have the colors of the rules.">
 
-The color of a die is decided in the order of a list, from top to bottom. It starts with the **default color,** which is the accent color of your theme until you choose another. Then each rule that fits the die paints over the ones above it, so the last one that fits wins. The arrows change the order.
+The color of a die is decided in the order of a list, from top to bottom. It starts with the **default color,** which is the accent color of your theme until you choose another. Then each rule that fits the die replaces the color of the ones above it, so the last one that fits wins. The arrows change the order.
 
 Three rules are there from the start, and can be changed or deleted:
 
-- **The coin,** which is a d2. It is gold, or silver when the dice are already near gold. It is the first rule, so any other one paints over it.
+- **The coin,** which is a d2. It is gold, or silver when the dice are already near gold. It is the first rule, so any other one takes priority over it.
 - **Dice of an explosion.** They are orange, or blue when the dice are already near orange.
 - **The wild die** of [Savage Worlds](notation.md#savage-worlds), which is the last one of `wild(1d8!, 1d6!)`, and its explosions. It is green, or pink when green is too near the others.
 
@@ -58,12 +58,12 @@ Three rules are there from the start, and can be changed or deleted:
 | Label | The text after the dice, such as `fire` in `2d6[fire]`. |
 | Saved formula | The dice that come from it, as in `attack+1d6`. |
 | Place in the formula | Inside a group `{ }` or an inline roll `[[ ]]`, subtracted from the total, or from a table. |
-| Modifier of the dice | Explodes, rolls again, keeps or drops, counts successes, or matches. |
-| What happened to it | Such as made by an explosion, dropped, a success or a critical. |
+| Modifier of the dice | Explodes, rolls again, keeps or drops, counts successes, or marks repeated values. |
+| What happened to the die | Such as created by an explosion, dropped, a success or a critical. |
 
-- For one thing or another, make two rules with the same color.
-- A rule that depends on the result paints the die only when it stops, so the color does not tell the result before.
+- For "or" instead of "and", make two rules with the same color.
+- A rule that depends on the result colors the die only when it stops, so the color does not give the result away.
 - **Try a formula,** at the end of the window, shows its dice with the colors of the rules.
-- **Reset to the original** brings the three first rules back and deletes yours.
+- **Restore the defaults** brings back the three initial rules and deletes yours.
 
 The rules are only for the 3D dice, and not for the text of a result. Narrative dice always keep their own colors.

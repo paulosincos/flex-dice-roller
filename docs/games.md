@@ -26,7 +26,7 @@ With `dex: 3` in the properties of the character's note, `dice: 1d20+dex` uses i
 | Damage | `dice: 2d6!+1` |
 | A test with a d6 of Conviction | `dice: wild(1d8!, 1d6!)+1d6!+2` |
 
-A critical failure is red, and says so. The [notation](notation.md#savage-worlds) says when it happens.
+A critical failure shows in red, with a notice. The [notation](notation.md#savage-worlds) explains when it happens.
 
 ## Fate
 
@@ -57,7 +57,7 @@ A critical failure is red, and says so. The [notation](notation.md#savage-worlds
 | One bonus die, two penalty dice | `dice: bonus(1)`, `dice: penalty(2)` |
 | Damage | `dice: 1d10+1d4` |
 
-The result is not compared with the skill. The [notation](notation.md#call-of-cthulhu) says how the dice are thrown.
+The result is not compared with the skill. The [notation](notation.md#call-of-cthulhu) explains how the dice are thrown.
 
 ## Genesys and Star Wars
 
@@ -85,4 +85,4 @@ The letters are in [narrative dice](notation.md#narrative-dice).
 | Someone from the notes with a tag | `dice: #npc\|link` |
 | A name in the place of the formula | `dice: 1d8+2\|label(⚔️ Sword)` |
 | A result that stays in the note | `dice+: 1d100` |
-| A result that takes the place of the code | `dice-mod: 3d6*10` |
+| A result that replaces the code | `dice-mod: 3d6*10` |

@@ -10,7 +10,7 @@ A flag changes one roll, whatever the settings say. It goes after the formula wi
 | `\|rolls`, `\|norolls` | Shows or hides the dice rolled alone. `\|form\|norolls` shows the formula and the result. |
 | `\|avg` | Shows the average before the first click. A click rolls the dice. |
 | `\|text(Dexterity save)` | The note says this text and not the number, which is in the details. |
-| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Left, Right)` | What the two faces of a `1d2` say: yes or no, + or −, heads or tails, or any two texts. The result is the text of the face, such as `Right`. See [the coin](dice-3d.md#the-coin). |
+| `\|coin(yn)`, `\|coin(+-)`, `\|coin(ht)`, `\|coin(Left, Right)` | What the two faces of a `1d2` show: yes or no, + or −, heads or tails, or any two texts. The result is the text of the face, such as `Right`. See [the coin](dice-3d.md#the-coin). |
 | `\|signed`, `\|nosigned` | A result over zero has its sign, as in +3, or not. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | What a result with decimals becomes: the nearest whole number, the one above, the one below, or nothing changes. |
 | `\|paren`, `\|noparen` | The formula comes after the result, between parentheses, or does not. |
@@ -22,7 +22,7 @@ Three flags are read only so that notes written for Dice Roller work: `|render` 
 
 To see the average of a roll, with or without `|avg`, click it with Alt held, or use its menu. A `dice-mod:` code and a table roll still roll. The average does not go to the history.
 
-In the average, each die counts as the average of its faces, and explosions, rerolls and matches are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
+In the average, each die counts as the average of its faces, and explosions, rerolls and repeated values are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 
 A flag that does not exist, such as `|noicon`, is an error: the roll shows its code with a dashed red line under it, and its details say which flag is wrong.
 

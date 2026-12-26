@@ -135,7 +135,7 @@ test('any failure is English', () => {
 test('the values go in as they are, in one pass', () => {
   assert.equal(t('dialog.upgrade', { from: '{to}', to: '{from}' }), 'Upgrade: {to} to {from}');
   for (const value of ['$&', '$1', '$$', '$`', '\\1', '{', '{ }', '']) assert.equal(t('dialog.add', { what: value }), `Add ${value}`);
-  assert.equal(t('notice.imported', { count: 0 }), 'Saved formulas that were copied here: 0.');
+  assert.equal(t('notice.imported', { count: 0 }), 'Saved formulas imported: 0.');
 });
 
 test('a name that is there twice gets its value twice', () => {

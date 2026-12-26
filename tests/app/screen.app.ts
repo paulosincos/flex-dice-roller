@@ -110,13 +110,13 @@ test('a roll has the action in its menu; an average and a dice-mod do not', asyn
   }
 });
 
-test('"Roll with a change" sends the changed roll to the players', async () => {
+test('"Change and roll" sends the changed roll to the players', async () => {
   const button = '.modal .flex-dice-roller-roller__screen';
   const change = async (at: number) => {
     await app.click('.workspace-leaf.mod-active .flex-dice-roller-roll', at, { button: 'right' });
     await app.until(`document.querySelector('.menu')`);
     const items = await app.eval<string[]>(`[...document.querySelectorAll('.menu .menu-item')].map((i) => i.textContent)`);
-    await app.click('.menu .menu-item', items.findIndex((text) => text.includes('Roll with a change')));
+    await app.click('.menu .menu-item', items.findIndex((text) => text.includes('Change and roll')));
     await app.until(`document.querySelector('.modal .flex-dice-roller-input')`);
   };
   // What is written in the note is not for them.

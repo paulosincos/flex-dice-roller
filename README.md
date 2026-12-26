@@ -14,8 +14,8 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Read the docs](https://paulosincos.github.io/flex-dice-roller/)**, or the same pages [here in the repository](docs/getting-started.md). They are in English, Portuguese and Spanish.
 
-- **[It knows your game.](#it-knows-your-game)** Advantage, the wild die, Hope and Fear, bonus dice, narrative dice and pools of successes have their own buttons.
-- **[A roll can be fixed.](#a-roll-can-be-fixed)** Forgot a bonus, or one die too many? Change it, and the other dice stay.
+- **[It knows your game.](#it-knows-your-game)** Advantage, the wild die, Hope and Fear, bonus dice, narrative dice and dice pools have their own buttons.
+- **[A roll can be fixed.](#a-roll-can-be-fixed)** Forgot a bonus, or one die too many? Fix only that, and the other dice stay as they are.
 - **[3D dice with your colors](#3d-dice-with-your-colors)** cross the note, and can go to a second screen for your players.
 - **[Your notes are the random tables.](#your-notes-are-the-random-tables)** Rows, items of a list, paragraphs, or notes with a tag, with no other plugin.
 - **[It works where you play:](#it-works-where-you-play)** on a computer, a phone or a tablet, with no internet, in nine languages.
@@ -45,7 +45,7 @@ The rules are in the formulas as well: [exploding dice, rerolls, successes and g
 
 [The dice](docs/dice-3d.md) stop on the result, near the roll. [Rules that you make](docs/dice-3d.md#colors-of-the-3d-dice) give them colors: the wild die, the fire damage, a natural 20. A die that exploded has a flame, and a `1d2` is [a coin](docs/dice-3d.md#the-coin) that can answer yes or no.
 
-On a computer, you can send a roll to [the screen of your players](docs/second-screen.md), with big dice and never the formula. It needs the plugin TTRPG Tools - Player Screen.
+On a computer, you can send a roll to [the screen of your players](docs/second-screen.md), with big dice and never the formula. This needs the plugin TTRPG Tools - Player Screen.
 
 ### Your notes are the random tables
 
@@ -53,7 +53,7 @@ On a computer, you can send a roll to [the screen of your players](docs/second-s
 - `dice: #npc|-` picks from one of the notes with a tag.
 - `dice: 1d6+[[Weapons#Bonus|2]]` uses a table inside a formula.
 
-A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and tags](docs/tables.md) has the rest.
+A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and tags](docs/tables.md) explains it all.
 
 ### All the rolls of a character together
 
@@ -63,9 +63,9 @@ A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and 
 
 ### It works where you play
 
-- **Phones and tablets:** used on an iPhone, and on a phone and a tablet with Android. The dice tray can write the roll in the note, so you do not need to find the backtick on the keyboard.
+- **Phones and tablets:** tested on an iPhone, and on a phone and a tablet with Android. The dice tray can write the roll in the note, so you do not need to find the backtick on the keyboard.
 - **No internet:** the plugin [sends nothing out of your vault](docs/help.md#does-it-send-anything-out-of-my-vault).
-- **The keyboard and screen readers,** and less motion when your system asks for it.
+- **Accessible:** it works with the keyboard and with screen readers, and reduces motion when your system is set to do so.
 - **Nine languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский.
 - **Plain Markdown:** a note changes only when you ask, such as to [keep a result in it](docs/rolls.md#keeping-a-result-in-the-note).
 
@@ -80,7 +80,7 @@ A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and 
 
 ## Install
 
-In Obsidian, open **Settings → Community plugins → Browse**, look for [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), install it and enable it. [First steps](docs/getting-started.md#install) has the other ways, such as by hand.
+In Obsidian, open **Settings → Community plugins → Browse**, look for [Flex Dice Roller](https://community.obsidian.md/plugins/flex-dice-roller), install it and enable it. [First steps](docs/getting-started.md#install) has the other ways, such as a manual installation.
 
 What you write in your notes [keeps working](docs/promise.md) in every 1.x.
 
@@ -88,7 +88,7 @@ What you write in your notes [keeps working](docs/promise.md) in every 1.x.
 
 1. Type `` `dice: 1d20+5` `` in a note, with the backticks.
 2. Click it. Another click rolls again.
-3. Hover over the result, or touch and hold it, to see the dice and what else it can do.
+3. Hover over the result, or touch and hold it, to see the dice and more actions.
 
 For the buttons and the history, run the command **Open dice tray**.
 
@@ -109,11 +109,11 @@ There is [more for each game](docs/games.md). Their names belong to their owners
 
 ## Coming from Dice Roller
 
-The plugin imports your saved formulas, and a command lists the rolls of the vault that read differently here. Add `|diceroller` to a roll, or choose that notation in the settings, and it rolls as before. The [migration guide](docs/migration.md) goes step by step.
+The plugin imports your saved formulas, and a command lists the rolls of the vault that give different results here. Add `|diceroller` to a roll, or choose that notation in the settings, and it rolls as before. The [migration guide](docs/migration.md) explains it step by step.
 
 ## What could come later
 
-These are wishes for after 1.0, and not promises. The [ideas](IDEAS.md) have the notes of each one.
+These are ideas for after 1.0, and not promises. There are [notes](IDEAS.md) on each one.
 
 - **A session of rolls in the local network:** people at the same table share their rolls from their own devices, with everyone or in private.
 - **The tables of Dice Roller that are not read yet:** `|xy`, `|lookup=`, and a formula as the number of rows.
@@ -124,12 +124,12 @@ These are wishes for after 1.0, and not promises. The [ideas](IDEAS.md) have the
 
 ## Help
 
-- **[Problems and questions](docs/help.md)** has the usual ones.
+- **[Problems and questions](docs/help.md)** answers the most common ones.
 - **Something is wrong?** [Tell me](https://github.com/paulosincos/flex-dice-roller/issues/new/choose), in English or in Portuguese, with the formula and the device.
 - **To help,** see [how to contribute](docs/contributing.md). The [roadmap](ROADMAP.md) says what was decided and what could come next, and the [changelog](CHANGELOG.md) what changed.
 
 ## Credits
 
-Inspired by [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), by Siulved54. The plugin is under the [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), the Foundry VTT one follows its [public documentation](https://foundryvtt.com/article/dice/), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller). The 3D dice come from the idea of [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), by Bananafest Destiny. The engine is [diceglot](https://github.com/paulosincos/diceglot), also MIT. The license of each engine is in the first lines of `main.js`.
+Inspired by [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), by Siulved54. The plugin is under the [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), the Foundry VTT one follows its [public documentation](https://foundryvtt.com/article/dice/), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller). The idea of the 3D dice came from [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), by Bananafest Destiny. The engine is [diceglot](https://github.com/paulosincos/diceglot), also MIT. The license of each engine is in the first lines of `main.js`.
 
-This plugin is not made, endorsed or sponsored by Roll20, Foundry Gaming LLC, Dice Roller or RPG Dice Roller. Their names only say which notation is read.
+This plugin is not made, endorsed or sponsored by Roll20, Foundry Gaming LLC, Dice Roller or RPG Dice Roller. Their names only tell which notation is accepted.
