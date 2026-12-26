@@ -2,6 +2,14 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
 
+## 1.0.1-beta.1
+
+Nothing changes in how you roll.
+
+- The review of the Obsidian directory stopped before its end on the settings of this plugin. It reads all of the code now, and the styles that it warned about were written in another way.
+- With the look **Text only** and no icon, a text that came from a table also has the line under it.
+- A roll that goes on in the next line has round corners only at its two ends.
+
 ## 1.0.0
 
 The first complete version: everything that 1.0 has. The [docs](https://paulosincos.github.io/flex-dice-roller/) say how to use it, and you can [tell what is wrong](https://github.com/paulosincos/flex-dice-roller/issues/new/choose).
