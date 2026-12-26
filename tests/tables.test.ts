@@ -338,6 +338,10 @@ test('a flag that a table does not take is an error that says its name', () => {
     ['dice: [[Note^id]]|Price', null],
     ['dice: #npc|-', null],
     ['dice: 1d6|foo', null],
+    // Dice Roller can be there to roll these.
+    ['dice: [[Note^id]]|xy', null],
+    ['dice: [[Note^id]]|lookup=Price', null],
+    ['dice: [[Note^id]]|lookup=Price|foo', null],
     ['dice: [a](b)|foo', null],
   ];
   for (const [code, flag] of codes) assert.equal(wrongTableFlag(code), flag, code);

@@ -2,6 +2,12 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of 1.0.0 have one text together.
 
+## Unreleased
+
+Formulas roll as before.
+
+- A table with `|xy` or `|lookup=`, which only Dice Roller reads, stays as a plain code for that plugin. In 1.0.1-beta.1 it showed as an error.
+
 ## 1.0.1-beta.1
 
 Formulas roll as before.
