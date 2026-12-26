@@ -37,7 +37,7 @@ export interface Place {
   roll?: Rect | null;
   /** Where the roll is now, as the note scrolls: the dice go with it. */
   follow?: () => Rect | null;
-  /** What is at the bottom of the window, such as the roller of a phone: the dice stop above it. */
+  /** What is at the bottom of the window, such as the roller of a phone: the dice stop above it, and between its sides. */
   above?: Rect | null;
   /** What is in the place of the dice, and comes back when they are gone. */
   covers?: HTMLElement | null;
@@ -256,14 +256,18 @@ const NEAR = 480;
  */
 export function boxOf(width: number, height: number, { roll, above, phone }: Pick<Place, 'roll' | 'above' | 'phone'>, tall: (width: number) => number): Box {
   const edge = phone ? 12 : 24;
+  const there = above && above.bottom > above.top ? above : null;
   // Only what is at the bottom takes room from there: on a phone, the roller.
-  const floor = above && above.bottom > above.top && above.top > height * 0.3 ? Math.min(height, above.top) : height;
+  const floor = there && there.top > height * 0.3 ? Math.min(height, there.top) : height;
+  // An iPhone leaves a part of the note in sight beside the dice tray, and over the dice.
+  const left = Math.max(edge, there?.left ?? 0);
+  const right = Math.min(width - edge, there?.right ?? width);
   if (!roll || roll.bottom <= roll.top || roll.bottom < 0 || roll.top > floor) {
     const own = Math.min(phone ? 200 : 260, floor * 0.45);
-    return { x: edge, y: floor - own - edge, width: width - 2 * edge, height: own };
+    return { x: left, y: floor - own - edge, width: right - left, height: own };
   }
-  const wide = Math.min(NEAR, width - 2 * edge);
-  const x = Math.max(edge, Math.min((roll.left + roll.right - wide) / 2, width - edge - wide));
+  const wide = Math.min(NEAR, right - left);
+  const x = Math.max(left, Math.min((roll.left + roll.right - wide) / 2, right - wide));
   const needs = tall(wide);
   const from = roll.bottom + 8;
   const under = floor - edge - from;

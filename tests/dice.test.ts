@@ -648,6 +648,11 @@ test('the dice stop next to the roll that was clicked, and never over it', () =>
   const over = box(rect(470, 494), rect(500, 800));
   assert.ok(over.y + over.height <= 470);
   assert.deepEqual(box(rect(-60, -30)), box());
+  // Beside the dice tray of a phone there can be a part of the note, over the dice: they stay between the sides of the roller.
+  for (const roll of [undefined, rect(200, 224, 90, 380)]) {
+    const { x, width } = boxOf(393, 800, { roll, above: rect(520, 800, 75, 381), phone: true }, tall);
+    assert.ok(x >= 75 && x + width <= 381, `${x} ${width}`);
+  }
 });
 
 test('a die rolls on the table, not on the screen: its near side goes the way the die goes', () => {
