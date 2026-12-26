@@ -57,6 +57,8 @@ const zh: Messages = {
   'pick.noTag': '没有其他笔记带有标签 #{tag}',
   'pick.tooMany': '有 {count} 篇笔记带有标签 #{tag}，而一次掷骰最多有 {max} 个结果。在其后写 |- 可只取一篇。',
   'pick.here': '本笔记',
+  'pick.byDice': '按骰子抽取：{formula}',
+  'pick.byRow': '按行抽取',
   'pick.notKept': '多行文本无法保存在代码中，因此仅显示。',
   'pick.noCell': '多行文本放不进表格单元格，因此未写入任何内容。',
   'block.all': '全部掷骰',

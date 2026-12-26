@@ -7,6 +7,7 @@ import { SHOWN_DICE, SHOWN_RESULTS, isPinned, notationLabel } from './history.ts
 import type { HistoryEntry } from './entry.ts';
 import { t } from './i18n.ts';
 import type { SelectableNotation } from './notation.ts';
+import { pickTexts } from './picks.ts';
 import { formulaText } from './text.ts';
 import { appLink, changedIcon, noteName } from './ui.ts';
 
@@ -71,6 +72,7 @@ export function drawCard(list: HTMLElement, entry: HistoryEntry, state: CardStat
     if (state.open && breakdown !== '' && breakdown !== total) body.createDiv({ cls: 'flex-dice-roller-detail flex-dice-roller-rolled', text: breakdown });
   } else if (state.open) {
     drawDetail(body, entry.roll, options, state.all, actions.showAll);
+    for (const text of pickTexts(entry.roll.picks)) body.createDiv({ cls: 'flex-dice-roller-meta', text });
     if (entry.cut) body.createDiv({ cls: 'flex-dice-roller-meta', text: entry.table ? t('view.cutText') : t('view.cut', { count: SHOWN_DICE }) });
   } else drawResults(body, entry.roll, options, SHOWN_RESULTS, toggle ?? actions.showAll);
 

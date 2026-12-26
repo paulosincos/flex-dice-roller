@@ -57,6 +57,8 @@ const ja: Messages = {
   'pick.noTag': 'タグ #{tag} の付いたノートはほかにありません',
   'pick.tooMany': 'タグ #{tag} の付いたノートが {count} 件ありますが、1 回のロールの結果は最大 {max} 件です。1 件だけ選ぶには後ろに |- を書いてください。',
   'pick.here': 'このノート',
+  'pick.byDice': 'ダイスで選択: {formula}',
+  'pick.byRow': '行から選択',
   'pick.notKept': '複数行のテキストはコードに保存できないため、表示だけします。',
   'pick.noCell': '複数行のテキストは表のセルに入らないため、何も書き込みませんでした。',
   'block.all': 'すべて振る',

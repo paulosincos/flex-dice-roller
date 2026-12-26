@@ -42,13 +42,22 @@ test('the die is rolled once, and the first row that covers it wins', () => {
 
 test('a number with no row is a result that keeps the number', () => {
   const result = drawRow(table('d6 | a', '-|-', '1 | x'), 1, () => 0.999999);
-  assert.deepEqual(result, { roll: 6, cells: [t('table.noRow')], none: true });
+  assert.deepEqual(result, { roll: 6, by: { formula: 'd6' }, cells: [t('table.noRow')], none: true });
 });
 
 test('a formula of a lookup table picks by its total', () => {
-  assert.deepEqual(drawRow(travel, null, inOrder(face(1, 6), face(2, 6))), { roll: 3, cells: ['Quiet'] });
-  assert.deepEqual(drawRow(travel, null, inOrder(face(6, 6), face(5, 6))), { roll: 11, cells: ['Storm'] });
-  assert.deepEqual(drawRow(travel, null, inOrder(face(6, 6), face(6, 6))), { roll: 12, cells: [t('table.noRow')], none: true });
+  assert.deepEqual(drawRow(travel, null, inOrder(face(1, 6), face(2, 6))), { roll: 3, by: { formula: '2d6' }, cells: ['Quiet'] });
+  assert.deepEqual(drawRow(travel, null, inOrder(face(6, 6), face(5, 6))), { roll: 11, by: { formula: '2d6' }, cells: ['Storm'] });
+  assert.deepEqual(drawRow(travel, null, inOrder(face(6, 6), face(6, 6))), { roll: 12, by: { formula: '2d6' }, cells: [t('table.noRow')], none: true });
+});
+
+test('a formula in the header picks by its total, and says how it is written', () => {
+  const reaction = table('| 2D6 | Result |', '|-|-|', '| 2 | Breath |', '| 3-11 | Shaken |', '| 12 | Seize |');
+  assert.deepEqual(drawRow(reaction, null, inOrder(face(1, 6), face(1, 6))), { roll: 2, by: { formula: '2D6' }, cells: ['Breath'] });
+  assert.deepEqual(drawRow(reaction, 'Result', inOrder(face(6, 6), face(6, 6))), { roll: 12, by: { formula: '2D6' }, cells: ['Seize'] });
+  // The default count of the settings is of the Dice Roller notation, and not of a header.
+  assert.equal(drawn(drawRow(table('d6+1 | a', '-|-', '2-7 | x'), null, inOrder(face(4, 6)), { count: 3, faces: 8 })).roll, 5);
+  assert.deepEqual(drawn(drawRow(table('1d6-3 | a', '-|-', '-2 | x', '-1+ | y'), null, inOrder(face(1, 6)))).cells, ['x']);
 });
 
 test('the notation is the one of Dice Roller, with its defaults', () => {
@@ -66,7 +75,7 @@ test('a formula that fails gives its error', () => {
 test('with no die, each row has the same chance, with one random number', () => {
   const seen = [0, 0.34, 0.67, 0.999].map((n) => drawn(drawRow(shop, 1, inOrder(n))).cells[0]);
   assert.deepEqual(seen, ['Rope', 'Lamp', 'Tent', 'Tent']);
-  assert.deepEqual(drawRow(shop, null, inOrder(0)), { roll: null, cells: ['Rope', '1', ''] });
+  assert.deepEqual(drawRow(shop, null, inOrder(0)), { roll: null, by: 'row', cells: ['Rope', '1', ''] });
 });
 
 test('a row with fewer cells has empty ones', () => {

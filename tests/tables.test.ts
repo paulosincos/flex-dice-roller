@@ -4,12 +4,13 @@ import test, { after as afterAll } from 'node:test';
 
 import { tryRoll } from 'diceglot';
 import type { RollOptions } from 'diceglot';
-import { notationChoice } from '../src/engine.ts';
+import { notationChoice, partsOf } from '../src/engine.ts';
 import { formulaProblem, splitFormula } from '../src/notation.ts';
 import { LOCALES, catalogOf, setLocale, t } from '../src/i18n.ts';
 import { formulasOf } from '../src/other-plugins.ts';
 import { writtenResult } from '../src/shown.ts';
 import { readRollCode } from '../src/roll-code.ts';
+import { pickTexts } from '../src/picks.ts';
 import { rollData } from '../src/text.ts';
 import { readTableCode, readTarget, wrongTableFlag } from '../src/table-code.ts';
 import { splitFlags } from '../src/links.ts';
@@ -213,8 +214,8 @@ test('a cell with a formula rolls, and one with a pipe in its flag works', async
 test('a table alone gives the row, the column, and the same errors', async () => {
   const host = vault({ Arms: '| d4 | Item | Cost |\n| --- | --- | --- |\n| 1-2 | Sword | 5 |\n| 3-4 | Bow | 7 |' });
   const found = await pickAlone({ note: 'Arms', section: null, column: null }, 'Here', host, () => 0);
-  assert.deepEqual(found, [{ roll: 1, cells: ['Sword', '5'] }]);
-  assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 2 }, 'Here', host, () => 0.9), [{ roll: 4, cells: ['7'] }]);
+  assert.deepEqual(found, [{ roll: 1, by: { formula: 'd4' }, cells: ['Sword', '5'] }]);
+  assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 2 }, 'Here', host, () => 0.9), [{ roll: 4, by: { formula: 'd4' }, cells: ['7'] }]);
   assert.deepEqual(await pickAlone({ note: 'Arms', section: null, column: 3 }, 'Here', host, () => 0), { error: 'Column 3 is not in the table' });
   assert.deepEqual(await pickAlone({ note: 'Nope', section: null, column: null }, 'Here', host, () => 0), { error: 'There is no note named "Nope"' });
   assert.deepEqual(await pickAlone({ note: '', section: { kind: 'heading', name: 'X' }, column: null }, 'Here', host, () => 0), { error: 'There is no note named "Here"' });
@@ -223,7 +224,7 @@ test('a table alone gives the row, the column, and the same errors', async () =>
   const reads: string[] = [];
   const many = vault({ Arms: '| d4 | Item |\n| --- | --- |\n| 1-2 | Sword |\n| 3-4 | Bow |\n^arms' }, reads);
   const link = { note: 'Arms', section: { kind: 'block' as const, name: 'arms' }, column: 'Item' };
-  assert.deepEqual(await pickAlone({ ...link, rows: 3 }, 'Here', many, () => draws.shift()!), [{ roll: 1, cells: ['Sword'] }, { roll: 4, cells: ['Bow'] }, { roll: 1, cells: ['Sword'] }]);
+  assert.deepEqual(await pickAlone({ ...link, rows: 3 }, 'Here', many, () => draws.shift()!), [1, 4, 1].map((roll) => ({ roll, by: { formula: 'd4' }, cells: [roll === 1 ? 'Sword' : 'Bow'] })));
   assert.equal(reads.length, 1);
   assert.deepEqual(await pickAlone({ ...link, rows: 101 }, 'Here', many, () => 0), { error: 'That is more than 100 results.' });
 });
@@ -232,7 +233,7 @@ test('a block id without the # works inside a formula', async () => {
   const host = vault({ Arms: '| Item | Cost |\n| --- | --- |\n| Sword | 5 |\n\n^arms' });
   const source = await loadSource('Arms^arms', 'Here', host);
   assert.ok('pick' in source);
-  assert.deepEqual(source.pick(() => 0, 2), { text: '5' });
+  assert.deepEqual(source.pick(() => 0, 2), { text: '5', picked: { by: 'row', roll: null } });
 });
 
 // Which result counts
@@ -401,4 +402,57 @@ test('the check of a formula with a table', () => {
   assert.equal(formulaProblem('1d6+[[A|2]]', 'roll20'), null);
   assert.equal(formulaProblem('1d6+[[A|2]]|roll20', 'obsidiandiceroller'), null);
   assert.ok(formulaProblem('1d6+[[A|2]]', 'obsidiandiceroller')?.endsWith('It works in the Roll20 notation: add |roll20.'));
+});
+
+const DICE_TABLE = '| 2D6 | Bonus |\n| --- | --- |\n| 2-6 | 1 |\n| 7-12 | `dice: [[Plain]]+1` |';
+
+test('a roll says how the rows of its tables were picked, also of a table that another one leads to', async () => {
+  const host = vault({ Arms: DICE_TABLE, Plain: table('5') });
+  const said = (result: Settled) => ('outcome' in result ? pickTexts(rollData('x', result.outcome).picks) : assert.fail(result.error));
+  // One number for each row, however many dice its header has.
+  const two = await rolled('1d6+[[Arms]]+[[Arms]]', host, 'Here', inOrder(showing(6, 3), [0.1], [0.2], [0]));
+  const [dice, plain, ...rest] = said(two);
+  const [, a, b] = /^Picked with dice: 2D6 → (\d+), (\d+) \(\[\[Arms\]\]\)$/.exec(dice)!.map(Number);
+  assert.equal(plain, 'Picked by row ([[Plain]])');
+  assert.deepEqual(rest, []);
+  assert.equal(text(two), String(3 + [a, b].reduce((sum, total) => sum + (total < 7 ? 1 : 6), 0)));
+  const many = await rolled('repeat(12, [[Arms]])', vault({ Arms: '| d6 | A |\n|-|-|\n| 1-6 | 1 |' }), 'Here', () => 0);
+  assert.deepEqual(said(many), ['Picked with dice: d6 → 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, +2 ([[Arms]])']);
+  assert.deepEqual(said(await rolled('2d6', host)), []);
+});
+
+test('a row that stays in a roll that is edited keeps the total of its dice', async () => {
+  const host = vault({ Arms: DICE_TABLE, Plain: table('5') });
+  const first = await rolled('1d6+[[Arms]]', host, 'Here', inOrder(showing(6, 3), [0.1]));
+  assert.ok('outcome' in first);
+  const { picks } = rollData('x', first.outcome);
+  assert.equal(picks?.[0].rolls?.length, 1);
+  const parts = partsOf(first.outcome, 'roll20');
+  assert.ok(parts);
+  const edited = await rollWithTables(
+    (attempt) => tryRoll([...parts, { op: '+', text: '3' }], { notation: notationChoice('roll20'), random: attempt.random, table: attempt.table }),
+    (target) => loadSource(target, 'Here', host),
+    () => 0.99,
+  );
+  assert.equal(text(edited), String(Number(text(first)) + 3));
+  assert.ok('outcome' in edited);
+  assert.deepEqual(rollData('x', edited.outcome).picks, picks);
+});
+
+test('the dice of a header in a formula are as likely as any others', async () => {
+  const host = vault({ Arms: '| 2d6 | A |\n|-|-|\n| 2-12 | 0 |' });
+  const counts = new Map<number, number>();
+  let seed = 1;
+  // Always the same numbers, so it never fails by chance.
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 60; i++) {
+    const result = await rolled('repeat(100, [[Arms]])', host, 'Here', random);
+    assert.ok('outcome' in result);
+    for (const total of rollData('x', result.outcome).picks?.[0].rolls ?? []) counts.set(total, (counts.get(total) ?? 0) + 1);
+  }
+  for (let total = 2; total <= 12; total++) {
+    const expected = (6000 * (6 - Math.abs(7 - total))) / 36;
+    const got = counts.get(total) ?? 0;
+    assert.ok(Math.abs(got - expected) < 4.5 * Math.sqrt(expected), `${total}: ${got}, and not about ${expected}`);
+  }
 });

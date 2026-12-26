@@ -12,14 +12,34 @@ A roll can pick a text from your notes: a row of a table, an item of a list, a p
 
 Write `[[Note#Heading|2]]` to use only the second column.
 
-A table can have a die of its own: a first header such as `d6` or `d100`, over a column of numbers. That die picks the row, and its column is neither shown nor counted. With no such die, all the rows have the same chance. The first column can have:
+A table can have dice of its own: a first header such as `d6`, `d100` or `2d6+1`, over a column of numbers. The total of the dice picks the row, and their column is neither shown nor counted. With no such header, all the rows have the same chance. The details of the roll, and its card in the history when you open it, say which of the two it was: **Picked with dice: 2d6+1** or **Picked by row**. For a table [inside a formula](#a-table-inside-a-formula), they also say the total of the dice and which table it was. The first column can have:
 
 - a number or a range: `5`, `2-3`;
 - an open range: `19+` or `≥19`, and `≤5`;
 - a list of them: `1, 3-5`;
-- `00`, which is 100 when the die goes to 100.
+- `00`, which is 100 when the die goes to 100;
+- with a formula that can go below zero, such as `1d6-3`, numbers with a sign: `-2`.
+
+**The column of the dice has no number.** In a table that is picked with dice, `|1` is the first column after it:
+
+| 2d6 | Weapon | Damage |
+| --- | --- | --- |
+| 2-7 | Knife | 1d4 |
+| 8-12 | Sword | 1d8 |
+
+Here `|1` is `Weapon` and `|2` is `Damage`, so `1d6+[[Note^table-id|2]]` adds the damage, and `|3` is an error. In a table that is picked by row, every column counts: with `Roll` in the place of `2d6`, `Damage` would be `|3`.
 
 A number that is in no row shows `17 → no row`. When a cell cannot be read, or two rows include the same number, a warning sign shows next to the result, and the first click shows what is wrong.
+
+The header of a table belongs to no notation, so it takes only what is the same in all of them:
+
+| In the header | |
+| --- | --- |
+| Dice, with a capital or a small D | `2d6`, `D20`, `d%` |
+| Whole numbers, `+`, `-`, `*` and parentheses | `2d6+1`, `1d4+1d8`, `(1d6-1)*10+1d10` |
+| **Not accepted:** modifiers, divisions, functions, Fate dice and any text | `4d6kh3`, `2d6!`, `1d6/2`, `floor(1d6)`, `4dF`, `2d6 damage` |
+
+With a header that is not accepted, the first column is like any other, and the table is picked by row.
 
 A link with a block id also accepts the syntax of Dice Roller:
 
@@ -28,7 +48,7 @@ A link with a block id also accepts the syntax of Dice Roller:
 | `[[Note^table-id]]\|Damage` | Only the column with the header `Damage`. Rows where it is empty are skipped, unless a die picks the row. |
 | `3d[[Note^table-id]]`, `3[[Note^table-id]]` | Three rows, each picked on its own, so one can repeat. At most 100. |
 
-If the first header is a formula, such as `dice: 2d6`, the table is a lookup table: the formula is rolled with the Dice Roller notation, and the total picks the row, with the same ranges.
+If the first header starts with `dice:`, such as `dice: 4d6kh3`, the table is a lookup table of Dice Roller: the formula is rolled with the Dice Roller notation, with its modifiers, and the total picks the row, with the same ranges.
 
 ## An item, a line or a block
 

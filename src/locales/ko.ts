@@ -57,6 +57,8 @@ const ko: Messages = {
   'pick.noTag': '#{tag} 태그가 있는 다른 노트가 없습니다',
   'pick.tooMany': '#{tag} 태그가 있는 노트가 {count}개이고, 굴림 결과는 최대 {max}개입니다. 하나만 고르려면 뒤에 |-를 쓰세요.',
   'pick.here': '이 노트',
+  'pick.byDice': '주사위로 선택: {formula}',
+  'pick.byRow': '행 단위로 선택',
   'pick.notKept': '여러 줄의 텍스트는 코드에 보관할 수 없어 표시만 합니다.',
   'pick.noCell': '여러 줄의 텍스트는 표의 셀에 들어가지 않아 아무것도 쓰지 않았습니다.',
   'block.all': '모두 굴리기',

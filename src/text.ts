@@ -11,6 +11,8 @@ import { t } from './i18n.ts';
 import { linesOf, plainText } from './lines.ts';
 import type { Line, Lines, Piece } from './lines.ts';
 import { noteTexts } from './messages.ts';
+import { picksOf, together } from './picks.ts';
+import type { TablePick } from './picks.ts';
 import type { Drawn } from './table-pick.ts';
 
 /** A roll as it is shown and kept: what was rolled, and the lines of its result. */
@@ -22,6 +24,8 @@ export interface RollData extends Lines {
   average: boolean;
   /** What is wrong with the table a row came from. */
   warning?: string;
+  /** How the rows of its tables were picked. A roll of an older history does not say it. */
+  picks?: TablePick[];
 }
 
 /** One coin alone, and the ones that came from its explosion: its result is a word for each, with no number and no die beside it, and neither of its faces is a critical, as a 1 or a 6 of other dice is. */
@@ -55,12 +59,14 @@ export function rollData(formula: string, outcome: Outcome, coin?: Coin): RollDa
   const own = lines.map((line) => (line.value.kind === 'text' && line.pieces && plainText(line.pieces) === line.value.text ? { ...line, pieces: null } : line));
   const tosses = coin && hasWords(coin) && own.length === 1 ? tossesOf(outcome, own[0]) : null;
   if (coin && tosses) own[0] = { ...withCoin(own[0], coin), ...(tosses.length > 1 ? { tosses } : {}) };
-  return { formula, lines: own, whole, notes: noteTexts(outcome), average: outcome.average };
+  const picks = picksOf(outcome);
+  return { formula, lines: own, whole, notes: noteTexts(outcome), average: outcome.average, ...(picks.length > 0 ? { picks } : {}) };
 }
 
 /** The rows of a table roller (`dice: [[Arms^id]]`) as a roll: each row is a result, and its die, if it has one, is what picked it. */
 export function tableData(link: string, rows: readonly Drawn[]): RollData {
   const warning = rows.find((row) => row.warning)?.warning;
+  const picks = together(rows.flatMap(({ by }) => (by ? [{ by }] : [])));
   return {
     formula: link,
     lines: rows.map(({ roll, cells, none, from, box, cite }) => ({
@@ -76,6 +82,7 @@ export function tableData(link: string, rows: readonly Drawn[]): RollData {
     notes: [],
     average: false,
     ...(warning ? { warning } : {}),
+    ...(picks.length > 0 ? { picks } : {}),
   };
 }
 

@@ -57,6 +57,8 @@ const fr: Messages = {
   'pick.noTag': 'Aucune autre note n’a le tag #{tag}',
   'pick.tooMany': '{count} notes ont le tag #{tag}, et un lancer a au plus {max} résultats. Écrivez |- après pour n’en prendre qu’une.',
   'pick.here': 'cette note',
+  'pick.byDice': 'Tirage aux dés : {formula}',
+  'pick.byRow': 'Tirage par ligne',
   'pick.notKept': 'Un texte de plusieurs lignes ne peut pas être gardé dans le code : il est seulement affiché.',
   'pick.noCell': 'Un texte de plusieurs lignes ne tient pas dans la cellule d’un tableau : rien n’a été écrit.',
   'block.all': 'Tout lancer',

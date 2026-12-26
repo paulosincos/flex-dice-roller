@@ -57,6 +57,8 @@ const ptBR: Messages = {
   'pick.noTag': 'Nenhuma outra nota tem a tag #{tag}',
   'pick.tooMany': '{count} notas têm a tag #{tag}, e uma rolagem tem no máximo {max} resultados. Escreva |- depois dela para usar só uma.',
   'pick.here': 'esta nota',
+  'pick.byDice': 'Sorteio por dado: {formula}',
+  'pick.byRow': 'Sorteio por linha',
   'pick.notKept': 'Um texto de várias linhas não pode ser guardado no código, então ele só aparece na tela.',
   'pick.noCell': 'Um texto de várias linhas não cabe na célula de uma tabela, então nada foi escrito.',
   'block.all': 'Rolar tudo',

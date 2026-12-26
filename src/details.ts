@@ -3,6 +3,7 @@ import { Menu, Modal, Platform, setIcon } from 'obsidian';
 import type FlexDiceRollerPlugin from '../main.ts';
 import { drawDetail } from './draw.ts';
 import { t } from './i18n.ts';
+import { pickTexts } from './picks.ts';
 import type { Action, Shown, Spot } from './spot.ts';
 import { MarkdownSlot } from './ui.ts';
 
@@ -105,6 +106,7 @@ class Content {
         this.all = true;
         this.draw();
       });
+      for (const text of pickTexts(data.picks)) result.createDiv({ cls: 'flex-dice-roller-details__note', text });
       if (data.warning) result.createDiv({ cls: 'flex-dice-roller-details__note is-warning', text: t('tip.warning', { warning: data.warning }) });
     } else if (last.state?.raw) result.setText(last.state.raw);
     else result.createDiv({ cls: 'flex-dice-roller-details__note', text: t(spot.mod ? 'details.mod' : 'details.none') });

@@ -12,14 +12,34 @@ Una tirada puede elegir al azar un texto de tus notas: una fila de una tabla, un
 
 Escribe `[[Nota#Título|2]]` para usar solo la segunda columna.
 
-Si el primer encabezado es un dado (`d6`, `d100`) y la primera columna tiene números, ese dado elige la fila, y su columna ni se muestra ni se cuenta. Si no, todas las filas tienen la misma probabilidad. La primera columna puede tener:
+Una tabla puede tener sus propios dados: un primer encabezado como `d6`, `d100` o `2d6+1`, sobre una columna de números. El total de los dados elige la fila, y su columna ni se muestra ni se cuenta. Sin un encabezado así, todas las filas tienen la misma probabilidad. Los detalles de la tirada, y su tarjeta en el historial cuando la abres, dicen cuál de los dos fue: **Elegido con dados: 2d6+1** o **Elegido por fila**. Para una tabla [dentro de una fórmula](#una-tabla-dentro-de-una-fórmula), también dicen el total de los dados y qué tabla fue. La primera columna puede tener:
 
 - un número o un rango: `5`, `2-3`;
 - un rango abierto: `19+` o `≥19`, y `≤5`;
 - una lista de ellos: `1, 3-5`;
-- `00`, que es 100 cuando el dado llega a 100.
+- `00`, que es 100 cuando el dado llega a 100;
+- con una fórmula que puede bajar de cero, como `1d6-3`, números con signo: `-2`.
+
+**La columna de los dados no tiene número.** En una tabla que se elige con dados, `|1` es la primera columna después de ella:
+
+| 2d6 | Arma | Daño |
+| --- | --- | --- |
+| 2-7 | Cuchillo | 1d4 |
+| 8-12 | Espada | 1d8 |
+
+Aquí `|1` es `Arma` y `|2` es `Daño`, así que `1d6+[[Nota^id-de-la-tabla|2]]` suma el daño, y `|3` es un error. En una tabla que se elige por fila, todas las columnas cuentan: con `Tirada` en lugar de `2d6`, `Daño` sería `|3`.
 
 Un número que no está en ninguna fila muestra `17 → ninguna fila`. Cuando no se puede leer una celda, o dos filas incluyen el mismo número, aparece un signo de aviso junto al resultado, y el primer clic muestra qué está mal.
+
+El encabezado de una tabla no es de ninguna notación, así que solo admite lo que es igual en todas:
+
+| En el encabezado | |
+| --- | --- |
+| Dados, con D mayúscula o minúscula | `2d6`, `D20`, `d%` |
+| Números enteros, `+`, `-`, `*` y paréntesis | `2d6+1`, `1d4+1d8`, `(1d6-1)*10+1d10` |
+| **No se admiten:** modificadores, divisiones, funciones, dados Fate ni ningún texto | `4d6kh3`, `2d6!`, `1d6/2`, `floor(1d6)`, `4dF`, `2d6 daño` |
+
+Con un encabezado que no se admite, la primera columna es como cualquier otra, y la tabla se elige por fila.
 
 Un enlace con un id de bloque también admite la sintaxis de Dice Roller:
 
@@ -28,7 +48,7 @@ Un enlace con un id de bloque también admite la sintaxis de Dice Roller:
 | `[[Nota^id-de-la-tabla]]\|Daño` | Solo la columna con el encabezado `Daño`. Las filas en las que está vacía se saltan, a no ser que un dado elija la fila. |
 | `3d[[Nota^id-de-la-tabla]]`, `3[[Nota^id-de-la-tabla]]` | Tres filas, cada una elegida por separado, así que una se puede repetir. Como máximo 100. |
 
-Si el primer encabezado es una fórmula, como `dice: 2d6`, la tabla es una tabla de consulta: la fórmula se tira con la notación Dice Roller, y el total elige la fila, con los mismos rangos.
+Si el primer encabezado empieza por `dice:`, como `dice: 4d6kh3`, la tabla es una tabla de consulta de Dice Roller: la fórmula se tira con la notación Dice Roller, con sus modificadores, y el total elige la fila, con los mismos rangos.
 
 ## Un elemento, una línea o un bloque
 

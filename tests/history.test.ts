@@ -8,6 +8,7 @@ import type { Faces } from '../src/coin.ts';
 import type { HistoryEntry } from '../src/entry.ts';
 import { notationChoice, partsOf } from '../src/engine.ts';
 import type { NotationName } from '../src/engine.ts';
+import { pickTexts } from '../src/picks.ts';
 import { rollData, tableData } from '../src/text.ts';
 import { createEngine } from 'diceglot';
 import { inOrder, showing } from './helpers.ts';
@@ -69,6 +70,21 @@ test('the rows of a table are an entry that is not a formula', () => {
   assert.equal(entryText(e, plain), '[[Arms]] → [3] → Sword · 1d8, Bow');
   assert.deepEqual(recentOf([e], 8, 'roll20'), []);
   assert.deepEqual(readEntries([e]), [e]);
+});
+
+test('an entry keeps how the rows of a table were picked', () => {
+  const saved = (...ways: ('row' | { formula: string } | undefined)[]): HistoryEntry[] => {
+    const rows = ways.map((by) => ({ roll: null, cells: ['a'], ...(by ? { by } : {}) }));
+    return readEntries(JSON.parse(JSON.stringify([makeEntry(tableData('[[Arms]]', rows), { table: true })])));
+  };
+  const said = (...ways: Parameters<typeof saved>) => pickTexts(saved(...ways)[0].roll!.picks);
+  assert.deepEqual(said({ formula: '2D6' }, { formula: '2D6' }), ['Picked with dice: 2D6']);
+  assert.deepEqual(said('row'), ['Picked by row']);
+  assert.deepEqual(said({ formula: 'd6' }, 'row'), ['Picked with dice: d6', 'Picked by row']);
+  // An item of a list, and a roll of before this was kept.
+  assert.deepEqual(said(undefined), []);
+  // Something else in the file does not take the roll away.
+  assert.deepEqual(said({ formula: 6 } as never), []);
 });
 
 test('readEntries keeps the notation of an entry, narrative dice included, and ignores any other value', () => {
