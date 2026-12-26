@@ -4,8 +4,9 @@ What each version brought. The text of a version is also the text of its release
 
 ## 1.0.1-beta.1
 
-Nothing changes in how you roll.
+Formulas roll as before.
 
+- A flag that does not exist, such as `|noicon`, shows as an error that says its name. Before, the code stayed as plain text, with nothing to click.
 - A long text of a table starts next to the icon of its roll, and the color of the roll is behind all of its lines.
 - The review of the Obsidian directory stopped before its end on the settings of this plugin. It reads all of the code now, and the styles that it warned about were written in another way.
 - With the look **Text only** and no icon, a text that came from a table also has the line under it.

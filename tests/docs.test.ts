@@ -52,7 +52,7 @@ test('every roll of the docs can be rolled', () => {
         count++;
         if (readTableCode(takeTexts(text).rest, 'roll20')) continue;
         const roll = readRollCode(text);
-        assert.ok(roll, `${page}: ${text}`);
+        assert.ok(roll && roll.unknown === null, `${page}: ${text}`);
         const notation = roll.notation ?? 'roll20';
         assert.ok(notation !== 'conflict', `${page}: ${text}`);
         assert.equal(formulaProblem(roll.formula, notation, (name) => /^[a-z_]+$/i.test(name) && !/^(?:repeat|each|wild)$/.test(name)), null, `${page}: ${text}`);
@@ -69,7 +69,7 @@ test('every line of the blocks of the docs can be rolled', () => {
     assert.notEqual(line.kind, 'writes');
     if (line.kind !== 'roll' || readTableCode(takeTexts(line.code).rest, 'roll20')) continue;
     const roll = readRollCode(line.code);
-    assert.ok(roll && roll.notation !== 'conflict', line.text);
+    assert.ok(roll && roll.unknown === null && roll.notation !== 'conflict', line.text);
     assert.equal(formulaProblem(roll.formula, roll.notation ?? 'roll20', () => false), null, line.text);
   }
 });

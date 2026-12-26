@@ -37,7 +37,7 @@ export function reviewNote(text: string, readInline: (code: string) => RollCode 
   });
   for (const code of [...codesOf(text).map(({ code }) => code), ...lines]) {
     const roll = readInline(code);
-    if (!roll || roll.notation !== null || seen.has(roll.formula)) continue;
+    if (!roll || roll.notation !== null || roll.unknown !== null || seen.has(roll.formula)) continue;
     seen.add(roll.formula);
     const result = isDiceRollerTable(roll.formula) ? { reason: 'changed' as const } : reviewFormula(roll.formula, { defaults });
     if (result) found.push({ formula: roll.formula, result });

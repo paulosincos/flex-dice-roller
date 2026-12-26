@@ -484,6 +484,7 @@ const ja: Messages = {
   'error.bothNotations': '|roll20、|fvtt、|diceroller、|rpgdiceroller はどれか一つだけ使えます。',
   'error.coin': '|coin(yn)、|coin(+-)、|coin(ht)、または |coin(左, 右) のようにコンマで区切った 2 つの言葉を書いてください。',
   'error.flagsHere': 'ここでは |roll20、|fvtt、|diceroller、|rpgdiceroller、|coin(…) だけが使えます。|{flag} は使えません。',
+  'error.unknownFlag': 'このロールで |{name} というフラグは使えません。',
   'result.stuntPoints': 'スタントポイント {points}',
   'result.criticalFailure': 'クリティカル失敗',
 

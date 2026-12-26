@@ -13,7 +13,7 @@ import type { DicerollerDefaults, Outcome, TableCell, TableSource, TryRollResult
 import { t } from './i18n.ts';
 import { codesOf } from './note-codes.ts';
 import { rollText } from './messages.ts';
-import { readRollCode } from './roll-code.ts';
+import { flagProblem, readRollCode } from './roll-code.ts';
 import type { NotationName, SelectableNotation } from './notation.ts';
 import { listRows, pickPart } from './pick.ts';
 import type { NoteParts } from './pick.ts';
@@ -212,7 +212,8 @@ export function cellOf(text: string, reading: TableHost['reading'], selected?: S
   if (found && found.start === 0 && found.end === cell.length) {
     const roll = readRollCode(found.code, selected);
     if (roll) {
-      if (roll.notation === 'conflict') return { error: t('error.bothNotations') };
+      const problem = flagProblem(roll);
+      if (problem !== null || roll.notation === 'conflict') return { error: problem ?? '' };
       return { text: cell, formula: { formula: roll.formula, notation: reading(roll.formula, roll.notation) } };
     }
   }

@@ -24,4 +24,6 @@ Para ver a média de uma rolagem, com ou sem `|avg`, clique nela com Alt pressio
 
 Na média, cada dado vale a média das suas faces, e explosões, rerrolagens e combinações são ignoradas: `dice: 2d6+3|avg` dá 10. Uma fórmula que conta sucessos, dados narrativos e tabelas não têm média, então `|avg` é um erro neles.
 
+Um marcador que não existe, como `|noicon`, é um erro: a rolagem mostra o código com um tracejado vermelho embaixo, e os detalhes dizem qual marcador está errado.
+
 Um código tem que estar em uma linha só, e um que está em um comentário (`%%`) não é uma rolagem. Em uma tabela Markdown, escreva `\|` para cada barra vertical, como em `` `dice: 2d6+1\|form` ``.

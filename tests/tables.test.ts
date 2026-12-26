@@ -11,7 +11,7 @@ import { formulasOf } from '../src/other-plugins.ts';
 import { writtenResult } from '../src/shown.ts';
 import { readRollCode } from '../src/roll-code.ts';
 import { rollData } from '../src/text.ts';
-import { readTableCode, readTarget } from '../src/table-code.ts';
+import { readTableCode, readTarget, wrongTableFlag } from '../src/table-code.ts';
 import { splitFlags } from '../src/links.ts';
 import { MAX_TABLES, Turn, after, all, cellOf, isPromise, loadSource, pickAlone, recorder, rollWithTables } from '../src/tables.ts';
 import type { Settled, TableHost } from '../src/tables.ts';
@@ -318,7 +318,6 @@ test('readRollCode: what stays code', () => {
     'dice: 3d[[Note]]',
     'dice: [[]]',
     'dice-mod: [[Note]]',
-    'dice: [[A]]+1|line',
     'dice: [link](Note.md)',
     'dice: #tag',
     'dice: [[A]]+#tag',
@@ -326,6 +325,22 @@ test('readRollCode: what stays code', () => {
   ]) {
     assert.equal(readRollCode(code), null, code);
   }
+});
+
+test('a flag that a table does not take is an error that says its name', () => {
+  const codes: [string, string | null][] = [
+    ['dice: [[Note]]|nodice', 'nodice'],
+    ['dice: [[Note]]|line|foo', 'foo'],
+    ['dice: [[2d6]]|foo', 'foo'],
+    ['dice: #npc|foo', 'foo'],
+    ['dice: [[Note]]|text(a)', 'text(a)'],
+    ['dice: [[Note]]|line', null],
+    ['dice: [[Note^id]]|Price', null],
+    ['dice: #npc|-', null],
+    ['dice: 1d6|foo', null],
+    ['dice: [a](b)|foo', null],
+  ];
+  for (const [code, flag] of codes) assert.equal(wrongTableFlag(code), flag, code);
 });
 
 test('a table alone: the column inside the link, or after it', () => {

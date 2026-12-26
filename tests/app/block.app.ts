@@ -47,8 +47,9 @@ test('a block draws its lines, and a wrong one does not stop the others', async 
   for (const mode of ['read', 'live'] as const) {
     await app.eval(`(() => { ${PLUGIN}.rolls.forget(); ${PLUGIN}.refreshNotes(); })()`);
     await app.note('block.md', mode);
-    await app.until(`document.querySelectorAll('${ROWS[mode]}').length === 10`);
-    const rows = await texts(ROWS[mode]);
+    // The note can be drawn again after it opens, so the lines are counted and read in the same moment.
+    let rows: string[] = [];
+    for (const end = Date.now() + 6000; rows.length !== 10 && Date.now() < end; ) rows = await texts(ROWS[mode]);
     // The formula is there for a screen reader.
     assert.equal(rows[0], 'Attack1d1+4');
     assert.equal(rows[2], '2d1');

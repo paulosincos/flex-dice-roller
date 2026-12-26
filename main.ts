@@ -28,7 +28,7 @@ import { escapeInTable, inTable, insertRollCode, readNotation, readingNotation, 
 import type { SelectableNotation } from './src/notation.ts';
 import { codesOf, noteKeys } from './src/note-codes.ts';
 import { numbersOf } from './src/note-numbers.ts';
-import { readRollCode } from './src/roll-code.ts';
+import { flagProblem, readRollCode } from './src/roll-code.ts';
 import type { RollCode } from './src/roll-code.ts';
 import { writtenResult } from './src/shown.ts';
 import type { Shown as ShownParts } from './src/shown.ts';
@@ -966,13 +966,15 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   /** Validates the formula of an inline roll with its own notation. */
   checkInline(roll: RollCode, text: () => string): ReturnType<typeof checkText> {
-    if (roll.notation === 'conflict') return { error: tr('error.bothNotations') };
+    const problem = flagProblem(roll);
+    if (problem !== null) return { error: problem };
     return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineNotation(roll, text))));
   }
 
   /** Rolls the formula of an inline roll with its own notation, and says which notation it was. The tables of the formula are found from the note `source`. */
   rollInline(roll: RollCode, text: () => string, average: boolean, source: string, wanted?: NotationName): Maybe<Rolled> {
-    if (roll.notation === 'conflict') return { error: tr('error.bothNotations') };
+    const problem = flagProblem(roll);
+    if (problem !== null) return { error: problem };
     const notation = wanted ?? this.inlineNotation(roll, text);
     return after(this.rollTables(roll.formula, this.rollOptions(text, average, notation), source, text), (rolled): Rolled => ('error' in rolled ? rolled : { outcome: rolled.outcome, notation, coin: this.facesOf(roll.formula, roll.coin) }));
   }

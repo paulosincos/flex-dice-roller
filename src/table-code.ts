@@ -111,3 +111,14 @@ export function readTableCode(code: string, selected: SelectableNotation = 'roll
   const words = rest.filter((word) => word !== '');
   return first.startsWith('#') ? readTag(first.slice(1), words) : readLink(first, words, selected === 'roll20');
 }
+
+/** The first flag that a table does not take, as it was written; null when there is none, or when the code does not pick from a note. */
+export function wrongTableFlag(code: string): string | null {
+  const text = code.trim();
+  if (!text.startsWith('dice:')) return null;
+  const [first, ...rest] = splitFlags(text.slice('dice:'.length)).map((part) => part.trim());
+  const reads = (words: readonly string[]) => (first.startsWith('#') ? readTag(first.slice(1), words) : readLink(first, words, false)) !== null;
+  if (!reads([])) return null;
+  const words = rest.filter((word) => word !== '');
+  return words.find((_, i) => !reads(words.slice(0, i + 1))) ?? null;
+}
