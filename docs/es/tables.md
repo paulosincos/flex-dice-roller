@@ -12,7 +12,7 @@ Una tirada puede elegir al azar un texto de tus notas: una fila de una tabla, un
 
 Escribe `[[Nota#Título|2]]` para usar solo la segunda columna.
 
-Una tabla puede tener sus propios dados: un primer encabezado como `d6`, `d100` o `2d6+1`, sobre una columna de números. El total de los dados elige la fila, y su columna ni se muestra ni se cuenta. Sin un encabezado así, todas las filas tienen la misma probabilidad. Los detalles de la tirada y su tarjeta en el historial dicen cuál de los dos fue: **Elegido con dados: 2d6+1** o **Elegido por fila**. Para una tabla [dentro de una fórmula](#una-tabla-dentro-de-una-fórmula), también dicen el total de los dados y qué tabla fue. La primera columna puede tener:
+Una tabla puede tener sus propios dados: un primer encabezado como `d6`, `d100` o `2d6+1`, sobre una columna de números. El total de los dados elige la fila, y su columna ni se muestra ni se cuenta. Sin un encabezado así, todas las filas tienen la misma probabilidad. Los detalles de la tirada, y su tarjeta en el historial cuando la abres, dicen cuál de los dos fue: **Elegido con dados: 2d6+1** o **Elegido por fila**. Para una tabla [dentro de una fórmula](#una-tabla-dentro-de-una-fórmula), también dicen el total de los dados y qué tabla fue. La primera columna puede tener:
 
 - un número o un rango: `5`, `2-3`;
 - un rango abierto: `19+` o `≥19`, y `≤5`;

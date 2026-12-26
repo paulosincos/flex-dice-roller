@@ -12,7 +12,7 @@ A roll can pick a text from your notes: a row of a table, an item of a list, a p
 
 Write `[[Note#Heading|2]]` to use only the second column.
 
-A table can have dice of its own: a first header such as `d6`, `d100` or `2d6+1`, over a column of numbers. The total of the dice picks the row, and their column is neither shown nor counted. With no such header, all the rows have the same chance. The details of the roll and its card in the history say which of the two it was: **Picked with dice: 2d6+1** or **Picked by row**. For a table [inside a formula](#a-table-inside-a-formula), they also say the total of the dice and which table it was. The first column can have:
+A table can have dice of its own: a first header such as `d6`, `d100` or `2d6+1`, over a column of numbers. The total of the dice picks the row, and their column is neither shown nor counted. With no such header, all the rows have the same chance. The details of the roll, and its card in the history when you open it, say which of the two it was: **Picked with dice: 2d6+1** or **Picked by row**. For a table [inside a formula](#a-table-inside-a-formula), they also say the total of the dice and which table it was. The first column can have:
 
 - a number or a range: `5`, `2-3`;
 - an open range: `19+` or `≥19`, and `≤5`;

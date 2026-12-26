@@ -11,6 +11,8 @@ Row \`dice: [[^shop]]\`
 
 Inside \`dice: 1d4+[[^bonus]]\`
 
+Both \`dice: 1d4+[[^bonus]]+[[^extra]]\`
+
 | 2D6  | Result     |
 | ---- | ---------- |
 | 2    | **Breath** |
@@ -40,6 +42,12 @@ Inside \`dice: 1d4+[[^bonus]]\`
 | 2     | 10    |
 
 ^bonus
+
+| Name | Extra |
+| ---- | ----- |
+| 5    | Any   |
+
+^extra
 `;
 const PLUGIN = `app.plugins.plugins['flex-dice-roller']`;
 const NOTES = '.flex-dice-roller-details .flex-dice-roller-details__note';
@@ -78,13 +86,24 @@ test('the total of the dice is what picks the row', async () => {
   for (const { value, pieces } of rows) assert.equal(value.text, names[Number(pieces[1].die) - 2]);
 });
 
-test('the cards of the history say it too', async () => {
+test('a card of the history says it too, only when it is open', async () => {
   await app.eval(`app.commands.executeCommandById('flex-dice-roller:open-history')`);
   await app.until(`document.querySelectorAll('.flex-dice-roller-card').length > 3`);
-  const [newest] = await texts('.flex-dice-roller-card .flex-dice-roller-meta');
-  assert.ok(newest.includes(WAYS[0]), newest);
-  await app.click('.markdown-preview-view .flex-dice-roller-roll, .cm-content .flex-dice-roller-roll', 3);
-  await app.until(`document.querySelector('.flex-dice-roller-card .flex-dice-roller-meta').textContent.endsWith(${JSON.stringify(WAYS[3])})`);
+  const card = '.flex-dice-roller-card:first-child';
+  const said = () => texts(`${card} .flex-dice-roller-card__body .flex-dice-roller-meta`);
+  const open = async () => {
+    assert.ok(!(await texts(card))[0].includes('Picked'));
+    await app.click(`${card} button.flex-dice-roller-card__formula`);
+    await app.until(`document.querySelector('${card}.is-open')`);
+  };
+  await open();
+  assert.deepEqual(await said(), [WAYS[0]]);
+  await app.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+  await app.until(`!document.querySelector('.flex-dice-roller-details')`);
+  await app.click('.markdown-preview-view .flex-dice-roller-roll, .cm-content .flex-dice-roller-roll', 4);
+  await app.until(`document.querySelector('${card} .flex-dice-roller-card__formula').textContent.includes('extra')`);
+  await open();
+  assert.deepEqual(await said(), [WAYS[3], 'Picked by row ([[^extra]])']);
   await app.screenshot('table-history');
   assert.deepEqual(app.errors, []);
 });

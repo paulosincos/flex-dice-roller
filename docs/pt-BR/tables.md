@@ -12,7 +12,7 @@ Uma rolagem pode sortear um texto das suas notas: uma linha de uma tabela, um it
 
 Escreva `[[Nota#Título|2]]` para usar só a segunda coluna.
 
-Uma tabela pode ter os seus próprios dados: um primeiro cabeçalho como `d6`, `d100` ou `2d6+1`, em cima de uma coluna de números. O total dos dados escolhe a linha, e a coluna deles não é mostrada nem contada. Sem um cabeçalho assim, todas as linhas têm a mesma chance. Os detalhes da rolagem e o cartão dela no histórico dizem qual dos dois foi: **Sorteio por dado: 2d6+1** ou **Sorteio por linha**. Para uma tabela [dentro de uma fórmula](#uma-tabela-dentro-de-uma-fórmula), eles também dizem o total dos dados e qual foi a tabela. A primeira coluna pode ter:
+Uma tabela pode ter os seus próprios dados: um primeiro cabeçalho como `d6`, `d100` ou `2d6+1`, em cima de uma coluna de números. O total dos dados escolhe a linha, e a coluna deles não é mostrada nem contada. Sem um cabeçalho assim, todas as linhas têm a mesma chance. Os detalhes da rolagem, e o cartão dela no histórico quando você o abre, dizem qual dos dois foi: **Sorteio por dado: 2d6+1** ou **Sorteio por linha**. Para uma tabela [dentro de uma fórmula](#uma-tabela-dentro-de-uma-fórmula), eles também dizem o total dos dados e qual foi a tabela. A primeira coluna pode ter:
 
 - um número ou uma faixa: `5`, `2-3`;
 - uma faixa aberta: `19+` ou `≥19`, e `≤5`;

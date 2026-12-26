@@ -72,6 +72,7 @@ export function drawCard(list: HTMLElement, entry: HistoryEntry, state: CardStat
     if (state.open && breakdown !== '' && breakdown !== total) body.createDiv({ cls: 'flex-dice-roller-detail flex-dice-roller-rolled', text: breakdown });
   } else if (state.open) {
     drawDetail(body, entry.roll, options, state.all, actions.showAll);
+    for (const text of pickTexts(entry.roll.picks)) body.createDiv({ cls: 'flex-dice-roller-meta', text });
     if (entry.cut) body.createDiv({ cls: 'flex-dice-roller-meta', text: entry.table ? t('view.cutText') : t('view.cut', { count: SHOWN_DICE }) });
   } else drawResults(body, entry.roll, options, SHOWN_RESULTS, toggle ?? actions.showAll);
 
@@ -81,7 +82,6 @@ export function drawCard(list: HTMLElement, entry: HistoryEntry, state: CardStat
   if (source && openNote) facts.push((el) => void appLink(el, noteName(source), () => openNote(source)));
   const label = entry.table ? null : notationLabel(entry, selected);
   if (label !== null) facts.push((el) => el.appendText(label));
-  for (const text of pickTexts(entry.roll?.picks)) facts.push((el) => el.appendText(text));
   // The other roll of an edit, with a link while it is there.
   const other = (id: string, text: string) => {
     const run = go?.(id);
