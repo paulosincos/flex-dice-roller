@@ -32,7 +32,8 @@ body {
 }
 
 .flex-dice-roller-roll {
-  padding: 0.05em 0.35em;
+  /* No taller than a line of text: the color can be seen through, and two lines that overlap would have a darker band. */
+  padding: 0 0.35em;
   border: 1px solid transparent;
   border-radius: var(--flex-dice-roller-radius, var(--radius-s));
   color: var(--flex-dice-roller-color, var(--text-normal));
@@ -47,9 +48,9 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* A little more to touch, but not a whole target: the ones of two lines would overlap. */
-body.is-mobile .flex-dice-roller-roll {
-  padding-block: 0.2em;
+/* The lines of a table and of a heading are closer, and a roll that goes on in the next one needs the room of a common line. */
+:is(td, th, h1, h2, h3, h4, h5, h6, .HyperMD-header) .flex-dice-roller-roll {
+  line-height: var(--line-height-normal, 1.5);
 }
 
 .flex-dice-roller-roll.is-filled {
