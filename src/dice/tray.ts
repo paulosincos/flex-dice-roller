@@ -361,7 +361,7 @@ function write(context: CanvasRenderingContext2D, { die, size, faces, sides, tim
   }
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  const line = tall * dropOf(context.canvas.ownerDocument, text);
+  const line = tall * dropOf(text);
   if (turning) drawSmeared(context, text, line, 1 - done);
   else context.fillText(text, 0, line);
   // Upside down, each of these is the other one. A d6 and a d8 have no 9.

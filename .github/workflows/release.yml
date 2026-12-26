@@ -74,10 +74,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # The directory does not say which version it runs. An old one broke on a line that the new one accepts.
+      # The directory runs 0.4.1 (obsidianmd/obsidian-workflows, src/lint.ts), and it broke on a line that the new one accepts.
       - name: Review linter of Obsidian
         run: |
-          for version in 0.4.2 0.6.0; do
+          for version in 0.4.1 0.6.0; do
+            rm -rf node_modules/.cache
             npm install --no-save --legacy-peer-deps --ignore-scripts "eslint-plugin-obsidianmd@$version"
             npx eslint --config scripts/review.eslint.config.mjs .
           done

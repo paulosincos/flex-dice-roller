@@ -128,12 +128,12 @@ test('the faces that show are the ones that look to the person, and the text of 
 });
 
 /**
- * A document with a font where each text has its ink from `top` to `bottom`, counted down from the middle of its line in a
+ * Gives the page a font where each text has its ink from `top` to `bottom`, counted down from the middle of its line in a
  * letter 100 pixels tall. As in an iPhone, what the font says of a text goes down to its line at least.
  */
-function fontOf(inks: Record<string, [top: number, bottom: number]>): Document {
+function useFont(inks: Record<string, [top: number, bottom: number]>): void {
   const LINE = 27;
-  const createElement = () => {
+  const createEl = () => {
     const canvas = { width: 0, height: 0, getContext: () => context };
     let drawn = { text: '', y: 0 };
     const inkOf = (text: string) => inks[text] ?? [-42, 30];
@@ -151,13 +151,14 @@ function fontOf(inks: Record<string, [top: number, bottom: number]>): Document {
     };
     return canvas;
   };
-  return { createElement } as unknown as Document;
+  Object.assign(globalThis, { createEl });
 }
 
 /** What is painted for one die at rest, with `turn` in place of its own. */
 function paint(name: SolidName, count: number, turn?: ReturnType<typeof around>) {
   const calls: { what: string; args: unknown[] }[] = [];
-  const known: Record<string, unknown> = { canvas: { ownerDocument: fontOf({}) }, measureText: (text: string) => ({ width: text.length }) };
+  useFont({});
+  const known: Record<string, unknown> = { measureText: (text: string) => ({ width: text.length }) };
   const context = new Proxy(known, { get: (all, key) => all[key as string] ?? ((...args: unknown[]) => void calls.push({ what: String(key), args })), set: (all, key, value) => ((all[key as string] = value), true) });
   const die: Thrown = { ...rolled('1d6', [1]).thrown![0], solid: name, faces: Array.from({ length: count }, (_, i) => String(i + 1)), lands: count > 5 ? 5 : 0 };
   const [flying] = plan([die], { x: 0, y: 0, width: 200, height: 200 }, 40, () => 0.5);
@@ -215,11 +216,11 @@ test('the middle of the ink is between its first and its last row, and half of a
 test('any text is in the middle of its face in any font, also where the font does not tell the truth about it', () => {
   // The ink of each one, from the middle of its line. A `−` is over the line of the letters, and a word can go below it.
   const inks: Record<string, [top: number, bottom: number]> = { '+': [-20, 28], '−': [-6, 6], '▲': [-45, 25], Não: [-50, 28], gyp: [-25, 47] };
+  useFont(inks);
   for (const [text, [top, bottom]] of Object.entries(inks)) {
     const drawn: { text: string; y: number; tall: number }[] = [];
     const known: Record<string, unknown> = {
       font: '',
-      canvas: { ownerDocument: fontOf(inks) },
       measureText: () => ({ width: 1 }),
       fillText: (what: string, _x: number, y: number) => drawn.push({ text: what, y, tall: parseFloat(String(known.font).split(' ')[1]) }),
     };
