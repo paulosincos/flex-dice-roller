@@ -155,6 +155,27 @@ test('a text of several lines is written whole, but not into a cell or a code', 
   await app.until(`app.vault.adapter.read('picks.md').then((t) => t.includes('> Quote \`dice-mod: [[Inn^room]]\`'))`);
 });
 
+test('a long text of a table starts next to its icon, and the color of the roll is behind all of its lines', async () => {
+  const long = 'The ogre sees a new way to win. '.repeat(12).trim();
+  await app.eval(`(async () => { await app.vault.create('Fight.md', ${JSON.stringify(`- ${long}`)}); await app.vault.create('long.md', 'Card \`dice: [[Fight]]\` here'); })()`);
+  for (const [mode, roll] of [['read', READ], ['live', '.cm-content .flex-dice-roller-roll']] as const) {
+    await app.rolled('long.md', mode);
+    await app.until(`document.querySelector('${roll} .flex-dice-roller-table-cell p')`);
+    const [icon, lines, colored] = await app.eval<[number, number[], number]>(`(() => {
+      const roll = document.querySelector('${roll}');
+      const range = document.createRange();
+      range.selectNodeContents(roll.querySelector('.flex-dice-roller-table-cell p'));
+      const middle = (box) => (box.top + box.bottom) / 2;
+      const boxes = [...roll.getClientRects()];
+      const lines = [...range.getClientRects()].map(middle);
+      return [middle(roll.querySelector('svg').getBoundingClientRect()), lines, lines.filter((y) => boxes.some((box) => box.top < y && y < box.bottom)).length];
+    })()`);
+    assert.ok(lines.length > 1, mode);
+    assert.ok(Math.abs(lines[0] - icon) < 8, `${mode}: ${icon}, ${lines[0]}`);
+    assert.equal(colored, lines.length, mode);
+  }
+});
+
 test('a phone shows a long text as wide as the note', async () => {
   await app.phone(true);
   await app.note('picks.md');

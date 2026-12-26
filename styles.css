@@ -1440,17 +1440,11 @@ body.is-mobile .flex-dice-roller-answers > button {
   outline-color: var(--flex-dice-roller-red);
 }
 
-/* What came from a table is Markdown of a note, and it stays in the line of the roll. */
-.flex-dice-roller-table-cell {
-  display: inline-block;
-  vertical-align: baseline;
-}
-
 .flex-dice-roller-table-cell ~ .flex-dice-roller-table-cell {
   margin-inline-start: 1ch;
 }
 
-/* Its paragraphs go on in the line, and so have no margins. */
+/* What came from a table is Markdown of a note. Its paragraphs go on in the line of the roll, and so have no margins. */
 .flex-dice-roller-table-cell > p {
   display: inline;
 }
