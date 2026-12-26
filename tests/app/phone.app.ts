@@ -17,6 +17,8 @@ before(async () => {
 after(() => app?.close());
 
 const landed = () => app.until(`!${plugin}.tray.flying`);
+/** The roller and the note beside the tray, of which an iPhone leaves a part in sight. */
+const sides = () => app.eval<{ from: number; to: number; left: number; right: number }>(`(() => { const c = document.querySelector('.flex-dice-roller-tray'); const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height); let from = c.width, to = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (data[(y * c.width + x) * 4 + 3] > 200) { from = Math.min(from, x); to = Math.max(to, x); } const k = c.getBoundingClientRect().width / c.width; const { left, right } = document.querySelector('${PANEL} .flex-dice-roller-roller').getBoundingClientRect(); return { from: from * k, to: to * k, left, right }; })()`);
 /** From where to where the dice at rest go, down the window. */
 const dice = () => app.eval<{ top: number; bottom: number }>(`(() => { const c = document.querySelector('.flex-dice-roller-tray'); const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height); let top = -1, bottom = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (data[(y * c.width + x) * 4 + 3] > 200) { if (top < 0) top = y; bottom = y; break; } const k = c.getBoundingClientRect().height / c.height; return { top: top * k, bottom: bottom * k }; })()`);
 const box = (selector: string) => app.eval<{ top: number; bottom: number }>(`(() => { const { top, bottom } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { top, bottom }; })()`);
@@ -48,6 +50,8 @@ test('a roll of the history stops its dice above the roller, as one of the rolle
     await app.screenshot(`phone-again-${name}`);
     const [at, roller] = [await dice(), await box(`${PANEL} .flex-dice-roller-roller`)];
     assert.ok(at.top > 0 && at.bottom <= roller.top, `${name}: ${JSON.stringify([at, roller])}`);
+    const { from, to, left, right } = await sides();
+    assert.ok(from >= left && to <= right, `${name}: ${JSON.stringify([from, to, left, right])}`);
     await app.eval(`${plugin}.tray.stop()`);
   }
   await shutTray();
