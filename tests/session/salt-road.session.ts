@@ -215,10 +215,11 @@ const SCENES: Record<string, (night: number) => Promise<void>> = {
     await me.command('write-dice-mod', new RegExp(`Night ${n}(?!.*dice-mod)`), true);
     await me.command('write-dice-mod', new RegExp(`Night ${n}(?!.*dice-mod)`));
     await me.dialog(['3d4+2'], 'Insert roll');
-    await me.noteHas('dice: 3d4+2');
+    // The nights before this one wrote the same, so only what is after its name counts.
+    await me.noteHas(new RegExp(`Night ${n}:[^]*dice: 3d4\\+2`));
     await me.dialog(['5d4'], 'Insert result');
     await me.trayRoll('1d10+7');
-    await me.command('insert-last', /1d10\+7/);
+    await me.command('insert-last', new RegExp(`Night ${n}:[^]*1d10\\+7`));
     await me.rename('Log.md', `Log of ${n}.md`);
     await me.turn();
     await me.roll(`Vow ${n}`);

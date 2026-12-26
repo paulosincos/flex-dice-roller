@@ -194,6 +194,34 @@ test('a code of two lines, and one in a comment, do not get in the way', async (
   await app.until(`app.vault.adapter.read('odd.md').then((t) => t.startsWith('%% \`dice+: 1d1+7\` %% A \`dice+: 1d1+7 → '))`);
 });
 
+test('a click just after the note gets another name is not lost, and its result stays', async () => {
+  const plugin = `app.plugins.plugins['flex-dice-roller']`;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const note = 'Text `dice: 1d1+1` end\n\n```dice\nAxe: 1d1+2\n```\n\n| a |\n| --- |\n| `dice: 1d1+3` |\n\nKept `dice+: 1d1+4`\n';
+  for (const [mode, root] of [['read', '.markdown-preview-view'], ['live', '.cm-content']] as const) {
+    await create(`${mode}-0.md`, note);
+    await app.note(`${mode}-0.md`, mode);
+    const rolls = `[...document.querySelectorAll('${root} .flex-dice-roller-roll')]`;
+    await app.until(`${rolls}.length === 4`);
+    // A slow click while a redraw would come, about 400 ms after the new name, and one before it.
+    for (const [i, pause] of [330, 60, 330, 60].entries()) {
+      const was = await app.eval<string>(`${plugin}.history[0]?.id ?? ''`);
+      const at = await app.eval<{ x: number; y: number }>(`(() => { const r = ${rolls}[${i}].getBoundingClientRect(); return { x: r.x + 10, y: r.y + r.height / 2 }; })()`);
+      const to = `${mode}-${i + 1}.md`;
+      await app.eval(`app.fileManager.renameFile(app.vault.getAbstractFileByPath('${mode}-${i}.md'), '${to}')`);
+      await wait(pause);
+      await app.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
+      await wait(120);
+      await app.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 });
+      await app.until(`(${plugin}.history[0]?.id ?? '') !== '${was}'`);
+      assert.equal(await app.eval(`${plugin}.history[0].source`), to);
+      await wait(600);
+      assert.match(await app.eval<string>(`${rolls}[${i}].querySelector('.flex-dice-roller-result')?.textContent ?? ''`), new RegExp(String(i + 2)), `${mode} ${i}`);
+    }
+    await app.until(`app.vault.adapter.read('${mode}-4.md').then((t) => t.includes('dice+: 1d1+4 → '))`);
+  }
+});
+
 test('nothing failed in the console', () => {
   assert.deepEqual(app.errors, []);
 });

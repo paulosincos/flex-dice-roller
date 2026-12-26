@@ -20,7 +20,7 @@ import { inTable } from './notation.ts';
 import { t } from './i18n.ts';
 import { onLongPress } from './press.ts';
 import { Spot, lineCode } from './spot.ts';
-import type { Make, RollPlace, Shown, Write } from './spot.ts';
+import type { Make, NoteAt, RollPlace, Shown, Write } from './spot.ts';
 import { readTableCode, wrongTableFlag } from './table-code.ts';
 import { inBoxes } from './text.ts';
 import { reason } from './tables.ts';
@@ -71,8 +71,8 @@ export class Notes {
   readonly details: Details;
   /** Bumped to make every roll in the editor redraw. */
   epoch = 0;
-  /** The key of each roll that is drawn. */
-  readonly keys = new WeakMap<Element, string>();
+  /** The roll that is drawn in each element. */
+  private readonly spots = new WeakMap<Element, Spot>();
   /** The rolls in the cells and the callouts of Live Preview: each function looks for its place again. */
   private readonly found = new Set<() => void>();
   private readonly plugin: FlexDiceRollerPlugin;
@@ -80,6 +80,16 @@ export class Notes {
   constructor(plugin: FlexDiceRollerPlugin) {
     this.plugin = plugin;
     this.details = new Details(plugin);
+  }
+
+  /** The key of the roll that is drawn in an element. */
+  keyOf(el: Element): string | undefined {
+    return this.spots.get(el)?.key;
+  }
+
+  /** The note with this path. What is drawn holds it, and not the path: a note that gets another name is not drawn again, or a click made meanwhile would be lost. */
+  private noteAt(path: string): NoteAt {
+    return this.plugin.app.vault.getAbstractFileByPath(path) ?? { path };
   }
 
   /** Reads an inline code, without the result it keeps; null when it is not a roll. */
@@ -110,7 +120,7 @@ export class Notes {
     const { plugin } = this;
     const { inline, table } = code;
     const spot = new Spot(plugin, place, inline, table);
-    this.keys.set(el, spot.key);
+    this.spots.set(el, spot);
     const owner = new MarkdownRenderChild(el);
     const slot = new MarkdownSlot(owner);
     el.setAttrs({ role: 'button', tabindex: '0' });
@@ -268,7 +278,6 @@ export class Notes {
   /** The gestures of a roll: the same ones for every kind, in both views. */
   private listen(el: HTMLElement, spot: Spot, owner: MarkdownRenderChild): void {
     const { plugin, details } = this;
-    const path = spot.place.path;
     const again = () => this.clickOpens(spot);
     // A roll that goes on in the next line has a box for each one; the details open by the last.
     const anchor: Anchor = () => {
@@ -329,7 +338,7 @@ export class Notes {
     onLongPress(el, () => show(false));
 
     // A link in a text that came from a table opens, and does not roll.
-    el.addEventListener('auxclick', (e) => void plugin.followLink(e, path));
+    el.addEventListener('auxclick', (e) => void plugin.followLink(e, spot.place.path));
     // The editor must not move the cursor into the code.
     el.addEventListener('mousedown', keepEvent);
     // Nor must a table open the cell to write in it, which would hide the result behind the code.
@@ -345,7 +354,7 @@ export class Notes {
       }
     };
     el.addEventListener('click', (e) => {
-      if (plugin.followLink(e, path)) return;
+      if (plugin.followLink(e, spot.place.path)) return;
       keepEvent(e);
       const [table] = spot.tables();
       if (table !== undefined && Keymap.isModifier(e, 'Mod')) {
@@ -380,15 +389,16 @@ export class Notes {
 
   /** How to roll each place of the note, by its key, but not the ones that keep their result or write it. */
   rollsOf(path: string, text: string): Map<string, () => Maybe<Shown | { error: string }>> {
+    const note = this.noteAt(path);
     const rolls = new Map<string, () => Maybe<Shown | { error: string }>>();
     for (const place of placesOf(text)) {
       const code = place.kept === null ? this.read(place.code) : null;
       if (!code || code.inline.kind === 'write') continue;
-      const spot = new Spot(this.plugin, this.placeIn(path, place, () => text, undefined), code.inline, code.table);
+      const spot = new Spot(this.plugin, this.placeIn(note, place, () => text, undefined), code.inline, code.table);
       rolls.set(spot.key, () => spot.renewed());
     }
     for (const place of blockPlaces(text)) {
-      const spot = this.lineSpot(path, place.text, place.nth, () => text);
+      const spot = this.lineSpot(note, place.text, place.nth, () => text);
       if (spot) rolls.set(spot.key, () => spot.renewed());
     }
     return rolls;
@@ -398,12 +408,13 @@ export class Notes {
 
   /** Rolls the code where the cursor is, also on the second screen, or shows its details. False when there is none. */
   atCursor(editor: Editor, path: string, what: 'roll' | 'details' | 'screen', checking: boolean): boolean {
+    const note = this.noteAt(path);
     const text = editor.getValue();
     const at = editor.posToOffset(editor.getCursor());
     const found = placesOf(text).find((p) => p.from <= at && at <= p.to);
     const code = found && this.read(found.code);
     const line = found ? null : blockPlaceAt(text, at);
-    const spot = found && code ? new Spot(this.plugin, this.placeIn(path, found, () => editor.getValue(), () => this.holdInNote(path, { place: found, then: editor.getValue() })), code.inline, code.table) : line && this.lineSpot(path, line.text, line.nth, () => editor.getValue());
+    const spot = found && code ? new Spot(this.plugin, this.placeIn(note, found, () => editor.getValue(), () => this.holdInNote(note, { place: found, then: editor.getValue() })), code.inline, code.table) : line && this.lineSpot(note, line.text, line.nth, () => editor.getValue());
     if (!spot || (what === 'screen' && !spot.forScreen)) return false;
     if (checking) return true;
     const cm = (editor as Editor & { cm?: EditorView }).cm;
@@ -422,14 +433,14 @@ export class Notes {
     return true;
   }
 
-  private placeIn(path: string, { code, nth, kept }: Pick<Place, 'code' | 'nth' | 'kept'>, text: () => string, hold: RollPlace['hold'], edit?: () => void): RollPlace {
-    return { path, code, nth, kept, text, hold, edit };
+  private placeIn(note: NoteAt, { code, nth, kept }: Pick<Place, 'code' | 'nth' | 'kept'>, text: () => string, hold: RollPlace['hold'], edit?: () => void): RollPlace {
+    return { get path() { return note.path; }, code, nth, kept, text, hold, edit };
   }
 
   /** Changes a code of the note, refusing if it is no longer there. */
-  private holdInNote(path: string, held: Held): Write {
+  private holdInNote(note: NoteAt, held: Held): Write {
     return (make) =>
-      this.plugin.editNote(path, (text) => {
+      this.plugin.editNote(note.path, (text) => {
         const one = change(text, held, make);
         return one && [one];
       });
@@ -444,21 +455,21 @@ export class Notes {
   }
 
   /** Where a line of a block is. A block never writes in the note. */
-  private linePlace(path: string, line: BlockLine & { kind: 'roll' }, code: Code, nth: number, text: () => string, edit?: () => void): RollPlace {
-    return { path, code: line.text, nth, kept: null, text, edit, line: { name: code.inline.label } };
+  private linePlace(note: NoteAt, line: BlockLine & { kind: 'roll' }, code: Code, nth: number, text: () => string, edit?: () => void): RollPlace {
+    return { get path() { return note.path; }, code: line.text, nth, kept: null, text, edit, line: { name: code.inline.label } };
   }
 
-  private lineSpot(path: string, written: string, nth: number, text: () => string): Spot | null {
+  private lineSpot(note: NoteAt, written: string, nth: number, text: () => string): Spot | null {
     const line = readLine(written);
     const code = line?.kind === 'roll' ? this.readRoll(line) : null;
-    return line?.kind === 'roll' && code ? new Spot(this.plugin, this.linePlace(path, line, code, nth, text), code.inline, code.table) : null;
+    return line?.kind === 'roll' && code ? new Spot(this.plugin, this.linePlace(note, line, code, nth, text), code.inline, code.table) : null;
   }
 
   /** Draws a `dice` block: its title, a button that rolls everything, and each roll in a row. */
   block(source: string, el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
     const lines = readBlock(source);
     const texts = lines.flatMap((line) => (line.kind === 'roll' ? [line.text] : []));
-    const path = ctx.sourcePath;
+    const note = this.noteAt(ctx.sourcePath);
     const owner = new MarkdownRenderChild(el);
     ctx.addChild(owner);
     /** The note, and the numbers of the lines in it. In a callout of Live Preview, Obsidian does not say where the block is. */
@@ -480,7 +491,7 @@ export class Notes {
       shown = String(numbers);
       if (drawing) owner.removeChild(drawing);
       drawing = owner.addChild(new MarkdownRenderChild(el));
-      this.drawBlock(el, lines, path, drawing, (i) => numbers?.[i] ?? this.free(path, lineCode(texts[i])), () => find().text);
+      this.drawBlock(el, lines, note, drawing, (i) => numbers?.[i] ?? this.free(note.path, lineCode(texts[i])), () => find().text);
     };
     this.found.add(draw);
     owner.register(() => this.found.delete(draw));
@@ -491,7 +502,7 @@ export class Notes {
     });
   }
 
-  private drawBlock(el: HTMLElement, lines: readonly BlockLine[], path: string, owner: MarkdownRenderChild, numberOf: (i: number) => number, text: () => string): void {
+  private drawBlock(el: HTMLElement, lines: readonly BlockLine[], note: NoteAt, owner: MarkdownRenderChild, numberOf: (i: number) => number, text: () => string): void {
     const { plugin } = this;
     el.empty();
     const box = el.createDiv({ cls: 'flex-dice-roller-block' });
@@ -513,9 +524,9 @@ export class Notes {
           row.createSpan({ cls: 'flex-dice-roller-block__error', text: t(line.kind === 'writes' ? 'block.writes' : 'block.notRoll') });
           continue;
         }
-        const place = this.linePlace(path, line, code, nth, text);
+        const place = this.linePlace(note, line, code, nth, text);
         // In Reading view there is nothing to edit. The block may not be in the page yet.
-        Object.defineProperty(place, 'edit', { get: () => (el.closest('.markdown-source-view') ? () => this.editLine(el, path, line.text, nth) : undefined) });
+        Object.defineProperty(place, 'edit', { get: () => (el.closest('.markdown-source-view') ? () => this.editLine(el, note.path, line.text, nth) : undefined) });
         owner.addChild(this.render(row, code, place));
         if (code.table || !('error' in plugin.checkInline(code.inline, text))) spots.push(new Spot(plugin, place, code.inline, code.table));
       }
@@ -599,7 +610,7 @@ export class Notes {
   process(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
     const rolls = this.rollsIn(el);
     if (rolls.length === 0) return;
-    const { sourcePath: path } = ctx;
+    const note = this.noteAt(ctx.sourcePath);
     const section = ctx.getSectionInfo(el);
     if (!section) {
       const owner = new MarkdownRenderChild(el);
@@ -608,7 +619,7 @@ export class Notes {
       ctx.addChild(owner);
       // Obsidian puts a cell or a callout in the editor only after this, and before that it cannot be found.
       queueMicrotask(() => {
-        if (!gone) for (const roll of rolls) this.drawFound(owner, roll, path);
+        if (!gone) for (const roll of rolls) this.drawFound(owner, roll, note);
       });
       return;
     }
@@ -622,11 +633,11 @@ export class Notes {
       // Only the sections that changed are drawn again, so the number of this one may be another by now.
       const hold = () => {
         const now = ctx.getSectionInfo(el) ?? section;
-        return this.holdInNote(path, { place: { code, nth: nthIn(now, code, k) }, then: now.text });
+        return this.holdInNote(note, { place: { code, nth: nthIn(now, code, k) }, then: now.text });
       };
       const el = createSpan();
       old.replaceWith(el);
-      ctx.addChild(this.render(el, read, this.placeIn(path, place, () => section.text, hold)));
+      ctx.addChild(this.render(el, read, this.placeIn(note, place, () => section.text, hold)));
     }
   }
 
@@ -635,7 +646,7 @@ export class Notes {
    * the note, and again when the note changes. Any other one, such as in a list that another plugin makes, has a result
    * of its own and writes nothing.
    */
-  private drawFound(owner: MarkdownRenderChild, { old, read, code, kept, k }: FoundRoll, path: string): void {
+  private drawFound(owner: MarkdownRenderChild, { old, read, code, kept, k }: FoundRoll, note: NoteAt): void {
     let chip = old;
     let drawn: { nth: number; child: MarkdownRenderChild } | null = null;
     const find = () => {
@@ -647,21 +658,21 @@ export class Notes {
       const now = find();
       if (drawn && (!now || now.place.nth === drawn.nth)) return;
       if (drawn) owner.removeChild(drawn.child);
-      const nth = now ? now.place.nth : this.free(path, code);
+      const nth = now ? now.place.nth : this.free(note.path, code);
       const next = createSpan();
       chip.replaceWith(next);
       chip = next;
       // The note may have changed since it was drawn, so its place is looked for again.
       const hold: RollPlace['hold'] = () => {
         const here = find();
-        return here ? this.holdIn(here.part.view, path, here.place) : () => Promise.resolve(null);
+        return here ? this.holdIn(here.part.view, note, here.place) : () => Promise.resolve(null);
       };
       const edit = () => {
         const here = find();
         if (here) this.editIn(here.part.view, here.place, read);
       };
       const { view, cell } = now?.part ?? {};
-      const child = this.render(next, read, this.placeIn(path, { code, kept, nth }, () => view?.state.doc.toString() ?? '', view && hold, view && !cell ? edit : undefined));
+      const child = this.render(next, read, this.placeIn(note, { code, kept, nth }, () => view?.state.doc.toString() ?? '', view && hold, view && !cell ? edit : undefined));
       drawn = { nth, child: owner.addChild(child) };
     };
     draw();
@@ -678,7 +689,7 @@ export class Notes {
       el.setText(code);
       return;
     }
-    owner.addChild(this.render(el.createSpan(), read, this.placeIn(path, { code, kept: null, nth: this.free(path, code) }, () => text, undefined)));
+    owner.addChild(this.render(el.createSpan(), read, this.placeIn(this.noteAt(path), { code, kept: null, nth: this.free(path, code) }, () => text, undefined)));
   }
 
   /** A number for a roll that has no place in a note, which no other one on the screen has. */
@@ -699,19 +710,19 @@ export class Notes {
   }
 
   /** Draws a roll of the editor. */
-  renderIn(view: EditorView, el: HTMLElement, code: Code, place: Place, path: string): MarkdownRenderChild {
+  renderIn(view: EditorView, el: HTMLElement, code: Code, place: Place, note: NoteAt): MarkdownRenderChild {
     // The place is the one in the whole note, also in the editor of a cell.
-    const note = () => partOf(view.dom)?.view ?? view;
+    const whole = () => partOf(view.dom)?.view ?? view;
     const edit = partOf(view.dom) ? undefined : () => this.editIn(view, place, code);
-    return this.render(el, code, this.placeIn(path, place, () => note().state.doc.toString(), () => this.holdIn(note(), path, place), edit));
+    return this.render(el, code, this.placeIn(note, place, () => whole().state.doc.toString(), () => this.holdIn(whole(), note, place), edit));
   }
 
   /** Changes a code in an editor. It is found again in the text as it is then, so a change made since the click cannot send the result to the wrong place. */
-  private holdIn(view: EditorView, path: string, place: Held['place']): Write {
+  private holdIn(view: EditorView, note: NoteAt, place: Held['place']): Write {
     const held = { place, then: view.state.doc.toString() };
     return (make) => {
       // The note was closed, or is in Reading view now.
-      if (!view.dom.isConnected) return this.holdInNote(path, held)(make);
+      if (!view.dom.isConnected) return this.holdInNote(note, held)(make);
       const doc = view.state.doc.toString();
       const one = change(doc, held, make);
       if (!one) return Promise.resolve(null);

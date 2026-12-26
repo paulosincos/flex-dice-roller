@@ -290,6 +290,33 @@ test('a roll of the whole note that waits and fails keeps its result, and does n
   assert.deepEqual([b.now(), board.state('n\u0000b')], ['5!', { total: 5 }]);
 });
 
+test('the panels of a note that gets another name stay open, and a click in them is for the new name', () => {
+  const board = new Board<Total>();
+  const [a, b] = [panel(), panel()];
+  const close = board.open('old\u0000a', a.view, () => ({ total: 1 }));
+  board.rename('old\u0000', 'new\u0000');
+  assert.deepEqual([board.isOpen('old\u0000a'), board.isOpen('new\u0000a')], [false, true]);
+  board.roll('new\u0000a', () => ({ total: 7 }), ignore);
+  assert.deepEqual([a.log, board.state('new\u0000a')], [['1', '7!'], { total: 7 }]);
+  // Another panel of the note shares it, and each one closes by itself.
+  const closeB = board.open('new\u0000a', b.view, never);
+  assert.equal(b.now(), '7');
+  close();
+  assert.equal(board.isOpen('new\u0000a'), true);
+  closeB();
+  assert.equal(board.isOpen('new\u0000a'), false);
+});
+
+test('the last panel that closes after the new name still shows the dice that are in the air', () => {
+  const board = new Board<Total>();
+  const a = panel();
+  const close = board.open('old\u0000a', a.view, () => ({ total: 1 }));
+  board.rename('old\u0000', 'new\u0000');
+  board.roll('new\u0000a', () => ({ total: 7 }), ignore, () => undefined);
+  close();
+  assert.deepEqual([a.now(), board.state('new\u0000a')], ['7!', { total: 7 }]);
+});
+
 test('a roll on its way goes with the new name of the note', async () => {
   const board = new Board<Total>();
   const [a, b] = [panel(), panel()];

@@ -50,14 +50,20 @@ interface Results<T> {
 
 type First<T> = () => Maybe<T | Failed>;
 
+/** The panels of a key, each with the roll it starts from. */
+interface Panels<T> {
+  /** The key they show, which changes with the name of the note. */
+  key: string;
+  views: Map<View<T>, First<T>>;
+}
+
 /** What each key had before the whole note rolled; null for one that had nothing. */
 export type Before<T> = ReadonlyMap<string, Results<T> | null>;
 
 export class Board<T extends object> {
   private results = new Map<string, Results<T>>();
   private running = new Map<string, Run>();
-  /** The panels of each key, each with the roll it starts from. */
-  private views = new Map<string, Map<View<T>, First<T>>>();
+  private views = new Map<string, Panels<T>>();
 
   /** The result the panels of `key` show. */
   state(key: string): T | undefined {
@@ -81,8 +87,10 @@ export class Board<T extends object> {
    * is comes back, or `first` starts again. Gives the function that closes the panel.
    */
   open(key: string, view: View<T>, first: First<T>, fits: (state: T) => boolean = () => true): () => void {
-    const views = this.views.get(key) ?? new Map<View<T>, First<T>>();
-    this.views.set(key, views.set(view, first));
+    const panels = this.views.get(key) ?? { key, views: new Map<View<T>, First<T>>() };
+    const { views } = panels;
+    this.views.set(key, panels);
+    views.set(view, first);
     const results = this.results.get(key);
     if (results?.now && !fits(results.now)) {
       do results.now = results.past.pop();
@@ -95,10 +103,11 @@ export class Board<T extends object> {
     else if (state) view.show(state, false);
     else this.start(key, first, false);
     return () => {
+      const { key } = panels;
       // The last panel closes: the result does not wait for its dice, or it would be lost.
       if (views.size === 1 && views.has(view)) this.running.get(key)?.finish?.();
       views.delete(view);
-      if (views.size === 0 && this.views.get(key) === views) this.views.delete(key);
+      if (views.size === 0 && this.views.get(key) === panels) this.views.delete(key);
     };
   }
 
@@ -160,7 +169,7 @@ export class Board<T extends object> {
   }
 
   private viewsOf(key: string): View<T>[] {
-    return [...(this.views.get(key)?.keys() ?? [])];
+    return [...(this.views.get(key)?.views.keys() ?? [])];
   }
 
   /** Goes back to the result before, in every panel. Gives the one that was taken back, or null when there is none before it. */
@@ -210,7 +219,7 @@ export class Board<T extends object> {
         continue;
       }
       this.results.delete(key);
-      const [first] = this.views.get(key)?.values() ?? [];
+      const [first] = this.views.get(key)?.views.values() ?? [];
       if (first) this.start(key, first, false);
     }
   }
@@ -220,7 +229,7 @@ export class Board<T extends object> {
     for (const [key, run] of [...this.running]) if (key.startsWith(prefix)) run.finish?.();
   }
 
-  /** The keys that start with `from` start with `to` now: the note has another name. Its panels have to be opened again. */
+  /** The keys that start with `from` start with `to` now: the note has another name. Its panels stay open, and show the same. */
   rename(from: string, to: string): void {
     this.finish(from);
     const move = <V>(map: Map<string, V>, moved?: (value: V, key: string) => void) => {
@@ -233,6 +242,9 @@ export class Board<T extends object> {
       }
     };
     move(this.results);
+    move(this.views, (panels, key) => {
+      panels.key = key;
+    });
     move(this.running, (run, key) => {
       run.key = key;
       run.unseen = true;

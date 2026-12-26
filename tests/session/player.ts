@@ -341,11 +341,18 @@ export class Player {
     });
   }
 
+  /**
+   * Waits until what was written in a note is in its file. Obsidian saves up to two seconds after the last change, and
+   * then reads the file again: when the name changes in that moment, it looks for the old one and fails in the console.
+   */
+  private async saved(path: string): Promise<void> {
+    await this.app.until(`app.vault.adapter.read(${js(path)}).then((t) => app.workspace.getLeavesOfType('markdown').every(({ view }) => view.file?.path !== ${js(path)} || view.getViewData().replace(/\\r\\n/g, '\\n') === t.replace(/\\r\\n/g, '\\n')))`);
+  }
+
   async rename(path: string, to: string): Promise<void> {
     await this.step(`rename ${path} to ${to}`, async () => {
       const before = await this.shown();
-      // Obsidian itself reads a note that was just written, and fails in the console when the name changes in that moment.
-      await sleep(300);
+      await this.saved(path);
       await this.app.eval(`app.fileManager.renameFile(app.vault.getAbstractFileByPath(${js(path)}), ${js(to)})`);
       this.left.delete(path);
       await this.app.until(`(() => { const now = ${ROLLS}.map((e) => e.textContent.trim()); return ${js(before)}.every((t) => now.includes(t)); })()`);

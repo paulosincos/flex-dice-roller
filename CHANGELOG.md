@@ -2,6 +2,10 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
+## Unreleased
+
+- A click on a roll just after its note was renamed is no longer lost, and its result stays in the note.
+
 ## 1.0.1
 
 Fixes from the use on phones and tablets, and texts that are easier to read. Formulas roll as before.

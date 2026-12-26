@@ -10,6 +10,10 @@ import { partOf } from './found.ts';
 import { placesOf } from './keep.ts';
 import type { Place } from './keep.ts';
 import type { Code, Notes } from './notes.ts';
+import type { NoteAt } from './spot.ts';
+
+/** The note of an editor that has no file. */
+const NO_NOTE: NoteAt = { path: '' };
 
 /** The editor of a cell is in its place in the note now, so its rolls can be found. */
 const placed = StateEffect.define<null>();
@@ -32,18 +36,20 @@ const touches = (ranges: readonly { from: number; to: number }[], { from, to }: 
 const drawn = new WeakMap<HTMLElement, MarkdownRenderChild>();
 
 class RollWidget extends WidgetType {
-  /** Two widgets with the same one show the same roll. */
+  /** Two widgets of a note with the same one show the same roll, also after the note gets another name. */
   private readonly id: string;
+  private readonly note: NoteAt;
   private readonly draw: (el: HTMLElement, view: EditorView) => MarkdownRenderChild;
 
-  constructor(id: string, draw: RollWidget['draw']) {
+  constructor(id: string, note: NoteAt, draw: RollWidget['draw']) {
     super();
     this.id = id;
+    this.note = note;
     this.draw = draw;
   }
 
-  eq({ id }: RollWidget): boolean {
-    return id === this.id;
+  eq({ id, note }: RollWidget): boolean {
+    return id === this.id && note === this.note;
   }
 
   toDOM(view: EditorView): HTMLElement {
@@ -102,15 +108,15 @@ class LiveRolls implements PluginValue {
 
   private draw(view: EditorView): DecorationSet {
     if (!isLive(view.state)) return Decoration.none;
-    const path = view.state.field(editorInfoField, false)?.file?.path ?? '';
+    const note = view.state.field(editorInfoField, false)?.file ?? NO_NOTE;
     // The editor of a cell has only the text of the cell, and equal codes are counted from the start of the note.
     const cell = partOf(view.dom);
     const above = cell ? placesOf(cell.view.state.doc.toString()).filter(({ from }) => from < cell.from) : [];
     return Decoration.set(
       this.rolls(view).map(({ place, code }) => {
         const here = { ...place, nth: place.nth + above.filter((other) => other.code === place.code).length };
-        const id = JSON.stringify([path, here.written, here.nth, this.epoch, cell !== null]);
-        const widget = new RollWidget(id, (el, editor) => this.notes.renderIn(editor, el, code, here, path));
+        const id = JSON.stringify([here.written, here.nth, this.epoch, cell !== null]);
+        const widget = new RollWidget(id, note, (el, editor) => this.notes.renderIn(editor, el, code, here, note));
         return Decoration.replace({ widget }).range(place.from, place.to);
       }),
     );
