@@ -58,7 +58,7 @@ test('the dice of symbols have their names, colors and shapes, and are never wit
   assert.equal(await field(), '1g1y1p');
   await named('Add 1');
   assert.equal(await field(), '1g1y1p');
-  assert.match(await status(), /no number/);
+  assert.match(await status(), /A number cannot be added/);
   await press(`${PANEL} .flex-dice-roller-roller__go`, 'Roll');
   await app.until(`${plugin}.history[0]?.formula === '1g1y1p'`);
   // The other kind of dice is another formula, and it says so.
