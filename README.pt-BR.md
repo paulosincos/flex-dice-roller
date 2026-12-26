@@ -63,7 +63,7 @@ Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e t
 
 ### Funciona onde você joga
 
-- **Celulares e tablets:** a bandeja de dados pode escrever a rolagem na nota, então você não precisa procurar a crase no teclado.
+- **Celulares e tablets:** usado em um iPhone, e em um celular e um tablet com Android. A bandeja de dados pode escrever a rolagem na nota, então você não precisa procurar a crase no teclado.
 - **Sem internet:** o plugin [não envia nada para fora do seu cofre](docs/pt-BR/help.md#ele-envia-alguma-coisa-para-fora-do-meu-cofre).
 - **O teclado e os leitores de tela,** e menos movimento quando o seu sistema pede.
 - **Nove idiomas:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) e Русский.

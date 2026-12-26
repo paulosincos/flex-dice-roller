@@ -1,6 +1,6 @@
 {
   "name": "flex-dice-roller",
-  "version": "1.0.0-beta.20",
+  "version": "1.0.0",
   "description": "Flex Dice Roller for Obsidian - Roll dice in your notes, with buttons for your game, 3D dice, random tables and a history you can edit. Reads the notations of Roll20, Foundry VTT, Dice Roller and RPG Dice Roller.",
   "main": "main.js",
   "scripts": {
