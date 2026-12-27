@@ -97,8 +97,8 @@ These are made once and used everywhere, so two places never disagree.
 
 - **Its own file,** `history.json`, with a format number, so a roll on a phone does not write old settings over new ones. Two synced devices are joined by the id of each roll.
 - **Size:** the parts of a roll are kept up to 6 KB, for the newest 100 and the pinned ones. Above that, a roll cannot be edited, and the button says why.
-- **A new card is seen to enter:** it opens its place and is highlighted for about a second. Only a roll that was just made does it, and not one that comes from another device or shows because of a filter. With reduced motion, it is only highlighted.
-- **A session** ends after 4 hours with no roll, so a game that passes midnight stays whole.
+- **A new card is seen to enter:** it opens its place and is highlighted for about a second. Only a roll that was just made does it, and not one that comes from another device or shows because of a filter. It does it once: a roll made while the dice tray is hidden waits for it, for up to a minute. With reduced motion, it is only highlighted.
+- **A session** ends after 4 hours with no roll, so a game that passes midnight stays whole. Its title says from when to when the rolls under it were made, and has only the day it started.
 - **An edit is a new roll,** linked to the first one, so the history stays honest. Only the missing dice are rolled, and before that each die shows if it stays, moves, is new or is discarded.
 - **What belongs to one device** is not in a file that may be synced: a notice that was seen, and whether the rolls are being written to a note.
 

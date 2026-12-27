@@ -2,8 +2,8 @@
 
 Cada rolagem aparece em um cartão, com a nota de onde ela veio. Clique nele para ver cada resultado com os seus dados, para copiar, para [editar](#editar-uma-rolagem), para usar a fórmula e, no **…** dele, para fixar, para salvar a fórmula, para mostrar aos seus [jogadores](second-screen.md) ou para excluir.
 
-- **Uma rolagem nova** aparece no topo, e fica destacada por um momento.
-- **Sessões:** uma nova começa depois de 4 horas sem rolagens. As mais antigas ficam recolhidas.
+- **Uma rolagem nova** aparece no topo, e fica destacada por um momento. Se a bandeja de dados estava escondida, o destaque espera você abrir a bandeja, por até um minuto.
+- **Sessões:** uma nova começa depois de 4 horas sem rolagens. As mais antigas ficam recolhidas. O título de cada uma tem o horário da primeira e o da última rolagem, como `20:13–23:50`.
 - **Só esta nota** mostra as rolagens da nota que está aberta.
 - **As fixadas** ficam no topo, nunca são excluídas automaticamente, e continuam lá quando você limpa o histórico.
 - **Tamanho do histórico,** nas configurações, começa em 500.
