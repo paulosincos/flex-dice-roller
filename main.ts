@@ -71,7 +71,7 @@ import { eventOf, makeApi } from './src/api.ts';
 import { Outside } from './src/outside.ts';
 import { SecondScreen } from './src/second-screen.ts';
 import { StandIn } from './src/stand-in.ts';
-import { HistoryView, VIEW_TYPE } from './src/panel.ts';
+import { ENTERING, HistoryView, VIEW_TYPE } from './src/panel.ts';
 import { ReviewModal } from './src/review-modal.ts';
 import type { Reviewing } from './src/review-modal.ts';
 import { cameFrom } from './src/came-from.ts';
@@ -108,9 +108,6 @@ const STOPPED = 'flex-dice-roller-dice-stopped';
 const ANYWAY = 'flex-dice-roller-dice-anyway';
 /** Fewer pictures in a second than this do not look like dice that move. */
 const SLOW = 12;
-
-/** How long a new card of the history shows that it is new, in milliseconds. It is in `styles.css` too. */
-const ENTERING = 1200;
 
 /** How often the plugins that are on are looked at, in milliseconds. */
 const LOOK_EVERY = 3000;
