@@ -258,6 +258,7 @@ const fr: Messages = {
   'view.undone': 'annulé',
   'view.onlyNote': 'Cette note seulement',
   'view.options': 'Options de la piste de dés',
+  'view.docs': 'Documentation',
   'view.insertRoll': 'Insérer cette formule dans la note',
   'view.template': 'Modèle : {name}',
   'view.pinned': 'Épinglés',
@@ -275,6 +276,9 @@ const fr: Messages = {
   'view.edited': 'modifié',
   'view.editedFrom': 'modifié à partir de {result}',
 
+  'setting.docs.name': 'Documentation',
+  'setting.docs.desc': 'Quoi écrire pour chaque jeu, et tout ce que fait le plugin. En anglais, s’ouvre dans le navigateur.',
+  'setting.docs.button': 'Ouvrir',
   'setting.notation.name': 'Notation des dés',
   'setting.notation.desc': 'Définit comment sont lues les formules sans indicateur. Changer de notation modifie la façon dont ces formules sont lancées dans toutes les notes. Pour utiliser une autre notation sur un seul lancer, terminez sa formule par |roll20, |fvtt, |diceroller ou |rpgdiceroller, comme dans 2d6|fvtt.',
   'setting.notation.roll20': 'Compatible avec Roll20',

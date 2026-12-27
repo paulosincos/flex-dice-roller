@@ -121,6 +121,22 @@ test('a formula of the dice tray goes into the note, with the backticks', async 
   assert.equal(await app.eval(`app.workspace.rightSplit.collapsed`), true);
 });
 
+test('the docs open from the menu of the dice tray, which stays inside the screen', async () => {
+  await openTray();
+  // The line on top of the cards has only the two buttons that it had.
+  assert.equal(await app.eval(`document.querySelectorAll('${PANEL} .flex-dice-roller-head__row > *').length`), 2);
+  await app.click(`${PANEL} .flex-dice-roller-head__row > .clickable-icon`);
+  const item = `[...document.querySelectorAll('.menu .menu-item')].find((e) => e.textContent === 'Documentation')`;
+  await app.until(`!!${item}`);
+  await sleep(500);
+  await app.screenshot('phone-docs');
+  const out = await app.eval<string[]>(`[...document.querySelectorAll('.menu .menu-item')].filter((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return left < 0 || right > innerWidth || top < 0 || bottom > innerHeight; }).map((e) => e.textContent)`);
+  assert.deepEqual(out, []);
+  await app.eval(`(window.realOpen = window.open, window.open = (url) => { window.went = url; return null; }, ${item}.click(), void (window.open = window.realOpen))`);
+  assert.equal(await app.eval(`window.went`), 'https://paulosincos.github.io/flex-dice-roller/');
+  await shutTray();
+});
+
 test('a capital at the start, as the keyboard of a phone writes it, is a roll too', async () => {
   await app.note('capital.md');
   assert.equal(await app.eval(`document.querySelectorAll('${ROLL}').length`), 2);

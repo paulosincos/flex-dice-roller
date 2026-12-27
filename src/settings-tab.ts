@@ -11,7 +11,7 @@ import { drawIcon } from './draw.ts';
 import { FormulaModal } from './formulas.ts';
 import type { SavedFormula } from './formulas.ts';
 import { isPinned } from './history.ts';
-import { t } from './i18n.ts';
+import { docsUrl, t } from './i18n.ts';
 import { bringSettings } from './import.ts';
 import { formulaProblem, readNotation } from './notation.ts';
 import { CLICK_OPTIONS, DEFAULT_SETTINGS, DICE_OPTIONS, LOOK_OPTIONS, NOTATION_OPTIONS, ROUNDING_OPTIONS, SCREEN_TIME, readScreenTime, templateNames } from './settings.ts';
@@ -30,7 +30,7 @@ type NumberKey = 'historySize' | 'screenTime' | 'defaultCount' | 'defaultFaces';
 type TypedKey = NumberKey | 'logFolder' | 'logName';
 
 /** The rows that draw what is in them, by the name that they have in the texts. */
-type OwnKey = 'templates' | 'showButton' | 'dice3d' | 'colors';
+type OwnKey = 'docs' | 'templates' | 'showButton' | 'dice3d' | 'colors';
 
 /** A row of the tab, with its name and its description from the texts. */
 type Row = { key: SwitchKey } | { key: ChoiceKey; options: Record<string, string> } | { key: OwnKey | TypedKey; draw: (row: Setting) => void; words?: string[] };
@@ -65,6 +65,7 @@ export class FlexDiceRollerSettingTab extends PluginSettingTab {
       {
         title: null,
         rows: [
+          { key: 'docs', draw: (row) => this.docsRow(row) },
           { key: 'notation', options: NOTATION_OPTIONS },
           { key: 'template', options: templateNames(this.plugin.settings) },
           { key: 'templates', draw: (row) => this.templatesRow(row) },
@@ -202,6 +203,10 @@ export class FlexDiceRollerSettingTab extends PluginSettingTab {
   }
 
   // ── The rows that draw themselves ──────────────────────────────────────
+
+  private docsRow(row: Setting): void {
+    row.addButton((b) => b.setButtonText(t('setting.docs.button')).onClick(() => window.open(docsUrl())));
+  }
 
   /** The way to the window of a template: the one in use, when it is of the person, or a new one. */
   private templatesRow(row: Setting): void {

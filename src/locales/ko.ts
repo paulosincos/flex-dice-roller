@@ -258,6 +258,7 @@ const ko: Messages = {
   'view.undone': '실행 취소됨',
   'view.onlyNote': '이 노트만',
   'view.options': '주사위 트레이 옵션',
+  'view.docs': '문서',
   'view.insertRoll': '이 수식을 노트에 삽입',
   'view.template': '템플릿: {name}',
   'view.pinned': '고정됨',
@@ -275,6 +276,9 @@ const ko: Messages = {
   'view.edited': '편집됨',
   'view.editedFrom': '{result}에서 편집됨',
 
+  'setting.docs.name': '문서',
+  'setting.docs.desc': '게임별 작성법과 플러그인의 모든 기능을 설명합니다. 영어 페이지가 브라우저에서 열립니다.',
+  'setting.docs.button': '열기',
   'setting.notation.name': '주사위 표기법',
   'setting.notation.desc': '플래그가 없는 모든 수식을 읽는 방식입니다. 바꾸면 모든 노트에서 굴리는 방식이 달라집니다. 굴림 하나에만 다른 표기법을 쓰려면 2d6|fvtt처럼 수식 끝에 |roll20, |fvtt, |diceroller, |rpgdiceroller 중 하나를 붙이세요.',
   'setting.notation.roll20': 'Roll20 호환',

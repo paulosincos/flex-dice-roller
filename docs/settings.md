@@ -25,6 +25,7 @@ They are in **Settings → Flex Dice Roller**. A [flag](flags.md) in a roll take
 
 | Setting | What it does |
 | --- | --- |
+| Documentation | Opens these pages in the browser. They are also in the **…** of the dice tray. |
 | Dice notation | How formulas without a flag are read: see [the notations](notation.md#the-notations). Changing it changes how these formulas roll in every note. |
 | Dice template | The buttons of the dice tray and of the roll dialog: see [templates](tray.md#templates). |
 | Your templates | Make a template with the buttons you choose, or edit the one in use: see [a template of your own](tray.md#a-template-of-your-own). |

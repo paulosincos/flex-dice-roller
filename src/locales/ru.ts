@@ -258,6 +258,7 @@ const ru: Messages = {
   'view.undone': 'отменён',
   'view.onlyNote': 'Только эта заметка',
   'view.options': 'Параметры лотка для кубиков',
+  'view.docs': 'Документация',
   'view.insertRoll': 'Вставить эту формулу в заметку',
   'view.template': 'Шаблон: {name}',
   'view.pinned': 'Закреплённые',
@@ -275,6 +276,9 @@ const ru: Messages = {
   'view.edited': 'изменён',
   'view.editedFrom': 'изменён, было {result}',
 
+  'setting.docs.name': 'Документация',
+  'setting.docs.desc': 'Что писать в каждой игре и всё, что умеет плагин. На английском, откроется в браузере.',
+  'setting.docs.button': 'Открыть',
   'setting.notation.name': 'Нотация бросков',
   'setting.notation.desc': 'Определяет, как читается каждая формула без флага. Смена нотации меняет то, как такие формулы бросаются во всех заметках. Чтобы использовать другую нотацию для одного броска, добавьте в конец его формулы |roll20, |fvtt, |diceroller или |rpgdiceroller, например 2d6|fvtt.',
   'setting.notation.roll20': 'Совместимо с Roll20',

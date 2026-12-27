@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { catalogOf, findLocale, LOCALES, setLocale, t } from '../src/i18n.ts';
+import { catalogOf, docsUrl, findLocale, LOCALES, setLocale, t } from '../src/i18n.ts';
 import type { Locale, MessageKey, Messages } from '../src/i18n.ts';
+import { LANGUAGES } from '../docs/.vitepress/languages.mjs';
 
 const KEYS = Object.keys(catalogOf('en')) as MessageKey[];
 const nothing = (): null => null;
@@ -157,6 +158,12 @@ test('an empty translation shows the English text', () => {
     setLocale('fr');
     assert.equal(t('dialog.add', { what: 'x' }), 'Add x');
   });
+});
+
+test('the docs open in the language of the reader, or in English', () => {
+  const site = 'https://paulosincos.github.io/flex-dice-roller/';
+  const own = LANGUAGES.map(({ folder }: { folder: string }) => folder);
+  for (const locale of LOCALES) assert.equal(docsUrl(locale), own.includes(locale) ? `${site}${locale}/` : site, locale);
 });
 
 test('no language has a blank text', () => {

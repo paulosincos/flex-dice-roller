@@ -57,6 +57,13 @@ export function findLocale(chosen: () => string | null = chosenInApp, system: ()
 // The app starts again when its language changes, and some texts are read while the plugin loads.
 let texts = catalogOf(findLocale());
 
+const DOCS = 'https://paulosincos.github.io/flex-dice-roller/';
+/** The languages of the docs, besides English. Each one is in a folder with its name. */
+const DOCS_LOCALES: readonly Locale[] = ['pt-BR', 'es'];
+
+/** The address of the docs, in the language of the reader when they have it. */
+export const docsUrl = (locale: Locale = findLocale()): string => (DOCS_LOCALES.includes(locale) ? `${DOCS}${locale}/` : DOCS);
+
 export function setLocale(locale: Locale): void {
   texts = catalogOf(locale);
 }

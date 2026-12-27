@@ -258,6 +258,7 @@ const es: Messages = {
   'view.undone': 'deshecha',
   'view.onlyNote': 'Solo esta nota',
   'view.options': 'Opciones de la bandeja de dados',
+  'view.docs': 'Documentación',
   'view.insertRoll': 'Insertar esta fórmula en la nota',
   'view.template': 'Plantilla: {name}',
   'view.pinned': 'Fijadas',
@@ -275,6 +276,9 @@ const es: Messages = {
   'view.edited': 'editada',
   'view.editedFrom': 'editada a partir de {result}',
 
+  'setting.docs.name': 'Documentación',
+  'setting.docs.desc': 'Qué escribir en cada juego y todo lo que hace el plugin. Se abre en el navegador.',
+  'setting.docs.button': 'Abrir',
   'setting.notation.name': 'Notación de dados',
   'setting.notation.desc': 'Define cómo se leen las fórmulas sin marca. Cambiar la notación modifica cómo se tiran esas fórmulas en todas las notas. Para usar otra notación en una única tirada, termina su fórmula con |roll20, |fvtt, |diceroller o |rpgdiceroller, como en 2d6|fvtt.',
   'setting.notation.roll20': 'Compatible con Roll20',
