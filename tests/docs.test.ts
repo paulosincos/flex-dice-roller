@@ -136,7 +136,7 @@ function anchorsOf(file: string): Set<string> {
 
 test('every link and image of the docs goes to something that is there', () => {
   const anchors = new Map<string, Set<string>>();
-  for (const page of [...pages, 'ROADMAP.md', 'IDEAS.md', 'CHANGELOG.md']) {
+  for (const page of [...pages, 'CONTRIBUTING.md', 'ROADMAP.md', 'IDEAS.md', 'CHANGELOG.md']) {
     const text = read(page).replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '``');
     const targets = [...text.matchAll(/\]\(([^)\s]+)\)/g), ...text.matchAll(/(?:src|link): (\S+)/g), ...text.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
     for (const target of targets) {
