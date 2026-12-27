@@ -2,12 +2,13 @@
 import { ItemView, Menu, Platform, setIcon } from 'obsidian';
 import type { WorkspaceLeaf } from 'obsidian';
 import type FlexDiceRollerPlugin from '../main.ts';
+import { ENTERING } from './arrivals.ts';
 import { AskModal } from './ask-modal.ts';
 import { drawCard } from './card.ts';
 import type { CardState } from './card.ts';
 import type { DrawMarkdown } from './draw.ts';
 import { FormulaModal } from './formulas.ts';
-import { clockText } from './entries.ts';
+import { spanText } from './entries.ts';
 import { historyFormula, isPinned } from './history.ts';
 import type { HistoryEntry } from './entry.ts';
 import { docsUrl, t } from './i18n.ts';
@@ -21,9 +22,6 @@ import type { TemplateId } from './templates.ts';
 import { appLink, guard, MarkdownSlot, noteName } from './ui.ts';
 
 export const VIEW_TYPE = 'flex-dice-roller-history';
-
-/** How long a new card of the history shows that it is new, in milliseconds. It is in `styles.css` too. */
-export const ENTERING = 1200;
 
 /** How many cards of a session are drawn before the others are asked for. */
 const SHOWN_CARDS = 100;
@@ -127,7 +125,14 @@ export class HistoryView extends ItemView {
       },
     });
     this.roller = roller;
-    const size = new ResizeObserver(() => roller.limit(contentEl.clientHeight / 2));
+    let inSight = false;
+    const size = new ResizeObserver(() => {
+      roller.limit(contentEl.clientHeight / 2);
+      // A tab or a sidebar that is hidden has no size, and gets it back before it is painted.
+      const before = inSight;
+      inSight = this.inSight();
+      if (inSight && !before) this.enter(list);
+    });
     size.observe(contentEl);
     this.register(() => {
       size.disconnect();
@@ -260,13 +265,13 @@ export class HistoryView extends ItemView {
       list.createDiv({ cls: 'flex-dice-roller-label flex-dice-roller-list__title', text: t('view.pinned') });
       for (const entry of pinned) this.drawEntry(list, entry, drawing);
     }
-    for (const { id, start, newest, entries } of sessions) {
+    for (const { id, newest, entries } of sessions) {
       let open = true;
       if (pinned.length > 0 || sessions.length > 1) {
         open = this.opened.get(id) ?? newest;
         const title = list.createDiv({ attr: { 'data-id': `session-${id}` } }).createEl('button', { cls: 'flex-dice-roller-session', attr: { type: 'button', 'aria-expanded': String(open) } });
         setIcon(title.createSpan({ cls: 'flex-dice-roller-card__icon' }), open ? 'chevron-down' : 'chevron-right');
-        title.createSpan({ text: t('view.session', { when: clockText(start, Date.now()), count: entries.length }) });
+        title.createSpan({ text: t('view.session', { when: spanText(entries[entries.length - 1].at, entries[0].at, Date.now()), count: entries.length }) });
         title.addEventListener('click', () => {
           this.opened.set(id, !open);
           this.render();
@@ -288,11 +293,20 @@ export class HistoryView extends ItemView {
     if (focused?.id) list.find(`[data-id="${focused.id}"]`)?.querySelectorAll<HTMLElement>('button, a')[focused.at]?.focus({ preventScroll: true });
   }
 
-  /** The cards of the rolls that were just made open their place, and are lit for a moment. The list can be drawn again meanwhile: they go on from where they were. */
+  private inSight(): boolean {
+    return this.contentEl.clientHeight > 0;
+  }
+
+  /**
+   * The cards of the rolls that were just made open their place, and are lit for a moment. The list can be drawn again, or
+   * hidden, meanwhile: they go on from where they were. While the tray is hidden, a new roll waits for it.
+   */
   private enter(list: HTMLElement): void {
+    if (!this.inSight()) return;
+    const entering = this.plugin.arrivals.show(Date.now());
     for (const card of list.findAll('.flex-dice-roller-card')) {
-      const past = this.plugin.entering(card.getAttribute('data-id') ?? '');
-      if (past === null) continue;
+      const past = entering.get(card.getAttribute('data-id') ?? '');
+      if (past === undefined) continue;
       card.addClass('is-entering');
       card.setCssProps({ '--flex-dice-roller-tall': `${card.offsetHeight}px`, '--flex-dice-roller-past': `-${past}ms` });
       // The browser starts the animations again each time that a hidden tab comes back, so they do not stay in the card.

@@ -91,6 +91,43 @@ test('a card that already entered does not enter again when the tab of the dice 
   await app.eval(`${plugin}.changeHistory((h) => h.slice(1))`);
 });
 
+test('a roll made with the dice tray hidden enters once, when the tray is seen', async (t) => {
+  await openPanel();
+  const tray = `app.workspace.getLeavesOfType('flex-dice-roller-history')[0]`;
+  const entering = () => app.eval<number[]>(`[...new Set(document.getAnimations().filter((a) => /^flex-dice-roller-(enter|lit)$/.test(a.animationName)).map((a) => [...document.querySelectorAll('${CARD}')].indexOf(a.effect.target)))].sort()`);
+  const roll = () => app.eval(`${plugin}.rollEntry({ id: 'x', formula: '2d6', notation: 'roll20', at: 0 })`);
+  const seen = (yes: boolean) => app.until(`(document.querySelector('${PANEL}')?.getClientRects().length > 0) === ${yes}`);
+  const ways: [string, string, string][] = [
+    ['another tab', `(() => { const mine = ${tray}; mine.parent.selectTab(mine.parent.children.find((leaf) => leaf !== mine)); })()`, `(() => { const mine = ${tray}; mine.parent.selectTab(mine); })()`],
+    ['the sidebar', 'app.workspace.rightSplit.collapse()', 'app.workspace.rightSplit.expand()'],
+    ['no tray', `${tray}.detach()`, `app.commands.executeCommandById('flex-dice-roller:open-history')`],
+  ];
+  for (const [name, hide, show] of ways) {
+    await t.test(name, async () => {
+      await app.eval(`void ${hide}`);
+      await seen(false);
+      await roll();
+      await roll();
+      // Longer than the animation.
+      await sleep(1500);
+      await app.eval(`void ${show}`);
+      await seen(true);
+      assert.deepEqual(await entering(), [0, 1]);
+      // Only once.
+      await sleep(1500);
+      assert.deepEqual(await entering(), []);
+      await app.eval(`void ${hide}`);
+      await seen(false);
+      await app.eval(`void ${show}`);
+      await seen(true);
+      await sleep(100);
+      assert.deepEqual(await entering(), []);
+    });
+  }
+  await app.eval(`${plugin}.changeHistory((h) => h.slice(6))`);
+  await openPanel();
+});
+
 test('the buttons build a formula, and the panel rolls it with the open note', async () => {
   await app.rolled('roller.md', 'live');
   await openPanel();
@@ -277,6 +314,8 @@ test('the list is divided into sessions, and can show one note', async () => {
   const sessions = await texts('.flex-dice-roller-session');
   assert.equal(sessions.length, 3);
   assert.match(sessions[0], /rolls: 3$/);
+  // From its first roll to its last one.
+  assert.match(sessions[1], /^\d{4}-\d\d-\d\d \d\d:\d\d–\d\d:\d\d · rolls: 2$/);
   assert.equal((await texts(CARD)).length, 3);
   await app.click('.flex-dice-roller-session', 1);
   assert.equal((await texts(CARD)).length, 5);

@@ -2,8 +2,8 @@
 
 Each roll shows in a card, with the note it came from. Click it to see each result with its dice, to copy it, to [edit it](#editing-a-roll), to use its formula, and, in its **…**, to pin it, to save its formula, to show it to your [players](second-screen.md) or to delete it.
 
-- **A new roll** shows on top, and is highlighted for a moment.
-- **Sessions:** a new one starts after 4 hours with no roll. The older ones are folded.
+- **A new roll** shows on top, and is highlighted for a moment. If the dice tray was hidden, this waits for you to open it, for up to a minute.
+- **Sessions:** a new one starts after 4 hours with no roll. The older ones are folded. The title of each one has the times of its first and last rolls, such as `20:13–23:50`.
 - **Only this note** shows the rolls of the note that is open.
 - **Pinned** rolls stay on top, are never deleted automatically, and stay when you clear the history.
 - **Size of the history** in the settings is 500 at first.

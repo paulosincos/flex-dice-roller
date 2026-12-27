@@ -128,12 +128,21 @@ export function followNote(entries: readonly HistoryEntry[], from: string, to: s
 }
 
 const padded = (n: number, length = 2): string => String(n).padStart(length, '0');
+const timeText = (date: Date): string => `${padded(date.getHours())}:${padded(date.getMinutes())}`;
 const dayText = (date: Date): string => `${padded(date.getFullYear(), 4)}-${padded(date.getMonth() + 1)}-${padded(date.getDate())}`;
 
 /** When an entry was rolled, in the local time: `21:04`, with the day before it when it is not the one of `now`. */
 export function clockText(at: number, now: number): string {
   const when = new Date(at);
-  const clock = `${padded(when.getHours())}:${padded(when.getMinutes())}`;
   const day = dayText(when);
-  return day === dayText(new Date(now)) ? clock : `${day} ${clock}`;
+  return day === dayText(new Date(now)) ? timeText(when) : `${day} ${timeText(when)}`;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** From when to when some entries were rolled: `20:13–23:50`, with the day before it as in `clockText`. A game that passes midnight has only the day it started. */
+export function spanText(from: number, to: number, now: number): string {
+  const start = clockText(from, now);
+  if (start === clockText(to, now)) return start;
+  return to - from < DAY ? `${start}–${timeText(new Date(to))}` : `${start} – ${clockText(to, now)}`;
 }

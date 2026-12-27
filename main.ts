@@ -71,7 +71,8 @@ import { eventOf, makeApi } from './src/api.ts';
 import { Outside } from './src/outside.ts';
 import { SecondScreen } from './src/second-screen.ts';
 import { StandIn } from './src/stand-in.ts';
-import { ENTERING, HistoryView, VIEW_TYPE } from './src/panel.ts';
+import { Arrivals } from './src/arrivals.ts';
+import { HistoryView, VIEW_TYPE } from './src/panel.ts';
 import { ReviewModal } from './src/review-modal.ts';
 import type { Reviewing } from './src/review-modal.ts';
 import { cameFrom } from './src/came-from.ts';
@@ -134,8 +135,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
   private folded: boolean | null = null;
   private stopped: boolean | null = null;
   private anyway: boolean | null = null;
-  /** When each of the last rolls entered the history, by the id of its entry: its card shows it. */
-  private readonly entered = new Map<string, number>();
+  /** The rolls whose cards still have to show that they are new. */
+  readonly arrivals = new Arrivals();
   /** How many throws in a row were too slow. */
   private slow = 0;
   private telling = 0;
@@ -422,12 +423,6 @@ export default class FlexDiceRollerPlugin extends Plugin {
     await saved;
   }
 
-  /** How long ago a roll entered the history, in milliseconds, while its card still shows it; or else null. */
-  entering(id: string): number | null {
-    const past = Date.now() - (this.entered.get(id) ?? -Infinity);
-    return past < ENTERING ? past : null;
-  }
-
   /** A note has another path now. Its results stay with it, and so does what can be taken back. The rolls that are drawn have the new path already. */
   private follow(before: string, path: string) {
     this.rolls.rename(noteKeys(before), noteKeys(path));
@@ -567,8 +562,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
     if (keep) {
       this.logbook.add(entry);
       const { from } = entry;
-      for (const [id, at] of this.entered) if (Date.now() - at > ENTERING) this.entered.delete(id);
-      this.entered.set(entry.id, Date.now());
+      this.arrivals.add(entry.id, Date.now());
       guard(this.changeHistory((history) => [entry, ...(from ? markEdited(history, from.id, entry.id) : history)]));
       const event = eventOf(entry, this.drawOptions(null));
       try {

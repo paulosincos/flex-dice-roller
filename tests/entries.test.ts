@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { roll } from 'diceglot';
 import { roll20 } from 'diceglot-roll20';
-import { clockText, followNote, keepNewest, readEntries, recentOf } from '../src/entries.ts';
+import { clockText, followNote, keepNewest, readEntries, recentOf, spanText } from '../src/entries.ts';
 import { partsOf } from '../src/engine.ts';
 import type { HistoryEntry } from '../src/entry.ts';
 import { entryNotation, entryText, historyFormula, makeEntry } from '../src/history.ts';
@@ -251,4 +251,14 @@ test('the time alone for today, with the day for any other', () => {
   assert.equal(clockText(at(2026, 11, 23, 23, 59), now), '2026-12-23 23:59', 'minutes ago, and yesterday');
   assert.equal(clockText(at(2025, 11, 24, 9, 7), now), '2025-12-24 09:07', 'the same day of another year');
   assert.equal(clockText(at(2027, 0, 2, 3, 4), now), '2027-01-02 03:04');
+});
+
+test('a session says from when to when it was', () => {
+  const at = (...when: [number, number, number, number, number]) => new Date(...when).getTime();
+  const now = at(2026, 11, 24, 21, 0);
+  assert.equal(spanText(at(2026, 11, 24, 14, 5), at(2026, 11, 24, 19, 30), now), '14:05–19:30');
+  assert.equal(spanText(at(2026, 11, 24, 14, 5), at(2026, 11, 24, 14, 5) + 30_000, now), '14:05', 'one minute');
+  assert.equal(spanText(at(2026, 11, 20, 20, 13), at(2026, 11, 20, 23, 50), now), '2026-12-20 20:13–23:50');
+  assert.equal(spanText(at(2026, 11, 23, 20, 13), at(2026, 11, 24, 1, 10), now), '2026-12-23 20:13–01:10', 'past midnight');
+  assert.equal(spanText(at(2026, 11, 20, 20, 13), at(2026, 11, 22, 1, 10), now), '2026-12-20 20:13 – 2026-12-22 01:10', 'more than a day');
 });

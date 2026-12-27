@@ -137,6 +137,21 @@ test('the docs open from the menu of the dice tray, which stays inside the scree
   await shutTray();
 });
 
+test('a roll of a note shows as new when the dice tray opens after it', async () => {
+  await app.note('first.md');
+  await app.eval(`document.querySelectorAll('${ROLL}')[0].click()`);
+  await landed();
+  await sleep(1500);
+  await openTray();
+  assert.deepEqual(await app.eval(`[...document.querySelectorAll('${PANEL} .flex-dice-roller-card')].flatMap((e, i) => (e.matches('.is-entering') ? [i] : []))`), [0]);
+  await app.screenshot('phone-entering');
+  await sleep(1200);
+  await shutTray();
+  await openTray();
+  assert.equal(await app.eval(`document.querySelectorAll('${PANEL} .is-entering').length`), 0);
+  await shutTray();
+});
+
 test('a capital at the start, as the keyboard of a phone writes it, is a roll too', async () => {
   await app.note('capital.md');
   assert.equal(await app.eval(`document.querySelectorAll('${ROLL}').length`), 2);

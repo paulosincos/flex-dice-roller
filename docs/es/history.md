@@ -2,8 +2,8 @@
 
 Cada tirada aparece en una tarjeta, con la nota de la que vino. Haz clic en ella para ver cada resultado con sus dados, para copiarla, para [editarla](#editar-una-tirada), para usar su fórmula y, en su **…**, para fijarla, para guardar su fórmula, para mostrarla a tus [jugadores](second-screen.md) o para eliminarla.
 
-- **Una tirada nueva** aparece arriba, y se resalta un momento.
-- **Sesiones:** empieza una nueva tras 4 horas sin tiradas. Las más antiguas están plegadas.
+- **Una tirada nueva** aparece arriba, y se resalta un momento. Si la bandeja de dados estaba oculta, el resaltado espera a que la abras, hasta un minuto.
+- **Sesiones:** empieza una nueva tras 4 horas sin tiradas. Las más antiguas están plegadas. El título de cada una tiene la hora de la primera y de la última tirada, como `20:13–23:50`.
 - **Solo esta nota** muestra las tiradas de la nota que está abierta.
 - **Las fijadas** se quedan arriba, nunca se eliminan automáticamente, y siguen ahí cuando vacías el historial.
 - **Tamaño del historial,** en los ajustes, empieza en 500.

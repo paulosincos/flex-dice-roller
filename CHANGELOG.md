@@ -6,6 +6,8 @@ What each version brought. The text of a version is also the text of its release
 
 - **Documentation,** in the **…** of the dice tray and at the top of the settings, opens the [docs](https://paulosincos.github.io/flex-dice-roller/) in the browser, in Portuguese or Spanish when Obsidian is in one of them, and in English otherwise.
 - A new card of the history shows that it is new only once. Before, it did so again each time that you left the tab of the dice tray and came back.
+- A roll made while the dice tray is hidden shows that it is new when you open the tray, for up to a minute after the roll.
+- The title of a session in the history has the times of its first and last rolls, such as `20:13–23:50`. Before, it had only the first one, and looked like the time of all of them.
 
 ## 1.0.2
 
