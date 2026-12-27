@@ -76,6 +76,21 @@ test('only the card of a new roll is seen to enter, also when the list is drawn 
   await app.eval(`${plugin}.changeHistory((h) => h.slice(5))`);
 });
 
+test('a card that already entered does not enter again when the tab of the dice tray comes back', async () => {
+  await openPanel();
+  const motions = () => app.eval<string[]>(`document.getAnimations().map((a) => a.animationName).filter((name) => /^flex-dice-roller-(enter|lit)$/.test(name))`);
+  const mine = `app.workspace.getLeavesOfType('flex-dice-roller-history')[0]`;
+  await app.eval(`${plugin}.rollEntry({ id: 'x', formula: '2d6', notation: 'roll20', at: 0 })`);
+  assert.equal((await motions()).length, 2);
+  await sleep(1500);
+  await app.eval(`(() => { const mine = ${mine}; mine.parent.selectTab(mine.parent.children.find((leaf) => leaf !== mine)); })()`);
+  await app.until(`document.querySelector('${CARD}').getClientRects().length === 0`);
+  await app.eval(`(() => { const mine = ${mine}; mine.parent.selectTab(mine); })()`);
+  await app.until(`document.querySelector('${CARD}').getClientRects().length > 0`);
+  assert.deepEqual(await motions(), []);
+  await app.eval(`${plugin}.changeHistory((h) => h.slice(1))`);
+});
+
 test('the buttons build a formula, and the panel rolls it with the open note', async () => {
   await app.rolled('roller.md', 'live');
   await openPanel();

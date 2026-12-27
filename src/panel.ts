@@ -22,6 +22,9 @@ import { appLink, guard, MarkdownSlot, noteName } from './ui.ts';
 
 export const VIEW_TYPE = 'flex-dice-roller-history';
 
+/** How long a new card of the history shows that it is new, in milliseconds. It is in `styles.css` too. */
+export const ENTERING = 1200;
+
 /** How many cards of a session are drawn before the others are asked for. */
 const SHOWN_CARDS = 100;
 
@@ -292,6 +295,8 @@ export class HistoryView extends ItemView {
       if (past === null) continue;
       card.addClass('is-entering');
       card.setCssProps({ '--flex-dice-roller-tall': `${card.offsetHeight}px`, '--flex-dice-roller-past': `-${past}ms` });
+      // The browser starts the animations again each time that a hidden tab comes back, so they do not stay in the card.
+      card.win.setTimeout(() => card.removeClass('is-entering'), ENTERING - past);
     }
   }
 

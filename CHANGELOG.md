@@ -5,6 +5,7 @@ What each version brought. The text of a version is also the text of its release
 ## Unreleased
 
 - **Documentation,** in the **…** of the dice tray and at the top of the settings, opens the [docs](https://paulosincos.github.io/flex-dice-roller/) in the browser, in Portuguese or Spanish when Obsidian is in one of them, and in English otherwise.
+- A new card of the history shows that it is new only once. Before, it did so again each time that you left the tab of the dice tray and came back.
 
 ## 1.0.2
 
