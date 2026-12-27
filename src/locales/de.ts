@@ -258,6 +258,7 @@ const de: Messages = {
   'view.undone': 'rückgängig gemacht',
   'view.onlyNote': 'Nur diese Notiz',
   'view.options': 'Optionen des Würfeltellers',
+  'view.docs': 'Dokumentation',
   'view.insertRoll': 'Diese Formel in die Notiz einfügen',
   'view.template': 'Vorlage: {name}',
   'view.pinned': 'Angeheftet',
@@ -275,6 +276,9 @@ const de: Messages = {
   'view.edited': 'bearbeitet',
   'view.editedFrom': 'bearbeitet aus {result}',
 
+  'setting.docs.name': 'Dokumentation',
+  'setting.docs.desc': 'Was man in jedem Spiel schreibt und alles, was das Plugin kann. Auf Englisch, öffnet sich im Browser.',
+  'setting.docs.button': 'Öffnen',
   'setting.notation.name': 'Würfelnotation',
   'setting.notation.desc': 'So wird jede Formel ohne Flag gelesen. Wenn du die Notation änderst, würfeln diese Formeln in allen Notizen anders. Um für einen einzelnen Wurf eine andere Notation zu verwenden, beende seine Formel mit |roll20, |fvtt, |diceroller oder |rpgdiceroller, etwa 2d6|fvtt.',
   'setting.notation.roll20': 'Kompatibel mit Roll20',

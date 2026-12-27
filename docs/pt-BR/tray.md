@@ -14,6 +14,8 @@ A bandeja de dados, na barra lateral, e a janela de rolagem têm as mesmas parte
 
 **Inserir esta fórmula na nota,** no **…** da bandeja de dados, escreve o que está no campo como uma rolagem, onde está o cursor da nota. A nota tem que estar aberta para escrever.
 
+**Documentação,** no mesmo **…**, abre estas páginas no navegador. Elas também estão no topo das [configurações](settings.md#configurações).
+
 No celular, o rolador fica embaixo na bandeja de dados.
 
 ## Templates

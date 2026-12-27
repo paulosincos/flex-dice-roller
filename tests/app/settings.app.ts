@@ -66,6 +66,16 @@ test('what is typed has a button for its original value, only when it is another
   assert.equal(await app.eval(`${field(TIME)}.getAttribute('aria-invalid')`), 'false');
 });
 
+test('the docs open from the first row', async () => {
+  await open();
+  assert.equal(await app.eval(`${tab}.querySelector('.setting-item-name').textContent`), 'Documentation');
+  await app.eval(`(window.realOpen = window.open, window.open = (url) => { window.went = url; return null; }, ${row('Documentation')}.scrollIntoView({ block: 'center' }))`);
+  await app.otherWindow('settings-docs').catch(() => app.screenshot('settings-docs'));
+  await app.eval(`${row('Documentation')}.querySelector('button').click()`);
+  await app.eval(`void (window.open = window.realOpen)`);
+  assert.equal(await app.eval(`window.went`), 'https://paulosincos.github.io/flex-dice-roller/');
+});
+
 test('fewer rolls to keep asks before any roll is deleted', async () => {
   await app.eval(`(async () => { for (let i = 0; i < 5; i++) await FlexDiceRoller.roll('1d6', { history: true }); ${plugin}.pinEntry(${plugin}.history[0].id, true); })()`);
   await app.until(`${plugin}.history.length === 5`);

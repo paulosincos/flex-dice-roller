@@ -263,6 +263,7 @@ const en = {
   'view.undone': 'undone',
   'view.onlyNote': 'Only this note',
   'view.options': 'Dice tray options',
+  'view.docs': 'Documentation',
   'view.insertRoll': 'Insert this formula in the note',
   'view.template': 'Template: {name}',
   'view.pinned': 'Pinned',
@@ -281,6 +282,9 @@ const en = {
   'view.editedFrom': 'edited from {result}',
 
   // Settings
+  'setting.docs.name': 'Documentation',
+  'setting.docs.desc': 'What to write in each game, and everything that the plugin does. Opens in the browser.',
+  'setting.docs.button': 'Open',
   'setting.notation.name': 'Dice notation',
   'setting.notation.desc': 'How formulas without a flag are read. Changing it changes how these formulas roll in every note. To use another notation for a single roll, end its formula with |roll20, |fvtt, |diceroller or |rpgdiceroller, as in 2d6|fvtt.',
   'setting.notation.roll20': 'Compatible with Roll20',

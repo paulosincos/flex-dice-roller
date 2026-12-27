@@ -25,6 +25,7 @@ Están en **Opciones → Flex Dice Roller**. Una [marca](flags.md) en una tirada
 
 | Ajuste | Qué hace |
 | --- | --- |
+| Documentación | Abre estas páginas en el navegador. También están en el **…** de la bandeja de dados. |
 | Notación de dados | Cómo se leen las fórmulas sin marca: mira [las notaciones](notation.md#las-notaciones). Cambiarla modifica cómo se tiran esas fórmulas en todas las notas. |
 | Plantilla de dados | Los botones de la bandeja de dados y de la ventana de tiradas: mira [las plantillas](tray.md#plantillas). |
 | Tus plantillas | Crea una plantilla con los botones que elijas, o edita la que está en uso: mira [una plantilla propia](tray.md#una-plantilla-propia). |

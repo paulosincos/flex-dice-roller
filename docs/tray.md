@@ -14,6 +14,8 @@ The dice tray, in the sidebar, and the roll dialog have the same parts:
 
 **Insert this formula in the note,** in the **…** of the dice tray, writes what is in the field as a roll, where the cursor of the note is. The note has to be open to write.
 
+**Documentation,** in the same **…**, opens these pages in the browser. They are also at the top of the [settings](settings.md#settings).
+
 On a phone the roller is at the bottom of the dice tray.
 
 ## Templates

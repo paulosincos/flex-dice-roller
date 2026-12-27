@@ -25,6 +25,7 @@ Elas ficam em **Configurações → Flex Dice Roller**. Um [marcador](flags.md) 
 
 | Configuração | O que ela faz |
 | --- | --- |
+| Documentação | Abre estas páginas no navegador. Elas também estão no **…** da bandeja de dados. |
 | Notação dos dados | Como são lidas as fórmulas sem marcador: veja [as notações](notation.md#as-notações). Trocar a notação muda o jeito de rolar essas fórmulas em todas as notas. |
 | Template dos dados | Os botões da bandeja de dados e da janela de rolagem: veja [templates](tray.md#templates). |
 | Seus templates | Crie um template com os botões que escolher, ou edite o que está em uso: veja [um template seu](tray.md#um-template-seu). |

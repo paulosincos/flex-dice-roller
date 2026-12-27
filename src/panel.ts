@@ -10,7 +10,7 @@ import { FormulaModal } from './formulas.ts';
 import { clockText } from './entries.ts';
 import { historyFormula, isPinned } from './history.ts';
 import type { HistoryEntry } from './entry.ts';
-import { t } from './i18n.ts';
+import { docsUrl, t } from './i18n.ts';
 import { Roller } from './roller.ts';
 import { sessionsOf } from './sessions.ts';
 import { templateNames } from './settings.ts';
@@ -215,6 +215,7 @@ export class HistoryView extends ItemView {
           this.drawHead();
         }))
         .addItem((item) => item.setTitle(t('view.template', { name: templateNames(plugin.settings)[plugin.settings.template] })).setIcon('layout-grid').onClick(() => this.chooseTemplate(more)))
+        .addItem((item) => item.setTitle(t('view.docs')).setIcon('book-open').onClick(() => window.open(docsUrl())))
         .addItem((item) => item.setTitle(t('view.clear')).setIcon('trash-2').setSection('danger').setDisabled(plugin.history.every(isPinned)).onClick(() => this.askToClear()))
         .showAtPosition({ x: box.left, y: box.bottom }, head.doc);
     });

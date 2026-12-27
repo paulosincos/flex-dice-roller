@@ -91,6 +91,7 @@ These are made once and used everywhere, so two places never disagree.
 - **The templates of the plugin cannot be changed.** A new one starts from any of them.
 - **The list of templates** has Basic first, and then the ones of the plugin and of the person together, by their names. In the dice tray a line comes after Basic. The settings have the list of the system, where a line may not show.
 - **On a phone** the roller is at the bottom, near the thumb, and never takes more than half of the panel.
+- **The docs are in the … of the dice tray and at the top of the settings,** and not in a button of their own, which would take room from the tray on a phone.
 
 ### History and editing
 

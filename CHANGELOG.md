@@ -2,6 +2,10 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
+## Unreleased
+
+- **Documentation,** in the **…** of the dice tray and at the top of the settings, opens the [docs](https://paulosincos.github.io/flex-dice-roller/) in the browser, in Portuguese or Spanish when Obsidian is in one of them, and in English otherwise.
+
 ## 1.0.2
 
 Fixes in the random tables and in the rolls of a note that gets another name. Formulas roll as before; only a table with a header such as `2d6` is now picked in another way.

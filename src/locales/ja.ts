@@ -258,6 +258,7 @@ const ja: Messages = {
   'view.undone': '取り消し済み',
   'view.onlyNote': 'このノートのみ',
   'view.options': 'ダイストレイのオプション',
+  'view.docs': 'ドキュメント',
   'view.insertRoll': 'この式をノートに挿入',
   'view.template': 'テンプレート：{name}',
   'view.pinned': '固定済み',
@@ -275,6 +276,9 @@ const ja: Messages = {
   'view.edited': '編集済み',
   'view.editedFrom': '{result} から編集',
 
+  'setting.docs.name': 'ドキュメント',
+  'setting.docs.desc': 'ゲームごとの書き方と、プラグインの全機能。英語のページをブラウザーで開きます。',
+  'setting.docs.button': '開く',
   'setting.notation.name': 'ダイス記法',
   'setting.notation.desc': 'フラグのないすべての式の読み取り方です。変更すると、すべてのノートでの振り方が変わります。1 つのロールだけ別の記法で振るには、2d6|fvtt のように、式の最後に |roll20、|fvtt、|diceroller、|rpgdiceroller を付けます。',
   'setting.notation.roll20': 'Roll20 互換',

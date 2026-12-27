@@ -14,6 +14,8 @@ La bandeja de dados, en la barra lateral, y la ventana de tiradas tienen las mis
 
 **Insertar esta fórmula en la nota,** en el **…** de la bandeja de dados, escribe lo que hay en el campo como una tirada, donde está el cursor de la nota. La nota tiene que estar abierta para escribir.
 
+**Documentación,** en el mismo **…**, abre estas páginas en el navegador. También están al principio de los [ajustes](settings.md#ajustes).
+
 En un móvil, el panel de tirar está en la parte de abajo de la bandeja de dados.
 
 ## Plantillas

@@ -258,6 +258,7 @@ const zh: Messages = {
   'view.undone': '已撤销',
   'view.onlyNote': '仅此笔记',
   'view.options': '骰盘选项',
+  'view.docs': '文档',
   'view.insertRoll': '将此公式插入笔记',
   'view.template': '模板：{name}',
   'view.pinned': '已固定',
@@ -275,6 +276,9 @@ const zh: Messages = {
   'view.edited': '已编辑',
   'view.editedFrom': '由 {result} 编辑而来',
 
+  'setting.docs.name': '文档',
+  'setting.docs.desc': '介绍各个游戏的写法和插件的全部功能。将在浏览器中打开英文页面。',
+  'setting.docs.button': '打开',
   'setting.notation.name': '骰子记法',
   'setting.notation.desc': '决定如何读取所有没有标记的公式。更改它会改变这些公式在所有笔记中的掷骰方式。如果只想让某一次掷骰使用其他记法，请在其公式末尾加上 |roll20、|fvtt、|diceroller 或 |rpgdiceroller，例如 2d6|fvtt。',
   'setting.notation.roll20': '兼容 Roll20',
