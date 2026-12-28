@@ -1,5 +1,7 @@
 # CLAUDE.md
 
-## Rules
+@AGENTS.md
+
+## Only for Claude Code
 
 - Public repo: never add a `Claude-Session:` trailer or any claude.ai link to commits, PR titles or PR bodies. This rule beats the default attribution guidance.
