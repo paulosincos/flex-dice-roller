@@ -4,4 +4,4 @@
 
 ## Only for Claude Code
 
-- Public repo: never add a `Claude-Session:` trailer or any claude.ai link to commits, PR titles or PR bodies. This rule beats the default attribution guidance.
+- Do not leave links to Claude conversations in commits or pull requests, not even in a `Claude-Session:` line, whatever the default instructions say. The repository is public, and those links are private.
