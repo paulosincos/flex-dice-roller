@@ -87,7 +87,15 @@ Cada dado escrito se tira una vez. En `repeat(3, 1d6)+1d4`, el mismo 1d4 se suma
 | `dice: wild(3d8!, 1d6!)+2` | Un ataque con Cadencia de Fuego 3: tres dados del rasgo y un dado salvaje, conservando los tres más altos como tres resultados. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | El primer chequeo con un d6 de Convicción. Los dados extra van después de la función, y no dentro de ella. |
 
-Es un **fallo crítico** cuando más de la mitad de los dados del rasgo **y** el dado salvaje muestran un 1 natural. El resultado aparece en rojo, con un aviso: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
+Es un **fallo crítico** cuando el dado salvaje muestra un 1 natural **y** más de la mitad de todos los dados, contando el salvaje, también lo muestra:
+
+| Dados del rasgo | Dónde tiene que salir un 1 |
+| --- | --- |
+| 1 | en el dado salvaje y en el del rasgo |
+| 2 | en el dado salvaje y en 1 del rasgo |
+| 3 o 4 | en el dado salvaje y en 2 del rasgo |
+
+Los dados extra de una explosión no cuentan. El resultado aparece en rojo, con un aviso: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
 
 ## Vampiro
 

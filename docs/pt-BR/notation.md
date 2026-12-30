@@ -87,7 +87,15 @@ Cada dado escrito é rolado uma vez. Em `repeat(3, 1d6)+1d4`, o mesmo 1d4 é som
 | `dice: wild(3d8!, 1d6!)+2` | Um ataque com Cadência de Tiro 3: três dados da característica e um dado selvagem, mantendo os três maiores como três resultados. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | O primeiro teste com um d6 de Convicção. Dados extras vão depois da função, e não dentro dela. |
 
-É uma **falha crítica** quando mais da metade dos dados da característica **e** o dado selvagem mostram um 1 natural. O resultado aparece em vermelho, com um aviso: `3 - Falha crítica`. Fora isso, um teste não tem cor.
+É uma **falha crítica** quando o dado selvagem mostra um 1 natural **e** mais da metade de todos os dados, contando o selvagem, também mostra:
+
+| Dados da característica | Onde precisa sair 1 |
+| --- | --- |
+| 1 | no dado selvagem e no da característica |
+| 2 | no dado selvagem e em 1 da característica |
+| 3 ou 4 | no dado selvagem e em 2 da característica |
+
+Os dados extras de uma explosão não contam. O resultado aparece em vermelho, com um aviso: `3 - Falha crítica`. Fora isso, um teste não tem cor.
 
 ## Vampiro
 

@@ -87,7 +87,15 @@ Each written die is rolled once. In `repeat(3, 1d6)+1d4`, the same 1d4 is added 
 | `dice: wild(3d8!, 1d6!)+2` | A Rate of Fire 3 attack: three trait dice and one wild die, keeping the three highest as three results. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | The first test with a d6 Conviction die. Extra dice go after the function, not inside it. |
 
-It is a **critical failure** when more than half of the trait dice **and** the wild die show a natural 1. The result shows in red, with a notice: `3 - Critical failure`. Otherwise a test has no color.
+It is a **critical failure** when the wild die shows a natural 1 **and** more than half of all the dice, counting the wild die, show one too:
+
+| Trait dice | A 1 is needed on |
+| --- | --- |
+| 1 | the wild die and the trait die |
+| 2 | the wild die and 1 trait die |
+| 3 or 4 | the wild die and 2 trait dice |
+
+The extra dice of an explosion do not count. The result shows in red, with a notice: `3 - Critical failure`. Otherwise a test has no color.
 
 ## Vampire
 
