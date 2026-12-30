@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { t } from '../src/i18n.ts';
-import { drawRow } from '../src/table-pick.ts';
+import { drawRow, rollCount } from '../src/table-pick.ts';
 import type { Drawn } from '../src/table-pick.ts';
 import { tableIn } from '../src/table-read.ts';
 import type { NoteTable } from '../src/table-read.ts';
@@ -107,6 +107,27 @@ test('a die picks an empty cell too', () => {
 
 test('it is an error when all are empty', () => {
   assert.equal(drawRow(table('a | b', '-|-', 'x |', 'y |'), 'b', inOrder()), t('table.noColumn', { column: 'b' }));
+});
+
+test('any cell, but not of the first column', () => {
+  const places = table('| Place | Common | Rare |', '|-|-|-|', '| Wood | Rope | Bow |', '| City | Coin | |');
+  const cell = (of: NoteTable, number: number) => drawRow(of, 'xy', inOrder(number), undefined, true);
+  assert.deepEqual([0, 0.34, 0.67, 0.999].map((n) => drawn(cell(places, n)).cells), [['Rope'], ['Bow'], ['Coin'], ['Coin']]);
+  assert.deepEqual(cell(places, 0), { roll: null, by: 'cell', cells: ['Rope'] });
+  // The column of the die is the first one, and is already out.
+  assert.deepEqual([0, 0.999].map((n) => drawn(cell(weather, n)).cells), [['Clear'], ['Snow']]);
+  assert.equal(drawRow(table('a | b', '-|-', 'x |'), 'xy', inOrder(), undefined, true), t('table.noCells'));
+});
+
+test('a column with the name comes before any cell, and so does a lookup table', () => {
+  assert.deepEqual(drawn(drawRow(table('a | b | xy', '-|-|-', '1 | 2 | 3'), 'xy', () => 0, undefined, true)), { roll: null, by: 'row', cells: ['3'] });
+  assert.deepEqual(drawRow(travel, 'xy', inOrder(face(1, 6), face(2, 6)), undefined, true), { roll: 3, by: { formula: '2d6' }, cells: ['Quiet'] });
+});
+
+test('how many rows', () => {
+  assert.equal(rollCount('1d4+1', inOrder(face(3, 4))), 4);
+  assert.equal(rollCount('D4 + 1', inOrder(face(3, 4))), 4);
+  assert.equal(rollCount('1d4-3', inOrder(face(1, 4))), -2);
 });
 
 test('the warning goes with the result, also with no row', () => {

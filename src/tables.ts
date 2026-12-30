@@ -22,7 +22,7 @@ import { keepPicks } from './picks.ts';
 import type { PickedCell, TablePick } from './picks.ts';
 import { readTarget } from './table-code.ts';
 import type { TableCode } from './table-code.ts';
-import { drawRow, warningOf } from './table-pick.ts';
+import { drawRow, rollCount, warningOf } from './table-pick.ts';
 import type { Drawn } from './table-pick.ts';
 import { columnCalled, tableIn } from './table-read.ts';
 import type { NoteTable } from './table-read.ts';
@@ -325,26 +325,36 @@ async function pickTagged(roll: TableCode, tag: string, source: string, host: Pi
  */
 export async function pickAlone(roll: TableCode, source: string, host: PickHost, random: () => number, defaults?: DicerollerDefaults, own: string | null = null): Promise<Drawn[] | { error: string }> {
   if (roll.tag !== undefined) return pickTagged(roll, roll.tag, source, host, random, defaults);
-  const count = roll.rows ?? 1;
-  if (count > MAX_ROWS) return { error: t('error.tooManyResults', { max: MAX_ROWS }) };
-  const { want, column } = roll;
   const text = await readText(roll, source, host);
   if (typeof text !== 'string') return text;
+  const formula = typeof roll.rows === 'string' ? roll.rows : null;
+  const count = typeof roll.rows === 'string' ? rollCount(roll.rows, random) : (roll.rows ?? 1);
+  if (typeof count === 'string') return { error: count };
+  if (count > MAX_ROWS) return { error: t('error.tooManyResults', { max: MAX_ROWS }) };
+  const said = formula === null ? {} : { count: { formula, total: count } };
+  // Dice such as `1d4-2` can ask for none, and the result says so.
+  if (count < 1) return [{ roll: count, cells: [t('table.noRow')], none: true, ...said }];
+  const found = await pickRows(roll, count, text, source, host, random, defaults, own);
+  return 'error' in found ? found : found.map((row, i) => (i === 0 ? { ...row, ...said } : row));
+}
+
+async function pickRows(roll: TableCode, count: number, text: string, source: string, host: PickHost, random: () => number, defaults: DicerollerDefaults | undefined, own: string | null): Promise<Drawn[] | { error: string }> {
+  const { want, column } = roll;
   const rows: Drawn[] = [];
   // After a block id, `|list` is first the name of a column.
   const named = want !== undefined && typeof column === 'string';
-  const table = want === undefined || want === 'table' || named ? tableIn(text, roll.section) : null;
+  const table = want === undefined || want === 'table' || named ? tableIn(text, roll.section, roll.lookup) : null;
   const has = table !== null && named && columnCalled(table, column) >= 0;
   if (table && (!named || has || want === 'table')) {
     for (let i = 0; i < count; i++) {
-      const picked = drawRow(table, named && !has ? null : column, random, defaults);
+      const picked = drawRow(table, named && !has ? null : column, random, defaults, roll.cell);
       if (typeof picked === 'string') return { error: picked };
       rows.push(picked);
     }
     return rows;
   }
   // A column is only of a table.
-  if (want === 'table' || (want === undefined && column !== null)) return noTable(roll);
+  if (want === 'table' || roll.lookup !== undefined || (want === undefined && column !== null)) return noTable(roll);
   const parts = await partsOf(roll.note, source, host);
   if (!parts) return want === undefined ? noTable(roll) : nothing(roll, source);
   for (let i = 0; i < count; i++) {

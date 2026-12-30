@@ -61,6 +61,7 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   notParts: 'error.notParts',
   oneWildDie: 'error.oneWildDie',
   needsDice: 'error.needsDice',
+  onlyD10: 'error.onlyD10',
   functionFailed: 'error.functionFailed',
   functionResult: 'error.functionResult',
   modifierGroup: 'error.modifierGroup',
@@ -72,6 +73,9 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   part: 'error.part',
   stuntPoints: 'result.stuntPoints',
   criticalFailure: 'result.criticalFailure',
+  criticalSuccess: 'result.criticalSuccess',
+  messyCritical: 'result.messyCritical',
+  bestialFailure: 'result.bestialFailure',
 };
 
 /** `t` for a key that is only known at run time; the values are checked by `tests/messages.test.ts`. */

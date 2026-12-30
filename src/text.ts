@@ -66,7 +66,7 @@ export function rollData(formula: string, outcome: Outcome, coin?: Coin): RollDa
 /** The rows of a table roller (`dice: [[Arms^id]]`) as a roll: each row is a result, and its die, if it has one, is what picked it. */
 export function tableData(link: string, rows: readonly Drawn[]): RollData {
   const warning = rows.find((row) => row.warning)?.warning;
-  const picks = together(rows.flatMap(({ by }) => (by ? [{ by }] : [])));
+  const picks = together(rows.flatMap(({ by, count }): TablePick[] => [...(count ? [{ by: { count: count.formula }, rolls: [count.total] }] : []), ...(by ? [{ by }] : [])]));
   return {
     formula: link,
     lines: rows.map(({ roll, cells, none, from, box, cite }) => ({

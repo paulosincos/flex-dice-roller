@@ -47,8 +47,13 @@ Un enlace con un id de bloque también admite la sintaxis de Dice Roller:
 | --- | --- |
 | `[[Nota^id-de-la-tabla]]\|Daño` | Solo la columna con el encabezado `Daño`. Las filas en las que está vacía se saltan, a no ser que un dado elija la fila. |
 | `3d[[Nota^id-de-la-tabla]]`, `3[[Nota^id-de-la-tabla]]` | Tres filas, cada una elegida por separado, así que una se puede repetir. Como máximo 100. |
+| `1d4+1[[Nota^id-de-la-tabla]]` | Tantas filas como digan los dados. Solo admiten lo que admite el encabezado de una tabla. Con 0 o menos, no se elige ninguna fila. |
+| `[[Nota^id-de-la-tabla]]\|xy` | Cualquier celda que no esté vacía, salvo las de la primera columna. Si la tabla tiene una columna llamada `xy`, elige de esa columna. |
+| `[[Nota^id-de-la-tabla]]\|lookup=2d6` | La fila del total de `2d6`, según los números de la primera columna, sea cual sea su encabezado. Puede ir con una columna: `[[Nota^id-de-la-tabla]]\|Daño\|lookup=2d6`. |
 
-Si el primer encabezado empieza por `dice:`, como `dice: 4d6kh3`, la tabla es una tabla de consulta de Dice Roller: la fórmula se tira con la notación Dice Roller, con sus modificadores, y el total elige la fila, con los mismos rangos.
+La fórmula de `lookup=` se tira con la notación Dice Roller. No hay `+` antes del enlace en `1d4+1[[Nota^id-de-la-tabla]]`: con él, como en `1d4+[[Nota^id-de-la-tabla]]`, la tabla es un [número de la fórmula](#una-tabla-dentro-de-una-fórmula).
+
+Si el primer encabezado empieza por `dice:`, como `dice: 4d6kh3`, la tabla es una tabla de consulta de Dice Roller: la fórmula se tira con la notación Dice Roller, con sus modificadores, y el total elige la fila, con los mismos rangos. `|xy` no cambia nada en ella, como en Dice Roller.
 
 ## Un elemento, una línea o un bloque
 

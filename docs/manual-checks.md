@@ -79,6 +79,7 @@ With the note `roller`:
 
 - [ ] In the "…" of the dice tray, choose each template: the buttons of the game are over the dice, all of them fit, and no text is cut. What does not fit is in the "…" beside the field.
 - [ ] Genesys, Star Wars, Successes and Call of Cthulhu: the colors and the shapes of the dice are easy to tell apart, and each button writes its die.
+- [ ] With Vampire (V5) and `6` in the field, two touches on "Hunger die" give `hunger(4d10>=6, 2d10>=6)`, the two buttons show 4 and 2, and the Hunger dice are red when they are thrown.
 - [ ] The button with the flame changes the last die at each touch, and shows `∞`, or `1×` with the Dice Roller notation.
 - [ ] With Savage Worlds and the field empty, "Wild die" opens the list of trait dice in sight, and the keyboard stays closed.
 - [ ] Touches on **Coin** go round yes or no, + or −, heads or tails, and no coin, and the formula that was there comes back in the end.

@@ -11,7 +11,7 @@ import { formulasOf } from '../src/other-plugins.ts';
 import { writtenResult } from '../src/shown.ts';
 import { readRollCode } from '../src/roll-code.ts';
 import { pickTexts } from '../src/picks.ts';
-import { rollData } from '../src/text.ts';
+import { rollData, tableData } from '../src/text.ts';
 import { readTableCode, readTarget, wrongTableFlag } from '../src/table-code.ts';
 import { splitFlags } from '../src/links.ts';
 import { MAX_TABLES, Turn, after, all, cellOf, isPromise, loadSource, pickAlone, recorder, rollWithTables } from '../src/tables.ts';
@@ -229,6 +229,34 @@ test('a table alone gives the row, the column, and the same errors', async () =>
   assert.deepEqual(await pickAlone({ ...link, rows: 101 }, 'Here', many, () => 0), { error: 'That is more than 100 results.' });
 });
 
+test('dice say how many rows, and the result says it too', async () => {
+  const host = vault({ Loot: '| Item | Cost |\n| --- | --- |\n| Rope | 1 |\n| Tent | 9 |\n\n^loot\n\n- Bat\n- Rat\n\n^list' });
+  const link = { note: 'Loot', section: { kind: 'block' as const, name: 'loot' }, column: 1 };
+  const roll = (rows: string, ...numbers: number[][]) => pickAlone({ ...link, rows }, 'Here', host, inOrder(...numbers));
+  const rows = await roll('1d4+1', showing(4, 2), [0, 0.9, 0]);
+  assert.ok(!('error' in rows));
+  assert.deepEqual(rows.map(({ cells }) => cells[0]), ['Rope', 'Tent', 'Rope']);
+  const data = tableData('1d4+1[[Loot^loot]]', rows);
+  assert.deepEqual(data.lines.map((line) => line.value), ['Rope', 'Tent', 'Rope'].map((text) => ({ kind: 'text', text })));
+  assert.deepEqual(pickTexts(data.picks), ['How many: 1d4+1 → 3', 'Picked by row']);
+  // None is a result, and nothing is picked.
+  for (const [formula, total] of [['1d4-1', 0], ['1d4-3', -2]] as const) {
+    const none = await roll(formula, showing(4, 1));
+    assert.ok(!('error' in none));
+    const shown = tableData('x', none);
+    assert.deepEqual([shown.lines.map((line) => line.value), pickTexts(shown.picks)], [[{ kind: 'text', text: `${total} → no row` }], [`How many: ${formula} → ${total}`]]);
+  }
+  assert.deepEqual(await roll('1d100+1', showing(100, 100)), { error: 'That is more than 100 results.' });
+});
+
+test('another formula picks the row, and only of a table', async () => {
+  const host = vault({ Day: '| When | What |\n| --- | --- |\n| 2-6 | Quiet |\n| 7-12 | Storm |\n\n^day\n\nOnly a text. ^text' });
+  const link = (name: string) => ({ note: 'Day', section: { kind: 'block' as const, name }, column: null, lookup: '2d6' });
+  const found = await pickAlone(link('day'), 'Here', host, inOrder(showing(6, 6, 5)));
+  assert.deepEqual(found, [{ roll: 11, by: { formula: '2d6' }, cells: ['Storm'] }]);
+  assert.deepEqual(await pickAlone(link('text'), 'Here', host, () => 0), { error: 'There is no table in "text"' });
+});
+
 test('a block id without the # works inside a formula', async () => {
   const host = vault({ Arms: '| Item | Cost |\n| --- | --- |\n| Sword | 5 |\n\n^arms' });
   const source = await loadSource('Arms^arms', 'Here', host);
@@ -339,10 +367,11 @@ test('a flag that a table does not take is an error that says its name', () => {
     ['dice: [[Note^id]]|Price', null],
     ['dice: #npc|-', null],
     ['dice: 1d6|foo', null],
-    // Dice Roller can be there to roll these.
     ['dice: [[Note^id]]|xy', null],
-    ['dice: [[Note^id]]|lookup=Price', null],
-    ['dice: [[Note^id]]|lookup=Price|foo', null],
+    ['dice: [[Note^id]]|lookup=2d6|Price', null],
+    ['dice: [[Note]]|xy', 'xy'],
+    ['dice: [[Note]]|lookup=2d6', 'lookup=2d6'],
+    ['dice: [[Note^id]]|lookup=', 'lookup='],
     ['dice: [a](b)|foo', null],
   ];
   for (const [code, flag] of codes) assert.equal(wrongTableFlag(code), flag, code);

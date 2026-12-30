@@ -1,5 +1,6 @@
 /** The `[[...]]` of a formula: what is only a table, and the `|` that are not inside one. Pure. */
 import { findLinks, isInlineRoll } from 'diceglot-roll20';
+import { headerFormula } from './table-formula.ts';
 
 /**
  * Splits a formula and its flags at the `|`, but not at the one inside a `[[...]]`, a table link or an inline roll:
@@ -22,9 +23,15 @@ export function splitFlags(text: string): string[] {
   return parts;
 }
 
-/** Is the formula `3[[Note^id]]`, the rows of a table? With a `d`, or without a number, it is a table link like any other. */
+/**
+ * Is the formula `3[[Note^id]]` or `1d4+1[[Note^id]]`, the rows of a table? With a `d` alone, or without a number, it is a
+ * table link like any other. The dice take what the header of a table does, so they are the same in every notation.
+ */
 export function isRowsOfTable(formula: string): boolean {
-  return /^\d+\s*\[\[[^\]|#^]*#?\^[^\]]+\]\]$/.test(formula);
+  const at = formula.indexOf('[[');
+  if (at < 1 || !/^\[\[[^\]|#^]*#?\^[^\]]+\]\]$/.test(formula.slice(at))) return false;
+  const count = formula.slice(0, at);
+  return /^\d+\s*$/.test(count) || headerFormula(count) !== null;
 }
 
 /**
@@ -45,6 +52,9 @@ export function isTableLink(formula: string, roll20: boolean): boolean {
   const inside = m[1] ?? m[2];
   return !roll20 || inside.includes('[') || !isInlineRoll(inside);
 }
+
+/** An option of a table that comes from Dice Roller: any cell, or another formula to pick the row. It needs a block id. */
+export const TABLE_OPTION = /^(?:xy$|lookup=)/;
 
 /** Is the formula a table link alone, which Dice Roller reads as a table even when the Roll20 notation rolls it (`[[2d6]]`)? */
 export function isDiceRollerTable(formula: string): boolean {

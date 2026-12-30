@@ -62,11 +62,14 @@ function words({ what, value, number }: Condition): string {
 
 export const ruleWords = ({ when }: Pick<Rule, 'when'>): string => when.map(words).join(' + ');
 
+/** The names of the rules that come with the plugin. */
+const OWN_NAMES = { d2: 'setting.colors.coin', hunger: 'setting.colors.hunger', exploding: 'setting.colors.exploding', wild: 'setting.colors.wild' } as Readonly<Record<string, 'setting.colors.coin' | 'setting.colors.hunger' | 'setting.colors.exploding' | 'setting.colors.wild'>>;
+
 /** What a rule is called: its name, the one it comes with, or its conditions. */
 export function ruleName(rule: Rule): string {
   if (rule.name) return rule.name;
   const own = defaultRules().find(({ id }) => id === rule.id);
-  if (own && ruleWords(own) === ruleWords(rule)) return t(rule.id === 'wild' ? 'setting.colors.wild' : rule.id === 'd2' ? 'setting.colors.coin' : 'setting.colors.exploding');
+  if (own && ruleWords(own) === ruleWords(rule)) return t(OWN_NAMES[rule.id]);
   return ruleWords(rule);
 }
 

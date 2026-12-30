@@ -121,6 +121,8 @@ try {
   }
 
   // The colors, with a rule of a person.
+  // As high as the whole list and the dice.
+  await app.send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 1000, deviceScaleFactor: 1, mobile: false });
   await app.eval(`(() => {
     const p = ${plugin};
     p.settings.diceRules.push({ id: 'fire', name: 'Fire damage', color: '#d03030', when: [{ what: 'label', value: 'fire' }] });

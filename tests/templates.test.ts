@@ -247,6 +247,36 @@ test('Call of Cthulhu has a d100, with bonus or penalty dice, never both', () =>
   assert.equal(back('bonus(1)'), '');
 });
 
+test('Vampire has a pool of d10, where a Hunger die takes the place of a normal one', () => {
+  assert.deepEqual(press('vampire', 'normalDie', ''), ['hunger(1d10>=6, 0d10>=6)', false]);
+  assert.deepEqual(press('vampire', 'hungerDie', ''), ['hunger(0d10>=6, 1d10>=6)', false]);
+  // A number alone is how many dice the pool has.
+  assert.deepEqual(press('vampire', 'normalDie', '6'), ['hunger(6d10>=6, 0d10>=6)', false]);
+  assert.deepEqual(press('vampire', 'hungerDie', '6'), ['hunger(5d10>=6, 1d10>=6)', false]);
+  for (const [from, normal, hungry, back] of [
+    ['hunger(4d10>=6, 2d10>=6)', 'hunger(5d10>=6, 2d10>=6)', 'hunger(3d10>=6, 3d10>=6)', 'hunger(3d10>=6, 2d10>=6)'],
+    // What a person wrote stays: the difficulty, the spaces after it, the label and the rest.
+    ['hunger(4d10, 2d10, 3)[Hunt]+1', 'hunger(5d10, 2d10, 3)[Hunt]+1', 'hunger(3d10, 3d10, 3)[Hunt]+1', 'hunger(3d10, 2d10, 3)[Hunt]+1'],
+    ['hunger(d10,d10)', 'hunger(2d10, 1d10)', 'hunger(0d10, 2d10)', 'hunger(0d10, 1d10)'],
+    // With no normal die left, there is one more, as an upgrade does.
+    ['hunger(0d10>=6, 2d10>=6)', 'hunger(1d10>=6, 2d10>=6)', 'hunger(0d10>=6, 3d10>=6)', 'hunger(0d10>=6, 1d10>=6)'],
+    ['2+hunger(0d10>=6, 1d10>=6)', '2+hunger(1d10>=6, 1d10>=6)', '2+hunger(0d10>=6, 2d10>=6)', '2'],
+  ]) {
+    assert.equal(press('vampire', 'normalDie', from)[0], normal, from);
+    assert.equal(press('vampire', 'hungerDie', from)[0], hungry, from);
+    assert.equal(templateOf('vampire', WORDS).back(from), back, from);
+    for (const made of [from, normal, hungry]) assert.equal(formulaProblem(made, 'roll20'), null, made);
+  }
+  assert.deepEqual([find('vampire', 'normalDie').times('hunger(4d10, 2d10)'), find('vampire', 'hungerDie').times('hunger(4d10, 2d10)'), find('vampire', 'hungerDie').times('2d10')], [4, 2, 0]);
+  // A target means something else in Foundry VTT, so the pool that starts there has none.
+  assert.equal(find('vampire', 'hungerDie').press('6', 'fvtt'), 'hunger(5d10, 1d10)');
+  // The dice of the damage go beside the pool, and are taken back before it.
+  const { add, back } = templateOf('vampire', WORDS);
+  assert.equal(add('hunger(1d10>=6, 1d10>=6)', 10, 'roll20'), 'hunger(1d10>=6, 1d10>=6)+1d10');
+  assert.equal(back('hunger(1d10>=6, 1d10>=6)+1d10'), 'hunger(1d10>=6, 1d10>=6)');
+  assert.equal(press('vampire', 'normalDie', '1d4')[0], 'hunger(1d10>=6, 0d10>=6)+1d4');
+});
+
 test('the dice of successes add up, and a number alone is how many', () => {
   const [d6, year, vampire] = templateOf('successes', WORDS).buttons;
   assert.deepEqual([d6, year, vampire].map(({ text, written }) => [text, written]), [['d6 5+', '1d6>=5'], ['d6 6', '1d6>=6'], ['d10 6+', '1d10>=6']]);

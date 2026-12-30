@@ -59,6 +59,17 @@ Un fallo crítico aparece en rojo, con un aviso. La [notación](notation.md#sava
 
 El resultado no se compara con la habilidad. La [notación](notation.md#call-of-cthulhu) explica cómo se tiran los dados.
 
+## Vampiro
+
+La quinta edición, con sus dados de Ansia.
+
+| Para | Escribes |
+| --- | --- |
+| Una reserva de seis dados, dos de ellos de Ansia | `dice: hunger(4d10>=6, 2d10>=6)` |
+| La misma, contra una dificultad de 3 | `dice: hunger(4d10>=6, 2d10>=6, 3)` |
+
+El resultado dice si es un éxito crítico, un crítico brutal o un fallo bestial, como explica la [notación](notation.md#vampiro). Para repetir dados con Fuerza de Voluntad, [edita la tirada](history.md#editar-una-tirada) y selecciona hasta tres dados normales: se tiran otros nuevos en su lugar.
+
 ## Genesys y Star Wars
 
 | Para | Escribes |

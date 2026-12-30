@@ -38,13 +38,14 @@ La marca funciona en un código de una nota, en el campo de la [bandeja de dados
 
 ## Colores de los dados 3D
 
-<img src="../images/colors.png" width="560" alt="La ventana de los colores: el color predeterminado, cuatro reglas con sus flechas, y una fórmula para probar, cuyos dados tienen los colores de las reglas.">
+<img src="../images/colors.png" width="560" alt="La ventana de los colores: el color predeterminado, las reglas con sus flechas, y una fórmula para probar, cuyos dados tienen los colores de las reglas.">
 
 El color de un dado se decide en el orden de una lista, de arriba abajo. Empieza por el **color predeterminado,** que es el color de acento de tu tema hasta que elijas otro. Después, cada regla que se aplica al dado sustituye el color de las anteriores, así que vale la última que se aplique. Las flechas cambian el orden.
 
-Tres reglas están ahí desde el comienzo, y se pueden cambiar o eliminar:
+Cuatro reglas están ahí desde el comienzo, y se pueden cambiar o eliminar:
 
 - **La moneda,** que es un d2. Es dorada, o plateada cuando los dados ya son casi dorados. Es la primera regla, así que cualquier otra tiene prioridad sobre ella.
+- **Los dados de Ansia** de [Vampiro](notation.md#vampiro), que son la segunda parte de `hunger(4d10, 2d10)`. Son rojos, o azules cuando los dados ya son casi rojos.
 - **Los dados de una explosión.** Son naranjas, o azules cuando los dados ya son casi naranjas.
 - **El dado salvaje** de [Savage Worlds](notation.md#savage-worlds), que es el último de `wild(1d8!, 1d6!)`, y sus explosiones. Es verde, o rosa cuando el verde está demasiado cerca de los demás.
 
@@ -64,6 +65,6 @@ Tres reglas están ahí desde el comienzo, y se pueden cambiar o eliminar:
 - Para usar «o» en vez de «y», crea dos reglas con el mismo color.
 - Una regla que depende del resultado colorea el dado solo cuando se para, así que el color no revela el resultado antes de tiempo.
 - **Probar una fórmula,** al final de la ventana, muestra sus dados con los colores de las reglas.
-- **Restablecer los valores predeterminados** recupera las tres reglas iniciales y elimina las tuyas.
+- **Restablecer los valores predeterminados** recupera las cuatro reglas iniciales y elimina las tuyas.
 
 Las reglas son solo para los dados 3D, y no para el texto de un resultado. Los dados narrativos siempre mantienen sus propios colores.

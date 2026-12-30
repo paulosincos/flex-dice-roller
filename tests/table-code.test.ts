@@ -75,13 +75,13 @@ test('with a block id, a word is a column too', () => {
   assert.deepEqual(readTableCode('dice: [[Loot#^gems]]|list, code'), plain('Loot', { section: block('gems'), column: 'list, code', want: 'list,code' }));
 });
 
-test('a flag, a marker and the options of others are not headers', () => {
+test('a flag and a marker are not headers', () => {
   const flags = [
     'nodice', 'dice', 'form', 'noform', 'rolls', 'norolls', 'avg', 'signed', 'nosigned', 'round', 'ceil', 'floor', 'noround', 'paren', 'noparen',
     'render', 'norender', 'none',
   ];
   const others = [
-    'roll20', 'fvtt', 'diceroller', 'obsidiandiceroller', 'rpgdiceroller', 'xy', 'lookup=Price', 'label(Loot)', 'text(Loot)', 'coin(yn)', 'Label(Loot)',
+    'roll20', 'fvtt', 'diceroller', 'obsidiandiceroller', 'rpgdiceroller', 'label(Loot)', 'text(Loot)', 'coin(yn)', 'Label(Loot)',
     'label(Loot',
   ];
   for (const word of [...flags, ...others]) assert.equal(readTableCode(`dice: [[Loot^gems]]|${word}`), null, word);
@@ -102,9 +102,29 @@ test('how many rows', () => {
 });
 
 test('a number with no d needs a block id, and zero is not a table', () => {
-  for (const code of ['3[[Loot]]', '3[[Loot#Cave]]', '0d[[Loot]]', '0[[Loot^gems]]', '00d[[Loot]]', '-1d[[Loot]]', '1d4[[Loot^gems]]', '3x[[Loot]]']) {
+  for (const code of ['3[[Loot]]', '3[[Loot#Cave]]', '0d[[Loot]]', '0[[Loot^gems]]', '00d[[Loot]]', '-1d[[Loot]]', '1d4[[Loot]]', '3x[[Loot]]']) {
     assert.equal(readTableCode(`dice: ${code}`), null, code);
   }
+});
+
+test('dice say how many rows, only before a block id', () => {
+  const gems = (rows: string) => plain('Loot', { section: block('gems'), rows });
+  for (const rows of ['1d4', '1d4+1', 'd4', '2D6-1', '(1d4+1)*2', '1d4 + 1']) assert.deepEqual(readTableCode(`dice: ${rows}[[Loot^gems]]`), gems(rows), rows);
+  assert.deepEqual(readTableCode('dice: 1d4+1 [[Loot#^gems]]|Price'), { ...gems('1d4+1'), column: 'Price' });
+  // A sum with a table, a name, and what is not the same in every notation.
+  for (const rows of ['1d4+', '1d4*', 'loot', '1d4+loot', '2+1', '4d6kh3', '1d4!', '1d4/2', '1d4 loot', 'max(1d4, 2)']) assert.equal(readTableCode(`dice: ${rows}[[Loot^gems]]`), null, rows);
+  for (const link of ['[[Loot]]', '[[Loot#Cave]]', '[[2d6]]']) assert.equal(readTableCode(`dice: 1d4+1${link}`), null, link);
+});
+
+test('any cell, and another formula for the rows, need a block id', () => {
+  const gems = (more: Partial<TableCode>) => plain('Loot', { section: block('gems'), ...more });
+  assert.deepEqual(readTableCode('dice: [[Loot^gems]]|xy'), gems({ column: 'xy', cell: true }));
+  assert.deepEqual(readTableCode('dice: 3d[[Loot^gems]]|xy'), gems({ column: 'xy', cell: true, rows: 3 }));
+  assert.deepEqual(readTableCode('dice: [[Loot^gems]]|lookup=2d6'), gems({ lookup: '2d6' }));
+  assert.deepEqual(readTableCode('dice: [[Loot^gems]] | lookup= 4d6kh3 '), gems({ lookup: '4d6kh3' }));
+  // With a column, in any order.
+  for (const words of ['Price|lookup=2d6', 'lookup=2d6|Price']) assert.deepEqual(readTableCode(`dice: [[Loot^gems]]|${words}`), gems({ column: 'Price', lookup: '2d6' }), words);
+  for (const code of ['[[Loot]]|xy', '[[Loot#Cave]]|xy', '[[Loot]]|lookup=2d6', '[[Loot^gems]]|lookup=', '[[Loot^gems]]|lookup=2d6|lookup=1d6', '#npc|xy']) assert.equal(readTableCode(`dice: ${code}`), null, code);
 });
 
 test('one row is the same as none written', () => {

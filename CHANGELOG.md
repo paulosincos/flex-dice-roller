@@ -2,6 +2,13 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
+## Unreleased
+
+The Hunger dice of Vampire, and the tables of Dice Roller that were not read. Formulas roll as before.
+
+- **The fifth edition of Vampire,** with its Hunger dice: `dice: hunger(4d10>=6, 2d10>=6)` counts the successes of the whole pool, with four for each pair of 10, and says when it is a critical success, a messy critical or a bestial failure. A third number is the difficulty. The template **Vampire (V5)** has a button for each kind of die, and the Hunger dice are red in 3D, with a rule that can be changed in **Dice colors**. The [notation](https://paulosincos.github.io/flex-dice-roller/notation#vampire) explains it.
+- **Three forms of the tables of Dice Roller** that stayed as plain code now roll: `1d4+1[[Note^id]]`, with dice for the number of rows, `[[Note^id]]|xy`, for any cell, and `[[Note^id]]|lookup=2d6`, for a table picked by a formula that is not in its header. The [page of the tables](https://paulosincos.github.io/flex-dice-roller/tables) has them.
+
 ## 1.0.3
 
 A way to the docs from inside the plugin, and a history that shows better what is new and when it was. Formulas roll as before.

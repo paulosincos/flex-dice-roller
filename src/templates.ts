@@ -3,7 +3,7 @@
  * the formula. Pure, so it runs under plain Node. The roller draws them, in the dice tray and in the dialog.
  */
 import { WRITTEN, firstD20 } from './advantage.ts';
-import { addDie, addText, cutTerm, hasDice, joinFront, takeDie, termsOf } from './build.ts';
+import { addDie, addText, cutTerm, hasDice, isDice, joinFront, takeDie, termsOf } from './build.ts';
 import type { Term } from './build.ts';
 import type { Faces } from './coin.ts';
 import { endless, plainExplosions } from './explode.ts';
@@ -14,7 +14,7 @@ import type { NotationName, SelectableNotation } from './notation.ts';
 import { addSymbols, kindIn, symbolOf, takeSymbol, upgrade } from './symbols.ts';
 
 /** In the order they are chosen from. */
-export const GAME_IDS = ['basic', 'dnd', 'savage', 'fate', 'pbta', 'daggerheart', 'cthulhu', 'successes', 'genesys', 'starwars'] as const;
+export const GAME_IDS = ['basic', 'dnd', 'savage', 'fate', 'pbta', 'daggerheart', 'cthulhu', 'vampire', 'successes', 'genesys', 'starwars'] as const;
 export type GameId = (typeof GAME_IDS)[number];
 /** The template of a person. */
 export type OwnId = `own-${string}`;
@@ -22,7 +22,7 @@ export type TemplateId = GameId | OwnId;
 export const DEFAULT_TEMPLATE: GameId = 'basic';
 
 /** The buttons that change what the formula has, which a text cannot do. */
-export const READY_IDS = ['explosion', 'advantage', 'disadvantage', 'advantage2d6', 'disadvantage2d6', 'advantageDuality', 'disadvantageDuality', 'wild', 'bonus', 'penalty', 'upgradeAbility', 'upgradeDifficulty', 'coin'] as const;
+export const READY_IDS = ['explosion', 'advantage', 'disadvantage', 'advantage2d6', 'disadvantage2d6', 'advantageDuality', 'disadvantageDuality', 'wild', 'bonus', 'penalty', 'normalDie', 'hungerDie', 'upgradeAbility', 'upgradeDifficulty', 'coin'] as const;
 export type ReadyId = (typeof READY_IDS)[number];
 
 /** A button that writes. `first`: it goes before what the formula has, and stays pressed. */
@@ -78,7 +78,7 @@ export function readTemplates(saved: unknown): OwnTemplate[] {
 
 /** A button of the game. */
 export interface Press {
-  id: 'base' | 'add' | 'advantage' | 'disadvantage' | 'wild' | 'bonus' | 'penalty' | 'upgrade' | 'coin';
+  id: 'base' | 'add' | 'advantage' | 'disadvantage' | 'wild' | 'bonus' | 'penalty' | 'normalDie' | 'hungerDie' | 'upgrade' | 'coin';
   /** What it says; empty when the roller has the words for it. */
   text: string;
   /** What it writes in an empty field, for the ones that write a text. */
@@ -91,7 +91,7 @@ export interface Press {
   kinds: readonly Kind[];
   /** Is what it writes there, so it stays pressed? It is never so for one that only adds. */
   on: (formula: string) => boolean;
-  /** How many times it was pressed, for the ones that go round. */
+  /** How many times it was pressed, for the ones that go round, or how many of its dice there are. */
   times: (formula: string) => number;
   /** The formula after a click, or null when it has nothing the button works on. `notation` is the one that reads it. */
   press: (formula: string, notation?: NotationName) => string | null;
@@ -220,12 +220,62 @@ function baseOf({ text, write }: TextButton, reads: readonly SelectableNotation[
   });
 }
 
+// ── Vampire: a pool of d10 where some are of Hunger ──────────────────────
+
+const HUNGER = /^(\+?\s*)hunger\(\s*(\d*)(d10(?:>=\d+)?)\s*,\s*(\d*)(d10(?:>=\d+)?)\s*((?:,[^,]*)?)\)(\s*(?:\[[^\]]*\]\s*)?)$/i;
+const findHunger = termLike(HUNGER);
+/** The target only marks the successes. In Foundry VTT it means something else, so a formula that goes from there to Roll20 cannot have it. */
+const hungerPool = (normal: number, hungry: number, notation?: NotationName): string => {
+  const die = notation === 'fvtt' ? 'd10' : 'd10>=6';
+  return `hunger(${normal}${die}, ${hungry}${die})`;
+};
+
+/** The pool of a formula, and how to write it with other dice; null when it has none. */
+function readHunger(formula: string): { term: Term; normal: number; hungry: number; with: (normal: number, hungry: number) => string } | null {
+  const term = findHunger(formula);
+  const m = term && HUNGER.exec(textOf(formula, term));
+  if (!m) return null;
+  const [, sign, normal, die, hungry, hungerDie, difficulty, label] = m;
+  const count = (text: string) => (text === '' ? 1 : Number(text));
+  return {
+    term,
+    normal: count(normal),
+    hungry: count(hungry),
+    with: (a, b) => `${formula.slice(0, term.from)}${sign}hunger(${a}${die}, ${b}${hungerDie}${difficulty})${label}${formula.slice(term.to)}`,
+  };
+}
+
+/** One more normal die, or a normal die that becomes one of Hunger: the pool stays as large as it was. */
+const hungerDice = (id: 'normalDie' | 'hungerDie'): Switch => ({
+  id,
+  reads: ONLY_ROLL20,
+  times: (formula) => readHunger(formula)?.[id === 'normalDie' ? 'normal' : 'hungry'] ?? 0,
+  on: () => false,
+  press: (formula, notation) => {
+    const isNormal = id === 'normalDie';
+    // A number alone is how many dice the pool has.
+    if (/^[1-9]\d{0,3}$/.test(formula)) return isNormal ? hungerPool(Number(formula), 0, notation) : hungerPool(Number(formula) - 1, 1, notation);
+    const has = readHunger(formula);
+    if (!has) return joinFront(isNormal ? hungerPool(1, 0, notation) : hungerPool(0, 1, notation), formula);
+    return isNormal ? has.with(has.normal + 1, has.hungry) : has.with(Math.max(0, has.normal - 1), has.hungry + 1);
+  },
+});
+
+/** Takes a die of the pool back, a normal one first, when the pool has the last dice of the formula; null when it does not. */
+function takeHunger(formula: string): string | null {
+  const has = readHunger(formula);
+  const last = termsOf(formula).filter((term) => isDice(formula, term)).pop();
+  if (!has || last?.from !== has.term.from) return null;
+  if (has.normal + has.hungry <= 1) return cutTerm(formula, has.term);
+  return has.normal > 0 ? has.with(has.normal - 1, has.hungry) : has.with(0, has.hungry - 1);
+}
+
 /** Takes the last die back. The dice that `find` sees came together, and go together. */
 const backOf = (finds: readonly ((formula: string) => Term | null)[]) => (formula: string, notation?: NotationName): string => {
   if (notation === 'narrative') return takeSymbol(formula);
   // The 2d6 are only dice, and go one at a time.
   const base = finds.filter((find) => find !== findTwoD6).map((find) => find(formula)).find(Boolean);
-  return base && !hasDice(formula.slice(base.to)) ? cutTerm(formula, base) : takeDie(formula, notation);
+  return base && !hasDice(formula.slice(base.to)) ? cutTerm(formula, base) : (takeHunger(formula) ?? takeDie(formula, notation));
 };
 
 const TWO_D6 = /^(\+?\s*)(?:2d6|(3d6(?:kh?2|dl1?))|(3d6(?:kl2|dh1?)))(\s*)$/i;
@@ -371,6 +421,9 @@ function readyPress(id: Exclude<ReadyId, 'explosion'>, words: Words): Press {
     case 'bonus':
     case 'penalty':
       return pressOf(tens(id));
+    case 'normalDie':
+    case 'hungerDie':
+      return pressOf(hungerDice(id));
     case 'coin':
       // It changes the flag and not the formula, so the roller does it.
       return pressOf({ id, on: () => false, press: (formula) => formula, reads: ANY });
@@ -414,6 +467,8 @@ export function definitionOf(id: GameId, words: Words, notation: SelectableNotat
       return { set: true, buttons: [{ text: `${words.hope} + ${words.fear}`, write: duality(words), first: true }, ...ready('advantageDuality', 'disadvantageDuality')] };
     case 'cthulhu':
       return { set: true, buttons: [{ text: '1d100', write: '1d100', first: true }, ...ready('bonus', 'penalty')] };
+    case 'vampire':
+      return { set: true, buttons: ready('normalDie', 'hungerDie') };
     case 'successes':
       return { set: true, buttons: [...[[6, 5], [6, 6], [10, 6], [10, 8]].map(([faces, target]) => ({ text: `d${faces} ${target === faces ? target : `${target}+`}`, write: notation === 'fvtt' ? `1d${faces}cs>=${target}|fvtt` : `1d${faces}>=${target}` })), ...ready('explosion')] };
     case 'genesys':

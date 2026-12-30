@@ -34,6 +34,7 @@ const ROLLS: [notation: NotationName, formula: string, faces: number[], text: st
   ['roll20', 'each({1d20+5[Attack], 2d6+3[Damage]})', [17, 5, 3], 'Attack: [17]+5 → 22, Damage: [5, 3]+3 → 11'],
   ['roll20', 'wild(1d8!, 1d6!)+2', [3, 5], 'wild([~~3~~], [5])+2 → 7'],
   ['roll20', 'bonus(1)', [8, 5, 4], 'bonus(1)[~~70~~, 40, 3] → 43'],
+  ['roll20', 'hunger(2d10>=6, 1d10>=6)', [10, 3, 10], 'hunger([10*, 3], [10*]) → 4 - Messy critical'],
   ['roll20', 'penalty(1)+5', [8, 5, 4], 'penalty(1)[70, ~~40~~, 3]+5 → 78'],
   ['obsidiandiceroller', '1d6!', [6, 6], '[6!, 6] → 12'],
   ['obsidiandiceroller', '4d6kh3', [3, 6, 1, 5], '[3, 6, ~~1~~, 5] → 14'],

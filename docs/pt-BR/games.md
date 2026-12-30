@@ -59,6 +59,17 @@ Uma falha crítica aparece em vermelho, com um aviso. A [notação](notation.md#
 
 O resultado não é comparado com a perícia. A [notação](notation.md#call-of-cthulhu) explica como os dados são lançados.
 
+## Vampiro
+
+A quinta edição, com os seus dados de Fome.
+
+| Para | Você escreve |
+| --- | --- |
+| Uma parada de seis dados, dois deles de Fome | `dice: hunger(4d10>=6, 2d10>=6)` |
+| A mesma, contra uma dificuldade 3 | `dice: hunger(4d10>=6, 2d10>=6, 3)` |
+
+O resultado diz se é um sucesso crítico, um crítico bestial ou uma falha bestial, como a [notação](notation.md#vampiro) explica. Para rolar de novo com Força de Vontade, [edite a rolagem](history.md#editar-uma-rolagem) e selecione até três dados normais: dados novos são rolados no lugar deles.
+
 ## Genesys e Star Wars
 
 | Para | Você escreve |

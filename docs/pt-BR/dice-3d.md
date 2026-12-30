@@ -38,13 +38,14 @@ O marcador funciona em um código de uma nota, no campo da [bandeja de dados](tr
 
 ## Cores dos dados 3D
 
-<img src="../images/colors.png" width="560" alt="A janela das cores: a cor padrão, quatro regras com as suas setas, e uma fórmula para testar, cujos dados têm as cores das regras.">
+<img src="../images/colors.png" width="560" alt="A janela das cores: a cor padrão, as regras com as suas setas, e uma fórmula para testar, cujos dados têm as cores das regras.">
 
 A cor de um dado é decidida na ordem de uma lista, de cima para baixo. Ela começa pela **cor padrão,** que é a cor de destaque do seu tema até você escolher outra. Depois, cada regra que se aplica ao dado substitui a cor das anteriores, então vale a última que se aplicar. As setas mudam a ordem.
 
-Três regras estão lá desde o começo, e podem ser mudadas ou excluídas:
+Quatro regras estão lá desde o começo, e podem ser mudadas ou excluídas:
 
 - **A moeda,** que é um d2. Ela é dourada, ou prateada quando os dados já são quase dourados. É a primeira regra, então qualquer outra tem prioridade sobre ela.
+- **Os dados de Fome** de [Vampiro](notation.md#vampiro), que são a segunda parte de `hunger(4d10, 2d10)`. Eles são vermelhos, ou azuis quando os dados já são quase vermelhos.
 - **Os dados de uma explosão.** Eles são laranja, ou azuis quando os dados já são quase laranja.
 - **O dado selvagem** de [Savage Worlds](notation.md#savage-worlds), que é o último de `wild(1d8!, 1d6!)`, e as explosões dele. Ele é verde, ou rosa quando o verde fica perto demais dos outros.
 
@@ -64,6 +65,6 @@ Três regras estão lá desde o começo, e podem ser mudadas ou excluídas:
 - Para usar "ou" em vez de "e", crie duas regras com a mesma cor.
 - Uma regra que depende do resultado só pinta o dado quando ele para, então a cor não revela o resultado antes da hora.
 - **Testar uma fórmula,** no fim da janela, mostra os dados dela com as cores das regras.
-- **Restaurar o padrão** traz de volta as três regras iniciais e exclui as suas.
+- **Restaurar o padrão** traz de volta as quatro regras iniciais e exclui as suas.
 
 As regras valem só para os dados 3D, e não para o texto de um resultado. Os dados narrativos sempre mantêm as próprias cores.

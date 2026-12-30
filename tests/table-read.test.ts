@@ -189,6 +189,17 @@ test('a lookup table takes the first two numbers of a cell', () => {
   assert.deepEqual(picked('d6', '1 to 4', '5').die?.ranges, [[], [[5, 5]]]);
 });
 
+test('another formula takes the place of the one of the header', () => {
+  const asked = (first: string, ...cells: string[]) => tableIn([`| ${first} | Name |`, '|-|-|', ...cells.map((cell, i) => `| ${cell} | row ${i + 1} |`)].join('\n'), null, '2d6')!;
+  for (const header of ['When', 'd20', '1d12', 'dice: 4d6kh3']) {
+    const table = asked(header, '2-7', '8 to 12');
+    assert.deepEqual(table.die, { roll: '2d6', written: '2d6', ranges: [[[2, 7]], [[8, 12]]], problem: null, lookup: true }, header);
+    assert.deepEqual([table.headers, table.rows], [['Name'], [['row 1'], ['row 2']]]);
+  }
+  // With no range to read, the table says so, and the first column is still not a result.
+  assert.deepEqual(asked('When', 'day', 'night').die?.problem, { cell: 'day' });
+});
+
 test('the first cell that is not a range, or else an overlap, is the problem', () => {
   assert.deepEqual(picked('d6', '1-4', 'four', 'five', '4-6').die?.problem, { cell: 'four' });
   assert.deepEqual(picked('d6', '1-4', '4-6').die?.problem, { value: 4 });

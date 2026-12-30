@@ -95,7 +95,7 @@ The [Dice Roller page](https://github.com/paulosincos/diceglot/blob/main/docs/no
 
 ## Not included
 
-The Dataview rollers (`dice: dv(...)`) and the `|xy` and `|lookup=` options of a table are not included. This plugin leaves those codes as they are, and Dice Roller can stay in the vault to roll them. With the two turned on, both act on the codes that both accept.
+The Dataview rollers (`dice: dv(...)`) are not included. This plugin leaves those codes as they are, and Dice Roller can stay in the vault to roll them. With the two turned on, both act on the codes that both accept.
 
 ## Initiative Tracker and Fantasy Statblocks
 
@@ -108,6 +108,6 @@ They roll through Dice Roller. When you turn it off, this plugin [answers in its
 - **Colors.** One die on its top or bottom face is enough to color a result. Before, every die had to be there. The Dice Roller notation keeps the old rule.
 - **Text after a space** is a comment, as in `1d20+5 Initiative`. Text that looks like dice notation (`4d6 kh3`) is an error.
 - **[Narrative dice](notation.md#narrative-dice)** (`2g1y1p`) roll with either notation. `diff` is always a difficulty die, while a defect of Dice Roller turns it into a proficiency die in some formulas.
-- **Tables.** `[[Note^id]]`, `[[Note^id]]|Header` and `3d[[Note^id]]` work, and so do lookup tables. A formula as the number of rows (`1d4+1[[Note^id]]`), `|xy` and `|lookup=` do not. A table whose first header is a die or a simple formula, such as `d6` or `2d6+1`, is rolled with it here, while Dice Roller picks any row. Its first column can have `19+`, `≤5` and lists such as `1, 3-5`, and `1,5` is 1 and 5, not 1 to 5.
+- **Tables.** `[[Note^id]]`, `[[Note^id]]|Header`, `3d[[Note^id]]`, `1d4+1[[Note^id]]`, `|xy` and `|lookup=` work, and so do lookup tables. The [number of rows](tables.md#a-row-of-a-table) takes only dice, whole numbers, `+`, `-`, `*` and parentheses. A table whose first header is a die or a simple formula, such as `d6` or `2d6+1`, is rolled with it here, while Dice Roller picks any row. Its first column can have `19+`, `≤5` and lists such as `1, 3-5`, and `1,5` is 1 and 5, not 1 to 5.
 - **Rolls on [lists, lines, blocks and tags](tables.md#an-item-a-line-or-a-block)** work, with these differences: `[[Note]]` picks from the first table when there is one, and Dice Roller picks any block, which is `[[Note]]|block` here; an item brings the ones below it; tags do not need Dataview; and `dice-mod:` never writes a block id in the note it picks from.
 - **Function names.** A name followed by `(` is a function. A saved formula named like one of them, such as `max`, still works when you write the name alone.

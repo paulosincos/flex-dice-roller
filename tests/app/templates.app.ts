@@ -106,6 +106,36 @@ test('Call of Cthulhu and the pools of successes write what the game rolls', asy
   await app.screenshot('template-successes');
 });
 
+test('Vampire has a button for each kind of die, and its result says what the Hunger did', async () => {
+  await choose('vampire');
+  await type('6');
+  await press(GAME, 'Hunger die');
+  await press(GAME, 'Hunger die');
+  assert.equal(await field(), 'hunger(4d10>=6, 2d10>=6)');
+  assert.deepEqual(await texts(GAME), ['Normal die4', 'Hunger die2']);
+  // They only add, so they are not said to be pressed.
+  assert.equal(await app.eval(`document.querySelectorAll('${GAME}[aria-pressed]').length`), 0);
+  await app.screenshot('template-vampire');
+  await named('Take back the last die');
+  assert.equal(await field(), 'hunger(3d10>=6, 2d10>=6)');
+  await press(`${PANEL} .flex-dice-roller-roller__go`, 'Roll');
+  await app.until(`${plugin}.history[0]?.formula === 'hunger(3d10>=6, 2d10>=6)'`);
+  // With so many dice, each formula has only one end.
+  const ends = [];
+  for (const formula of ['hunger(100d10, 0d10)', 'hunger(1d10, 100d10)', 'hunger(1d10, 100d10, 100)']) {
+    ends.push(await app.eval(`(async () => { const p = ${plugin}; await p.rollEntry({ id: 'x', formula: '${formula}', notation: 'roll20', at: 0 }); return p.history[0].roll.notes; })()`));
+  }
+  assert.deepEqual(ends, [['Critical success'], ['Messy critical'], ['Bestial failure']]);
+  // In another notation, the formula gets the one that reads it.
+  await app.eval(`${plugin}.setNotation('fvtt')`);
+  await type('6');
+  await press(GAME, 'Hunger die');
+  assert.equal(await field(), 'hunger(5d10, 1d10)|roll20');
+  assert.equal((await texts(`${PANEL} .flex-dice-roller-status.is-error`)).length, 0);
+  await app.eval(`${plugin}.setNotation('roll20')`);
+  await type('');
+});
+
 test('with the notation of Foundry VTT, the buttons write it, and what is rolled keeps it', async () => {
   const flame = `${PANEL} [aria-label^="Exploding die"]`;
   await choose('successes');
@@ -141,7 +171,7 @@ test('with the notation of Foundry VTT, the buttons write it, and what is rolled
 });
 
 // The one from the start, and then all the others by their names, with the ones of the person among them.
-const NAMES = ['Basic', '2d6 (PbtA, Traveller)', 'Call of Cthulhu', 'D&D', 'Daggerheart', 'Fate', 'Genesys', 'My game', 'Savage Worlds', 'Star Wars', 'Successes'];
+const NAMES = ['Basic', '2d6 (PbtA, Traveller)', 'Call of Cthulhu', 'D&D', 'Daggerheart', 'Fate', 'Genesys', 'My game', 'Savage Worlds', 'Star Wars', 'Successes', 'Vampire (V5)'];
 
 test('a person makes a template from another one, and changes it', async () => {
   await choose('dnd');
@@ -228,7 +258,7 @@ test('twelve buttons can be used in a narrow panel and on a phone', async (t) =>
   t.after(() => app.phone(false));
   await app.eval(`app.commands.executeCommandById('flex-dice-roller:open-history')`);
   await sleep(800);
-  for (const id of ['own-many', 'genesys', 'starwars', 'successes', 'cthulhu']) {
+  for (const id of ['own-many', 'genesys', 'starwars', 'successes', 'cthulhu', 'vampire']) {
     await app.eval(`(async () => { ${plugin}.settings.template = '${id}'; await ${plugin}.saveSettings(); })()`);
     const share = await app.eval<number>(`document.querySelector('${PANEL} .flex-dice-roller-roller').getBoundingClientRect().height / document.querySelector('${PANEL}').getBoundingClientRect().height`);
     await app.screenshot(`phone-${id}`);

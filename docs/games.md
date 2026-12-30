@@ -59,6 +59,17 @@ A critical failure shows in red, with a notice. The [notation](notation.md#savag
 
 The result is not compared with the skill. The [notation](notation.md#call-of-cthulhu) explains how the dice are thrown.
 
+## Vampire
+
+The fifth edition, with its Hunger dice.
+
+| For | You write |
+| --- | --- |
+| A pool of six dice, two of them of Hunger | `dice: hunger(4d10>=6, 2d10>=6)` |
+| The same, against a difficulty of 3 | `dice: hunger(4d10>=6, 2d10>=6, 3)` |
+
+The result says if it is a critical success, a messy critical or a bestial failure, as the [notation](notation.md#vampire) explains. For a reroll with Willpower, [edit the roll](history.md#editing-a-roll) and select up to three normal dice: new ones are rolled in their place.
+
 ## Genesys and Star Wars
 
 | For | You write |

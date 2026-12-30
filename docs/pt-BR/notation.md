@@ -74,6 +74,7 @@ repeat(3, 1d6)+2     3 resultados, cada um com +2
 | `repeat(n, x)` | Rola `x` de novo `n` vezes (1 a 100), um resultado para cada. |
 | `each(x)` | Abre `x` nas suas partes. `each({1d20, 1d12, 1d8}kh2)` dá os dois dados mantidos como dois resultados. |
 | `wild(trait, wild)` | Um teste de [Savage Worlds](#savage-worlds). |
+| `hunger(normal, hunger)` | A parada de d10 de [Vampiro](#vampiro), com os seus dados de Fome. Um terceiro argumento é a dificuldade. |
 | `bonus(n)`, `penalty(n)` | Um d100 com `n` dados de bônus ou de penalidade, de 1 a 10, como em [Call of Cthulhu](#call-of-cthulhu). |
 
 Cada dado escrito é rolado uma vez. Em `repeat(3, 1d6)+1d4`, o mesmo 1d4 é somado aos três resultados. Para rolar um para cada, escreva-o dentro: `repeat(3, 1d6+1d4)`.
@@ -87,6 +88,26 @@ Cada dado escrito é rolado uma vez. Em `repeat(3, 1d6)+1d4`, o mesmo 1d4 é som
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | O primeiro teste com um d6 de Convicção. Dados extras vão depois da função, e não dentro dela. |
 
 É uma **falha crítica** quando mais da metade dos dados da característica **e** o dado selvagem mostram um 1 natural. O resultado aparece em vermelho, com um aviso: `3 - Falha crítica`. Fora isso, um teste não tem cor.
+
+## Vampiro
+
+A quinta edição de Vampiro: A Máscara, em que os dados de Fome entram no lugar de alguns dados da parada.
+
+| Você escreve | O que é |
+| --- | --- |
+| `dice: hunger(4d10>=6, 2d10>=6)` | Uma parada de seis dados, dois deles de Fome. O resultado é o número de sucessos. |
+| `dice: hunger(4d10>=6, 2d10>=6, 3)` | A mesma parada contra uma dificuldade 3. |
+| `dice: hunger(6d10>=6, 0d10)` | Uma parada sem Fome. |
+
+Cada dado com 6 ou mais é um sucesso, e cada par de 10 vale quatro sucessos em vez de dois. O `>=6` marca os sucessos nos detalhes, e `hunger(4d10, 2d10)` dá o mesmo resultado. Os dados precisam ser d10.
+
+| Aviso | Quando | Cor |
+| --- | --- | --- |
+| **Sucesso crítico** | O teste passa com um par de 10, e nenhum 10 está num dado de Fome. | Verde |
+| **Crítico bestial** | O teste passa com um par de 10, e algum 10 está num dado de Fome. | Azul |
+| **Falha bestial** | O teste falha com um 1 num dado de Fome. | Vermelho |
+
+Sem dificuldade, um sucesso basta. Por isso um `2` com um 1 num dado de Fome não tem aviso, e é uma falha bestial se a dificuldade era maior: escreva a dificuldade para o aviso levá-la em conta. Não dá para usar a média, porque os sucessos são contados dado a dado.
 
 ## Call of Cthulhu
 

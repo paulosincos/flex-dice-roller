@@ -14,7 +14,7 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Lee la documentación](https://paulosincos.github.io/flex-dice-roller/es/)**, o las mismas páginas [aquí en el repositorio](docs/es/getting-started.md). Están en inglés, portugués y español.
 
-- **[Conoce tu juego.](#conoce-tu-juego)** La ventaja, el dado salvaje, la Esperanza y el Miedo, los dados de bonificación, los dados narrativos y las reservas de dados tienen sus propios botones.
+- **[Conoce tu juego.](#conoce-tu-juego)** La ventaja, el dado salvaje, los dados de Ansia, la Esperanza y el Miedo, los dados de bonificación, los dados narrativos y las reservas de dados tienen sus propios botones.
 - **[Una tirada se puede corregir.](#una-tirada-se-puede-corregir)** ¿Olvidaste una bonificación, o tiraste un dado de más? Corrige solo eso, y los demás dados se quedan como están.
 - **[Dados 3D con tus colores](#dados-3d-con-tus-colores)** cruzan la nota, y pueden ir a una segunda pantalla para tus jugadores.
 - **[Tus notas son las tablas aleatorias.](#tus-notas-son-las-tablas-aleatorias)** Filas, elementos de una lista, párrafos o notas con una etiqueta, sin ningún otro plugin.
@@ -27,9 +27,9 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 <img src="docs/images/panel.png" width="300" alt="La bandeja de dados con los botones de D&D: fórmulas guardadas, el campo, ventaja y desventaja, los dados y las tarjetas del historial.">
 
-La [bandeja de dados](docs/es/tray.md) tiene los botones de D&D, Savage Worlds, Call of Cthulhu, Daggerheart, Fate, Genesys, Star Wars, los juegos de 2d6 y los juegos que cuentan éxitos. También puedes [hacer los tuyos](docs/es/tray.md#una-plantilla-propia).
+La [bandeja de dados](docs/es/tray.md) tiene los botones de D&D, Savage Worlds, Call of Cthulhu, Vampiro, Daggerheart, Fate, Genesys, Star Wars, los juegos de 2d6 y los juegos que cuentan éxitos. También puedes [hacer los tuyos](docs/es/tray.md#una-plantilla-propia).
 
-Las reglas también están en las fórmulas: [dados que explotan, repeticiones, éxitos y grupos](docs/es/notation.md#modificadores), [dados narrativos](docs/es/notation.md#dados-narrativos), `wild` para el dado salvaje, y `bonus` y `penalty` para las decenas de un d100.
+Las reglas también están en las fórmulas: [dados que explotan, repeticiones, éxitos y grupos](docs/es/notation.md#modificadores), [dados narrativos](docs/es/notation.md#dados-narrativos), `wild` para el dado salvaje, `hunger` para los dados de Ansia de Vampiro, y `bonus` y `penalty` para las decenas de un d100.
 
 ### Una tirada se puede corregir
 
@@ -100,10 +100,11 @@ Para los botones y el historial, usa el comando **Abrir la bandeja de dados**.
 | Savage Worlds | `dice: wild(1d8!, 1d6!)+2` es un chequeo con el dado salvaje. |
 | Fate | `dice: 4dF+2` |
 | Call of Cthulhu | `dice: 1d100`, o `dice: bonus(1)` con un dado de bonificación. |
+| Vampiro (V5) | `dice: hunger(4d10>=6, 2d10>=6)` es una reserva de seis dados, dos de ellos de Ansia. |
 | Powered by the Apocalypse, Traveller | `dice: 2d6+1` |
 | Daggerheart | `dice: 1d12[Esperanza]+1d12[Miedo]+2` |
 | Genesys, Star Wars | `dice: 2g1y2p` |
-| Shadowrun, Vampiro y otros que cuentan éxitos | `dice: 12d6>=5` |
+| Shadowrun, Year Zero y otros que cuentan éxitos | `dice: 12d6>=5` |
 
 Hay [más para cada juego](docs/es/games.md). Sus nombres pertenecen a sus dueños, y este plugin no está hecho ni aprobado por ellos.
 
@@ -116,8 +117,6 @@ El plugin importa tus fórmulas guardadas, y un comando lista las tiradas de la 
 Son ideas para después de la 1.0, y no promesas. Las [notas](IDEAS.md) de cada una están en inglés.
 
 - **Una sesión de tiradas en la red local:** las personas de una misma mesa comparten las tiradas desde sus propios dispositivos, con todos o en privado.
-- **Las tablas de Dice Roller que aún no se leen:** `|xy`, `|lookup=`, y una fórmula como cantidad de filas.
-- **Los dados de Ansia de Vampiro V5.**
 - **Fórmulas en el texto normal,** sin acentos graves.
 - **Aspectos listos para los dados 3D.**
 - **Plantillas de la bandeja de dados compartidas como texto,** y funciones de dados hechas por otros plugins.

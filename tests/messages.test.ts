@@ -31,7 +31,7 @@ interface Row {
   notation?: NotationName;
   names?: Names;
   average?: boolean;
-  random?: 'zero' | 'half';
+  random?: 'zero' | 'half' | 'top';
   expect: { error: string } | { ok: number } | { notes: string[] } | { changed: true } | { invalid: string } | null;
 }
 
@@ -71,6 +71,7 @@ const ROWS: Row[] = [
   { name: 'wrong number of arguments', kind: 'check', formula: 'floor()', expect: { error: 'Quantidade errada de argumentos para floor.' } },
   { name: 'not parts', kind: 'roll', formula: 'each(1d6+1)', expect: { error: 'each precisa de dados sem bônus: escreva o bônus depois da função.' } },
   { name: 'one wild die', kind: 'roll', formula: 'wild(1d6, 2d6)', expect: { error: 'wild aceita exatamente um dado selvagem.' } },
+  { name: 'only d10', kind: 'roll', formula: 'hunger(2d6, 1d10)', expect: { error: 'hunger só aceita d10.' } },
   { name: 'needs dice', kind: 'roll', formula: 'each(0d6)', expect: { error: 'each precisa de dados rolados na fórmula.' } },
   { name: 'argument must be an integer', kind: 'roll', formula: 'repeat(0, 1d6)', expect: { error: 'O argumento 1 de repeat deve ser um número inteiro de 1 a 100.' } },
   { name: 'too many results', kind: 'roll', formula: 'each(150d6)', expect: { error: 'São mais de 100 resultados.' } },
@@ -105,6 +106,9 @@ const ROWS: Row[] = [
   { name: 'notes: two stunt dice', kind: 'roll', formula: '1dS+1dS', notation: 'obsidiandiceroller', random: 'half', expect: { notes: ['4 pontos de façanha', '4 pontos de façanha'] } },
   { name: 'note: critical failure', kind: 'roll', formula: 'wild(1d6, 1d6)', random: 'zero', expect: { notes: ['Falha crítica'] } },
   { name: 'note: critical failure twice', kind: 'roll', formula: 'wild(1d6, 1d6)+wild(1d6, 1d6)', random: 'zero', expect: { notes: ['Falha crítica'] } },
+  { name: 'note: critical success', kind: 'roll', formula: 'hunger(2d10, 0d10)', random: 'top', expect: { notes: ['Sucesso crítico'] } },
+  { name: 'note: messy critical', kind: 'roll', formula: 'hunger(1d10, 1d10)', random: 'top', expect: { notes: ['Crítico bestial'] } },
+  { name: 'note: bestial failure', kind: 'roll', formula: 'hunger(1d10, 1d10)', random: 'zero', expect: { notes: ['Falha bestial'] } },
   { name: 'review: invalid', kind: 'review', formula: '1d6u', expect: { invalid: 'O modificador "u", na posição 4, não existe.' } },
   { name: 'review: invalid, power', kind: 'review', formula: '1d6^2', expect: { invalid: 'Para potência, escreva ** em vez de ^ (posição 4).' } },
   { name: 'review: changed', kind: 'review', formula: '1d6!', expect: { changed: true } },
@@ -116,7 +120,7 @@ function requestOf(row: Row): RollOptions {
   return {
     notation: notationChoice(row.notation ?? 'roll20'),
     average: row.average ?? false,
-    random: row.random === 'zero' ? () => 0 : row.random === 'half' ? () => 0.5 : undefined,
+    random: row.random === 'zero' ? () => 0 : row.random === 'half' ? () => 0.5 : row.random === 'top' ? () => 0.999 : undefined,
     resolve: (name) => {
       const found = Object.prototype.hasOwnProperty.call(names, name) ? names[name] : undefined;
       return Array.isArray(found) ? { formula: found[0], notation: found[1] } : found;
@@ -224,6 +228,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   notParts: { name: 'each' },
   oneWildDie: { name: 'wild' },
   needsDice: { name: 'each' },
+  onlyD10: { name: 'hunger' },
   functionFailed: { name: 'attack', message: 'x is not a thing' },
   functionResult: { name: 'attack' },
   modifierGroup: { name: 'top' },
@@ -236,6 +241,9 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   text: { text: 'Free text' },
   stuntPoints: { points: 4 },
   criticalFailure: {},
+  criticalSuccess: {},
+  messyCritical: {},
+  bestialFailure: {},
 };
 
 /** The names of the values that a text shows, each one once. */

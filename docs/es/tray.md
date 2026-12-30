@@ -31,6 +31,7 @@ Elige los botones del juego al que juegas, en el **…** de la bandeja de dados 
 | 2d6 (PbtA, Traveller) | `2d6`, con **Ventaja** (`3d6kh2`) y **Desventaja** (`3d6kl2`). |
 | Daggerheart | **Esperanza + Miedo** (`1d12[Esperanza]+1d12[Miedo]`), con **Ventaja** (`+1d6`) y **Desventaja** (`-1d6`). |
 | Call of Cthulhu | `1d100`, con **Bonificación** (`bonus(1)`) y **Penalización** (`penalty(1)`). Otro clic pasa a dos dados, y uno más los quita. |
+| Vampire (V5) | **Dado normal** y **Dado de Ansia**, que forman una [reserva](notation.md#vampiro) y muestran cuántos tiene de cada uno. Escribe cuántos dados tiene la reserva, como `6`, y cada clic en **Dado de Ansia** convierte un dado normal en uno de Ansia: con dos clics, `hunger(4d10>=6, 2d10>=6)`. Si no queda ningún dado normal, añade uno de Ansia. |
 | Éxitos | Un botón para cada tipo de reserva de dados: d6 con 5+ (Shadowrun), d6 con 6 (Year Zero), d10 con 6+ (Vampiro) y d10 con 8+ (Chronicles of Darkness). Cada clic añade uno. O escribe antes cuántos: `12` y un clic dan `12d6>=5`. |
 | Genesys | Un botón para cada [dado narrativo](notation.md#dados-narrativos), con su color y su forma. Los dos con una flecha **mejoran** un dado: habilidad a pericia, y dificultad a desafío. Si no hay ninguno que mejorar, añaden uno. |
 | Star Wars | Lo mismo, y el dado de la Fuerza. |
@@ -80,7 +81,7 @@ Hay dos tipos de botón:
   También puede escribir una moneda tuya, como `1d2|coin(Izquierda, Derecha)`.
 
   Lo que escribe se comprueba cuando lo guardas, y puede tener una [marca](notation.md#las-notaciones), como `1d6!i|diceroller`. Una marca vale para toda la fórmula, así que vale la del último botón en el que hiciste clic.
-- **Añadir un botón predefinido** ofrece lo que un texto no puede hacer: ventaja y desventaja, el dado salvaje, los dados de bonificación y de penalización, las mejoras de los dados narrativos, y la [moneda](#el-botón-de-la-moneda).
+- **Añadir un botón predefinido** ofrece lo que un texto no puede hacer: ventaja y desventaja, el dado salvaje, los dados de bonificación y de penalización, los dados de Vampiro, las mejoras de los dados narrativos, y la [moneda](#el-botón-de-la-moneda).
 
 **Editar la plantilla** está en los mismos sitios mientras tu plantilla está en uso, y tiene un botón que la elimina. Las plantillas del plugin no se pueden cambiar: empieza una nueva a partir de ellas.
 
