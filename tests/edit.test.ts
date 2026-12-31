@@ -72,6 +72,22 @@ test('the die of an explosion becomes a die, or leaves', () => {
   assert.deepEqual(dice([{ ...rows[0], text: '3d6' }]), ['6 3 2<0']);
 });
 
+test('a number of the note that changed keeps no die that has other faces now', () => {
+  let sides = 6;
+  const engine = createEngine({ notation: notationChoice('roll20'), resolve: (name) => (name === 'sides' ? sides : undefined), random: () => 0.99 });
+  const again = (formula: string) => {
+    sides = 6;
+    const parts = engine.edit(engine.roll(formula));
+    sides = 20;
+    const rows = rowsOf(parts);
+    rows[1] = step(rows[1], 1)!;
+    return engine.roll(partsFrom(rows)).dice.map(({ max, reused }) => [max, reused]);
+  };
+  // The 6 of a d6 is not a face of the d20.
+  assert.deepEqual(again('1d(sides)+2'), [[20, false]]);
+  assert.deepEqual(again('(sides)d6+2').filter(([, reused]) => reused).length, 6);
+});
+
 test('an error is of its part', () => {
   const { engine, rows } = rolled('3d6+dex', [1, 4, 5]);
   assert.deepEqual(dice([rows[0], typed(rows[1], '3d')]), ['1: missingFaces']);

@@ -14,6 +14,7 @@ The Hunger dice of Vampire, the notations of the Discord bots Avrae and Rollem, 
 - **Dice notation,** in the settings, has its list in alphabetical order, with the name of each notation first. **Compatible with Roll20** and **Compatible with Foundry VTT** are only **Roll20** and **Foundry VTT** now.
 - **Three forms of the tables of Dice Roller** that stayed as plain code now roll: `1d4+1[[Note^id]]`, with dice for the number of rows, `[[Note^id]]|xy`, for any cell, and `[[Note^id]]|lookup=2d6`, for a table picked by a formula that is not in its header. The [page of the tables](https://paulosincos.github.io/flex-dice-roller/tables) has them.
 - **A critical failure of Savage Worlds** was not seen when the number of trait dice was even, as in an attack with two dice. The wild die now counts among the dice of which more than half need a natural 1. The [notation](https://paulosincos.github.io/flex-dice-roller/notation#savage-worlds) has a table of how many are needed.
+- **An edited roll** no longer keeps a die that has other faces now. When a property of the note is the faces, as in `1d(size)+2`, and it changed after the roll, the 6 of a d6 could become a 19 of a d20. Now the d20 is rolled.
 - **Check dice rolls in this vault** lists a formula with a fraction in its count, such as `(2.5)d6`. Dice Roller rolls two dice for it, and the Roll20 notation rolls three.
 
 ## 1.0.3
