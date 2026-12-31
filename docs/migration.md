@@ -38,6 +38,7 @@ These formulas roll without an error in both notations, and give a different res
 | `1d20r<2` | rerolls a 1, once | rerolls a 1 or a 2, until another number comes out | `1d20ro<1` |
 | `1d4r<2>3` | rerolls a 1 or a 4, once | rerolls a 1 or a 2, then counts the dice of 3 or more | `1d4ro<=1ro>=4` |
 | `(5/2)d6` | rolls 2 dice (cuts the number) | rolls 3 dice (rounds it) | `(floor(5/2))d6` |
+| `(2.5)d6` | rolls 2 dice (cuts the number) | rolls 3 dice (rounds it) | `2d6` |
 | `(1-3)d6` | rolls 2 dice and subtracts them | rolls no dice and gives 0 | `0-2d6` |
 | `3d6>1d6` | counts the dice above a d6, rolled again for each die | counts the dice of 1 or more, then drops 6 dice, so none are left | `3d6>1d6\|diceroller`: it has no equivalent in the new notation |
 | `5d6>=1d6` | counts the dice that reach a d6, rolled again for each die | the same as above | `5d6>=1d6\|diceroller`: it has no equivalent in the new notation |

@@ -1,5 +1,7 @@
 /** Which formulas of the Dice Roller notation the Roll20 one reads in another way, or does not read. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { reviewFormula } from '../src/review-formula.ts';
@@ -43,4 +45,19 @@ test('the count and the faces that a formula leaves out are the ones of the sett
 
 test('a formula with a long chain of operators is reviewed too', () => {
   assert.equal(reviewFormula(Array(400).fill('1').join('+')), null);
+});
+
+test('each formula that the migration page says to look at is on the list', () => {
+  const page = readFileSync(join(import.meta.dirname, '../docs/migration.md'), 'utf8').replace(/\r\n/g, '\n');
+  const formulasOf = (title: string): string[] => {
+    const section = page.split(/^## /m).find((part) => part.startsWith(`${title}\n`)) ?? '';
+    return [...section.matchAll(/^\| (`[^|]+) \|/gm)].flatMap((row) => [...row[1].matchAll(/`([^`]+)`/g)].map((code) => code[1]));
+  };
+  const same = formulasOf('Same writing, different meaning');
+  assert.ok(same.length >= 19);
+  for (const formula of same) assert.deepEqual(reviewFormula(formula), { reason: 'changed' }, formula);
+  const refused = [...formulasOf('Written differently now'), ...formulasOf('Only in the Dice Roller notation')];
+  assert.ok(refused.length >= 13);
+  // The new notation reads `F` as a name, so it is not refused.
+  for (const formula of refused) assert.equal(reviewFormula(formula)?.reason, formula === 'F' ? 'changed' : 'invalid', formula);
 });
