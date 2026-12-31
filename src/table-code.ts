@@ -4,6 +4,7 @@ import { markedNotation } from './engine.ts';
 import type { SelectableNotation } from './engine.ts';
 import { splitFlags } from './links.ts';
 import { wantOf } from './pick.ts';
+import { headerFormula } from './table-formula.ts';
 
 /** The part of a note that a link names. A heading can have a path, such as `North#Loot`. */
 export interface Section {
@@ -17,8 +18,12 @@ export interface TableCode {
   section: Section | null;
   /** By its number, from 1, or by its header. */
   column: number | string | null;
-  /** How many rows, when it is not one. */
-  rows?: number;
+  /** How many rows, when it is not one: a number, or a formula as it was written. */
+  rows?: number | string;
+  /** Any cell, and not a row. A column with the name in `column` comes first. */
+  cell?: true;
+  /** The formula that picks the row, in the place of the one of the header. */
+  lookup?: string;
   /** What to pick, as `wantOf` gives it. */
   want?: string;
   /** Without its `#`. */
@@ -33,11 +38,12 @@ const ROLL_FLAGS: ReadonlySet<string> = new Set([
   'paren', 'noparen', 'render', 'norender', 'none',
 ]);
 
-/** The options of Dice Roller that are not read here: their codes stay as they are, for that plugin to roll. */
-const isForDiceRoller = (word: string): boolean => word === 'xy' || word.startsWith('lookup=');
+/** What picks any cell of a table, as in Dice Roller. */
+const ANY_CELL = 'xy';
+const LOOKUP = 'lookup=';
 
 const canBeHeader = (word: string): boolean =>
-  !ROLL_FLAGS.has(word) && markedNotation(word) === null && !isForDiceRoller(word) && !/^(?:text|label|coin)\(/i.test(word);
+  !ROLL_FLAGS.has(word) && markedNotation(word) === null && !word.startsWith(LOOKUP) && !/^(?:text|label|coin)\(/i.test(word);
 
 /** A number of 1 or more, or null. */
 function columnNumber(word: string): number | null {
@@ -76,23 +82,34 @@ function readTag(written: string, words: readonly string[]): TableCode | null {
   return out;
 }
 
-function readLink(text: string, words: readonly string[], inlineRolls: boolean): TableCode | null {
+/** How many rows what is before a link asks for; null when it does not say it. Without a `d`, only a block id takes it. */
+function rowsOf(text: string, byId: boolean): number | string | null {
+  const count = /^(?:(\d*)d|(\d+)\s*)?$/.exec(text);
+  if (!count) return byId && headerFormula(text) !== null ? text.trim() : null;
+  if (count[2] && !byId) return null;
+  return Number(count[1] || count[2] || 1) || null;
+}
+
+function readLink(text: string, given: readonly string[], inlineRolls: boolean): TableCode | null {
   const links = findLinks(text);
-  if (links.length !== 1 || links[0].end !== text.length || words.length > 1) return null;
+  const lookups = given.filter((word) => word.startsWith(LOOKUP));
+  const words = given.filter((word) => !word.startsWith(LOOKUP));
+  if (links.length !== 1 || links[0].end !== text.length || words.length > 1 || lookups.length > 1) return null;
   const { start, inside, roll } = links[0];
-  if (/[[\]]/.test(inside) || (inlineRolls && roll && words.length === 0)) return null;
+  if (/[[\]]/.test(inside) || (inlineRolls && roll && given.length === 0)) return null;
 
   const pipe = inside.indexOf('|');
   const target = readTarget(pipe < 0 ? inside : inside.slice(0, pipe));
-  const count = /^(?:(\d*)d|(\d+)\s*)?$/.exec(text.slice(0, start));
-  if (!target || !count) return null;
+  if (!target) return null;
   const byId = target.section?.kind === 'block';
-  if (count[2] && !byId) return null;
-  const rows = Number(count[1] || count[2] || 1);
-  if (rows === 0) return null;
+  const rows = rowsOf(text.slice(0, start), byId);
+  if (rows === null) return null;
+  const lookup = lookups[0]?.slice(LOOKUP.length).trim();
+  if (lookup !== undefined && (lookup === '' || !byId)) return null;
 
   const out: TableCode = { ...target, column: pipe < 0 ? null : columnNumber(inside.slice(pipe + 1).trim()) };
-  if (rows > 1) out.rows = rows;
+  if (rows !== 1) out.rows = rows;
+  if (lookup !== undefined) out.lookup = lookup;
   if (words.length === 0) return out;
 
   const [word] = words;
@@ -100,8 +117,10 @@ function readLink(text: string, words: readonly string[], inlineRolls: boolean):
   const want = wantOf(word);
   if (want !== null) out.want = want;
   if (column !== null) out.column = column;
-  else if (byId && canBeHeader(word)) out.column = word;
-  else if (want === null) return null;
+  else if (byId && canBeHeader(word)) {
+    out.column = word;
+    if (word === ANY_CELL) out.cell = true;
+  } else if (want === null) return null;
   return out;
 }
 
@@ -122,6 +141,6 @@ export function wrongTableFlag(code: string): string | null {
   const [first, ...rest] = splitFlags(text.slice('dice:'.length)).map((part) => part.trim());
   const reads = (words: readonly string[]) => (first.startsWith('#') ? readTag(first.slice(1), words) : readLink(first, words, false)) !== null;
   const words = rest.filter((word) => word !== '');
-  if (words.some(isForDiceRoller) || !reads([])) return null;
+  if (!reads([])) return null;
   return words.find((_, i) => !reads(words.slice(0, i + 1))) ?? null;
 }

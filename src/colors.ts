@@ -16,7 +16,7 @@ import { after } from './tables.ts';
 import { guard, nameField } from './ui.ts';
 
 /** It has the dice that the rules of the plugin paint. */
-const TRY = 'wild(1d8!, 1d6!)+2d6+1d2';
+const TRY = 'wild(1d8!, 1d6!)+hunger(1d10, 1d10)+2d6+1d2';
 /** How long the field waits for more typing before it rolls, in milliseconds. */
 const PAUSE = 300;
 

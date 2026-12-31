@@ -3,8 +3,6 @@
 What could come after 1.0, with the notes made so far. The [roadmap](ROADMAP.md) has what is made and decided. **Nothing here is a promise,** and there are no dates: an idea can change, or never be made.
 
 - [A session of rolls in the local network](#a-session-of-rolls-in-the-local-network)
-- [The tables of Dice Roller that are not read yet](#the-tables-of-dice-roller-that-are-not-read-yet)
-- [The Hunger dice of Vampire V5](#the-hunger-dice-of-vampire-v5)
 - [Formulas in plain text](#formulas-in-plain-text)
 - [Ready looks for the 3D dice](#ready-looks-for-the-3d-dice)
 - [Smaller ideas](#smaller-ideas)
@@ -62,25 +60,6 @@ These are not decided.
 - Does a shared roll show its formula?
 - Does the host keep what a person missed, and for how long?
 - Is the host in this plugin, or in one of its own?
-
-## The tables of Dice Roller that are not read yet
-
-*Small, with a low risk.* Today these codes stay as plain code, as the [migration guide](docs/migration.md) says.
-
-- **`|xy`:** any cell of the table, but not of its first column. A column with the name `xy` comes first.
-- **A formula as the number of rows,** such as `1d4+1[[Loot^id]]`: good for a treasure. The limit of 100 rows stays.
-- **`|lookup=`:** another formula in the place of the die of the first header.
-
-All of it is in how a table is read and picked, and in the one place where a code of Dice Roller is refused.
-
-## The Hunger dice of Vampire V5
-
-*Medium, with a low risk.* It is worth a lot for who plays it, and nothing for the others.
-
-- **Today** `4d10>=6 + 2d10>=6[Hunger]` rolls, and counts one success for each die of 6 or more.
-- **What lacks:** a pair of tens is worth 4 successes and not 2, a critical with a ten of Hunger is a messy one, and a failure with a 1 of Hunger can be a bestial one.
-- **Where:** a function of the engine, [diceglot](https://github.com/paulosincos/diceglot), as `wild` is, a template of the dice tray, and a color for the dice of Hunger.
-- **To see first:** if a reroll with Willpower is only the [edit of a roll](docs/history.md#editing-a-roll) that there is today.
 
 ## Formulas in plain text
 

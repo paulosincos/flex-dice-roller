@@ -74,6 +74,7 @@ repeat(3, 1d6)+2     3 results, each with +2
 | `repeat(n, x)` | Rolls `x` again `n` times (1 to 100), one result each. |
 | `each(x)` | Opens `x` into its parts. `each({1d20, 1d12, 1d8}kh2)` gives the two kept dice as two results. |
 | `wild(trait, wild)` | A [Savage Worlds](#savage-worlds) test. |
+| `hunger(normal, hunger)` | The pool of d10 of [Vampire](#vampire), with its Hunger dice. A third argument is the difficulty. |
 | `bonus(n)`, `penalty(n)` | A d100 with `n` bonus or penalty dice, from 1 to 10, as in [Call of Cthulhu](#call-of-cthulhu). |
 
 Each written die is rolled once. In `repeat(3, 1d6)+1d4`, the same 1d4 is added to the three results. To roll one for each, write it inside: `repeat(3, 1d6+1d4)`.
@@ -86,7 +87,35 @@ Each written die is rolled once. In `repeat(3, 1d6)+1d4`, the same 1d4 is added 
 | `dice: wild(3d8!, 1d6!)+2` | A Rate of Fire 3 attack: three trait dice and one wild die, keeping the three highest as three results. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | The first test with a d6 Conviction die. Extra dice go after the function, not inside it. |
 
-It is a **critical failure** when more than half of the trait dice **and** the wild die show a natural 1. The result shows in red, with a notice: `3 - Critical failure`. Otherwise a test has no color.
+It is a **critical failure** when the wild die shows a natural 1 **and** more than half of all the dice, counting the wild die, show one too:
+
+| Trait dice | A 1 is needed on |
+| --- | --- |
+| 1 | the wild die and the trait die |
+| 2 | the wild die and 1 trait die |
+| 3 or 4 | the wild die and 2 trait dice |
+
+The extra dice of an explosion do not count. The result shows in red, with a notice: `3 - Critical failure`. Otherwise a test has no color.
+
+## Vampire
+
+The fifth edition of Vampire: The Masquerade, where Hunger dice take the place of some of the dice of the pool.
+
+| You write | What it is |
+| --- | --- |
+| `dice: hunger(4d10>=6, 2d10>=6)` | A pool of six dice, two of them of Hunger. The result is the number of successes. |
+| `dice: hunger(4d10>=6, 2d10>=6, 3)` | The same pool against a difficulty of 3. |
+| `dice: hunger(6d10>=6, 0d10)` | A pool with no Hunger. |
+
+Each die of 6 or more is a success, and each pair of 10 is worth four successes instead of two. `>=6` marks the successes in the details, and `hunger(4d10, 2d10)` gives the same result. The dice have to be d10.
+
+| Notice | When | Color |
+| --- | --- | --- |
+| **Critical success** | It succeeds with a pair of 10, and no 10 is on a Hunger die. | Green |
+| **Messy critical** | It succeeds with a pair of 10, and some 10 is on a Hunger die. | Blue |
+| **Bestial failure** | It fails with a 1 on a Hunger die. | Red |
+
+With no difficulty, one success is enough. So a `2` with a 1 on a Hunger die has no notice, and it is a bestial failure if the difficulty was higher: write the difficulty for the notice to know it. An average is not possible, because successes are counted one die at a time.
 
 ## Call of Cthulhu
 

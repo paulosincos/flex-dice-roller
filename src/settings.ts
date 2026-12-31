@@ -117,7 +117,7 @@ const FORMULAS: FormulaSettings = {
 const HISTORY: HistorySettings = { logNoteRolls: true, historySize: 500, logFolder: 'Dice rolls', logName: 'Rolls {date}' };
 const OTHERS: OtherSettings = { playerScreen: true, screenTime: 8, standIn: true };
 
-export const DEFAULT_SETTINGS: FlexDiceRollerSettings = { ...NOTES, ...WRITTEN, ...DICE, ...FORMULAS, ...HISTORY, ...OTHERS, version: 5 };
+export const DEFAULT_SETTINGS: FlexDiceRollerSettings = { ...NOTES, ...WRITTEN, ...DICE, ...FORMULAS, ...HISTORY, ...OTHERS, version: 6 };
 
 /** What the messages call by their names alone, here with what each one is. */
 export const NOTATION_OPTIONS: Record<SelectableNotation, string> = {
@@ -136,6 +136,7 @@ const GAME_NAMES: Record<GameId, string> = {
   pbta: '2d6 (PbtA, Traveller)',
   daggerheart: 'Daggerheart',
   cthulhu: 'Call of Cthulhu',
+  vampire: 'Vampire (V5)',
   successes: t('template.successes'),
   genesys: 'Genesys',
   starwars: 'Star Wars',

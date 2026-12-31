@@ -47,8 +47,13 @@ A link with a block id also accepts the syntax of Dice Roller:
 | --- | --- |
 | `[[Note^table-id]]\|Damage` | Only the column with the header `Damage`. Rows where it is empty are skipped, unless a die picks the row. |
 | `3d[[Note^table-id]]`, `3[[Note^table-id]]` | Three rows, each picked on its own, so one can repeat. At most 100. |
+| `1d4+1[[Note^table-id]]` | As many rows as the dice say. The dice take only what the header of a table does. With 0 or less, no row is picked. |
+| `[[Note^table-id]]\|xy` | Any cell that is not empty, but not of the first column. If the table has a column named `xy`, it picks from that column. |
+| `[[Note^table-id]]\|lookup=2d6` | The row of the total of `2d6`, by the numbers of the first column, whatever its header is. It can go with a column: `[[Note^table-id]]\|Damage\|lookup=2d6`. |
 
-If the first header starts with `dice:`, such as `dice: 4d6kh3`, the table is a lookup table of Dice Roller: the formula is rolled with the Dice Roller notation, with its modifiers, and the total picks the row, with the same ranges.
+The formula of `lookup=` is rolled with the Dice Roller notation. There is no `+` before the link in `1d4+1[[Note^table-id]]`: with one, as in `1d4+[[Note^table-id]]`, the table is a [number of the formula](#a-table-inside-a-formula).
+
+If the first header starts with `dice:`, such as `dice: 4d6kh3`, the table is a lookup table of Dice Roller: the formula is rolled with the Dice Roller notation, with its modifiers, and the total picks the row, with the same ranges. `|xy` changes nothing in it, as in Dice Roller.
 
 ## An item, a line or a block
 

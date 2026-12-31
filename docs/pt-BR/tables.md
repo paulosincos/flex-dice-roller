@@ -47,8 +47,13 @@ Um link com um id de bloco também aceita a sintaxe do Dice Roller:
 | --- | --- |
 | `[[Nota^id-da-tabela]]\|Dano` | Só a coluna com o cabeçalho `Dano`. As linhas em que ela está vazia são puladas, a não ser que um dado escolha a linha. |
 | `3d[[Nota^id-da-tabela]]`, `3[[Nota^id-da-tabela]]` | Três linhas, cada uma sorteada separadamente, então uma pode se repetir. No máximo 100. |
+| `1d4+1[[Nota^id-da-tabela]]` | Tantas linhas quantas os dados disserem. Eles só aceitam o que o cabeçalho de uma tabela aceita. Com 0 ou menos, nenhuma linha é sorteada. |
+| `[[Nota^id-da-tabela]]\|xy` | Qualquer célula que não esteja vazia, menos as da primeira coluna. Se a tabela tem uma coluna chamada `xy`, o sorteio é nessa coluna. |
+| `[[Nota^id-da-tabela]]\|lookup=2d6` | A linha do total de `2d6`, pelos números da primeira coluna, seja qual for o cabeçalho dela. Pode vir com uma coluna: `[[Nota^id-da-tabela]]\|Dano\|lookup=2d6`. |
 
-Se o primeiro cabeçalho começa com `dice:`, como `dice: 4d6kh3`, a tabela é uma tabela de consulta do Dice Roller: a fórmula é rolada com a notação Dice Roller, com os modificadores dela, e o total escolhe a linha, com as mesmas faixas.
+A fórmula de `lookup=` é rolada com a notação Dice Roller. Não há `+` antes do link em `1d4+1[[Nota^id-da-tabela]]`: com ele, como em `1d4+[[Nota^id-da-tabela]]`, a tabela é um [número da fórmula](#uma-tabela-dentro-de-uma-fórmula).
+
+Se o primeiro cabeçalho começa com `dice:`, como `dice: 4d6kh3`, a tabela é uma tabela de consulta do Dice Roller: a fórmula é rolada com a notação Dice Roller, com os modificadores dela, e o total escolhe a linha, com as mesmas faixas. `|xy` não muda nada nela, como no Dice Roller.
 
 ## Um item, uma linha ou um bloco
 

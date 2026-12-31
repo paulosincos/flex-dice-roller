@@ -38,13 +38,14 @@ The flag works in a code of a note, in the field of the [dice tray](tray.md#the-
 
 ## Colors of the 3D dice
 
-<img src="./images/colors.png" width="560" alt="The window of the colors: the default color, four rules with their arrows, and a formula to try, whose dice have the colors of the rules.">
+<img src="./images/colors.png" width="560" alt="The window of the colors: the default color, the rules with their arrows, and a formula to try, whose dice have the colors of the rules.">
 
 The color of a die is decided in the order of a list, from top to bottom. It starts with the **default color,** which is the accent color of your theme until you choose another. Then each rule that fits the die replaces the color of the ones above it, so the last one that fits wins. The arrows change the order.
 
-Three rules are there from the start, and can be changed or deleted:
+Four rules are there from the start, and can be changed or deleted:
 
 - **The coin,** which is a d2. It is gold, or silver when the dice are already near gold. It is the first rule, so any other one takes priority over it.
+- **The Hunger dice** of [Vampire](notation.md#vampire), which are the second part of `hunger(4d10, 2d10)`. They are red, or blue when the dice are already near red.
 - **Dice of an explosion.** They are orange, or blue when the dice are already near orange.
 - **The wild die** of [Savage Worlds](notation.md#savage-worlds), which is the last one of `wild(1d8!, 1d6!)`, and its explosions. It is green, or pink when green is too near the others.
 
@@ -64,6 +65,6 @@ Three rules are there from the start, and can be changed or deleted:
 - For "or" instead of "and", make two rules with the same color.
 - A rule that depends on the result colors the die only when it stops, so the color does not give the result away.
 - **Try a formula,** at the end of the window, shows its dice with the colors of the rules.
-- **Restore the defaults** brings back the three initial rules and deletes yours.
+- **Restore the defaults** brings back the four initial rules and deletes yours.
 
 The rules are only for the 3D dice, and not for the text of a result. Narrative dice always keep their own colors.

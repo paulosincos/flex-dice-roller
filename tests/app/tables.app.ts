@@ -49,6 +49,30 @@ Both \`dice: 1d4+[[^bonus]]+[[^extra]]\`
 
 ^extra
 `;
+/** The forms of Dice Roller. Each one here has only one result. */
+const FORMS = `Rows \`dice: 1d1+1[[^loot]]\`
+
+Cell \`dice: [[^loot]]|xy\`
+
+Lookup \`dice: [[^names]]|lookup=1d1+1\`
+
+Column \`dice: [[^names]]|Gift|lookup=1d1+1\`
+
+None \`dice: 1d1-1[[^loot]]\`
+
+| Item | More |
+| ---- | ---- |
+| Rope | Rope |
+
+^loot
+
+| Roll | Who  | Gift |
+| ---- | ---- | ---- |
+| 1    | Ada  | Ring |
+| 2    | Bram | Key  |
+
+^names
+`;
 const PLUGIN = `app.plugins.plugins['flex-dice-roller']`;
 const NOTES = '.flex-dice-roller-details .flex-dice-roller-details__note';
 const WAYS = ['Picked with dice: 2D6', 'Picked with dice: 2d6+1', 'Picked by row', 'Picked with dice: 1d1+1 → 2 ([[^bonus]])'];
@@ -56,9 +80,20 @@ const texts = (selector: string) => app.eval<string[]>(`[...document.querySelect
 
 let app: Obsidian;
 before(async () => {
-  app = await Obsidian.start({ notes: { 'reactions.md': NOTE } });
+  app = await Obsidian.start({ notes: { 'reactions.md': NOTE, 'forms.md': FORMS } });
 });
 after(() => app?.close());
+
+for (const [mode, selector] of [['read', '.markdown-preview-view .flex-dice-roller-roll'], ['live', '.cm-content .flex-dice-roller-roll']] as const) {
+  test(`the forms of the tables of Dice Roller roll in ${mode} mode`, async () => {
+    await app.rolled('forms.md', mode);
+    await app.until(`document.querySelectorAll(${JSON.stringify(selector)}).length === 5`);
+    const said = await texts(selector);
+    for (const [i, what] of [/Rope.*Rope/, /Rope/, /Bram.*Key/, /Key/, /0/].entries()) assert.match(said[i], what);
+    assert.ok(!said[3].includes('Bram'));
+    await app.screenshot(`table-forms-${mode}`);
+  });
+}
 
 for (const [mode, selector] of [['read', '.markdown-preview-view .flex-dice-roller-roll'], ['live', '.cm-content .flex-dice-roller-roll']] as const) {
   test(`the details say how the row was picked, in ${mode} mode`, async () => {

@@ -33,7 +33,7 @@ export interface Facts {
 
 export const FACES = ['highest', 'lowest', 'is', 'atLeast', 'atMost'] as const;
 export const PLACES = ['group', 'inline', 'minus', 'table'] as const;
-export const FUNCTIONS = ['wild', 'bonus', 'penalty', 'max', 'min', 'repeat', 'each', 'floor', 'ceil', 'round', 'abs'] as const;
+export const FUNCTIONS = ['wild', 'hunger', 'bonus', 'penalty', 'max', 'min', 'repeat', 'each', 'floor', 'ceil', 'round', 'abs'] as const;
 
 /**
  * One condition of a rule. `number` is the face, for the ones that need it, or the part of the function: from 1, or
@@ -49,7 +49,7 @@ export interface Condition {
 export const CHOICES: Readonly<Record<Condition['what'], readonly string[] | null>> = { die: DICE, face: FACES, function: FUNCTIONS, label: null, formula: null, place: PLACES, modifier: MODIFIERS, event: EVENTS };
 
 export interface Rule {
-  /** `d2`, `exploding` and `wild` are the rules that come with the plugin, which have a color when nobody chose one. */
+  /** `d2`, `hunger`, `exploding` and `wild` are the rules that come with the plugin, which have a color when nobody chose one. */
   id: string;
   /** Empty: the rule is called by its conditions. */
   name: string;
@@ -97,12 +97,15 @@ const KINDS: Readonly<Record<Kind, Color>> = {
 
 /** The color of a coin, the weakest rule. */
 const coinRule = (): Rule => ({ id: 'd2', name: '', color: '', when: [{ what: 'die', value: 'd2' }] });
+/** The Hunger dice of Vampire. They are the second part: a third one is the difficulty. */
+const hungerRule = (): Rule => ({ id: 'hunger', name: '', color: '', when: [{ what: 'function', value: 'hunger', number: 2 }] });
 /** The wild die is the last part, however many the function has. */
 const LAST_PART: Condition = { what: 'function', value: 'wild', number: -1 };
 
 /** The rules that come with the plugin. */
 export const defaultRules = (): Rule[] => [
   coinRule(),
+  hungerRule(),
   { id: 'exploding', name: '', color: '', when: [{ what: 'event', value: 'born' }] },
   { id: 'wild', name: '', color: '', when: [{ ...LAST_PART }] },
 ];
@@ -110,6 +113,7 @@ export const defaultRules = (): Rule[] => [
 /** The colors of the rules that come with the plugin, when nobody chose one. */
 const AUTOMATIC: Readonly<Record<string, (chosen: Chosen, read: ReadColor) => Color>> = {
   d2: (chosen, read) => farFrom([baseColor(chosen, read)], [GOLD, SILVER]),
+  hunger: (chosen, read) => farFrom([baseColor(chosen, read)], [RED, BLUE]),
   exploding: (chosen, read) => farFrom([baseColor(chosen, read)], [ORANGE, BLUE]),
   wild: (chosen, read) => {
     const exploding = chosen.diceRules.find(({ id }) => id === 'exploding');
@@ -185,8 +189,8 @@ export function colorOf(facts: Facts, chosen: Chosen, read: ReadColor, stopped =
   return (rule && ruleColor(rule, chosen, read)) ?? baseColor(chosen, read, die);
 }
 
-/** A color for a new rule, far from the ones already there. */
-export const freshColor = (chosen: Chosen, read: ReadColor): Color => farFrom([baseColor(chosen, read), ...chosen.diceRules.map((rule) => ruleColor(rule, chosen, read)).filter((color): color is Color => color !== null)], [RED, BLUE, YELLOW, PINK, CYAN, GREEN, ORANGE]);
+/** A color for a new rule, far from the ones already there. The one of Hunger is only seen in its own rolls, and leaves its red for others. */
+export const freshColor = (chosen: Chosen, read: ReadColor): Color => farFrom([baseColor(chosen, read), ...chosen.diceRules.filter(({ id }) => id !== 'hunger').map((rule) => ruleColor(rule, chosen, read)).filter((color): color is Color => color !== null)], [RED, BLUE, YELLOW, PINK, CYAN, GREEN, ORANGE]);
 
 // ── What was saved ─────────────────────────────────────────────────────
 
@@ -215,7 +219,11 @@ export function readRules(saved: unknown, version = Infinity): Rule[] {
   const rules = readList(saved, version);
   // The coin came with 1.0.0-beta.11. From then on, who takes its rule out has none.
   const known = version >= 5 || rules.some(({ id, when }) => id === 'd2' || when.some(({ what, value }) => what === 'die' && value === 'd2'));
-  return known ? rules : [coinRule(), ...rules];
+  const all = known ? rules : [coinRule(), ...rules];
+  // The one of Hunger came with the version 6. It is weak too, so a rule of a person for the d10 still wins.
+  if (version >= 6 || all.some(({ id }) => id === 'hunger')) return all;
+  const at = all[0]?.id === 'd2' ? 1 : 0;
+  return [...all.slice(0, at), hungerRule(), ...all.slice(at)];
 }
 
 function readList(saved: unknown[], version: number): Rule[] {

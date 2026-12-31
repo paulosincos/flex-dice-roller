@@ -74,6 +74,7 @@ repeat(3, 1d6)+2     3 resultados, cada uno con +2
 | `repeat(n, x)` | Vuelve a tirar `x` `n` veces (de 1 a 100), un resultado cada una. |
 | `each(x)` | Abre `x` en sus partes. `each({1d20, 1d12, 1d8}kh2)` da los dos dados conservados como dos resultados. |
 | `wild(trait, wild)` | Un chequeo de [Savage Worlds](#savage-worlds). |
+| `hunger(normal, hunger)` | La reserva de d10 de [Vampiro](#vampiro), con sus dados de Ansia. Un tercer argumento es la dificultad. |
 | `bonus(n)`, `penalty(n)` | Un d100 con `n` dados de bonificación o de penalización, de 1 a 10, como en [Call of Cthulhu](#call-of-cthulhu). |
 
 Cada dado escrito se tira una vez. En `repeat(3, 1d6)+1d4`, el mismo 1d4 se suma a los tres resultados. Para tirar uno para cada uno, escríbelo dentro: `repeat(3, 1d6+1d4)`.
@@ -86,7 +87,35 @@ Cada dado escrito se tira una vez. En `repeat(3, 1d6)+1d4`, el mismo 1d4 se suma
 | `dice: wild(3d8!, 1d6!)+2` | Un ataque con Cadencia de Fuego 3: tres dados del rasgo y un dado salvaje, conservando los tres más altos como tres resultados. |
 | `dice: wild(1d8!, 1d6!)+1d6!+2` | El primer chequeo con un d6 de Convicción. Los dados extra van después de la función, y no dentro de ella. |
 
-Es un **fallo crítico** cuando más de la mitad de los dados del rasgo **y** el dado salvaje muestran un 1 natural. El resultado aparece en rojo, con un aviso: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
+Es un **fallo crítico** cuando el dado salvaje muestra un 1 natural **y** más de la mitad de todos los dados, contando el salvaje, también lo muestra:
+
+| Dados del rasgo | Dónde tiene que salir un 1 |
+| --- | --- |
+| 1 | en el dado salvaje y en el del rasgo |
+| 2 | en el dado salvaje y en 1 del rasgo |
+| 3 o 4 | en el dado salvaje y en 2 del rasgo |
+
+Los dados extra de una explosión no cuentan. El resultado aparece en rojo, con un aviso: `3 - Fallo crítico`. Si no, un chequeo no tiene color.
+
+## Vampiro
+
+La quinta edición de Vampiro: La Mascarada, donde los dados de Ansia ocupan el lugar de algunos dados de la reserva.
+
+| Escribes | Qué es |
+| --- | --- |
+| `dice: hunger(4d10>=6, 2d10>=6)` | Una reserva de seis dados, dos de ellos de Ansia. El resultado es el número de éxitos. |
+| `dice: hunger(4d10>=6, 2d10>=6, 3)` | La misma reserva contra una dificultad de 3. |
+| `dice: hunger(6d10>=6, 0d10)` | Una reserva sin Ansia. |
+
+Cada dado con 6 o más es un éxito, y cada par de 10 vale cuatro éxitos en vez de dos. El `>=6` marca los éxitos en los detalles, y `hunger(4d10, 2d10)` da el mismo resultado. Los dados tienen que ser d10.
+
+| Aviso | Cuándo | Color |
+| --- | --- | --- |
+| **Éxito crítico** | La prueba sale con un par de 10, y ningún 10 está en un dado de Ansia. | Verde |
+| **Crítico conflictivo** | La prueba sale con un par de 10, y algún 10 está en un dado de Ansia. | Azul |
+| **Fallo bestial** | La prueba falla con un 1 en un dado de Ansia. | Rojo |
+
+Sin dificultad, basta con un éxito. Por eso un `2` con un 1 en un dado de Ansia no tiene aviso, y es un fallo bestial si la dificultad era mayor: escribe la dificultad para que el aviso la tenga en cuenta. No se puede usar el promedio, porque los éxitos se cuentan dado a dado.
 
 ## Call of Cthulhu
 

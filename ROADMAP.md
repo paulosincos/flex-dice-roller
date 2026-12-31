@@ -28,10 +28,8 @@ From 1.0 on, the [promise](docs/promise.md) says what works the same in every 1.
 
 What was left out can come later with no loss. This is the order that is suggested, by what each one gives for its work. None of it is decided, and the [ideas](IDEAS.md) have the notes.
 
-1. **[The tables of Dice Roller that are not read yet](IDEAS.md#the-tables-of-dice-roller-that-are-not-read-yet):** `|xy`, a formula as the number of rows, and `|lookup=`. Small, and it helps who comes from there.
-2. **[The Hunger dice of Vampire V5](IDEAS.md#the-hunger-dice-of-vampire-v5).** Medium.
-3. **[Formulas in plain text](IDEAS.md#formulas-in-plain-text),** first only in Reading view. Large as a whole.
-4. **[Ready looks for the 3D dice](IDEAS.md#ready-looks-for-the-3d-dice).** Medium.
+1. **[Formulas in plain text](IDEAS.md#formulas-in-plain-text),** first only in Reading view. Large as a whole.
+2. **[Ready looks for the 3D dice](IDEAS.md#ready-looks-for-the-3d-dice).** Medium.
 
 A **[session of rolls in the local network](IDEAS.md#a-session-of-rolls-in-the-local-network)** is the largest idea, and is on hold: it has no place in the order until its connection is tested on real phones.
 
@@ -77,6 +75,7 @@ These are made once and used everywhere, so two places never disagree.
 - **A link picks from where it points:** a row of the first table, else an item of the first list, else a block. A word after it asks for one of them. A block of a tag comes first, because what a note with a tag has is text.
 - **No note that is picked from changes,** and notes are read at the click, never when a note opens.
 - **The ranges of a table:** a cell that cannot be read never makes the chances equal. The die is rolled, and a warning shows. A value with no row is a result, and in a calculation it is an error.
+- **The forms of Dice Roller for a table** (`1d4+1[[Note^id]]`, `|xy` and `|lookup=`) need the id of a block, as they do there, so no other link changes its meaning. The number of rows takes only what the header of a table does. With 0 or less the result says that no row was picked, because the dice were rolled and the table has nothing to give. In a `dice:` table `|xy` changes nothing, as in Dice Roller.
 - **A block never writes in the note,** so `dice+:` and `dice-mod:` are an error in their line. If another plugin already has the `dice` block, it stays with it.
 
 ### Dice tray and templates
@@ -86,6 +85,9 @@ These are made once and used everywhere, so two places never disagree.
 - **A switch is on when the formula has what it writes,** also when it was typed, and another click takes it back. It can always be used: with no formula it writes one, and with nothing to change a notice says so.
 - **The explosion button acts on the last die** and shows its state. Only Dice Roller and Foundry VTT can write an explosion that happens once, and no writing of our own is made for the others.
 - **What the chosen notation does not read as the game means it** gets a flag, such as `|roll20`. A formula that would mean something else with it gets an error, and never another result in silence: the `>` of Foundry VTT leaves its number out, and the one of Roll20 does not.
+- **`hunger` is a function of the engine,** as `wild` is, because a pair of 10 is over the two groups of dice. The successes that a pair adds, and what makes a critical messy or a failure bestial, are in it, and the plugin only has the buttons, the color and the words. With no difficulty, only a roll with no success is a failure: the plugin does not guess what the table did not say.
+- **The button of a Hunger die changes a normal one,** because in the game they take its place and the pool stays as large. A reroll with Willpower is the edit of a roll, and has no button of its own.
+- **The rule of the Hunger dice is a weak one,** just after the one of the coin, so a color that a person chose for the d10 goes on winning.
 - **`wild` has two parts:** no rule of Savage Worlds mixes dice of different sizes in one roll.
 - **A button says what a click does,** and not where it writes. **A click sinks it** at once and it comes back slowly, so a quick one is seen too, in any theme. With reduced motion, the text changes its color. In a note, where the icon turns at a click, the old result goes away and the new one shows a moment later.
 - **The templates of the plugin cannot be changed.** A new one starts from any of them.

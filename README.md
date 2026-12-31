@@ -14,7 +14,7 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Read the docs](https://paulosincos.github.io/flex-dice-roller/)**, or the same pages [here in the repository](docs/getting-started.md). They are in English, Portuguese and Spanish.
 
-- **[It knows your game.](#it-knows-your-game)** Advantage, the wild die, Hope and Fear, bonus dice, narrative dice and dice pools have their own buttons.
+- **[It knows your game.](#it-knows-your-game)** Advantage, the wild die, Hunger dice, Hope and Fear, bonus dice, narrative dice and dice pools have their own buttons.
 - **[A roll can be fixed.](#a-roll-can-be-fixed)** Forgot a bonus, or one die too many? Fix only that, and the other dice stay as they are.
 - **[3D dice with your colors](#3d-dice-with-your-colors)** cross the note, and can go to a second screen for your players.
 - **[Your notes are the random tables.](#your-notes-are-the-random-tables)** Rows, items of a list, paragraphs, or notes with a tag, with no other plugin.
@@ -27,9 +27,9 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 <img src="docs/images/panel.png" width="300" alt="The dice tray with the buttons of D&D: saved formulas, the field, advantage and disadvantage, the dice, and the cards of the history.">
 
-The [dice tray](docs/tray.md) has the buttons of D&D, Savage Worlds, Call of Cthulhu, Daggerheart, Fate, Genesys, Star Wars, games of 2d6 and games that count successes. You can also [make your own](docs/tray.md#a-template-of-your-own).
+The [dice tray](docs/tray.md) has the buttons of D&D, Savage Worlds, Call of Cthulhu, Vampire, Daggerheart, Fate, Genesys, Star Wars, games of 2d6 and games that count successes. You can also [make your own](docs/tray.md#a-template-of-your-own).
 
-The rules are in the formulas as well: [exploding dice, rerolls, successes and groups](docs/notation.md#modifiers), [narrative dice](docs/notation.md#narrative-dice), `wild` for the wild die, and `bonus` and `penalty` for the tens of a d100.
+The rules are in the formulas as well: [exploding dice, rerolls, successes and groups](docs/notation.md#modifiers), [narrative dice](docs/notation.md#narrative-dice), `wild` for the wild die, `hunger` for the Hunger dice of Vampire, and `bonus` and `penalty` for the tens of a d100.
 
 ### A roll can be fixed
 
@@ -100,10 +100,11 @@ For the buttons and the history, run the command **Open dice tray**.
 | Savage Worlds | `dice: wild(1d8!, 1d6!)+2` is a test with the wild die. |
 | Fate | `dice: 4dF+2` |
 | Call of Cthulhu | `dice: 1d100`, or `dice: bonus(1)` with a bonus die. |
+| Vampire (V5) | `dice: hunger(4d10>=6, 2d10>=6)` is a pool of six dice, two of them of Hunger. |
 | Powered by the Apocalypse, Traveller | `dice: 2d6+1` |
 | Daggerheart | `dice: 1d12[Hope]+1d12[Fear]+2` |
 | Genesys, Star Wars | `dice: 2g1y2p` |
-| Shadowrun, Vampire and others that count successes | `dice: 12d6>=5` |
+| Shadowrun, Year Zero and others that count successes | `dice: 12d6>=5` |
 
 There is [more for each game](docs/games.md). Their names belong to their owners, and this plugin is not made or approved by them.
 
@@ -116,8 +117,6 @@ The plugin imports your saved formulas, and a command lists the rolls of the vau
 These are ideas for after 1.0, and not promises. There are [notes](IDEAS.md) on each one.
 
 - **A session of rolls in the local network:** people at the same table share their rolls from their own devices, with everyone or in private.
-- **The tables of Dice Roller that are not read yet:** `|xy`, `|lookup=`, and a formula as the number of rows.
-- **The Hunger dice of Vampire V5.**
 - **Formulas in plain text,** with no backticks.
 - **Ready looks for the 3D dice.**
 - **Templates of the dice tray shared as text,** and functions of dice made by other plugins.

@@ -75,6 +75,8 @@ export class Obsidian {
   private port = 0;
   private socket: WebSocket | null = null;
   private next = 0;
+  /** Why the window answers no more; null while it does. */
+  private lost: Error | null = null;
   private waiting = new Map<number, { done: (value: unknown) => void; fail: (error: Error) => void }>();
   /** Errors of the console and exceptions nobody caught, since the start. */
   readonly errors: string[] = [];
@@ -156,6 +158,9 @@ export class Obsidian {
       socket.onerror = () => fail(new Error('The DevTools connection failed.'));
     });
     socket.onmessage = (m) => this.receive(String(m.data));
+    socket.onclose = () => this.lose('The window of Obsidian closed.');
+    this.listen('Inspector.targetCrashed', () => this.lose('The window of Obsidian crashed.'));
+    await this.send('Inspector.enable');
     await this.send('Runtime.enable');
     await this.send('Page.enable');
     await this.lessMotion(false);
@@ -214,7 +219,15 @@ export class Obsidian {
     for (const { method, run } of this.listeners) if (method === m.method) run(m.params ?? {});
   }
 
+  /** Nothing else will be answered: without this, a test would wait forever. */
+  private lose(why: string): void {
+    this.lost ??= new Error(why);
+    for (const { fail } of this.waiting.values()) fail(this.lost);
+    this.waiting.clear();
+  }
+
   send(method: string, params: object = {}): Promise<unknown> {
+    if (this.lost) return Promise.reject(this.lost);
     const id = ++this.next;
     return new Promise((done, fail) => {
       this.waiting.set(id, { done, fail });
@@ -234,6 +247,7 @@ export class Obsidian {
     const end = Date.now() + ms;
     for (;;) {
       if (await this.eval<boolean>(`(async () => !!(await (${condition})))()`).catch(() => false)) return;
+      if (this.lost) throw this.lost;
       if (Date.now() > end) throw new Error(`Waited for too long: ${condition}`);
       await sleep(50);
     }

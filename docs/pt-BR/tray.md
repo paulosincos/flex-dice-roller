@@ -31,6 +31,7 @@ Escolha os botões do jogo que você joga, no **…** da bandeja de dados ou em 
 | 2d6 (PbtA, Traveller) | `2d6`, com **Vantagem** (`3d6kh2`) e **Desvantagem** (`3d6kl2`). |
 | Daggerheart | **Esperança + Medo** (`1d12[Esperança]+1d12[Medo]`), com **Vantagem** (`+1d6`) e **Desvantagem** (`-1d6`). |
 | Call of Cthulhu | `1d100`, com **Bônus** (`bonus(1)`) e **Penalidade** (`penalty(1)`). Outro clique passa para dois dados, e mais um os tira. |
+| Vampire (V5) | **Dado normal**, **Dado de Fome** e **Dificuldade**, que montam uma [parada](notation.md#vampiro) e mostram os números dela. Digite quantos dados a parada tem, como `6`, e cada clique em **Dado de Fome** transforma um dado normal em um de Fome: com dois cliques, `hunger(4d10>=6, 2d10>=6)`. Sem nenhum dado normal, ele acrescenta um de Fome. Cada clique em **Dificuldade** soma 1, até 7, e o seguinte a tira. Com ela, o resultado avisa também quando um teste com alguns sucessos é uma falha bestial. |
 | Sucessos | Um botão para cada tipo de parada de dados: d6 com 5+ (Shadowrun), d6 com 6 (Year Zero), d10 com 6+ (Vampiro) e d10 com 8+ (Chronicles of Darkness). Cada clique acrescenta um. Ou digite antes quantos são: `12` e um clique dão `12d6>=5`. |
 | Genesys | Um botão para cada [dado narrativo](notation.md#dados-narrativos), com a sua cor e forma. Os dois com uma seta **melhoram** um dado: habilidade para proficiência, e dificuldade para desafio. Sem nenhum para melhorar, eles acrescentam um. |
 | Star Wars | O mesmo, e o dado da Força. |
@@ -80,7 +81,7 @@ Há dois tipos de botão:
   Ele também pode escrever uma moeda sua, como `1d2|coin(Esquerda, Direita)`.
 
   O que ele escreve é verificado quando você salva, e pode ter um [marcador](notation.md#as-notações), como `1d6!i|diceroller`. Um marcador vale para a fórmula inteira, então vale o do último botão que você clicou.
-- **Adicionar um botão pronto** oferece o que um texto não consegue fazer: vantagem e desvantagem, o dado selvagem, dados de bônus e de penalidade, as melhorias dos dados narrativos, e a [moeda](#o-botão-da-moeda).
+- **Adicionar um botão pronto** oferece o que um texto não consegue fazer: vantagem e desvantagem, o dado selvagem, dados de bônus e de penalidade, os dados de Vampiro, as melhorias dos dados narrativos, e a [moeda](#o-botão-da-moeda).
 
 **Editar o template** fica nos mesmos lugares enquanto o seu template está em uso, e tem um botão que o exclui. Os templates do plugin não podem ser mudados: comece um novo a partir deles.
 

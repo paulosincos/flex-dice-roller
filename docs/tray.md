@@ -31,6 +31,7 @@ Choose the buttons for the game you play, in the **…** of the dice tray or in 
 | 2d6 (PbtA, Traveller) | `2d6`, with **Advantage** (`3d6kh2`) and **Disadvantage** (`3d6kl2`). |
 | Daggerheart | **Hope + Fear** (`1d12[Hope]+1d12[Fear]`), with **Advantage** (`+1d6`) and **Disadvantage** (`-1d6`). |
 | Call of Cthulhu | `1d100`, with **Bonus** (`bonus(1)`) and **Penalty** (`penalty(1)`). Another click changes it to two dice, and one more takes them out. |
+| Vampire (V5) | **Normal die**, **Hunger die** and **Difficulty**, which make a [pool](notation.md#vampire) and show the numbers that it has. Type how many dice the pool has, such as `6`, and each click on **Hunger die** changes a normal die into one of Hunger: with two clicks, `hunger(4d10>=6, 2d10>=6)`. With no normal die left, it adds one of Hunger. Each click on **Difficulty** adds 1, up to 7, and the next one takes it out. With it, the result can say when a test with some successes is a bestial failure. |
 | Successes | A button for each kind of dice pool: d6 with 5+ (Shadowrun), d6 with 6 (Year Zero), d10 with 6+ (Vampire) and d10 with 8+ (Chronicles of Darkness). Each click adds one. Or type how many first: `12` and a click give `12d6>=5`. |
 | Genesys | A button for each [narrative die](notation.md#narrative-dice), with its color and shape. The two with an arrow **upgrade** a die: ability to proficiency, and difficulty to challenge. With none to upgrade, they add one. |
 | Star Wars | The same, and the Force die. |
@@ -80,7 +81,7 @@ There are two kinds of button:
   It can also write a coin of yours, such as `1d2|coin(Left, Right)`.
 
   What it writes is checked when you save it, and can have a [flag](notation.md#the-notations), such as `1d6!i|diceroller`. That flag is for the whole formula, so the one of the last button you clicked counts.
-- **Add a ready button** offers what a text cannot do: advantage and disadvantage, the wild die, bonus and penalty dice, the upgrades of the narrative dice, and the [coin](#the-button-of-the-coin).
+- **Add a ready button** offers what a text cannot do: advantage and disadvantage, the wild die, bonus and penalty dice, the dice of Vampire, the upgrades of the narrative dice, and the [coin](#the-button-of-the-coin).
 
 **Edit the template** is in the same places while your template is in use, and has a button that deletes it. The templates of the plugin cannot be changed: start a new one from them.
 

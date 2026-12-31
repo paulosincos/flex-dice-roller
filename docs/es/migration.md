@@ -96,7 +96,7 @@ La [página de Dice Roller](https://github.com/paulosincos/diceglot/blob/main/do
 
 ## Lo que no está incluido
 
-Las tiradas de Dataview (`dice: dv(...)`) y las opciones `|xy` y `|lookup=` de una tabla no están incluidas. Esos códigos siguen siendo código normal, así que puedes dejar Dice Roller instalado para ellos. Si lo haces, los dos plugins actúan en los códigos que ambos admiten.
+Las tiradas de Dataview (`dice: dv(...)`) no están incluidas. Esos códigos siguen siendo código normal, así que puedes dejar Dice Roller instalado para ellos. Si lo haces, los dos plugins actúan en los códigos que ambos admiten.
 
 ## Initiative Tracker y Fantasy Statblocks
 
@@ -109,6 +109,6 @@ Tiran a través de Dice Roller. Cuando lo desactivas, este plugin [responde en s
 - **Colores.** Basta un dado en su cara más alta o más baja para colorear un resultado. Antes, todos los dados tenían que estar en ella. La notación Dice Roller mantiene la regla antigua.
 - **Un texto después de un espacio** es un comentario, como en `1d20+5 Iniciativa`. Un texto que parece notación de dados (`4d6 kh3`) es un error.
 - **[Dados narrativos](notation.md#dados-narrativos)** (`2g1y1p`): se tiran con las dos notaciones. `diff` es siempre un dado de dificultad, mientras que un defecto de Dice Roller lo convierte en uno de pericia en algunas fórmulas.
-- **Tablas.** `[[Nota^id]]`, `[[Nota^id]]|Encabezado` y `3d[[Nota^id]]` funcionan, y también las tablas de consulta. Una fórmula como cantidad de filas (`1d4+1[[Nota^id]]`), `|xy` y `|lookup=` no. Una tabla cuyo primer encabezado es un dado o una fórmula simple, como `d6` o `2d6+1`, se tira aquí con él, mientras que Dice Roller elige cualquier fila. Su primera columna puede tener `19+`, `≤5` y listas como `1, 3-5`, y `1,5` es 1 y 5, no de 1 a 5.
+- **Tablas.** `[[Nota^id]]`, `[[Nota^id]]|Encabezado`, `3d[[Nota^id]]`, `1d4+1[[Nota^id]]`, `|xy` y `|lookup=` funcionan, y también las tablas de consulta. La [cantidad de filas](tables.md#una-fila-de-una-tabla) solo admite dados, números enteros, `+`, `-`, `*` y paréntesis. Una tabla cuyo primer encabezado es un dado o una fórmula simple, como `d6` o `2d6+1`, se tira aquí con él, mientras que Dice Roller elige cualquier fila. Su primera columna puede tener `19+`, `≤5` y listas como `1, 3-5`, y `1,5` es 1 y 5, no de 1 a 5.
 - **Las tiradas sobre [listas, líneas, bloques y etiquetas](tables.md#un-elemento-una-línea-o-un-bloque)** funcionan, con estas diferencias: `[[Nota]]` elige de la primera tabla cuando hay una, y Dice Roller elige cualquier bloque, que aquí es `[[Nota]]|block`; un elemento trae los que tiene debajo; las etiquetas no necesitan Dataview; y `dice-mod:` nunca escribe un id de bloque en la nota de la que elige.
 - **Nombres de funciones.** Un nombre seguido de `(` es una función. Una fórmula guardada que se llama como una de ellas, por ejemplo `max`, sigue funcionando cuando escribes el nombre solo.

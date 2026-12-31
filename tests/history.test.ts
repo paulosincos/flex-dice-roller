@@ -9,6 +9,7 @@ import type { HistoryEntry } from '../src/entry.ts';
 import { notationChoice, partsOf } from '../src/engine.ts';
 import type { NotationName } from '../src/engine.ts';
 import { pickTexts } from '../src/picks.ts';
+import type { PickedBy } from '../src/picks.ts';
 import { rollData, tableData } from '../src/text.ts';
 import { createEngine } from 'diceglot';
 import { inOrder, showing } from './helpers.ts';
@@ -73,7 +74,7 @@ test('the rows of a table are an entry that is not a formula', () => {
 });
 
 test('an entry keeps how the rows of a table were picked', () => {
-  const saved = (...ways: ('row' | { formula: string } | undefined)[]): HistoryEntry[] => {
+  const saved = (...ways: (PickedBy | undefined)[]): HistoryEntry[] => {
     const rows = ways.map((by) => ({ roll: null, cells: ['a'], ...(by ? { by } : {}) }));
     return readEntries(JSON.parse(JSON.stringify([makeEntry(tableData('[[Arms]]', rows), { table: true })])));
   };
@@ -81,6 +82,9 @@ test('an entry keeps how the rows of a table were picked', () => {
   assert.deepEqual(said({ formula: '2D6' }, { formula: '2D6' }), ['Picked with dice: 2D6']);
   assert.deepEqual(said('row'), ['Picked by row']);
   assert.deepEqual(said({ formula: 'd6' }, 'row'), ['Picked with dice: d6', 'Picked by row']);
+  assert.deepEqual(said('cell', 'cell', 'row'), ['Picked by cell', 'Picked by row']);
+  const counted = readEntries(JSON.parse(JSON.stringify([makeEntry(tableData('1d4[[Arms^id]]', [{ roll: null, cells: ['a'], by: 'row', count: { formula: '1d4', total: 1 } }]), { table: true })])));
+  assert.deepEqual(pickTexts(counted[0].roll!.picks), ['How many: 1d4 → 1', 'Picked by row']);
   // An item of a list, and a roll of before this was kept.
   assert.deepEqual(said(undefined), []);
   // Something else in the file does not take the roll away.

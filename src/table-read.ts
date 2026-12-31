@@ -13,6 +13,8 @@ export interface TableDie {
   roll: number | string;
   /** The die or the formula as the header has it, to be shown. */
   written: string;
+  /** It is the one of a lookup table of Dice Roller, and not only a header with dice. */
+  lookup?: true;
   /** The numbers of each row; none when its cell cannot be read. */
   ranges: Range[][];
   /** The first cell that cannot be read, or else a number that two rows cover. */
@@ -116,32 +118,36 @@ function looseRange(cell: string, hundred: boolean): Range[] | null {
   return numbers && readRanges(`${numbers[0]}-${numbers[1] ?? numbers[0]}`, hundred);
 }
 
-function readDie(header: string, cells: readonly string[]): TableDie | null {
-  const lookup = lookupOf(header);
+/** `asked` is the formula that a code gives in the place of the one of the header: then the first column always has the ranges. */
+function readDie(header: string, cells: readonly string[], asked: string | null): TableDie | null {
+  const lookup = asked ?? lookupOf(header);
   const faces = facesOf(lookup ?? header);
   const formula = lookup === null && faces === null ? headerFormula(header) : null;
   const roll = lookup ?? faces ?? formula;
-  if (roll === null || !cells.some((cell) => /\d/.test(cell))) return null;
+  if (roll === null || (asked === null && !cells.some((cell) => /\d/.test(cell)))) return null;
 
   const written = lookup ?? header;
   // A formula can go below zero, as `1d6-3`.
   const read = cells.map((cell) => readRanges(cell, faces === 100, formula !== null) ?? (lookup === null ? null : looseRange(cell, faces === 100)));
   const ranges = read.map((range) => range ?? []);
   const bad = read.indexOf(null);
-  if (bad >= 0) return { roll, written, ranges, problem: { cell: cells[bad] } };
-  const value = overlap(ranges);
-  return { roll, written, ranges, problem: value === null ? null : { value } };
+  const value = bad < 0 ? overlap(ranges) : null;
+  const problem = bad >= 0 ? { cell: cells[bad] } : value === null ? null : { value };
+  return { roll, written, ranges, problem, ...(lookup === null ? {} : { lookup: true as const }) };
 }
 
-function readTable(headerLine: string, rowLines: readonly string[]): NoteTable {
+function readTable(headerLine: string, rowLines: readonly string[], asked: string | null): NoteTable {
   const headers = readCells(headerLine);
   const rows = rowLines.map((line) => readCells(line).slice(0, headers.length));
-  const die = readDie(headers[0], rows.map(([first]) => first));
+  const die = readDie(headers[0], rows.map(([first]) => first), asked);
   return die ? { headers: headers.slice(1), rows: rows.map((row) => row.slice(1)), die } : { headers, rows, die };
 }
 
-/** The table with a block id, or the first one of the section or of the note; null when there is none. */
-export function tableIn(note: string, section: Section | null): NoteTable | null {
+/**
+ * The table with a block id, or the first one of the section or of the note; null when there is none. `asked` is the
+ * formula that picks its rows, in the place of the one of the header.
+ */
+export function tableIn(note: string, section: Section | null, asked: string | null = null): NoteTable | null {
   const written = note.split(/\r?\n/);
   const range = section?.kind === 'heading' ? sectionUnder(written, section.name) : { from: 0, to: written.length };
   if (!range) return null;
@@ -153,7 +159,7 @@ export function tableIn(note: string, section: Section | null): NoteTable | null
     const last = takeId(lines[end - 1] ?? '');
     if (wanted === null || (last.id ?? idBelow(lines, end)) === wanted) {
       const rows = lines.slice(at + 2, end - 1).map((line) => line ?? '');
-      return readTable(lines[at] ?? '', [...rows, last.text]);
+      return readTable(lines[at] ?? '', [...rows, last.text], asked);
     }
     at = end - 1;
   }

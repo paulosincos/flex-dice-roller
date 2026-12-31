@@ -482,7 +482,7 @@ test('on a phone the roller is at the bottom, and at least half of the panel is 
   assert.equal((await texts(`${PANEL} .flex-dice-roller-roller__saved button`)).length, 0);
   await app.screenshot('panel-phone');
   // Every template fits, with its formulas open too.
-  for (const id of ['basic', 'savage', 'fate', 'pbta', 'daggerheart', 'cthulhu', 'dnd']) {
+  for (const id of ['basic', 'savage', 'fate', 'pbta', 'daggerheart', 'cthulhu', 'vampire', 'dnd']) {
     for (const folded of [false, true]) {
       await app.eval(`(async () => { ${plugin}.settings.template = '${id}'; await ${plugin}.saveSettings(); ${plugin}.foldSaved(${folded}); })()`);
       const share = await app.eval<number>(`document.querySelector('${PANEL} .flex-dice-roller-roller').getBoundingClientRect().height / document.querySelector('${PANEL}').getBoundingClientRect().height`);

@@ -5,7 +5,7 @@ import type { Faces } from './coin.ts';
 import { markedNotation } from './engine.ts';
 import type { SelectableNotation } from './engine.ts';
 import { t } from './i18n.ts';
-import { isDiceRollerTable, isTableLink, splitFlags } from './links.ts';
+import { TABLE_OPTION, isDiceRollerTable, isTableLink, splitFlags } from './links.ts';
 import type { Rounding } from './number-text.ts';
 import { lowerDice, takeTexts } from './text-flags.ts';
 
@@ -122,7 +122,7 @@ export function flagProblem(roll: Pick<RollCode, 'notation' | 'unknown'>): strin
   const name = roll.unknown;
   if (name !== null) {
     if (/^coin\(/i.test(name)) return t('error.coin');
-    const exists = FLAGS.has(name.toLowerCase()) || markedNotation(name.toLowerCase()) !== null || /^text\(.*\)$/is.test(name);
+    const exists = FLAGS.has(name.toLowerCase()) || markedNotation(name.toLowerCase()) !== null || TABLE_OPTION.test(name) || /^text\(.*\)$/is.test(name);
     return t(exists ? 'error.flagNotHere' : 'error.unknownFlag', { name });
   }
   return roll.notation === 'conflict' ? t('error.bothNotations') : null;

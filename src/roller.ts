@@ -59,6 +59,8 @@ export function readyName(id: ReadyId): string {
       return `${t('dialog.advantage')} (Daggerheart)`;
     case 'disadvantageDuality':
       return `${t('dialog.disadvantage')} (Daggerheart)`;
+    case 'hungerDifficulty':
+      return `${t('dialog.hungerDifficulty')} (Vampire)`;
     case 'upgradeAbility':
       return upgradeText('ability', 'proficiency');
     case 'upgradeDifficulty':
@@ -386,7 +388,7 @@ export class Roller {
       sign.setText(times > 0 ? String(times) : '');
       button.toggleClass('is-active', on);
       // The ones that only add do not stay pressed.
-      if (does.id !== 'add' && does.id !== 'upgrade') button.setAttr('aria-pressed', String(on));
+      if (!['add', 'upgrade', 'normalDie', 'hungerDie'].includes(does.id)) button.setAttr('aria-pressed', String(on));
     }
     if (this.explosion) {
       const { button, sign } = this.explosion;

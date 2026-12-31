@@ -14,7 +14,7 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 **[Leia a documentação](https://paulosincos.github.io/flex-dice-roller/pt-BR/)**, ou as mesmas páginas [aqui no repositório](docs/pt-BR/getting-started.md). Elas estão em inglês, português e espanhol.
 
-- **[Ele conhece o seu jogo.](#ele-conhece-o-seu-jogo)** Vantagem, dado selvagem, Esperança e Medo, dados de bônus, dados narrativos e paradas de dados têm seus próprios botões.
+- **[Ele conhece o seu jogo.](#ele-conhece-o-seu-jogo)** Vantagem, dado selvagem, dados de Fome, Esperança e Medo, dados de bônus, dados narrativos e paradas de dados têm seus próprios botões.
 - **[Uma rolagem pode ser corrigida.](#uma-rolagem-pode-ser-corrigida)** Esqueceu um bônus, ou rolou um dado a mais? Corrija só isso, e os outros dados ficam como estão.
 - **[Dados 3D com as suas cores](#dados-3d-com-as-suas-cores)** atravessam a nota, e podem ir para uma segunda tela, para os seus jogadores.
 - **[Suas notas são as tabelas aleatórias.](#suas-notas-são-as-tabelas-aleatórias)** Linhas, itens de uma lista, parágrafos ou notas com uma tag, sem nenhum outro plugin.
@@ -27,9 +27,9 @@ Savage Worlds: `dice: wild(1d8!, 1d6!)+2`
 
 <img src="docs/images/panel.png" width="300" alt="A bandeja de dados com os botões de D&D: fórmulas salvas, o campo, vantagem e desvantagem, os dados e os cartões do histórico.">
 
-A [bandeja de dados](docs/pt-BR/tray.md) tem os botões de D&D, Savage Worlds, Call of Cthulhu, Daggerheart, Fate, Genesys, Star Wars, jogos de 2d6 e jogos que contam sucessos. Você também pode [fazer os seus](docs/pt-BR/tray.md#um-template-seu).
+A [bandeja de dados](docs/pt-BR/tray.md) tem os botões de D&D, Savage Worlds, Call of Cthulhu, Vampiro, Daggerheart, Fate, Genesys, Star Wars, jogos de 2d6 e jogos que contam sucessos. Você também pode [fazer os seus](docs/pt-BR/tray.md#um-template-seu).
 
-As regras também estão nas fórmulas: [dados que explodem, rerrolagens, sucessos e grupos](docs/pt-BR/notation.md#modificadores), [dados narrativos](docs/pt-BR/notation.md#dados-narrativos), `wild` para o dado selvagem, e `bonus` e `penalty` para as dezenas de um d100.
+As regras também estão nas fórmulas: [dados que explodem, rerrolagens, sucessos e grupos](docs/pt-BR/notation.md#modificadores), [dados narrativos](docs/pt-BR/notation.md#dados-narrativos), `wild` para o dado selvagem, `hunger` para os dados de Fome de Vampiro, e `bonus` e `penalty` para as dezenas de um d100.
 
 ### Uma rolagem pode ser corrigida
 
@@ -100,10 +100,11 @@ Para os botões e o histórico, use o comando **Abrir a bandeja de dados**.
 | Savage Worlds | `dice: wild(1d8!, 1d6!)+2` é um teste com o dado selvagem. |
 | Fate | `dice: 4dF+2` |
 | Call of Cthulhu | `dice: 1d100`, ou `dice: bonus(1)` com um dado de bônus. |
+| Vampiro (V5) | `dice: hunger(4d10>=6, 2d10>=6)` é uma parada de seis dados, dois deles de Fome. |
 | Powered by the Apocalypse, Traveller | `dice: 2d6+1` |
 | Daggerheart | `dice: 1d12[Esperança]+1d12[Medo]+2` |
 | Genesys, Star Wars | `dice: 2g1y2p` |
-| Shadowrun, Vampiro e outros que contam sucessos | `dice: 12d6>=5` |
+| Shadowrun, Year Zero e outros que contam sucessos | `dice: 12d6>=5` |
 
 Há [mais para cada jogo](docs/pt-BR/games.md). Os nomes pertencem aos seus donos, e este plugin não é feito nem aprovado por eles.
 
@@ -116,8 +117,6 @@ O plugin importa as suas fórmulas salvas, e um comando lista as rolagens do cof
 Estas são ideias para depois da 1.0, e não promessas. As [anotações](IDEAS.md) de cada uma estão em inglês.
 
 - **Uma sessão de rolagens na rede local:** pessoas na mesma mesa compartilham as rolagens dos seus próprios aparelhos, com todos ou em particular.
-- **As tabelas do Dice Roller que ainda não são lidas:** `|xy`, `|lookup=`, e uma fórmula como quantidade de linhas.
-- **Os dados de Fome de Vampiro V5.**
 - **Fórmulas no texto puro,** sem crases.
 - **Aparências prontas para os dados 3D.**
 - **Templates da bandeja de dados compartilhados como texto,** e funções de dados feitas por outros plugins.

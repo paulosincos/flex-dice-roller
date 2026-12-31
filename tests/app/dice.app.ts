@@ -450,7 +450,7 @@ test('what nobody chose becomes on, once', async () => {
   assert.deepEqual(await again({ dice3d: 'what', version: 2 }), ['on', true]);
   assert.deepEqual(await again({ dice3d: 'computer', version: 2 }), ['computer', true]);
   assert.deepEqual(await again({ dice3d: 'off', version: 3 }), ['off', false]);
-  assert.equal(await app.eval(`${plugin}.settings.version`), 5);
+  assert.equal(await app.eval(`${plugin}.settings.version`), 6);
   await set('dice3d', 'on');
 });
 
@@ -580,9 +580,9 @@ test('the settings open a window with the colors and their rules, which go back 
   const all = (selector: string) => `${docs}.flatMap((d) => [...d.querySelectorAll('.flex-dice-roller-colors ${selector}')])`;
   const rows = () => app.eval<string[]>(`${all('.setting-item.mod-toggle .setting-item-name')}.map((e) => e.textContent.split(',')[0])`);
   const field = (name: string) => `${all('.setting-item')}.find((e) => e.querySelector('.setting-item-name').textContent.startsWith(${JSON.stringify(name)}))?.querySelector('input')`;
-  const [DEFAULT, COIN, EXPLOSION, WILD_DIE] = ['Default color', 'Coin (d2)', 'Dice of an explosion', 'Wild die'];
+  const [DEFAULT, COIN, HUNGER, EXPLOSION, WILD_DIE] = ['Default color', 'Coin (d2)', 'Hunger dice', 'Dice of an explosion', 'Wild die'];
   await app.until(field(WILD_DIE));
-  const started = [DEFAULT, COIN, EXPLOSION, WILD_DIE];
+  const started = [DEFAULT, COIN, HUNGER, EXPLOSION, WILD_DIE];
   assert.deepEqual(await rows(), started);
   assert.match(await app.eval<string>(`${all('> p')}[0].textContent`), /in the order of the list, from top to bottom/);
   const color = (name: string) => app.eval<string>(`${field(name)}.value`);
@@ -620,10 +620,10 @@ test('the settings open a window with the colors and their rules, which go back 
   assert.equal(await app.eval(`${all('button')}.find((b) => b.textContent === 'Add a condition').disabled`), true);
   await push('Remove the condition: 3');
   await push2('Save');
-  await app.until(`${plugin}.settings.diceRules.length === 4`);
+  await app.until(`${plugin}.settings.diceRules.length === 5`);
   const NEW = 'd6 + Face 5 or more';
   assert.deepEqual(await rows(), [...started, NEW]);
-  const made = (await rules())[3];
+  const made = (await rules())[4];
   assert.deepEqual(made.when, [{ what: 'die', value: 'd6' }, { what: 'face', value: 'atLeast', number: 5 }]);
   assert.match(made.color, /^#[0-9a-f]{6}$/);
   // The formula that is tried says which rule paints each die.
@@ -642,38 +642,39 @@ test('the settings open a window with the colors and their rules, which go back 
   await app.until(`${lists}.length === 2`);
   await app.eval(`(() => { const i = ${all('.setting-item')}.find((e) => e.querySelector('.setting-item-name').textContent === 'Name').querySelector('input'); i.value = 'High'; i.dispatchEvent(new Event('input')); })()`);
   await push2('Save');
-  await app.until(`${plugin}.settings.diceRules[3].name === 'High'`);
+  await app.until(`${plugin}.settings.diceRules[4].name === 'High'`);
   await push('Move up: High');
-  assert.deepEqual(await rows(), [DEFAULT, COIN, EXPLOSION, 'High', WILD_DIE]);
+  assert.deepEqual(await rows(), [DEFAULT, COIN, HUNGER, EXPLOSION, 'High', WILD_DIE]);
   assert.match(await focused(), /Move up: High/);
+  await push('Move up: High');
   await push('Move up: High');
   await push('Move up: High');
   assert.match(await focused(), /Move down: High/);
   await app.eval(`${plugin}.loadSettings()`);
-  assert.deepEqual((await rules()).map(({ name, id }) => name || id), ['High', 'd2', 'exploding', 'wild']);
+  assert.deepEqual((await rules()).map(({ name, id }) => name || id), ['High', 'd2', 'hunger', 'exploding', 'wild']);
   // A rule of the plugin can be deleted too, and its notice brings it back to its place.
   await push('Edit the rule: Dice of an explosion');
   await app.until(`${lists}.length === 1`);
   await push2('Delete the rule');
-  await app.until(`${plugin}.settings.diceRules.length === 3`);
-  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, WILD_DIE]);
-  await undo();
   await app.until(`${plugin}.settings.diceRules.length === 4`);
-  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, EXPLOSION, WILD_DIE]);
+  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, HUNGER, WILD_DIE]);
+  await undo();
+  await app.until(`${plugin}.settings.diceRules.length === 5`);
+  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, HUNGER, EXPLOSION, WILD_DIE]);
   // The one of the coin does not come back by itself when the settings are read.
   await push('Edit the rule: Coin (d2)');
   await app.until(`${lists}.length === 1`);
   await push2('Delete the rule');
-  await app.until(`${plugin}.settings.diceRules.length === 3`);
-  await app.eval(`${plugin}.saveSettings().then(() => ${plugin}.loadSettings())`);
-  assert.deepEqual((await rules()).map(({ name, id }) => name || id), ['High', 'exploding', 'wild']);
-  await undo();
   await app.until(`${plugin}.settings.diceRules.length === 4`);
+  await app.eval(`${plugin}.saveSettings().then(() => ${plugin}.loadSettings())`);
+  assert.deepEqual((await rules()).map(({ name, id }) => name || id), ['High', 'hunger', 'exploding', 'wild']);
+  await undo();
+  await app.until(`${plugin}.settings.diceRules.length === 5`);
   // The part of a function is chosen from a list, and only one counted from a side has a number to write.
   await push('Edit the rule: Wild die');
   await app.until(`${lists}.length === 1`);
   const lastPart = [{ what: 'function', value: 'wild', number: -1 }];
-  assert.deepEqual((await rules())[3].when, lastPart);
+  assert.deepEqual((await rules())[4].when, lastPart);
   const from = `${all('.flex-dice-roller-rule__from')}[0]`;
   const numbers = () => app.eval<number>(`${all('.flex-dice-roller-rule input[type=number]')}.length`);
   assert.deepEqual([await app.eval(`${from}.selectedOptions[0].textContent`), await numbers()], ['Last part', 0]);
@@ -688,8 +689,8 @@ test('the settings open a window with the colors and their rules, which go back 
   assert.equal(await app.eval(`${from}.value`), 'end');
   await write('.flex-dice-roller-rule input[type=number]', '2');
   await push2('Save');
-  await app.until(`${plugin}.settings.diceRules[3].when[0].number === -2`);
-  assert.equal((await rows())[4], 'wild()');
+  await app.until(`${plugin}.settings.diceRules[4].when[0].number === -2`);
+  assert.equal((await rows())[5], 'wild()');
   await push('Edit the rule: wild(), part 2 from the end');
   await app.until(`${lists}.length === 1`);
   assert.deepEqual([await app.eval(`${from}.value`), await app.eval(`${all('.flex-dice-roller-rule input[type=number]')}[0].value`)], ['end', '2']);
@@ -697,16 +698,16 @@ test('the settings open a window with the colors and their rules, which go back 
   assert.equal(await numbers(), 0);
   assert.match(await focused(), /Which part of the function/);
   await push2('Save');
-  await app.until(`${plugin}.settings.diceRules[3].when[0].number === -1`);
-  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, EXPLOSION, WILD_DIE]);
+  await app.until(`${plugin}.settings.diceRules[4].when[0].number === -1`);
+  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, HUNGER, EXPLOSION, WILD_DIE]);
   // One button takes all of it back to the start, and its notice brings it back.
   await choose(EXPLOSION, '#123456');
   await push2('Restore the defaults');
   assert.deepEqual(await rows(), started);
-  assert.deepEqual((await rules()).map(({ color: own }) => own), ['', '', '']);
+  assert.deepEqual((await rules()).map(({ color: own }) => own), ['', '', '', '']);
   await undo();
-  await app.until(`${plugin}.settings.diceRules[2]?.color === '#123456'`);
-  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, EXPLOSION, WILD_DIE]);
+  await app.until(`${plugin}.settings.diceRules[3]?.color === '#123456'`);
+  assert.deepEqual(await rows(), [DEFAULT, 'High', COIN, HUNGER, EXPLOSION, WILD_DIE]);
   await push2('Restore the defaults');
   assert.equal(await app.eval(`${all('button')}.find((b) => b.textContent === 'Restore the defaults').disabled`), true);
   await app.key('Escape');

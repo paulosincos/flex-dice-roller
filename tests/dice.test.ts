@@ -453,10 +453,10 @@ test('the last rule that fits a die gives its color, and with none it has the de
   const start = chosen('#7852ee');
   assert.deepEqual(colorOf(facts('d8'), start, none), [120, 82, 238]);
   const own = chosen('#7852ee', typeRule('d6', '#010203'));
-  own.diceRules[1].color = '#040506';
+  own.diceRules[2].color = '#040506';
   const wild = facts('d6', { where: WILD, events: ['born'] });
   assert.deepEqual([colorOf(facts('d6'), own, none), colorOf(facts('d8'), own, none), colorOf(wild, own, none)], [[1, 2, 3], [120, 82, 238], [1, 2, 3]]);
-  const moved = { ...own, diceRules: [own.diceRules[2], own.diceRules[0], own.diceRules[1]] };
+  const moved = { ...own, diceRules: [own.diceRules[3], own.diceRules[0], own.diceRules[2]] };
   assert.deepEqual(colorOf(wild, moved, none), [4, 5, 6]);
   // The rules of the plugin can be taken out, and one with no color paints nothing.
   assert.deepEqual(colorOf(wild, { ...start, diceRules: [] }, none), [120, 82, 238]);
@@ -465,6 +465,17 @@ test('the last rule that fits a die gives its color, and with none it has the de
   assert.deepEqual(colorOf(facts('force'), own, none), [236, 236, 236]);
   const theme = (name: string) => ({ '--flex-dice-roller-dice-d8': readColor('rgb(1, 1, 1)'), '--flex-dice-roller-dice-force': readColor('rgb(2, 2, 2)'), '--interactive-accent': readColor('rgb(9, 9, 9)') })[name] ?? null;
   assert.deepEqual([colorOf(facts('d8'), chosen(''), theme), colorOf(facts('force'), chosen(''), theme), colorOf(facts('d4'), chosen(''), theme), colorOf(facts('d8'), chosen('', typeRule('d8', '#030303')), theme)], [[1, 1, 1], [2, 2, 2], [9, 9, 9], [3, 3, 3]]);
+});
+
+test('the Hunger dice of Vampire are the second part, and have a color of their own', () => {
+  const [, hunger] = defaultRules();
+  for (const formula of ['hunger(2d10, 1d10)', 'hunger(2d10>=6, 1d10>=6, 3)']) {
+    const dice = rolled(formula, [9, 2, 7]).thrown!;
+    assert.deepEqual(dice.map(({ facts }) => ruleOf(facts, chosen(''))?.id), [undefined, undefined, 'hunger'], formula);
+  }
+  const color = (common: string) => ruleColor(hunger, chosen(common), none)!;
+  assert.ok(color('#7852ee')[0] > 150 && color('#7852ee')[2] < 100);
+  assert.ok(color('#c81e1e')[2] > 200);
 });
 
 test('an automatic color is far from the others', () => {
@@ -476,6 +487,7 @@ test('an automatic color is far from the others', () => {
   for (const common of ['#7852ee', '#3c3c3c', '#2878e1', '#28a046', '#c81e1e', '#f08214', '#e6c828', '#d7328c', '#ffffff']) {
     // The coin is only near the others, which are never on it together.
     assert.ok(Math.hypot(...of('d2', common).map((part, i) => part - hexColor(common)[i])) > 60, common);
+    assert.ok(Math.hypot(...of('hunger', common).map((part, i) => part - hexColor(common)[i])) > 60, common);
     const all = [hexColor(common), of('exploding', common), of('wild', common), freshColor(chosen(common), none)];
     for (const [i, one] of all.entries()) for (const other of all.slice(i + 1)) assert.ok(Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]) > 60, `${common}: ${one} ${other}`);
   }
@@ -493,13 +505,18 @@ test('the saved rules are read, and the ones of 1.0.0-beta.2 become rules', () =
   // A person can take all of them out.
   assert.deepEqual(readRules([]), []);
   // The one of the coin came with the version 5 of the settings, before the others. One of the person for the d2 is enough.
-  const [coin, ...rest] = defaultRules();
-  assert.equal(coin.id, 'd2');
+  const [coin, hunger, ...rest] = defaultRules();
+  assert.deepEqual([coin.id, hunger.id], ['d2', 'hunger']);
   assert.ok(areDefault(readRules(rest, 4)));
-  assert.deepEqual(readRules([], 4), [coin]);
-  assert.deepEqual(readRules(rest, 5), rest);
+  assert.deepEqual(readRules([], 4), [coin, hunger]);
+  // The one of Hunger came with the version 6, and any rule of the person wins over it.
+  assert.ok(areDefault(readRules([coin, ...rest], 5)));
+  assert.deepEqual(readRules(rest, 5), [hunger, ...rest]);
+  assert.deepEqual(readRules([rest[0], coin], 5), [hunger, rest[0], coin]);
+  assert.deepEqual(readRules([], 6), []);
+  assert.deepEqual(readRules([{ ...hunger, color: '#010203' }], 5), [{ ...hunger, color: '#010203' }]);
   const mine: Rule = { id: 'm', name: '', color: '#010203', when: [{ what: 'die', value: 'd2' }] };
-  assert.deepEqual(readRules([mine], 4), [mine]);
+  assert.deepEqual(readRules([mine], 4), [hunger, mine]);
   const own: Rule = { id: 'a', name: 'Fire', color: '#AABBCC', when: [{ what: 'label', value: 'fire' }, { what: 'face', value: 'atLeast', number: 5 }] };
   assert.deepEqual(readRules([own, own, null, { ...own, id: 'b', color: 'red' }]), [own, { ...own, id: 'b', color: '' }]);
   // A condition that cannot be read takes its rule out, which would paint too much without it.
@@ -511,12 +528,12 @@ test('the saved rules are read, and the ones of 1.0.0-beta.2 become rules', () =
   assert.ok(!isComplete({ what: 'function', value: 'max', number: Infinity }));
   // Up to 1.0.0-beta.3 the wild die was the second part. What a person changed stays, as a 2 chosen after that.
   const second = (id: string) => ({ id, name: 'Mine', color: '#010203', when: [{ what: 'function' as const, value: 'wild', number: 2 }] });
-  assert.deepEqual(readRules([second('wild'), second('b')], 3), [coin, { ...second('wild'), when: defaultRules()[2].when }, second('b')]);
-  assert.deepEqual(readRules([second('wild')], 4), [coin, second('wild')]);
-  assert.deepEqual(readRules([{ ...second('wild'), when: [...second('wild').when, { what: 'die', value: 'd6' }] }], 3)[1].when.length, 2);
-  assert.ok(areDefault(readRules([defaultRules()[1], { ...second('wild'), name: '', color: '' }], 3)));
+  assert.deepEqual(readRules([second('wild'), second('b')], 3), [coin, hunger, { ...second('wild'), when: defaultRules()[3].when }, second('b')]);
+  assert.deepEqual(readRules([second('wild')], 4), [coin, hunger, second('wild')]);
+  assert.deepEqual(readRules([{ ...second('wild'), when: [...second('wild').when, { what: 'die', value: 'd6' }] }], 3)[2].when.length, 2);
+  assert.ok(areDefault(readRules([defaultRules()[2], { ...second('wild'), name: '', color: '' }], 3)));
   const old = [{ role: 'd4', color: '' }, { role: 'd8', color: '#123456' }, { role: 'wild', color: '#654321' }, { role: 'exploding', color: '' }];
-  assert.deepEqual(readRules(old, 1), [coin, { id: 'd8', name: '', color: '#123456', when: [{ what: 'die', value: 'd8' }] }, { ...defaultRules()[2], color: '#654321' }, defaultRules()[1]]);
+  assert.deepEqual(readRules(old, 1), [coin, hunger, { id: 'd8', name: '', color: '#123456', when: [{ what: 'die', value: 'd8' }] }, { ...defaultRules()[3], color: '#654321' }, defaultRules()[2]]);
   const untouched = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100', 'exploding', 'wild'].map((role) => ({ role, color: '' }));
   assert.ok(areDefault(readRules(untouched, 1)));
 });
