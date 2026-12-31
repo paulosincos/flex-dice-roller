@@ -32,3 +32,24 @@
 - Salt
 
 ^pockets
+
+## Wreck
+
+| Thing | State | Mark |
+| --- | --- | --- |
+| Barrel | Broken | A crab |
+| Chest | Locked | |
+| Lantern | **Lit** | An eye |
+| Oar | Wet | A star |
+
+^wreck
+
+## Tide
+
+| At | Water |
+| --- | --- |
+| 2-3 | Low |
+| 4-6 | Rising |
+| 7-8 | High |
+
+^tide

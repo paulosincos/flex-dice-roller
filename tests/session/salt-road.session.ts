@@ -65,10 +65,10 @@ after(() => app?.close());
 
 /** What is done between two scenes, in an order that nobody wrote. */
 const ANY: Record<string, readonly string[]> = {
-  'Road.md': ['Riding', 'Strength', 'Notice', 'Listen', 'Hours', 'Miles', 'Rope', 'Pulls', 'Weather', 'Toll', 'Pool', 'Carts', 'Old'],
+  'Road.md': ['Riding', 'Strength', 'Notice', 'Listen', 'Hours', 'Miles', 'Rope', 'Pulls', 'Weather', 'Toll', 'Pool', 'Carts', 'Old', 'Aim', 'Bolts', 'Wreck', 'Omen', 'Tide'],
   'Party.md': ['Tracking', 'Shooting', 'Knife', 'Lifting', 'Hammer', 'Pocket', 'Brave', 'Prayer', 'Sneaking'],
   'Camp.md': ['Rumor', 'Guest', 'Wants', 'First watch', 'Second watch'],
-  'Fight.md': ['Claw', 'Mud', 'Drag', 'Loot', 'Toll of the bell', 'Fear', 'Blow', 'Lamp oil', 'Light'],
+  'Fight.md': ['Claw', 'Mud', 'Drag', 'Loot', 'Toll of the bell', 'Fear', 'Blow', 'Lamp oil', 'Light', 'Thirst'],
 };
 async function chatter(): Promise<void> {
   for (let i = 0; i < CLICKS; i++) {
@@ -78,8 +78,8 @@ async function chatter(): Promise<void> {
     const note = me.pick(Object.keys(ANY));
     const mode = me.pick(['read', 'live'] as const);
     if (what === 'roll') await me.roll(me.pick(names), { watch: me.chance(0.2), key: me.chance(0.2) });
-    else if (what === 'hurry') await me.hurry(me.pick(names.filter((n) => !['Weather', 'Toll', 'Loot', 'Pocket', 'Rumor', 'Guest', 'Wants'].includes(n))), 4);
-    else if (what === 'tray') await me.trayRoll(me.pick(['1d20+5', '3d6!', '2d20kl1', '1d100', '[[Tables#Loot]]', 'attack', '1d2|coin(ht)', '10d6', 'repeat(4, 4d6kh3)']));
+    else if (what === 'hurry') await me.hurry(me.pick(names.filter((n) => !['Weather', 'Toll', 'Loot', 'Pocket', 'Rumor', 'Guest', 'Wants', 'Wreck', 'Omen', 'Tide'].includes(n))), 4);
+    else if (what === 'tray') await me.trayRoll(me.pick(['1d20+5', '3d6!', '2d20kl1', '1d100', '[[Tables#Loot]]', 'attack', '1d2|coin(ht)', '10d6', 'repeat(4, 4d6kh3)', 'hunger(4d10>=6, 2d10>=6)', '1d4+1[[Tables^wreck]]']));
     else if (what === 'dialog') await me.dialog([me.pick(['1d8!+2', '2d10', '1d2|coin(yn)'])]);
     else if (what === 'turn') await me.turn();
     else if (what === 'other') await me.otherTab();
@@ -113,6 +113,18 @@ const SCENES: Record<string, (night: number) => Promise<void>> = {
     assert.ok(toll !== null && toll >= 2 && toll <= 9, `The toll is ${toll}`);
     await me.roll('Weather', { watch: true });
     await me.table('Weather', 'Open the table');
+    // The forms of Dice Roller, which the history keeps in shapes of their own.
+    const wreck = await me.roll('Wreck', { watch: true });
+    assert.ok(wreck.values.length >= 2 && wreck.values.length <= 5, `${wreck.values.length} rows`);
+    assert.deepEqual(wreck.picks.map(({ by }) => by), [{ count: '1d4+1' }, 'row']);
+    assert.deepEqual((await me.roll('Omen')).picks.map(({ by }) => by), ['cell']);
+    await me.table('Omen', 'Open the table');
+    await me.roll('Tide');
+    assert.match(await me.text('Tide'), /Low|Rising|High/);
+    // The ones of the bots.
+    const [aim] = (await me.roll('Aim')).values;
+    assert.ok(aim !== null && aim >= 6 && aim <= 18, `The aim is ${aim}`);
+    assert.equal((await me.roll('Bolts')).values.length, 4);
     // The one that writes sees what the one that reads rolls.
     await me.open('Road.md', 'live', 'split');
     await me.panelsAgree('Road.md');
@@ -191,6 +203,11 @@ const SCENES: Record<string, (night: number) => Promise<void>> = {
     await me.undo('Toll of the bell', was);
     await me.roll('Blow');
     await me.roll('Lamp oil', { watch: true });
+    // The Hunger dice have a color of their own. In a function only a die can be rolled again: there is no one more.
+    await me.roll('Thirst', { watch: true });
+    const thirst = await me.text('Thirst');
+    await me.edit('Thirst', 'die');
+    await me.undo('Thirst', thirst);
     await me.rollWith('Fear', 'Roll with disadvantage');
     await me.showInHistory('Fear');
     await me.turn();
@@ -233,6 +250,11 @@ const SCENES: Record<string, (night: number) => Promise<void>> = {
       await me.template(game);
       for (const formula of formulas) await me.trayRoll(formula);
     }
+    await me.template('Vampire (V5)');
+    await me.trayBuild(['Normal die', 'Normal die', 'Normal die', 'Hunger die', 'Difficulty', 'Difficulty'], 'hunger(2d10>=6, 1d10>=6, 2)');
+    // With so many dice, it has only one end.
+    assert.deepEqual((await me.trayRoll('hunger(1d10, 100d10)')).notes, ['Messy critical']);
+    await me.logHas('hunger(1d10, 100d10)');
     await me.template('Basic');
     await me.trayBuild(['d6', 'd6', 'd4', 'back', '+1', '+1', '-1'], '2d6+1');
     await me.trayMenu('Write the rolls to a note');
@@ -271,9 +293,13 @@ for (let night = 1; night <= NIGHTS; night++) {
 }
 
 if (SCENE === '') scene('after a break: what was saved is there, and the table goes on', async () => {
-  const had = await app.eval<string[]>(`${plugin}.history.map((e) => e.id)`);
+  // The rolls of all the forms, whole: their dice, what they say, and how the rows of their tables were picked.
+  const had = await app.eval<{ formula: string; roll?: { picks?: { by: unknown }[] } }[]>(`JSON.parse(JSON.stringify(${plugin}.history))`);
+  const ways = JSON.stringify(had.map((e) => e.roll?.picks?.map(({ by }) => by)));
+  for (const way of ['{"count":"1d4+1"}', '"cell"', '"row"']) assert.ok(ways.includes(way), `No roll has ${way}`);
+  for (const form of ['hunger(', '|xy', 'lookup=', '4#1d20']) assert.ok(had.some(({ formula }) => formula.includes(form)), `No roll has ${form}`);
   await me.restart();
-  assert.deepEqual(await app.eval(`${plugin}.history.map((e) => e.id)`), had);
+  assert.deepEqual(await app.eval(`JSON.parse(JSON.stringify(${plugin}.history))`), had);
   await me.tray();
   assert.ok((await me.texts(`${PANEL} .flex-dice-roller-roller__saved button`)).includes('Lamp 1'));
   await me.open('Log.md', 'read');

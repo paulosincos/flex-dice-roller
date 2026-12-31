@@ -18,7 +18,7 @@
     "@codemirror/view": "6.43.13",
     "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.8",
-    "diceglot": "2.5.0",
+    "diceglot": "2.5.1",
     "diceglot-avrae": "2.3.0",
     "diceglot-fvtt": "2.3.0",
     "diceglot-narrative": "2.0.4",

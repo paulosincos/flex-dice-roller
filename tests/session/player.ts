@@ -27,6 +27,10 @@ export interface Last {
   /** The number of each result; null for a text. */
   values: (number | null)[];
   edited: boolean;
+  /** What the roll says of itself, such as a critical success. */
+  notes: string[];
+  /** How the rows of its tables were picked. */
+  picks: { by: unknown; table?: string; rolls?: number[] }[];
 }
 
 /** What is left in the window when nothing is going on. */
@@ -138,7 +142,7 @@ export class Player {
   async last(): Promise<Last | null> {
     return this.app.eval(`(() => {
       const e = ${plugin}.history[0];
-      return e ? { id: e.id, formula: e.formula, label: e.label ?? null, source: e.source ?? null, values: (e.roll?.lines ?? []).map((l) => (l.value.kind === 'number' ? l.value.value : null)), edited: !!e.from } : null;
+      return e ? { id: e.id, formula: e.formula, label: e.label ?? null, source: e.source ?? null, values: (e.roll?.lines ?? []).map((l) => (l.value.kind === 'number' ? l.value.value : null)), edited: !!e.from, notes: e.roll?.notes ?? [], picks: e.roll?.picks ?? [] } : null;
     })()`);
   }
 
