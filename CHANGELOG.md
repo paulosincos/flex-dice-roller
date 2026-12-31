@@ -2,6 +2,10 @@
 
 What each version brought. The text of a version is also the text of its release. While a version is being made, its text is under `Unreleased`, and all the pre-releases of a version have one text together.
 
+## Unreleased
+
+- **Check dice rolls in this vault** lists a formula with a fraction in its count, such as `(2.5)d6`. Dice Roller rolls two dice for it, and the Roll20 notation rolls three.
+
 ## 1.0.3
 
 A way to the docs from inside the plugin, and a history that shows better what is new and when it was. Formulas roll as before.

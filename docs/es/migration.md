@@ -38,6 +38,7 @@ Estas fórmulas se tiran sin error en las dos notaciones, y dan un resultado dis
 | `1d20r<2` | repite un 1, una vez | repite un 1 o un 2, hasta que sale otro número | `1d20ro<1` |
 | `1d4r<2>3` | repite un 1 o un 4, una vez | repite un 1 o un 2, y luego cuenta los dados de 3 o más | `1d4ro<=1ro>=4` |
 | `(5/2)d6` | tira 2 dados (corta el número) | tira 3 dados (lo redondea) | `(floor(5/2))d6` |
+| `(2.5)d6` | tira 2 dados (corta el número) | tira 3 dados (lo redondea) | `2d6` |
 | `(1-3)d6` | tira 2 dados y los resta | no tira ningún dado y da 0 | `0-2d6` |
 | `3d6>1d6` | cuenta los dados por encima de un d6, tirado de nuevo para cada dado | cuenta los dados de 1 o más, y luego descarta 6 dados, así que no queda ninguno | `3d6>1d6\|diceroller`: no tiene equivalente en la notación nueva |
 | `5d6>=1d6` | cuenta los dados que llegan a un d6, tirado de nuevo para cada dado | lo mismo que arriba | `5d6>=1d6\|diceroller`: no tiene equivalente en la notación nueva |

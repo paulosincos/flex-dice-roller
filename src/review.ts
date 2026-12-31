@@ -5,12 +5,12 @@
  * the notes and shows the result.
  */
 import type { DicerollerDefaults } from 'diceglot';
-import { reviewFormula } from 'diceglot-roll20';
-import type { Review } from 'diceglot-roll20';
 import { splitFormula } from './notation.ts';
 import { blockPlaces, readLine } from './block.ts';
 import { codesOf } from './note-codes.ts';
 import { isDiceRollerTable } from './links.ts';
+import { reviewFormula } from './review-formula.ts';
+import type { Review } from './review-formula.ts';
 import type { RollCode } from './roll-code.ts';
 
 /** A formula to review and why. */

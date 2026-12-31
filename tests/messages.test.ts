@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import test, { after } from 'node:test';
 
 import { check, message, textMessage, tryRoll } from 'diceglot';
-import { reviewFormula } from 'diceglot-roll20';
+import { reviewFormula } from '../src/review-formula.ts';
 import { notationChoice } from '../src/engine.ts';
 import type { NotationName, SelectableNotation } from '../src/engine.ts';
 import type { DiceMessage, Failure, FunctionResult, FunctionsConfig, RollOptions } from 'diceglot';
