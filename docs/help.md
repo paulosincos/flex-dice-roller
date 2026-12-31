@@ -40,7 +40,7 @@ The plugin starts with the Roll20 notation, where some formulas have another mea
 
 ## Can I use my formulas of Foundry VTT?
 
-Yes. Add `|fvtt` to the roll, as in `` `dice: 5d10x10cs>=8|fvtt` ``, or choose **Foundry VTT (compatible)** in **Settings → Flex Dice Roller → Dice notation**. In that notation, a number of the note has an `@` before its name: `1d20 + @dex`. The [notation page](notation.md#foundry-vtt) shows what can be written, and what is different.
+Yes. Add `|fvtt` to the roll, as in `` `dice: 5d10x10cs>=8|fvtt` ``, or choose **Foundry VTT** in **Settings → Flex Dice Roller → Dice notation**. In that notation, a number of the note has an `@` before its name: `1d20 + @dex`. The [notation page](notation.md#foundry-vtt) shows what can be written, and what is different.
 
 ## Can I use my formulas of a Discord bot?
 

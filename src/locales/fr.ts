@@ -289,8 +289,6 @@ const fr: Messages = {
   'setting.notation.desc': 'Définit comment sont lues les formules sans indicateur. Changer de notation modifie la façon dont ces formules sont lancées dans toutes les notes. Pour utiliser une autre notation sur un seul lancer, terminez sa formule par |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem ou |rpgdiceroller, comme dans 2d6|fvtt.',
   'setting.notation.avrae': 'Avrae (bot Discord)',
   'setting.notation.diceroller': 'Dice Roller (plugin Obsidian)',
-  'setting.notation.fvtt': 'Foundry VTT (compatible)',
-  'setting.notation.roll20': 'Roll20 (compatible)',
   'setting.notation.rollem': 'Rollem (bot Discord)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (bibliothèque JavaScript)',
   'setting.template.name': 'Modèle de dés',

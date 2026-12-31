@@ -289,8 +289,6 @@ const ja: Messages = {
   'setting.notation.desc': 'フラグのないすべての式の読み取り方です。変更すると、すべてのノートでの振り方が変わります。1 つのロールだけ別の記法で振るには、2d6|fvtt のように、式の最後に |avrae、|basic、|diceroller、|fvtt、|roll20、|rollem、|rpgdiceroller を付けます。',
   'setting.notation.avrae': 'Avrae（Discord ボット）',
   'setting.notation.diceroller': 'Dice Roller（Obsidian プラグイン）',
-  'setting.notation.fvtt': 'Foundry VTT（互換）',
-  'setting.notation.roll20': 'Roll20（互換）',
   'setting.notation.rollem': 'Rollem（Discord ボット）',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller（JavaScript ライブラリ）',
   'setting.template.name': 'ダイスのテンプレート',

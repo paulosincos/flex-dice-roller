@@ -6,6 +6,7 @@ import { DEFAULT_COUNT, DEFAULT_FACES } from './defaults.ts';
 import { defaultRules } from './dice/rules.ts';
 import type { Rule } from './dice/rules.ts';
 import { t } from './i18n.ts';
+import { NOTATION_NAMES } from './messages.ts';
 import { DEFAULT_NOTATION } from './notation.ts';
 import type { SelectableNotation } from './notation.ts';
 import type { Rounding } from './number-text.ts';
@@ -119,12 +120,12 @@ const OTHERS: OtherSettings = { playerScreen: true, screenTime: 8, standIn: true
 
 export const DEFAULT_SETTINGS: FlexDiceRollerSettings = { ...NOTES, ...WRITTEN, ...DICE, ...FORMULAS, ...HISTORY, ...OTHERS, version: 6 };
 
-/** What the messages call by their names alone, here with what each one is. The list has the alphabetical order of the names, and no basic one, which is only a flag. */
+/** What the messages call by their names alone, here with what each one is, but for the two virtual tabletops, which are known by their names. The list has the alphabetical order of the names, and no basic one, which is only a flag. */
 export const NOTATION_OPTIONS: Record<SelectableNotation, string> = {
   avrae: t('setting.notation.avrae'),
   obsidiandiceroller: t('setting.notation.diceroller'),
-  fvtt: t('setting.notation.fvtt'),
-  roll20: t('setting.notation.roll20'),
+  fvtt: NOTATION_NAMES.fvtt,
+  roll20: NOTATION_NAMES.roll20,
   rollem: t('setting.notation.rollem'),
   rpgdiceroller: t('setting.notation.rpgdiceroller'),
 };

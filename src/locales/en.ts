@@ -295,8 +295,6 @@ const en = {
   'setting.notation.desc': 'How formulas without a flag are read. Changing it changes how these formulas roll in every note. To use another notation for a single roll, end its formula with |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem or |rpgdiceroller, as in 2d6|fvtt.',
   'setting.notation.avrae': 'Avrae (Discord bot)',
   'setting.notation.diceroller': 'Dice Roller (Obsidian plugin)',
-  'setting.notation.fvtt': 'Foundry VTT (compatible)',
-  'setting.notation.roll20': 'Roll20 (compatible)',
   'setting.notation.rollem': 'Rollem (Discord bot)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (JavaScript library)',
   'setting.template.name': 'Dice template',

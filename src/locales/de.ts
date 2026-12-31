@@ -289,8 +289,6 @@ const de: Messages = {
   'setting.notation.desc': 'So wird jede Formel ohne Flag gelesen. Wenn du die Notation änderst, würfeln diese Formeln in allen Notizen anders. Um für einen einzelnen Wurf eine andere Notation zu verwenden, beende seine Formel mit |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem oder |rpgdiceroller, etwa 2d6|fvtt.',
   'setting.notation.avrae': 'Avrae (Discord-Bot)',
   'setting.notation.diceroller': 'Dice Roller (Obsidian-Plugin)',
-  'setting.notation.fvtt': 'Foundry VTT (kompatibel)',
-  'setting.notation.roll20': 'Roll20 (kompatibel)',
   'setting.notation.rollem': 'Rollem (Discord-Bot)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (JavaScript-Bibliothek)',
   'setting.template.name': 'Würfelvorlage',
