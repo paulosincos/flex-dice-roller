@@ -3,7 +3,7 @@
   "name": "Flex Dice Roller",
   "version": "1.0.3",
   "minAppVersion": "1.4.4",
-  "description": "Roll dice in your notes, with buttons for your game, 3D dice, random tables and a history you can edit. Reads the notations of Roll20, Foundry VTT, Dice Roller and RPG Dice Roller.",
+  "description": "Roll dice in your notes, with buttons for your game, 3D dice, random tables and a history you can edit. Reads the notations of Roll20, Foundry VTT, Dice Roller, RPG Dice Roller, Avrae and Rollem.",
   "author": "paulosincos",
   "authorUrl": "https://github.com/paulosincos",
   "isDesktopOnly": false

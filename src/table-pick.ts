@@ -1,7 +1,7 @@
 /** Which row of a table is picked, by its die or by chance. Pure. */
 import { tryRoll } from 'diceglot';
 import type { DicerollerDefaults } from 'diceglot';
-import { notationChoice } from './engine.ts';
+import { notationChoice, realHint } from './engine.ts';
 import { t } from './i18n.ts';
 import { rollText } from './messages.ts';
 import type { PickedBy } from './picks.ts';
@@ -38,7 +38,7 @@ const below = (count: number, random: () => number): number => Math.min(count - 
 /** The number of the die or of the formula, or a text with the error. */
 function rollDie({ roll }: Pick<TableDie, 'roll'>, random: () => number, defaults?: DicerollerDefaults): number | string {
   if (typeof roll === 'number') return below(roll, random) + 1;
-  const rolled = rollText(tryRoll(roll, { notation: notationChoice('obsidiandiceroller', defaults), random, detail: 'none' }));
+  const rolled = rollText(realHint(tryRoll(roll, { notation: notationChoice('obsidiandiceroller', defaults), random, detail: 'none' }), roll));
   if ('error' in rolled) return rolled.error;
   const { value } = rolled.outcome;
   return value.kind === 'number' ? value.value : t('error.notNumber');
