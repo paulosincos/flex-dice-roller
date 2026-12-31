@@ -40,7 +40,7 @@ Los dados narrativos y los números no pueden estar en una misma fórmula, así 
 
 En un móvil con poco sitio, algunos botones pasan al **…** junto al campo: en los juegos con botones de dados propios, como Fate y Genesys, son los dados comunes, y en las demás plantillas son − y +.
 
-Hacer clic en un botón encendido quita de la fórmula lo que escribió. Cuando la [notación](notation.md#las-notaciones) que elegiste no admite lo que escribe un botón, se añade `|roll20` al final de la fórmula. Esto no ocurre cuando la fórmula es de Foundry VTT y significaría otra cosa en la notación Roll20, como `3d6cs>=5`: en ese caso aparece un error.
+Hacer clic en un botón encendido quita de la fórmula lo que escribió. Cuando la [notación](notation.md#las-notaciones) que elegiste no admite lo que escribe un botón, se añade `|roll20` al final de la fórmula. Esto no ocurre cuando la fórmula significaría otra cosa en la notación Roll20, como `3d6cs>=5` de Foundry VTT o `4d6k3` de Avrae: en ese caso aparece un error.
 
 ### El botón de la moneda
 
@@ -52,15 +52,15 @@ El `1d2` normal, con 1 y 2, no es una de ellas: el botón **d2** lo añade como 
 
 En Básica, D&D, Savage Worlds y Éxitos, el botón con una llama, junto a − y +, hace que el último dado de la fórmula explote, y muestra cómo:
 
-| El botón | Roll20 y RPG Dice Roller | Foundry VTT | Dice Roller |
-| --- | --- | --- | --- |
-| apagado | `1d6` | `1d6` | `1d6` |
-| `1×`: un dado más, solo una vez | | `1d6xo` | `1d6!` |
-| `∞`: un dado más por cada cara más alta | `1d6!` | `1d6x` | `1d6!i` |
+| El botón | Roll20, RPG Dice Roller y Rollem | Avrae | Foundry VTT | Dice Roller |
+| --- | --- | --- | --- | --- |
+| apagado | `1d6` | `1d6` | `1d6` | `1d6` |
+| `1×`: un dado más, solo una vez | | | `1d6xo` | `1d6!` |
+| `∞`: un dado más por cada cara más alta | `1d6!` | `1d6e6` | `1d6x` | `1d6!i` |
 
-Las notaciones Roll20 y RPG Dice Roller no tienen una explosión que ocurra una sola vez. Con un objetivo, el `!` va después de él, como en `3d10>=8!`: `3d10!>=8` explota con 8 o más. En Foundry VTT, la `x` va antes: `3d10xcs>=8`.
+Solo Foundry VTT y Dice Roller tienen una explosión que ocurre una sola vez. Con un objetivo, el `!` va después de él en Roll20 y RPG Dice Roller, como en `3d10>=8!`: `3d10!>=8` explota con 8 o más. En Foundry VTT va antes, `3d10xcs>=8`, y en Rollem también, `3d10!>>8`. La notación básica no tiene explosión, así que el botón añade `|roll20` a su fórmula.
 
-Los botones de Fate y de Éxitos escriben `4df` y `1d6cs>=5` cuando la notación que elegiste es la de Foundry VTT.
+Los botones de Fate y de Éxitos escriben `4df` y `1d6cs>=5` cuando la notación que elegiste es la de Foundry VTT. En la de Avrae y en la de Rollem, `>=` compara toda la tirada, así que los botones de Éxitos escriben `1d6>=5|roll20`.
 
 ### Una plantilla propia
 

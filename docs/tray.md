@@ -40,7 +40,7 @@ Narrative dice and numbers cannot be in one formula, so a die of the other kind 
 
 On a phone with little room, some buttons go to the **…** beside the field: for games with dice buttons of their own, such as Fate and Genesys, the common dice, and in the other templates − and +.
 
-Clicking a button that is on takes what it wrote out of the formula. When the [notation](notation.md#the-notations) you chose does not accept what a button writes, `|roll20` is added at the end of the formula. This does not happen when it is a Foundry VTT formula that would mean something else in the Roll20 notation, such as `3d6cs>=5`: an error shows then.
+Clicking a button that is on takes what it wrote out of the formula. When the [notation](notation.md#the-notations) you chose does not accept what a button writes, `|roll20` is added at the end of the formula. This does not happen when the formula would mean something else in the Roll20 notation, such as `3d6cs>=5` of Foundry VTT or `4d6k3` of Avrae: an error shows then.
 
 ### The button of the coin
 
@@ -52,15 +52,15 @@ The plain `1d2`, with 1 and 2, is not one of them: the button **d2** adds it as 
 
 In Basic, D&D, Savage Worlds and Successes, the button with a flame, beside − and +, makes the last die of the formula explode, and shows how:
 
-| The button | Roll20 and RPG Dice Roller | Foundry VTT | Dice Roller |
-| --- | --- | --- | --- |
-| off | `1d6` | `1d6` | `1d6` |
-| `1×`: one more die, only once | | `1d6xo` | `1d6!` |
-| `∞`: one more die for each highest face | `1d6!` | `1d6x` | `1d6!i` |
+| The button | Roll20, RPG Dice Roller and Rollem | Avrae | Foundry VTT | Dice Roller |
+| --- | --- | --- | --- | --- |
+| off | `1d6` | `1d6` | `1d6` | `1d6` |
+| `1×`: one more die, only once | | | `1d6xo` | `1d6!` |
+| `∞`: one more die for each highest face | `1d6!` | `1d6e6` | `1d6x` | `1d6!i` |
 
-The Roll20 and RPG Dice Roller notations have no explosion that happens only once. With a target, the `!` goes after it, as in `3d10>=8!`: `3d10!>=8` explodes on 8 or more. In Foundry VTT, the `x` goes before it: `3d10xcs>=8`.
+Only Foundry VTT and Dice Roller have an explosion that happens only once. With a target, the `!` goes after it in Roll20 and RPG Dice Roller, as in `3d10>=8!`: `3d10!>=8` explodes on 8 or more. It goes before it in Foundry VTT, `3d10xcs>=8`, and in Rollem, `3d10!>>8`. The basic notation has no explosion, so the button adds `|roll20` to its formula.
 
-The buttons of Fate and of Successes write `4df` and `1d6cs>=5` when the notation you chose is the one of Foundry VTT.
+The buttons of Fate and of Successes write `4df` and `1d6cs>=5` when the notation you chose is the one of Foundry VTT. In the one of Avrae or of Rollem, `>=` compares the whole roll, so the buttons of Successes write `1d6>=5|roll20`.
 
 ### A template of your own
 

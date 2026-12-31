@@ -25,7 +25,7 @@ The options, all of them optional:
 | Option | What it does | Without it |
 | --- | --- | --- |
 | `source` | The path of the note where the names and the links of the formula are looked for. | The open note. |
-| `notation` | `'roll20'`, `'fvtt'`, `'diceroller'` or `'rpgdiceroller'`, for a formula with no flag. | The one of the settings. |
+| `notation` | `'avrae'`, `'basic'`, `'diceroller'`, `'fvtt'`, `'roll20'`, `'rollem'` or `'rpgdiceroller'`, for a formula with no flag. | The one of the settings. |
 | `label` | The label of the card in the history. | None. |
 | `history` | Adds the roll to the history. | It is not added. |
 | `dice3d` | Throws the 3D dice, if the settings have them on. The answer comes when they stop. | They are not thrown. |

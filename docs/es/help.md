@@ -12,7 +12,7 @@
 La fórmula no se puede tirar. Pasa el ratón por encima, o mantenla pulsada, para leer por qué. Los motivos habituales:
 
 - **Un espacio antes de un modificador:** `4d6 kh3` es un error, y `4d6kh3` no.
-- **Otra notación:** el mensaje dice qué marca añadir, como `|diceroller` o `|fvtt`.
+- **Otra notación:** el mensaje dice qué marca añadir, como `|diceroller`, `|fvtt` o `|avrae`.
 - **Un nombre que no existe:** una fórmula guardada, o una propiedad de la nota, cambió de nombre o se eliminó.
 - **Una barra vertical en una tabla Markdown:** escribe `\|` por cada una, como en `` `dice: 2d6+1\|form` ``.
 
@@ -40,7 +40,11 @@ El plugin empieza con la notación Roll20, en la que algunas fórmulas tienen ot
 
 ## ¿Puedo usar mis fórmulas de Foundry VTT?
 
-Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Compatible con Foundry VTT** en **Opciones → Flex Dice Roller → Notación de dados**. En esa notación, un número de la nota lleva un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) muestra lo que se puede escribir, y lo que es distinto.
+Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Foundry VTT (compatible)** en **Opciones → Flex Dice Roller → Notación de dados**. En esa notación, un número de la nota lleva un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) muestra lo que se puede escribir, y lo que es distinto.
+
+## ¿Puedo usar mis fórmulas de un bot de Discord?
+
+Sí, las de Avrae y las de Rollem. Añade `|avrae` o `|rollem` a la tirada, como en `` `dice: 4#1d20+2|rollem` ``, o elige la notación en **Opciones → Flex Dice Roller → Notación de dados**. La [página de la notación](notation.md#las-notaciones) muestra lo que lee cada una. Los comandos de los bots, como `!roll`, quedan fuera de la fórmula.
 
 ## ¿Puedo usarlo con Dice Roller instalado?
 

@@ -5,7 +5,7 @@ A partir da versão 1.0, o que você escreve nas suas notas funciona igual em to
 ## Nas suas notas
 
 - **Os códigos:** `dice:`, `dice-:`, `dice+:` e `dice-mod:`.
-- **As fórmulas** da [notação Roll20](notation.md), do [Foundry VTT, do Dice Roller e do RPG Dice Roller](notation.md#as-notações), e os [dados narrativos](notation.md#dados-narrativos). Com os mesmos dados, uma fórmula dá o mesmo resultado.
+- **As fórmulas** da [notação Roll20](notation.md), das [outras notações](notation.md#as-notações), e os [dados narrativos](notation.md#dados-narrativos). Com os mesmos dados, uma fórmula dá o mesmo resultado.
 - **As tabelas:** `dice: [[Nota^bloco]]`, com uma coluna, com uma quantidade de linhas, e dentro de uma fórmula.
 - **[Listas, linhas, blocos e tags](tables.md):** as palavras depois de um link e depois de uma tag. Essas palavras definem de onde o sorteio é feito, e isso não muda.
 - **O [bloco `dice`](block.md):** uma rolagem em cada linha, com o seu nome, os seus títulos e as suas linhas divisórias.

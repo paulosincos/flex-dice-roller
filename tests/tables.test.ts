@@ -196,7 +196,7 @@ test('a cell that is an inline code is that roll, with its marker or the notatio
   assert.deepEqual(cellOf('`dice: 2d6+1`', reading), { text: '`dice: 2d6+1`', formula: { formula: '2d6+1', notation: 'roll20' } });
   assert.deepEqual(cellOf(' `dice: 1d6!|diceroller` ', reading), { text: '`dice: 1d6!|diceroller`', formula: { formula: '1d6!', notation: 'obsidiandiceroller' } });
   assert.deepEqual(cellOf('`dice: 2g1y`', () => 'narrative'), { text: '`dice: 2g1y`', formula: { formula: '2g1y', notation: 'narrative' } });
-  assert.deepEqual(cellOf('`dice: 1d6|roll20|diceroller`', reading), { error: 'Use only one of |roll20, |fvtt, |diceroller or |rpgdiceroller.' });
+  assert.deepEqual(cellOf('`dice: 1d6|roll20|diceroller`', reading), { error: 'Use only one of |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem or |rpgdiceroller.' });
   // Only a code that is the whole cell; any other code is text.
   assert.deepEqual(cellOf('see `dice: 2d6`', reading), { text: 'see `dice: 2d6`' });
   assert.deepEqual(cellOf('`other code`', reading), { text: '`other code`' });

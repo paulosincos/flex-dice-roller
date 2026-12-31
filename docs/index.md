@@ -41,8 +41,8 @@ features:
   - title: A history you can edit
     details: Forgot a bonus? Fix the roll without rolling the dice again.
     link: /history
-  - title: Four notations
-    details: Roll20, Foundry VTT, Dice Roller and RPG Dice Roller. What you wrote for Dice Roller can stay as it is.
+  - title: Many notations
+    details: Roll20, Foundry VTT, Dice Roller, RPG Dice Roller, Avrae and Rollem. What you wrote for Dice Roller can stay as it is.
     link: /notation
   - title: With other plugins
     details: Initiative Tracker, Fantasy Statblocks, Templater, DataviewJS, or a plugin of yours.

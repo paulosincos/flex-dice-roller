@@ -15,7 +15,7 @@ import { t } from './i18n.ts';
 import { codesOf } from './note-codes.ts';
 import { rollText } from './messages.ts';
 import { flagProblem, readRollCode } from './roll-code.ts';
-import type { NotationName, SelectableNotation } from './notation.ts';
+import type { MarkedNotation, NotationName, SelectableNotation } from './notation.ts';
 import { listRows, pickPart } from './pick.ts';
 import type { NoteParts } from './pick.ts';
 import { keepPicks } from './picks.ts';
@@ -172,7 +172,7 @@ export interface TableHost {
   /** The notes with a tag, or with one below it, as links from the note `source`, which is not one of them. */
   tagged?: (tag: string, source: string) => string[];
   /** The notation that reads the formula of a cell (`marker` is the one it names, if any), as it would read it in the note. */
-  reading: (formula: string, marker: SelectableNotation | null) => NotationName;
+  reading: (formula: string, marker: MarkedNotation | null) => NotationName;
   /** The notation of a code without a marker, which says whether `[[2d6]]` in a cell is a roll; the Roll20 one when left out. */
   selected?: SelectableNotation;
   /** The count and faces of a die the formula of a lookup table leaves out. */

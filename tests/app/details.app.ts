@@ -326,6 +326,29 @@ test('a kept result is the same after the plugin starts again, and its details h
   await app.until(`document.querySelectorAll('${READ}')[1]?.textContent.startsWith('a → lot → of')`);
 });
 
+test('a roll of each notation of the bots, and of the basic one, which has the advantage of Roll20', async () => {
+  const NOTE = 'A `dice: 1d1+4|basic`, `dice: 1d20+5|basic`, `dice: 2d1mi3 [cold]|avrae`, `dice: 3#1d1+2|rollem` and `dice: 4d6kh3|basic`\n';
+  await app.eval(`(async () => { await app.vault.create('bots.md', ${JSON.stringify(NOTE)}); })()`);
+  await app.note('bots.md');
+  await app.until(`document.querySelectorAll('${READ}').length === 5`);
+  for (const [at, formula, notation, total] of [[0, '1d1+4', 'basic', '5'], [2, '2d1mi3 [cold]', 'avrae', '6'], [3, '3#1d1+2', 'rollem', '3, 3, 3']] as const) {
+    await app.click(READ, at);
+    await app.until(`${plugin}.history[0]?.formula === ${JSON.stringify(formula)}`);
+    assert.deepEqual(await app.eval(`[${plugin}.history[0].notation, ${plugin}.history[0].roll.lines.map((line) => line.value.value).join(', ')]`), [notation, total], formula);
+  }
+  await app.screenshot('bots');
+  await app.click(READ, 1, { button: 'right' });
+  await menuItem('Roll with advantage');
+  await app.until(`${plugin}.history[0].formula === '2d20kh1+5'`);
+  assert.equal(await app.eval(`${plugin}.history[0].notation`), 'roll20');
+  // It refuses what is more than dice and math.
+  const before = await count();
+  await app.click(READ, 4);
+  await sleep(300);
+  assert.equal(await count(), before);
+  await away();
+});
+
 test('nothing failed in the console', () => {
   assert.deepEqual(app.errors, []);
 });

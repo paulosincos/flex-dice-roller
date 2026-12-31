@@ -101,6 +101,16 @@ const ROWS: Row[] = [
   { name: 'faces shape', kind: 'check', formula: '1d[3,]', notation: 'obsidiandiceroller', expect: { error: '"[3,]" não define as faces de um dado. Escreva como [3,5], [3-5] ou [1,3,5].' } },
   { name: 'face too large', kind: 'check', formula: '1d[1,99999999999]', notation: 'obsidiandiceroller', expect: { error: 'Uma face é maior que o máximo permitido.' } },
   { name: 'unknown condition', kind: 'check', formula: '1d6r<>', notation: 'obsidiandiceroller', expect: { error: 'Escreva um número depois de "<".' } },
+  { name: 'after a calculation', kind: 'check', formula: '(1d6+2)kh1', notation: 'avrae', expect: { error: '"kh1" na posição 8 está depois de uma conta. Ele só funciona em dados e em conjuntos: para um conjunto de um item só, escreva uma vírgula antes do ")".' } },
+  { name: 'only a number', kind: 'check', formula: '2d6mih1', notation: 'avrae', expect: { error: '"mih1" na posição 4: "mi" só aceita um número, como mi2.' } },
+  { name: 'never ends', kind: 'check', formula: '2d6rrh1', notation: 'avrae', expect: { error: '"rrh1" na posição 4 nunca terminaria: sempre há um dado com o maior valor e um com o menor. Use "ro" para rolar de novo uma vez só.' } },
+  { name: 'a written number', kind: 'check', formula: '4d6kh(2)', notation: 'fvtt', expect: { error: '"kh" precisa de um número fixo, como kh2: aqui não dá para usar uma conta nem um nome.' } },
+  { name: 'too many times', kind: 'check', formula: '101#1d6', notation: 'rollem', expect: { error: 'O número antes de "#" vai de 1 a 100, e aqui é 101.' } },
+  { name: 'one comparison', kind: 'check', formula: '1 < 2 < 3', notation: 'rollem', expect: { error: '"<" na posição 7: a fórmula só pode ter uma comparação, no final e fora dos parênteses. A fórmula funciona na notação Avrae: acrescente |avrae.' } },
+  { name: 'two results', kind: 'check', formula: '4d6>>5+1', notation: 'rollem', expect: { error: '">>" ao lado de outro operador pode dar dois resultados. Use parênteses para dizer o que vem primeiro, como em (4d6>>5) + 2.' } },
+  { name: 'only dice before', kind: 'check', formula: '5++2', notation: 'rollem', expect: { error: '"++" age em cada dado, então antes dele só pode haver dados, como em 4d6++2 ou (2d6 + 1d8)++2.' } },
+  { name: 'two dice or more', kind: 'check', formula: '1d6aro', notation: 'rollem', expect: { error: '"aro" na posição 4 precisa de 2 dados ou mais, como em 4d6aro.' } },
+  { name: 'an exact number of dice', kind: 'check', formula: '2d6taro', notation: 'rollem', expect: { error: '"taro" na posição 4 precisa de exatamente 3 dados, como em 3d6taro.' } },
   { name: 'the result is not a number', kind: 'roll', formula: '2**10000', expect: { error: 'O resultado não é um número válido.' } },
   { name: 'note: stunt points', kind: 'roll', formula: '1dS', notation: 'obsidiandiceroller', random: 'half', expect: { notes: ['4 pontos de façanha'] } },
   { name: 'notes: two stunt dice', kind: 'roll', formula: '1dS+1dS', notation: 'obsidiandiceroller', random: 'half', expect: { notes: ['4 pontos de façanha', '4 pontos de façanha'] } },
@@ -163,6 +173,9 @@ test('in Brazilian Portuguese the user reads these texts', () => {
   for (const row of ROWS) assert.deepEqual(shown(row), row.expect, row.name);
 });
 
+/** The end of the suggestion of each notation that a row suggests. */
+const HINTS: Record<string, string> = { avrae: 'Avrae notation: add |avrae', obsidiandiceroller: 'Dice Roller notation: add |diceroller', roll20: 'Roll20 notation: add |roll20' };
+
 test('the same rows give the English texts of the plugin in English', () => {
   setLocale('en');
   for (const row of ROWS) {
@@ -172,7 +185,7 @@ test('the same rows give the English texts of the plugin in English', () => {
     const request = requestOf(row);
     const failure = row.kind === 'check' ? check(row.formula, request) : tryRoll(row.formula, request);
     assert.ok(!failure.ok, row.name);
-    const hint = failure.otherNotation === undefined ? '' : ` It works in the ${failure.otherNotation === 'roll20' ? 'Roll20' : 'Dice Roller'} notation: add |${failure.otherNotation === 'roll20' ? 'roll20' : 'diceroller'}.`;
+    const hint = failure.otherNotation === undefined ? '' : ` It works in the ${HINTS[failure.otherNotation]}.`;
     assert.equal(got.error, failure.error.text.replace(/^(.*)(".*") is not a known name\.$/, '$1Neither a saved formula nor a number field of this note is named $2.') + hint, row.name);
   }
 });
@@ -232,6 +245,16 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   functionFailed: { name: 'attack', message: 'x is not a thing' },
   functionResult: { name: 'attack' },
   modifierGroup: { name: 'top' },
+  afterCalculation: { name: 'kh1', pos: 10 },
+  onlyNumber: { text: 'mih1', name: 'mi', pos: 4 },
+  neverEnds: { text: 'rrh1', pos: 4, once: 'ro' },
+  writtenNumber: { name: 'kh' },
+  timesRange: { sign: '#', max: 100, value: 101 },
+  comparisonLast: { name: '>=', pos: 7 },
+  twoResults: { name: '>>', example: '(4d6>>5) + 2' },
+  onlyDiceBefore: { name: '++' },
+  diceAtLeast: { name: 'aro', pos: 4, min: 2, example: '4d6aro' },
+  diceExactly: { name: 'taro', pos: 5, count: 3, example: '3d6taro' },
   tableShape: { target: 'Armas#Dano|x' },
   noTables: {},
   tableNotLoaded: { target: 'Armas#Dano' },

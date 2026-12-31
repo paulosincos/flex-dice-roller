@@ -12,7 +12,7 @@ All of it is made. The [docs](docs/index.md) say how to use each one.
 - **A dice tray and a roll dialog,** with saved formulas and templates: Basic, D&D, Savage Worlds, Fate, games of 2d6, Daggerheart, Call of Cthulhu, Successes, Genesys, Star Wars, and the ones that a person makes.
 - **A history** with sessions, a filter for the open note, pinned rolls and a note of rolls, where a roll can be edited and keeps its dice.
 - **3D dice** that land on the result, with colors by rules.
-- **Four notations:** Roll20, Foundry VTT, Dice Roller and RPG Dice Roller, and the narrative dice.
+- **Many notations:** Avrae, Dice Roller, Foundry VTT, Roll20, Rollem and RPG Dice Roller, a basic one with only dice and calculations, and the narrative dice.
 - **Other plugins:** dice for the players with TTRPG Tools - Player Screen, an API, and the place of Dice Roller for Initiative Tracker and Fantasy Statblocks.
 - **Phones, tablets, the keyboard and screen readers,** and the interface in nine languages.
 
@@ -122,6 +122,8 @@ These are made once and used everywhere, so two places never disagree.
 - **The second screen is only on demand,** and never shows the formula, which would tell the bonus of an enemy. The window of the game master does what it does in any roll.
 - **The API never throws,** and a roll made by code stays out of the history and has no 3D dice unless it asks. It has nothing for the second screen, because only a person sends dice there.
 - **The Roll20 notation is the one from the start,** because the functions of the games, the lists of results and the tables in a formula are only in it, and an explosion goes on as the games mean it. After 1.0.0 it cannot change: the notes would roll differently.
+- **The basic notation is only a flag,** `|basic`, and not a choice of the settings: with it for every note, the buttons, the saved formulas and most rolls would be errors. No error suggests it, because what it reads the others read too.
+- **The notations are in the settings in alphabetical order,** each one by its name first, so a new one has its place and none looks better than another.
 - **People who come from Dice Roller are asked once,** in the first opening of a vault that has its folder, if the notes are to be checked. No note is read before a yes, so a large vault does not open slower. The check only lists what rolls differently, and says that the notation is in the settings: a button to go back to the old one looked like the right answer, and it is not for most games. That it was asked is in the settings, because it is about the vault and not about a device. The notes are never marked by the plugin.
 - **The place of Dice Roller** is taken only while it is off and one of the two plugins that need it is on, with only what those two use.
 

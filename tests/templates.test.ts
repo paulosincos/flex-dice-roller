@@ -441,7 +441,7 @@ test('the template of a person has the buttons that were chosen, in their order'
   assert.deepEqual([marked.text, marked.reads], ['1d6!i', ['obsidiandiceroller']]);
   assert.equal(markFor('1d6!i', { selected: 'roll20' }, marked.reads), '1d6!i|diceroller');
   // Without a marker, it is right where it can be read.
-  assert.deepEqual(make({ text: '', write: '1d6!i' }, { text: '', write: '1d12[Hope]' }).buttons.map(({ reads }) => reads), [['obsidiandiceroller'], ['roll20', 'fvtt', 'rpgdiceroller']]);
+  assert.deepEqual(make({ text: '', write: '1d6!i' }, { text: '', write: '1d12[Hope]' }).buttons.map(({ reads }) => reads), [['obsidiandiceroller'], ['roll20', 'fvtt', 'rpgdiceroller', 'avrae']]);
   // Dice of symbols.
   assert.deepEqual(make({ text: '', write: '2g1y' }, { text: '', write: '1b' }).buttons.map(({ symbols, kinds }) => [symbols, kinds]), [[true, []], [true, ['boost']]]);
   for (const id of READY_IDS) assert.equal(make({ ready: id }).buttons.length, id === 'explosion' ? 0 : 1, id);

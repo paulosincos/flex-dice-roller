@@ -74,7 +74,7 @@ Uma tabela pode ter um dado com faixas, como `1-3` e `4-6`. [Tabelas, listas e t
 - [Detalhes de cada dado, desfazer, e vantagem pelo menu](docs/pt-BR/rolls.md#detalhes-e-menu)
 - [Fórmulas salvas, e números das propriedades da nota](docs/pt-BR/rolls.md#nomes-e-fórmulas-salvas)
 - [Rótulos, médias, arredondamento e outros marcadores](docs/pt-BR/flags.md)
-- [Quatro notações: Roll20, Foundry VTT, Dice Roller e RPG Dice Roller](docs/pt-BR/notation.md#as-notações)
+- [Várias notações: Roll20, Foundry VTT, Dice Roller, RPG Dice Roller, e os bots Avrae e Rollem](docs/pt-BR/notation.md#as-notações)
 - [Initiative Tracker e Fantasy Statblocks](docs/pt-BR/api.md#initiative-tracker-e-fantasy-statblocks), e [uma API](docs/pt-BR/api.md) para Templater, DataviewJS e outros plugins
 - [Comandos e configurações](docs/pt-BR/settings.md), e [variáveis CSS para temas](docs/pt-BR/look.md)
 
@@ -129,6 +129,6 @@ Estas são ideias para depois da 1.0, e não promessas. As [anotações](IDEAS.m
 
 ## Créditos
 
-Inspirado no [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. O plugin está sob a [licença MIT](LICENSE). A notação segue a [referência de dados do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), a do Foundry VTT segue a [documentação pública](https://foundryvtt.com/article/dice/) dele, e a notação Dice Roller é a do [Dice Roller](https://github.com/javalent/dice-roller). A ideia dos dados 3D veio do [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. O motor é o [diceglot](https://github.com/paulosincos/diceglot), também MIT. A licença de cada motor está nas primeiras linhas do `main.js`.
+Inspirado no [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), de Siulved54. O plugin está sob a [licença MIT](LICENSE). A notação segue a [referência de dados do Roll20](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), a do Foundry VTT segue a [documentação pública](https://foundryvtt.com/article/dice/) dele, as do Avrae e do Rollem seguem a documentação pública do [d20](https://d20.readthedocs.io/en/latest/start.html) e do [Rollem](https://rollem.rocks/docs/v1-syntax), e a notação Dice Roller é a do [Dice Roller](https://github.com/javalent/dice-roller). A ideia dos dados 3D veio do [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), de Bananafest Destiny. O motor é o [diceglot](https://github.com/paulosincos/diceglot), também MIT. A licença de cada motor está nas primeiras linhas do `main.js`.
 
-Este plugin não é feito, endossado nem patrocinado por Roll20, Foundry Gaming LLC, Dice Roller ou RPG Dice Roller. Os nomes deles só indicam qual notação é aceita.
+Este plugin não é feito, endossado nem patrocinado por Roll20, Foundry Gaming LLC, Dice Roller, RPG Dice Roller, Avrae, D&D Beyond, Wizards of the Coast ou Rollem. Os nomes deles só indicam qual notação é aceita.

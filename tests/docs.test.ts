@@ -11,6 +11,8 @@ import { readRollCode } from '../src/roll-code.ts';
 import { takeTexts } from '../src/text-flags.ts';
 import { readBlock } from '../src/block.ts';
 import { splitKept } from '../src/keep.ts';
+import { markerOf } from '../src/engine.ts';
+import type { SelectableNotation } from '../src/engine.ts';
 import en from '../src/locales/en.ts';
 import es from '../src/locales/es.ts';
 import ptBR from '../src/locales/pt-BR.ts';
@@ -55,7 +57,7 @@ test('every roll of the docs can be rolled', () => {
         assert.ok(roll && roll.unknown === null, `${page}: ${text}`);
         const notation = roll.notation ?? 'roll20';
         assert.ok(notation !== 'conflict', `${page}: ${text}`);
-        assert.equal(formulaProblem(roll.formula, notation, (name) => /^[a-z_]+$/i.test(name) && !/^(?:repeat|each|wild)$/.test(name)), null, `${page}: ${text}`);
+        assert.equal(formulaProblem(roll.formula + (roll.notation === null ? '' : markerOf(notation)), 'roll20', (name) => /^[a-z_]+$/i.test(name) && !/^(?:repeat|each|wild)$/.test(name)), null, `${page}: ${text}`);
       }
     }
   }
@@ -70,7 +72,7 @@ test('every line of the blocks of the docs can be rolled', () => {
     if (line.kind !== 'roll' || readTableCode(takeTexts(line.code).rest, 'roll20')) continue;
     const roll = readRollCode(line.code);
     assert.ok(roll && roll.unknown === null && roll.notation !== 'conflict', line.text);
-    assert.equal(formulaProblem(roll.formula, roll.notation ?? 'roll20', () => false), null, line.text);
+    assert.equal(formulaProblem(roll.formula + (roll.notation === null ? '' : markerOf(roll.notation)), 'roll20', () => false), null, line.text);
   }
 });
 
@@ -155,6 +157,17 @@ test('every link and image of the docs goes to something that is there', () => {
   }
 });
 
+test('the formulas of the notations of other programs are read by each one', () => {
+  for (const { folder } of languages) {
+    for (const [title, notation] of [['Avrae', 'avrae'], ['Foundry VTT', 'fvtt'], ['Rollem', 'rollem']] as [string, SelectableNotation][]) {
+      const section = read(`${folder}/notation.md`).split(/\n##+ /).find((text) => text.startsWith(`${title}\n`)) ?? '';
+      const formulas = [...section.matchAll(/^\| (`.*?`) \|/gm)].flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)].map(([, formula]) => formula));
+      assert.ok(formulas.length > 10, `${folder}, ${title}`);
+      for (const formula of formulas) assert.equal(formulaProblem(formula, notation, () => true), null, `${folder}, ${title}: ${formula}`);
+    }
+  }
+});
+
 test('every command, setting and flag is in the docs, in each language', () => {
   for (const { folder, words } of languages) {
     const settings = read(`${folder}/settings.md`);
@@ -164,7 +177,7 @@ test('every command, setting and flag is in the docs, in each language', () => {
       }
     }
     const flags = read(`${folder}/flags.md`);
-    for (const flag of ['nodice', 'dice', 'form', 'noform', 'rolls', 'norolls', 'avg', 'none', 'text(', 'label(', 'coin(', 'signed', 'nosigned', 'round', 'ceil', 'floor', 'noround', 'paren', 'noparen', 'render', 'norender', 'roll20', 'fvtt', 'diceroller', 'rpgdiceroller']) {
+    for (const flag of ['nodice', 'dice', 'form', 'noform', 'rolls', 'norolls', 'avg', 'none', 'text(', 'label(', 'coin(', 'signed', 'nosigned', 'round', 'ceil', 'floor', 'noround', 'paren', 'noparen', 'render', 'norender', 'avrae', 'basic', 'diceroller', 'fvtt', 'roll20', 'rollem', 'rpgdiceroller']) {
       assert.match(flags, new RegExp(`\\|${flag.replace('(', '\\(')}`), `${folder}: ${flag}`);
     }
   }

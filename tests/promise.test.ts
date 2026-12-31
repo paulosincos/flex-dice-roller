@@ -42,6 +42,11 @@ const ROLLS: [notation: NotationName, formula: string, faces: number[], text: st
   ['fvtt', '4d6kh3', [3, 6, 1, 5], '[3, 6, ~~1~~, 5] → 14'],
   ['fvtt', '2d6x+1', [6, 2, 3], '[6!, 3, 2]+1 → 12'],
   ['fvtt', '3d10cs>=8', [8, 2, 10], '[8*, 2, 10*] → 2'],
+  ['avrae', '4d6mi2kh3', [3, 6, 1, 5], '[3, 6, ~~2^~~, 5] → 14'],
+  ['avrae', '1d20+4 >= 13', [9], '[9]+4 >= 13 → 1'],
+  ['rollem', '7d10>>8', [8, 9, 1, 3, 10, 2, 7], '[10*, 9*, 8*, 7, 3, 2, 1] → 3'],
+  ['rollem', '2#1d20+2', [5, 13], '[5]+2 → 7, [13]+2 → 15'],
+  ['basic', '(1d6+2)*2', [3], '([3]+2)*2 → 10'],
   ['narrative', '2g1y1p', [4, 2, 12, 3], '[2 Success, Success][Triumph][2 Failure] → 2 Success, 1 Triumph'],
 ];
 

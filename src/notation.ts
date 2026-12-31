@@ -8,7 +8,7 @@ import { isNarrative } from 'diceglot-narrative';
 import { coinFlag, readCoin } from './coin.ts';
 import type { Faces } from './coin.ts';
 import { markedNotation, markerOf, notationChoice } from './engine.ts';
-import type { NotationName, SelectableNotation } from './engine.ts';
+import type { MarkedNotation, NotationName, SelectableNotation } from './engine.ts';
 import { t } from './i18n.ts';
 import { takeTexts } from './text-flags.ts';
 import { readablePipes } from './note-codes.ts';
@@ -17,14 +17,15 @@ import { isSeparator } from './table-read.ts';
 import { splitFlags } from './links.ts';
 import { unquoted } from './headings.ts';
 
-export type { NotationName, SelectableNotation };
+export type { MarkedNotation, NotationName, SelectableNotation };
 
 /** The notation of a new install, and of any saved value that is not a notation. */
 export const DEFAULT_NOTATION: SelectableNotation = 'roll20';
 
-/** The notation a saved setting holds. Anything that is not exactly a notation is the default. */
+/** The notation a saved setting holds. Anything that is not exactly one that can be selected is the default. */
 export function readNotation(raw: unknown): SelectableNotation {
-  return markedNotation(raw) ?? DEFAULT_NOTATION;
+  const notation = markedNotation(raw);
+  return notation === null || notation === 'basic' ? DEFAULT_NOTATION : notation;
 }
 
 /** Nothing is a known name. */
@@ -34,7 +35,7 @@ export const NO_NAMES = (): boolean => false;
  * The notation that reads `formula`, the one rule for the notes, the dialog, the
  * history, the saved formulas and the checks:
  *
- * 1. a marker (`|roll20`, `|fvtt`, `|diceroller`, `|obsidiandiceroller`, `|rpgdiceroller`) wins;
+ * 1. a marker, such as `|roll20` or `|diceroller`, wins;
  * 2. else a formula of narrative dice (`2g1y`) is read as narrative dice, unless the
  *    whole formula is one word that is a known name (a saved formula, or a number
  *    field of the note): the name wins;
@@ -43,7 +44,7 @@ export const NO_NAMES = (): boolean => false;
  * `isKnownName` is only asked about a formula that is one word and looks like
  * narrative dice, so a program may read the fields of a note only then.
  */
-export function readingNotation(formula: string, marker: SelectableNotation | null, selected: SelectableNotation, isKnownName: (name: string) => boolean): NotationName {
+export function readingNotation(formula: string, marker: MarkedNotation | null, selected: SelectableNotation, isKnownName: (name: string) => boolean): NotationName {
   if (marker === null && isNarrative(formula) && !(isName(formula) && isKnownName(formula))) return 'narrative';
   return marker ?? selected;
 }
@@ -54,13 +55,13 @@ export function readingNotation(formula: string, marker: SelectableNotation | nu
  * Case does not matter, an empty flag (`2d6|`) is ignored, and any other flag is an error, because the display flags make no sense outside a note.
  * The `|` inside a table link (`[[Arms#Damage|2]]`) is part of the formula.
  */
-export function splitFormula(text: string): { formula: string; flag: SelectableNotation | null; coin: Faces | null } | { error: string } {
+export function splitFormula(text: string): { formula: string; flag: MarkedNotation | null; coin: Faces | null } | { error: string } {
   const { rest, coin: said } = takeTexts(readablePipes(text), ['coin']);
   const [formula, ...flags] = splitFlags(rest);
   if (formula.trim() === '') return { error: t('error.empty') };
   const coin = said === null ? null : readCoin(said);
   if (said !== null && !coin) return { error: t('error.coin') };
-  const found = new Set<SelectableNotation>();
+  const found = new Set<MarkedNotation>();
   for (const raw of flags) {
     const flag = raw.trim();
     if (flag === '') continue;

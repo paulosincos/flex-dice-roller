@@ -42,9 +42,16 @@ function outside(text: string): string {
 
 const NAMED: Readonly<Record<string, Modifier>> = { '!': 'explode', x: 'explode', xo: 'explode', r: 'reroll', ro: 'reroll', rr: 'reroll', k: 'keep', kh: 'keep', kl: 'keep', d: 'keep', dh: 'keep', dl: 'keep', m: 'match', mt: 'match' };
 
+/** What each piece of a term does in the notations of the two bots, whose letters mean other things: the `p` of Avrae drops, and the `c` of Rollem only gives a color. */
+const OF_BOTS: Readonly<Record<string, readonly (readonly [RegExp, Modifier])[]>> = {
+  avrae: [[/(?:e|ra)[<>hl]?\d/, 'explode'], [/r[ro][<>hl]?\d/, 'reroll'], [/[kp][<>hl]?\d/, 'keep']],
+  rollem: [[/!/, 'explode'], [/aro/, 'reroll'], [/k[hl]?\d|d[hl]?\d/, 'keep'], [/>>|<<|^[bgw]\d/, 'count']],
+};
+
 /** The modifiers of a term, such as `4d6!>5kh3`. In Foundry VTT (`fvtt`), `cs` and `cf` count, and in the others they only give a color. */
-export function modifiersOf(term: string, notation?: string): Modifier[] {
+export function modifiersOf(term: string, notation = ''): Modifier[] {
   const rest = outside(term).toLowerCase().replace(/^[^d]*d(?:f(?:\.\d)?|\d*%?)/, '');
+  if (notation in OF_BOTS) return OF_BOTS[notation].flatMap(([pattern, modifier]) => (pattern.test(rest) ? [modifier] : []));
   const out = new Set<Modifier>();
   // Each one is a name, or none, and its target: `r<2`, `!>5`, `>7`.
   rest.replace(/(!!p|!!|!p|!|min|max|xo|rr|ro|r|kh|kl|k|dh|dl|d|mt|m|cs|cf|sa|sd|[a-z])?([<>=]*)\d*/g, (all, name: string | undefined = '', sign: string) => {
@@ -55,6 +62,9 @@ export function modifiersOf(term: string, notation?: string): Modifier[] {
   });
   return [...out];
 }
+
+/** The operators of the bots that the engine has as functions, and that act on each die: the text after the dice says what they do. */
+const ON_DICE: ReadonlySet<string> = new Set(['operations', 'allsame', 'countge', 'countle']);
 
 /** The place of each die, by its `id` in `outcome.dice`. A die that is not here, such as one of symbols, has no place. */
 export function wheresOf({ trace, formula, texts, notation: main }: Pick<Outcome, 'trace' | 'formula' | 'texts' | 'notation'>): Map<number, Where> {
@@ -72,7 +82,7 @@ export function wheresOf({ trace, formula, texts, notation: main }: Pick<Outcome
         walk(node.count, text, where, item, notation);
         walk(node.faces, text, where, item, notation);
         for (const target of node.targets) walk(target, text, where, item, notation);
-        put(node.dice, { modifiers: modifiersOf(text.slice(node.start, node.end), notation) });
+        put(node.dice, { modifiers: [...where.modifiers, ...modifiersOf(text.slice(node.start, node.end), notation)] });
         break;
       case 'paren':
         walk(node.expr, text, inside, item, notation);
@@ -91,6 +101,14 @@ export function wheresOf({ trace, formula, texts, notation: main }: Pick<Outcome
         for (const arg of node.args) walk(arg, text, { ...inside, group: true }, node.args.length > 1 && arg.kind !== 'omitted' ? labelsAt(text, arg.end) : item, notation);
         break;
       case 'call':
+        if (notation in OF_BOTS) {
+          // It is an operator, and no function that a person wrote.
+          const { modifiers } = where;
+          const does = ON_DICE.has(node.name) ? { ...inside, modifiers: [...modifiers, ...modifiersOf(`d${text.slice(node.args[0].end, node.end)}`, notation)] } : inside;
+          for (const { evaluations } of node.args) for (const one of evaluations) walk(one, text, does, item, notation);
+          put(node.dice, { modifiers: does.modifiers });
+          break;
+        }
         node.args.forEach(({ end, evaluations }, i) => {
           const next = { ...inside, functions: [...inside.functions, { name: node.name.toLowerCase(), argument: i + 1, arguments: node.args.length }] };
           for (const one of evaluations) walk(one, text, next, one.kind === 'omitted' ? labelsAt(text, end) : labelsAt(text, one.end), notation);

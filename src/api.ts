@@ -16,7 +16,7 @@ export interface RollRequest {
   /** The path of the note where the names and the links of the formula are read from; the open note, when left out. */
   source?: string;
   /** The notation of a formula with no marker; the one of the settings, when left out. */
-  notation?: 'roll20' | 'fvtt' | 'diceroller' | 'rpgdiceroller';
+  notation?: 'avrae' | 'basic' | 'diceroller' | 'fvtt' | 'roll20' | 'rollem' | 'rpgdiceroller';
   label?: string;
   /** Does it go to the history? */
   history?: boolean;

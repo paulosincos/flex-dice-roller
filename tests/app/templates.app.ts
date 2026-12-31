@@ -179,6 +179,29 @@ test('with the notation of Foundry VTT, the buttons write it, and what is rolled
   await type('');
 });
 
+test('with the notations of the bots, the buttons write them, and a comparison stays at the end', async () => {
+  const flame = `${PANEL} [aria-label^="Exploding die"]`;
+  const errors = async () => (await texts(`${PANEL} .flex-dice-roller-status.is-error`)).length;
+  await choose('successes');
+  await app.eval(`${plugin}.setNotation('avrae')`);
+  await type('3d6 >= 12');
+  await app.click(flame);
+  assert.equal(await field(), '3d6e6 >= 12');
+  assert.equal(await errors(), 0);
+  await type('');
+  await press(GAME, 'd6 5+');
+  assert.equal(await field(), '1d6>=5|roll20');
+  assert.equal(await errors(), 0);
+  await app.eval(`${plugin}.setNotation('rollem')`);
+  await type('4#1d20+2');
+  assert.equal(await errors(), 0);
+  await press(`${PANEL} .flex-dice-roller-roller__go`, 'Roll');
+  await app.until(`${plugin}.history[0]?.formula === '4#1d20+2'`);
+  assert.equal(await app.eval(`${plugin}.history[0].notation`), 'rollem');
+  await app.eval(`${plugin}.setNotation('roll20')`);
+  await type('');
+});
+
 // The one from the start, and then all the others by their names, with the ones of the person among them.
 const NAMES = ['Basic', '2d6 (PbtA, Traveller)', 'Call of Cthulhu', 'D&D', 'Daggerheart', 'Fate', 'Genesys', 'My game', 'Savage Worlds', 'Star Wars', 'Successes', 'Vampire (V5)'];
 

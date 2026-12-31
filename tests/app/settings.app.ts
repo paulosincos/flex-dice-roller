@@ -76,6 +76,12 @@ test('the docs open from the first row', async () => {
   assert.equal(await app.eval(`window.went`), 'https://paulosincos.github.io/flex-dice-roller/');
 });
 
+test('the notations are in alphabetical order, with no basic one', async () => {
+  await open();
+  const options = await app.eval<string[]>(`[...${row('Dice notation')}.querySelector('select').options].map((o) => o.text)`);
+  assert.deepEqual(options, ['Avrae (Discord bot)', 'Dice Roller (Obsidian plugin)', 'Foundry VTT (compatible)', 'Roll20 (compatible)', 'Rollem (Discord bot)', 'RPG Dice Roller (JavaScript library)']);
+});
+
 test('fewer rolls to keep asks before any roll is deleted', async () => {
   await app.eval(`(async () => { for (let i = 0; i < 5; i++) await FlexDiceRoller.roll('1d6', { history: true }); ${plugin}.pinEntry(${plugin}.history[0].id, true); })()`);
   await app.until(`${plugin}.history.length === 5`);

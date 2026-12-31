@@ -155,7 +155,7 @@ test('with no notation, or an unknown one, it is the Dice Roller one', () => {
 });
 
 test('the known ones stay, and narrative dice are one of them', () => {
-  for (const notation of ['roll20', 'fvtt', 'obsidiandiceroller', 'rpgdiceroller', 'narrative']) assert.equal(read(written({ notation }))?.notation, notation);
+  for (const notation of ['avrae', 'basic', 'fvtt', 'narrative', 'obsidiandiceroller', 'roll20', 'rollem', 'rpgdiceroller']) assert.equal(read(written({ notation }))?.notation, notation);
   assert.equal(read(written({ notation: 'diceroller' }))?.notation, 'obsidiandiceroller', 'the name it had before');
 });
 

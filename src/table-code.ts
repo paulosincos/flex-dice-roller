@@ -1,6 +1,5 @@
 /** The codes that pick from a note: a link or a tag, and what comes after it. Pure. */
 import { findLinks } from 'diceglot-roll20';
-import { markedNotation } from './engine.ts';
 import type { SelectableNotation } from './engine.ts';
 import { splitFlags } from './links.ts';
 import { wantOf } from './pick.ts';
@@ -38,12 +37,18 @@ const ROLL_FLAGS: ReadonlySet<string> = new Set([
   'paren', 'noparen', 'render', 'norender', 'none',
 ]);
 
+/**
+ * The markers that no column could have as its name in 1.0. A newer one is not here: a table can have a column called
+ * `basic`, and its codes have to go on.
+ */
+const OLD_MARKERS: ReadonlySet<string> = new Set(['roll20', 'fvtt', 'diceroller', 'obsidiandiceroller', 'rpgdiceroller']);
+
 /** What picks any cell of a table, as in Dice Roller. */
 const ANY_CELL = 'xy';
 const LOOKUP = 'lookup=';
 
 const canBeHeader = (word: string): boolean =>
-  !ROLL_FLAGS.has(word) && markedNotation(word) === null && !word.startsWith(LOOKUP) && !/^(?:text|label|coin)\(/i.test(word);
+  !ROLL_FLAGS.has(word) && !OLD_MARKERS.has(word) && !word.startsWith(LOOKUP) && !/^(?:text|label|coin)\(/i.test(word);
 
 /** A number of 1 or more, or null. */
 function columnNumber(word: string): number | null {

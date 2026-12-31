@@ -415,6 +415,8 @@ test('the modifiers of a term', () => {
   assert.deepEqual(['4d6min2', '4d6max5', '4d6cs>5', '4d6sd', '4d6sa', '1d[1,3,6]'].map(of), ['', '', '', '', '', '']);
   // In Foundry VTT, `x` explodes, and `cs` counts.
   assert.deepEqual(['5d10x10cs>=8', '1d6xo', '4d6max5', '4d6r<3kh3'].map((term) => modifiersOf(term, 'fvtt').sort().join(' ')), ['count explode', 'explode', '', 'keep reroll']);
+  assert.deepEqual(['4d6e6mi2kh3', '2d8ra8', '4d6p1', '4d6rr1', '2d6 [keep]'].map((term) => modifiersOf(term, 'avrae').sort().join(' ')), ['explode keep', 'explode', 'keep', 'reroll', '']);
+  assert.deepEqual(['7d10!>>8', '4d6d1', '5d8aro', 'W6!', '5d6++1'].map((term) => modifiersOf(term, 'rollem').sort().join(' ')), ['count explode', 'keep', 'reroll', 'count explode', '']);
   assert.ok(MODIFIERS.length === CHOICES.modifier?.length);
 });
 

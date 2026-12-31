@@ -32,6 +32,9 @@ const FORMULAS: [NotationName, string[]][] = [
   ['obsidiandiceroller', ['2d6!+3', '1d66%', '1dS', '4dF', '2d20kl1+5']],
   ['rpgdiceroller', ['2d6+3 # hi', '{2d6,1d8}', 'floor(1d6/2)']],
   ['fvtt', ['1d20 + 5 # hi', '5d10x10cs>=8', '{1d8x,1d6x}kh+2', '4df', '3dc', '3d6df=1', '1d6ms3', '4d6r<3', '4d6min2', '2d6[fire] + 1d8[cold]', 'floor(1d10 / 3)', '(1d4)d6', '1d20+@dex', '@atk+1']],
+  ['avrae', ['4d6e6mi2kh3', '2d8ra8', '(2d8, 1d12 + 1)kh1', '7/2+1d6', '2d6 [cold] + 1d8 [acid]', '1d20+4 >= 13 longbow']],
+  ['rollem', ['5d6++1', '(5d6++1)>>6', '7d10!>>8', '5d8aro', 'W6!', '3dF+1', '1d20+3 >= 12 save', '3#1d20+2', '3#(3d6k2+1d4)']],
+  ['basic', ['(1d6+2)*2 - d20', '7/2', 'd100']],
   ['narrative', ['2g1y1p', '3b']],
 ];
 
