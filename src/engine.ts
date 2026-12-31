@@ -2,27 +2,38 @@
  * The notations the plugin gives to the dice engine, their names, and the
  * markers that ask for them. Pure, so it runs under plain Node.
  */
-import { createEngine, obsidiandiceroller, rpgdiceroller } from 'diceglot';
+import { basic, createEngine, obsidiandiceroller, rpgdiceroller } from 'diceglot';
 import type { DicerollerDefaults, NotationChoice, Outcome, RollPart } from 'diceglot';
+import { avrae } from 'diceglot-avrae';
 import { fvtt } from 'diceglot-fvtt';
 import { narrative } from 'diceglot-narrative';
 import { roll20 } from 'diceglot-roll20';
+import { rollem } from 'diceglot-rollem';
 
-/** The notations a user can select in the settings or ask for with a marker. */
-export type SelectableNotation = 'roll20' | 'fvtt' | 'obsidiandiceroller' | 'rpgdiceroller';
+/** The notations a user can select in the settings. */
+export type SelectableNotation = 'avrae' | 'fvtt' | 'obsidiandiceroller' | 'roll20' | 'rollem' | 'rpgdiceroller';
 
-/** A notation that can read a formula: one of the selectable ones, or narrative dice. */
-export type NotationName = SelectableNotation | 'narrative';
+/** The notations a marker can ask for. The basic one is only for a single roll: as the one of a vault, it would refuse nearly everything. */
+export type MarkedNotation = SelectableNotation | 'basic';
 
-/** The one of Foundry VTT, which the error of another notation can suggest, as it does with Roll20 and Dice Roller. */
-const foundry = { ...fvtt, canBeSuggested: true };
+/** A notation that can read a formula: one that has a marker, or narrative dice. */
+export type NotationName = MarkedNotation | 'narrative';
+
+/**
+ * The ones that the error of another notation can suggest, as it does with Roll20 and Dice Roller. The basic one never
+ * helps: what it reads, the others read too.
+ */
+const suggested = [fvtt, avrae, rollem].map((notation) => ({ ...notation, canBeSuggested: true }));
 
 /** Every marker, in lower case, and its notation. `diceroller` is short for `obsidiandiceroller`, and was its name before. */
-const MARKERS: Readonly<Record<string, SelectableNotation>> = {
-  roll20: 'roll20',
+const MARKERS: Readonly<Record<string, MarkedNotation>> = {
+  avrae: 'avrae',
+  basic: 'basic',
+  diceroller: 'obsidiandiceroller',
   fvtt: 'fvtt',
   obsidiandiceroller: 'obsidiandiceroller',
-  diceroller: 'obsidiandiceroller',
+  roll20: 'roll20',
+  rollem: 'rollem',
   rpgdiceroller: 'rpgdiceroller',
 };
 
@@ -30,12 +41,12 @@ const MARKERS: Readonly<Record<string, SelectableNotation>> = {
 export const MARKER_PATTERN = Object.keys(MARKERS).join('|');
 
 /** The notation a marker, or a saved name of a notation, asks for; null when it is neither. The case is the caller's. */
-export function markedNotation(marker: unknown): SelectableNotation | null {
+export function markedNotation(marker: unknown): MarkedNotation | null {
   return typeof marker === 'string' && Object.prototype.hasOwnProperty.call(MARKERS, marker) ? MARKERS[marker] : null;
 }
 
 /** The marker the plugin writes for a notation: the short one for Dice Roller. */
-export function markerOf(notation: SelectableNotation): '|roll20' | '|fvtt' | '|diceroller' | '|rpgdiceroller' {
+export function markerOf(notation: MarkedNotation): `|${Exclude<MarkedNotation, 'obsidiandiceroller'> | 'diceroller'}` {
   return notation === 'obsidiandiceroller' ? '|diceroller' : `|${notation}`;
 }
 
@@ -45,7 +56,7 @@ export function markerOf(notation: SelectableNotation): '|roll20' | '|fvtt' | '|
  * the count and faces a die of Dice Roller has when it omits them.
  */
 export function notationChoice(name: NotationName, defaults?: DicerollerDefaults): NotationChoice {
-  const all = [roll20, defaults ? obsidiandiceroller.with(defaults) : obsidiandiceroller, rpgdiceroller, foundry, narrative];
+  const all = [roll20, defaults ? obsidiandiceroller.with(defaults) : obsidiandiceroller, rpgdiceroller, ...suggested, basic, narrative];
   return [...all.filter((n) => n.name === name), ...all.filter((n) => n.name !== name)];
 }
 

@@ -17,7 +17,7 @@ import { onLongPress } from './press.ts';
 import { kindStyle } from './dice/rules.ts';
 import type { Kind } from './dice/rules.ts';
 import { isCount } from './symbols.ts';
-import { GAME_IDS, makeTemplate, needsTrait, playedWith, templateOf, wildTest } from './templates.ts';
+import { ANY, GAME_IDS, makeTemplate, needsTrait, playedWith, templateOf, wildTest } from './templates.ts';
 import type { Definition, Press, ReadyId, Template, Words } from './templates.ts';
 
 /** The icon of a die that explodes. */
@@ -207,7 +207,7 @@ export class Roller {
       const explodes = template.explodes(faces);
       const button = dice.createEl('button', { text: `d${faces}`, attr: { type: 'button', 'aria-label': t(explodes ? 'dialog.addExploding' : 'dialog.addDie', { faces }) } });
       if (explodes) setIcon(button.createSpan({ cls: 'flex-dice-roller-roller__sign' }), EXPLOSION);
-      button.addEventListener('click', () => this.build((formula, notation) => template.add(formula, faces, notation), { symbols: false, joins: faces === 2 }));
+      button.addEventListener('click', () => this.build((formula, notation) => template.add(formula, faces, notation), { symbols: false, joins: faces === 2, ...(explodes ? { reads: ANY } : {}) }));
     }
     // With no set of dice it goes with the − and the +.
     this.icon(template.dice.length > 0 ? dice : mods, 'delete', t('dialog.back'), '', () => this.build(template.back));
@@ -249,7 +249,7 @@ export class Roller {
       const made = explode(formula, notation);
       done = made !== null;
       return made ?? formula;
-    });
+    }, { reads: ANY });
     if (!done && !this.status.hasClass('is-error')) this.say(t('dialog.noExplode'));
   }
 
@@ -354,7 +354,7 @@ export class Roller {
     const before = fresh ? '' : input.value.trim();
     // Dice of symbols have no marker and no text after them.
     const after = symbols ? change(fresh ? '' : now.formula, now.notation) : editFormula(before, reading, change);
-    const marked = reads && after !== before ? markFor(after, reading, reads) : after;
+    const marked = reads && after !== before ? markFor(after, reading, reads, before) : after;
     const split = splitFormula(marked);
     // The faces are of no use without their coin.
     if ('error' in split) this.set(marked);
@@ -383,7 +383,7 @@ export class Roller {
         button.setAttr('aria-pressed', String(on));
         continue;
       }
-      const on = does.on(formula);
+      const on = does.on(formula, notation);
       const times = does.times(formula);
       sign.setText(times > 0 ? String(times) : '');
       button.toggleClass('is-active', on);

@@ -74,7 +74,7 @@ A table can have a die with ranges, such as `1-3` and `4-6`. [Tables, lists and 
 - [Details of every die, undo, and advantage from the menu](docs/rolls.md#details-and-menu)
 - [Saved formulas, and numbers from the properties of the note](docs/rolls.md#names-and-saved-formulas)
 - [Labels, averages, rounding and other flags](docs/flags.md)
-- [Four notations: Roll20, Foundry VTT, Dice Roller and RPG Dice Roller](docs/notation.md#the-notations)
+- [Many notations: Roll20, Foundry VTT, Dice Roller, RPG Dice Roller, and the bots Avrae and Rollem](docs/notation.md#the-notations)
 - [Initiative Tracker and Fantasy Statblocks](docs/api.md#initiative-tracker-and-fantasy-statblocks), and [an API](docs/api.md) for Templater, DataviewJS and other plugins
 - [Commands and settings](docs/settings.md), and [CSS variables for themes](docs/look.md)
 
@@ -129,6 +129,6 @@ These are ideas for after 1.0, and not promises. There are [notes](IDEAS.md) on 
 
 ## Credits
 
-Inspired by [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), by Siulved54. The plugin is under the [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), the Foundry VTT one follows its [public documentation](https://foundryvtt.com/article/dice/), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller). The idea of the 3D dice came from [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), by Bananafest Destiny. The engine is [diceglot](https://github.com/paulosincos/diceglot), also MIT. The license of each engine is in the first lines of `main.js`.
+Inspired by [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls), by Siulved54. The plugin is under the [MIT license](LICENSE). The notation follows the [Roll20 Dice Reference](https://help.roll20.net/hc/en-us/articles/360037773133-Dice-Reference), the Foundry VTT one follows its [public documentation](https://foundryvtt.com/article/dice/), the Avrae and Rollem ones follow the public documentation of [d20](https://d20.readthedocs.io/en/latest/start.html) and of [Rollem](https://rollem.rocks/docs/v1-syntax), and the Dice Roller notation is the one of [Dice Roller](https://github.com/javalent/dice-roller). The idea of the 3D dice came from [Dice Tray](https://github.com/WickedCreativeSystems/dice-tray), by Bananafest Destiny. The engine is [diceglot](https://github.com/paulosincos/diceglot), also MIT. The license of each engine is in the first lines of `main.js`.
 
-This plugin is not made, endorsed or sponsored by Roll20, Foundry Gaming LLC, Dice Roller or RPG Dice Roller. Their names only tell which notation is accepted.
+This plugin is not made, endorsed or sponsored by Roll20, Foundry Gaming LLC, Dice Roller, RPG Dice Roller, Avrae, D&D Beyond, Wizards of the Coast or Rollem. Their names only tell which notation is accepted.

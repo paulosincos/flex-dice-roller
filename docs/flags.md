@@ -14,7 +14,7 @@ A flag changes one roll, whatever the settings say. It goes after the formula wi
 | `\|signed`, `\|nosigned` | A result over zero has its sign, as in +3, or not. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | What a result with decimals becomes: the nearest whole number, the one above, the one below, or nothing changes. |
 | `\|paren`, `\|noparen` | The formula comes after the result, between parentheses, or does not. |
-| `\|roll20`, `\|fvtt`, `\|diceroller`, `\|rpgdiceroller` | Chooses the [dice notation](notation.md#the-notations) for this roll. |
+| `\|avrae`, `\|basic`, `\|diceroller`, `\|fvtt`, `\|roll20`, `\|rollem`, `\|rpgdiceroller` | Chooses the [dice notation](notation.md#the-notations) for this roll. |
 
 The text of `|label(...)` and of `|text(...)` can have spaces, emojis, `|` and pairs of parentheses, such as `dice: 1d8+2|label(⚔️ Fighting (unarmed))`. Write a parenthesis that has no pair as `\)`. The label is also in the card of the roll in the history, and `dice-mod:` writes it in the place of the formula. A table takes a label too: `dice: [[Treasure]]|label(Loot)`.
 

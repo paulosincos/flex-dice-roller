@@ -7,7 +7,7 @@
 import { isMessage } from 'diceglot';
 import type { CheckResult, DiceMessage, Failure, MessageCode, Outcome, SymbolId, TryRollResult } from 'diceglot';
 import { markedNotation, markerOf } from './engine.ts';
-import type { SelectableNotation } from './engine.ts';
+import type { MarkedNotation } from './engine.ts';
 import { t } from './i18n.ts';
 import type { MessageKey } from './i18n.ts';
 
@@ -125,8 +125,8 @@ export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
   return outcome.notes.map(messageText);
 }
 
-/** The name of each notation. They are proper names, so they are not translated. */
-export const NOTATION_NAMES: Readonly<Record<SelectableNotation, string>> = { roll20: 'Roll20', fvtt: 'Foundry VTT', obsidiandiceroller: 'Dice Roller', rpgdiceroller: 'RPG Dice Roller' };
+/** The name of each notation. They are proper names, so they are not translated, but for the basic one, which is of no program. */
+export const NOTATION_NAMES: Readonly<Record<MarkedNotation, string>> = { avrae: 'Avrae', basic: t('notation.basic'), fvtt: 'Foundry VTT', obsidiandiceroller: 'Dice Roller', roll20: 'Roll20', rollem: 'Rollem', rpgdiceroller: 'RPG Dice Roller' };
 
 /** The error of a check or a roll as one text: the message, and the suggestion of another notation, with its marker. */
 export function failureText(failure: Failure): string {

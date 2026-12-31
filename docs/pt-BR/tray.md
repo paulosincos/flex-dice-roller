@@ -40,7 +40,7 @@ Dados narrativos e números não podem estar na mesma fórmula, então um dado d
 
 Em um celular com pouco espaço, alguns botões ficam no **…** ao lado do campo: em jogos com botões de dados próprios, como Fate e Genesys, são os dados comuns, e nos outros templates são o − e o +.
 
-Clicar em um botão aceso tira da fórmula o que ele escreveu. Quando a [notação](notation.md#as-notações) que você escolheu não aceita o que um botão escreve, `|roll20` é acrescentado no fim da fórmula. Isso não acontece quando a fórmula é do Foundry VTT e teria outro sentido na notação Roll20, como `3d6cs>=5`: nesse caso, um erro aparece.
+Clicar em um botão aceso tira da fórmula o que ele escreveu. Quando a [notação](notation.md#as-notações) que você escolheu não aceita o que um botão escreve, `|roll20` é acrescentado no fim da fórmula. Isso não acontece quando a fórmula teria outro sentido na notação Roll20, como `3d6cs>=5` do Foundry VTT ou `4d6k3` do Avrae: nesse caso, um erro aparece.
 
 ### O botão da moeda
 
@@ -52,15 +52,15 @@ O `1d2` simples, com 1 e 2, não é uma delas: o botão **d2** o acrescenta como
 
 Em Básico, D&D, Savage Worlds e Sucessos, o botão com uma chama, ao lado de − e +, faz o último dado da fórmula explodir, e mostra como:
 
-| O botão | Roll20 e RPG Dice Roller | Foundry VTT | Dice Roller |
-| --- | --- | --- | --- |
-| desligado | `1d6` | `1d6` | `1d6` |
-| `1×`: mais um dado, só uma vez | | `1d6xo` | `1d6!` |
-| `∞`: mais um dado para cada maior face | `1d6!` | `1d6x` | `1d6!i` |
+| O botão | Roll20, RPG Dice Roller e Rollem | Avrae | Foundry VTT | Dice Roller |
+| --- | --- | --- | --- | --- |
+| desligado | `1d6` | `1d6` | `1d6` | `1d6` |
+| `1×`: mais um dado, só uma vez | | | `1d6xo` | `1d6!` |
+| `∞`: mais um dado para cada maior face | `1d6!` | `1d6e6` | `1d6x` | `1d6!i` |
 
-As notações Roll20 e RPG Dice Roller não têm uma explosão que acontece uma vez só. Com um alvo, o `!` vai depois dele, como em `3d10>=8!`: `3d10!>=8` explode com 8 ou mais. No Foundry VTT, o `x` vai antes: `3d10xcs>=8`.
+Só o Foundry VTT e o Dice Roller têm uma explosão que acontece uma vez só. Com um alvo, o `!` vai depois dele no Roll20 e no RPG Dice Roller, como em `3d10>=8!`: `3d10!>=8` explode com 8 ou mais. No Foundry VTT ele vai antes, `3d10xcs>=8`, e no Rollem também, `3d10!>>8`. A notação básica não tem explosão, então o botão acrescenta `|roll20` à fórmula dela.
 
-Os botões de Fate e de Sucessos escrevem `4df` e `1d6cs>=5` quando a notação que você escolheu é a do Foundry VTT.
+Os botões de Fate e de Sucessos escrevem `4df` e `1d6cs>=5` quando a notação que você escolheu é a do Foundry VTT. Na do Avrae e na do Rollem, `>=` compara a rolagem inteira, então os botões de Sucessos escrevem `1d6>=5|roll20`.
 
 ### Um template seu
 

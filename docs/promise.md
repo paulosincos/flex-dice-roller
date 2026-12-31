@@ -5,7 +5,7 @@ From version 1.0 on, what you write in your notes works the same in every 1.x. I
 ## In your notes
 
 - **The codes:** `dice:`, `dice-:`, `dice+:` and `dice-mod:`.
-- **The formulas** of the [Roll20 notation](notation.md), of [Foundry VTT, Dice Roller and RPG Dice Roller](notation.md#the-notations), and the [narrative dice](notation.md#narrative-dice). With the same dice, a formula gives the same result.
+- **The formulas** of the [Roll20 notation](notation.md), of [the other notations](notation.md#the-notations), and the [narrative dice](notation.md#narrative-dice). With the same dice, a formula gives the same result.
 - **Tables:** `dice: [[Note^block]]`, with a column, with a number of rows, and inside a formula.
 - **[Lists, lines, blocks and tags](tables.md):** the words after a link and after a tag. These words set where the pick is made from, and that does not change.
 - **The [`dice` block](block.md):** one roll on each line, with its name, its titles and its dividing lines.

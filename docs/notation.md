@@ -149,9 +149,12 @@ The notation sets how a formula is read. Choose it in **Settings → Flex Dice R
 
 | Notation | Flag | What it is |
 | --- | --- | --- |
-| **Roll20** (the default), **Compatible with Roll20** in the settings | `\|roll20` | The [notation above](#dice-notation). |
-| **Foundry VTT**, **Compatible with Foundry VTT** in the settings | `\|fvtt` | The notation of [Foundry VTT](#foundry-vtt), where a name needs an `@`, and with no tables or inline rolls inside a formula. |
+| **Avrae** | `\|avrae` | The notation of [Avrae](#avrae), the Discord bot, with no names, tables or inline rolls inside a formula. |
+| **Basic**, which is not in the settings | `\|basic` | [Only dice and calculations](#basic), as in `(1d6+2)*2`. |
 | **Dice Roller** | `\|diceroller` | The notation of the Dice Roller plugin, with no groups, functions or tables in formulas. It follows Dice Roller 11.4.2, with [a few differences](migration.md#different-from-dice-roller). |
+| **Foundry VTT** | `\|fvtt` | The notation of [Foundry VTT](#foundry-vtt), where a name needs an `@`, and with no tables or inline rolls inside a formula. |
+| **Roll20** (the default) | `\|roll20` | The [notation above](#dice-notation). |
+| **Rollem** | `\|rollem` | The notation of [Rollem](#rollem), the Discord bot, with no names, tables or inline rolls inside a formula. |
 | **RPG Dice Roller** | `\|rpgdiceroller` | The notation of the JavaScript library [RPG Dice Roller](https://github.com/paulosincos/diceglot/blob/main/docs/notations/rpgdiceroller.md), with no saved formulas, tables or inline rolls inside a formula. |
 
 ```markdown
@@ -163,6 +166,42 @@ The notation sets how a formula is read. Choose it in **Settings → Flex Dice R
 - `|obsidiandiceroller` is the full name of `|diceroller`, and both work.
 - **Default number of dice** and **Default number of faces**, under **Dice Roller notation** in the same settings, are the values used when the formula does not give them: `d6` rolls one die, and `3d` has 100 faces. Each one is a whole number of 1 or more. The Roll20 notation does not use these settings, and `3d` is an error there.
 - If a formula is not valid in one notation but is in another, the error tells you which flag to add.
+
+### Avrae
+
+For people who play on Discord with Avrae, or copy formulas from it:
+
+| You write | What it does |
+| --- | --- |
+| `2d20kh1`, `4d6pl1` | Keeps the highest die, or drops the lowest. |
+| `4d6k>3`, `4d6p1` | Keeps the dice above 3, or drops the ones that are 1. |
+| `4d6ro<3`, `4d6rr1` | Rolls the dice below 3 again once, or rolls every 1 again until there is none. |
+| `2d8ra8`, `2d8e8` | One more die if there is an 8, or one more for each 8, and for the new ones too. |
+| `4d6mi2`, `4d6ma5` | A lower value becomes 2, or a higher one becomes 5. |
+| `(2d8, 1d12 + 1)kh1` | Compares the total of each part, and keeps the highest. |
+| `1d20 + 4 >= 13` | Is worth 1 when it is true, and 0 when it is not. |
+| `7 // 2`, `7 % 2` | Divides and rounds down, or gives the rest of the division. |
+| `2d6 [cold]`, `1d20 stealth` | A label, and a comment, which is any text after a space. |
+
+```markdown
+`dice: 4d6mi2kh3 + 2d6 [cold]|avrae` and `dice: (2d8, 1d12 + 1)kh1|avrae`
+```
+
+- **`k3` keeps the dice that are 3.** For the three highest, write `kh3`.
+- **The total has no fraction:** `7 / 2` is 3.
+- **`adv` and `dis` are for the bot to read,** and here they are only a comment. Write `2d20kh1` or `2d20kl1`.
+
+It follows the public documentation of the dice of Avrae, and was not compared with rolls made by the bot. The [Avrae notation page](https://github.com/paulosincos/diceglot-avrae/blob/main/docs/notation.md) has every rule and difference.
+
+### Basic
+
+For who wants only dice, whole numbers, `+`, `-`, `*`, `/` and parentheses. Anything else is an error: modifiers, labels, comments, names and functions.
+
+```markdown
+`dice: (1d6+2)*2|basic`
+```
+
+It works only with its flag, one roll at a time, and is not in the settings. The [basic notation page](https://github.com/paulosincos/diceglot/blob/main/docs/notations/basic.md) has all that it reads.
 
 ### Foundry VTT
 
@@ -187,3 +226,27 @@ For people who play in Foundry VTT, or copy formulas from it:
 **`>` and `<` leave the number out,** and in the Roll20 notation they include it: `5d10cs>8` counts only 9 and 10. Write `>=` to be sure in both.
 
 It follows the public documentation of Foundry VTT, and was not compared with rolls made in it. What it does where that documentation is not clear is in the [Foundry VTT notation page](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), with every rule and difference. The values of a character sheet of Foundry VTT, such as `@abilities.dex.mod`, are not in your vault, so use the names of your note.
+
+### Rollem
+
+For people who play on Discord with Rollem, or copy formulas from it:
+
+| You write | What it does |
+| --- | --- |
+| `4d6k3`, `4d6d1` | Keeps the 3 highest dice, or drops the lowest. `kl` keeps the lowest ones, and `dh` drops the highest. |
+| `5d6!`, `5d10!9` | Explodes with no limit on the highest face, or on a 9 or more. |
+| `7d10>>8`, `7d10<<2` | Counts the dice of 8 or more, or of 2 or less. |
+| `5d6++1`, `3d10--2` | Adds 1 to each die, or takes 2 from each one. |
+| `4#1d20+2` | Rolls four times, with a result for each one. |
+| `B4`, `G3`, `W6!` | Burning Wheel: counts the dice of 4 or more, of 3 or more, or of 2 or more. With `!`, they explode. |
+| `5d8aro` | Rolls all the dice again, and adds them, while they all show the same number. |
+| `1d20+3 >= 12` | Is worth 1 when it is true, and 0 when it is not. It goes at the end. |
+| `4dF`, `1d20 stealth` | Fate dice, and a comment, which is any text after a space. |
+
+```markdown
+`dice: 4#1d20+2|rollem` and `dice: (5d6++1)>>6|rollem`
+```
+
+**A formula that could have two results is an error,** because the documentation of Rollem does not say which one is right. Parentheses solve it: `(7d10>>8)+2`, and not `7d10>>8+2`.
+
+It follows the public documentation of Rollem, and was not compared with rolls made by the bot. The [Rollem notation page](https://github.com/paulosincos/diceglot-rollem/blob/main/docs/notation.md) has every rule and difference.

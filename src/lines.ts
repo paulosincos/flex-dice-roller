@@ -313,7 +313,8 @@ class Divider {
       case 'call': {
         const name = node.name.toLowerCase();
         if (node.dice.length > 0) return null;
-        if (name === 'repeat' && node.args.length === 2) return this.among(node.args[1].evaluations, index, text);
+        // The `4#` of Rollem is a `repeat` too.
+        if ((name === 'repeat' || name === 'times') && node.args.length === 2) return this.among(node.args[1].evaluations, index, text);
         if (name === 'each' && node.args.length === 1 && node.args[0].evaluations.length === 1) return this.opened(node.args[0].evaluations[0], index, text);
         if (MAPS.has(name) && node.args.length === 1) {
           const inside = this.among(node.args[0].evaluations, index, text);

@@ -10,7 +10,7 @@ import { endless, plainExplosions } from './explode.ts';
 import type { Kind } from './dice/rules.ts';
 import { isNarrative } from 'diceglot-narrative';
 import { formulaProblem, splitFormula } from './notation.ts';
-import type { NotationName, SelectableNotation } from './notation.ts';
+import type { MarkedNotation, NotationName, SelectableNotation } from './notation.ts';
 import { addSymbols, kindIn, symbolOf, takeSymbol, upgrade } from './symbols.ts';
 
 /** In the order they are chosen from. */
@@ -90,13 +90,13 @@ export interface Press {
   /** The die, or the two of an upgrade, that it is drawn with. */
   kinds: readonly Kind[];
   /** Is what it writes there, so it stays pressed? It is never so for one that only adds. */
-  on: (formula: string) => boolean;
+  on: (formula: string, notation?: NotationName) => boolean;
   /** How many times it was pressed, for the ones that go round, or how many of its dice there are. */
   times: (formula: string) => number;
   /** The formula after a click, or null when it has nothing the button works on. `notation` is the one that reads it. */
   press: (formula: string, notation?: NotationName) => string | null;
   /** The notations that read what it writes as the game means it. Another one gets the marker of the first. */
-  reads: readonly SelectableNotation[];
+  reads: readonly MarkedNotation[];
 }
 
 type Switch = Pick<Press, 'id' | 'on' | 'press' | 'reads'> & Partial<Press>;
@@ -123,9 +123,10 @@ export interface Words {
   fear: string;
 }
 
-const ANY: readonly SelectableNotation[] = ['roll20', 'fvtt', 'rpgdiceroller', 'obsidiandiceroller'];
-/** Dice Roller has no labels. */
-const NOT_DICE_ROLLER: readonly SelectableNotation[] = ['roll20', 'fvtt', 'rpgdiceroller'];
+/** Any notation but the basic one, which has only sums. */
+export const ANY: readonly SelectableNotation[] = ['roll20', 'fvtt', 'rpgdiceroller', 'obsidiandiceroller', 'avrae', 'rollem'];
+/** Dice Roller and Rollem have no labels. */
+const WITH_LABELS: readonly SelectableNotation[] = ['roll20', 'fvtt', 'rpgdiceroller', 'avrae'];
 const ONLY_ROLL20: readonly SelectableNotation[] = ['roll20'];
 
 type Side = 'advantage' | 'disadvantage';
@@ -139,18 +140,18 @@ const termLike = (pattern: RegExp) => (formula: string): Term | null => termsOf(
 const twice = (id: Side): Switch => ({
   id,
   reads: ANY,
-  on: (formula) => firstD20(formula)?.has === id,
-  press: (formula) => {
+  on: (formula, notation) => firstD20(formula, notation)?.has === id,
+  press: (formula, notation) => {
     // It starts a formula, as a die button does.
     if (formula === '') return WRITTEN[id];
-    const die = firstD20(formula);
+    const die = firstD20(formula, notation);
     return die && die.with(die.has === id ? null : id);
   },
 });
 
 // ── Savage Worlds: a wild die beside the last trait die ──────────────────
 
-const TRAIT = /^(\+?\s*)(\d*)d(\d+)(?:!i?|xo?)?(\s*(?:\[[^\]]*\]\s*)?)$/i;
+const TRAIT = /^(\+?\s*)(\d*)d(\d+)(?:!i?|xo?|e\d+)?(\s*(?:\[[^\]]*\]\s*)?)$/i;
 const WILD = /^([+-]?\s*)wild\((.*),[^,]*\)(\s*(?:\[[^\]]*\]\s*)?)$/i;
 
 /** A test with a trait die of `faces`. */
@@ -204,7 +205,7 @@ function finderOf(written: string): (formula: string) => Term | null {
 }
 
 /** A button that puts what it writes before what the formula has, and takes it back with another click. */
-function baseOf({ text, write }: TextButton, reads: readonly SelectableNotation[]): Press {
+function baseOf({ text, write }: TextButton, reads: readonly MarkedNotation[]): Press {
   const written = write.trim().replace(/^\+\s*/, '');
   const find = finderOf(written);
   return pressOf({
@@ -402,7 +403,7 @@ const extraD6 = (id: Side, duality: string): Switch => {
   };
   return {
     id,
-    reads: NOT_DICE_ROLLER,
+    reads: WITH_LABELS,
     on: (formula) => read(formula)?.same !== undefined,
     press: (formula) => {
       const has = read(formula);
@@ -419,7 +420,7 @@ const extraD6 = (id: Side, duality: string): Switch => {
 // ── The buttons that a person writes ─────────────────────────────────────
 
 /** What a button writes, without its marker. */
-function writtenOf({ write }: TextButton): { formula: string; flag: SelectableNotation | null; coin: Faces | null } {
+function writtenOf({ write }: TextButton): { formula: string; flag: MarkedNotation | null; coin: Faces | null } {
   const split = splitFormula(write);
   return 'error' in split ? { formula: write.trim(), flag: null, coin: null } : split;
 }
@@ -489,6 +490,12 @@ const ready = (...ids: ReadyId[]): OwnButton[] => ids.map((id) => ({ ready: id }
 const NARRATIVE: readonly Kind[] = ['ability', 'proficiency', 'difficulty', 'challenge', 'boost', 'setback'];
 const symbolButtons = (kinds: readonly Kind[]): OwnButton[] => [...kinds.map((kind) => ({ text: '', write: symbolOf(kind) })), ...ready('upgradeAbility', 'upgradeDifficulty')];
 
+/** A die that counts as a success. In the notations of the two bots, `>=` compares the whole roll, with no error, so it is read as Roll20. */
+function successesOf(faces: number, target: number, notation: SelectableNotation): string {
+  if (notation === 'fvtt') return `1d${faces}cs>=${target}|fvtt`;
+  return `1d${faces}>=${target}${notation === 'avrae' || notation === 'rollem' ? '|roll20' : ''}`;
+}
+
 /** The buttons of the template of a game. A copy of it is where a person starts from; `notation` is the one that will read it. */
 export function definitionOf(id: GameId, words: Words, notation: SelectableNotation = 'roll20'): Definition {
   switch (id) {
@@ -497,7 +504,7 @@ export function definitionOf(id: GameId, words: Words, notation: SelectableNotat
     case 'dnd':
       return { set: true, buttons: ready('advantage', 'disadvantage', 'explosion') };
     case 'savage':
-      return { set: false, buttons: [...ready('wild', 'coin'), ...POLYHEDRAL.map((faces) => ({ text: `d${faces}`, write: `1d${faces}${trait(faces) ? endless(notation) : ''}` })), ...ready('explosion')] };
+      return { set: false, buttons: [...ready('wild', 'coin'), ...POLYHEDRAL.map((faces) => ({ text: `d${faces}`, write: `1d${faces}${trait(faces) ? endless(notation, faces) : ''}` })), ...ready('explosion')] };
     case 'fate':
       return { set: true, buttons: [{ text: '4dF', write: notation === 'fvtt' ? '4df' : '4dF', first: true }] };
     case 'pbta':
@@ -509,7 +516,7 @@ export function definitionOf(id: GameId, words: Words, notation: SelectableNotat
     case 'vampire':
       return { set: true, buttons: ready('normalDie', 'hungerDie', 'hungerDifficulty') };
     case 'successes':
-      return { set: true, buttons: [...[[6, 5], [6, 6], [10, 6], [10, 8]].map(([faces, target]) => ({ text: `d${faces} ${target === faces ? target : `${target}+`}`, write: notation === 'fvtt' ? `1d${faces}cs>=${target}|fvtt` : `1d${faces}>=${target}` })), ...ready('explosion')] };
+      return { set: true, buttons: [...[[6, 5], [6, 6], [10, 6], [10, 8]].map(([faces, target]) => ({ text: `d${faces} ${target === faces ? target : `${target}+`}`, write: successesOf(faces, target, notation) })), ...ready('explosion')] };
     case 'genesys':
       return { set: true, buttons: symbolButtons(NARRATIVE) };
     case 'starwars':
@@ -535,5 +542,5 @@ export function templateOf(id: GameId, words: Words, notation?: SelectableNotati
   const made = { ...makeTemplate(definitionOf(id, words, notation), words), dice: WITH_D2.includes(id) ? ALL_DICE : POLYHEDRAL };
   if (id !== 'savage') return made;
   // Its own dice explode, so they are the full set.
-  return { ...made, explodes: trait, add: (formula, faces, notation) => addDie(formula, faces, trait(faces) ? endless(notation) : ''), buttons: made.buttons.filter(({ id: one }) => one !== 'add') };
+  return { ...made, explodes: trait, add: (formula, faces, notation) => addDie(formula, faces, trait(faces) ? endless(notation, faces) : ''), buttons: made.buttons.filter(({ id: one }) => one !== 'add') };
 }

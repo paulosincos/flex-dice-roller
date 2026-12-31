@@ -149,9 +149,12 @@ A notação define como uma fórmula é lida. Escolha em **Configurações → F
 
 | Notação | Marcador | O que é |
 | --- | --- | --- |
-| **Roll20** (a padrão), **Compatível com Roll20** nas configurações | `\|roll20` | A [notação acima](#notação-dos-dados). |
-| **Foundry VTT**, **Compatível com Foundry VTT** nas configurações | `\|fvtt` | A notação do [Foundry VTT](#foundry-vtt), em que um nome precisa de um `@`, e sem tabelas ou rolagens embutidas dentro de uma fórmula. |
+| **Avrae** | `\|avrae` | A notação do [Avrae](#avrae), o bot do Discord, sem nomes, tabelas ou rolagens embutidas dentro de uma fórmula. |
+| **Básica**, que não fica nas configurações | `\|basic` | [Só dados e contas](#básica), como em `(1d6+2)*2`. |
 | **Dice Roller** | `\|diceroller` | A notação do plugin Dice Roller, sem grupos, funções ou tabelas nas fórmulas. Ela segue o Dice Roller 11.4.2, com [algumas diferenças](migration.md#diferente-do-dice-roller). |
+| **Foundry VTT** | `\|fvtt` | A notação do [Foundry VTT](#foundry-vtt), em que um nome precisa de um `@`, e sem tabelas ou rolagens embutidas dentro de uma fórmula. |
+| **Roll20** (a padrão) | `\|roll20` | A [notação acima](#notação-dos-dados). |
+| **Rollem** | `\|rollem` | A notação do [Rollem](#rollem), o bot do Discord, sem nomes, tabelas ou rolagens embutidas dentro de uma fórmula. |
 | **RPG Dice Roller** | `\|rpgdiceroller` | A notação da biblioteca JavaScript [RPG Dice Roller](https://github.com/paulosincos/diceglot/blob/main/docs/notations/rpgdiceroller.md), sem fórmulas salvas, tabelas ou rolagens embutidas dentro de uma fórmula. |
 
 ```markdown
@@ -163,6 +166,42 @@ A notação define como uma fórmula é lida. Escolha em **Configurações → F
 - `|obsidiandiceroller` é o nome completo de `|diceroller`, e os dois funcionam.
 - **Quantidade padrão de dados** e **Quantidade padrão de faces**, em **Notação Dice Roller** nas mesmas configurações, são os valores usados quando a fórmula não os informa: `d6` rola um dado, e `3d` tem 100 faces. Cada uma é um número inteiro de 1 ou mais. A notação Roll20 não usa essas configurações, e `3d` é um erro nela.
 - Se uma fórmula não é válida em uma notação mas é em outra, o erro diz qual marcador acrescentar.
+
+### Avrae
+
+Para quem joga no Discord com o Avrae, ou copia fórmulas dele:
+
+| Você escreve | O que faz |
+| --- | --- |
+| `2d20kh1`, `4d6pl1` | Mantém o maior dado, ou descarta o menor. |
+| `4d6k>3`, `4d6p1` | Mantém os dados acima de 3, ou descarta os que são 1. |
+| `4d6ro<3`, `4d6rr1` | Rola de novo, uma vez, os dados abaixo de 3, ou rola cada 1 de novo até não sobrar nenhum. |
+| `2d8ra8`, `2d8e8` | Mais um dado se sair um 8, ou mais um para cada 8, contando os dos dados novos. |
+| `4d6mi2`, `4d6ma5` | Um valor menor vira 2, ou um maior vira 5. |
+| `(2d8, 1d12 + 1)kh1` | Compara o total de cada parte, e mantém o maior. |
+| `1d20 + 4 >= 13` | Vale 1 quando é verdade, e 0 quando não é. |
+| `7 // 2`, `7 % 2` | Divide e arredonda para baixo, ou dá o resto da divisão. |
+| `2d6 [frio]`, `1d20 furtividade` | Um rótulo, e um comentário, que é qualquer texto depois de um espaço. |
+
+```markdown
+`dice: 4d6mi2kh3 + 2d6 [frio]|avrae` e `dice: (2d8, 1d12 + 1)kh1|avrae`
+```
+
+- **`k3` mantém os dados que são 3.** Para os três maiores, escreva `kh3`.
+- **O total não tem decimais:** `7 / 2` é 3.
+- **`adv` e `dis` são lidos pelo bot,** e aqui são só um comentário. Escreva `2d20kh1` ou `2d20kl1`.
+
+Ela segue a documentação pública dos dados do Avrae, e não foi comparada com rolagens feitas pelo bot. A [página da notação Avrae](https://github.com/paulosincos/diceglot-avrae/blob/main/docs/notation.md), em inglês, tem todas as regras e diferenças.
+
+### Básica
+
+Para quem quer só dados, números inteiros, `+`, `-`, `*`, `/` e parênteses. O resto é um erro: modificadores, rótulos, comentários, nomes e funções.
+
+```markdown
+`dice: (1d6+2)*2|basic`
+```
+
+Ela só funciona com o marcador, em uma rolagem de cada vez, e não fica nas configurações. A [página da notação básica](https://github.com/paulosincos/diceglot/blob/main/docs/notations/basic.md), em inglês, tem tudo o que ela lê.
 
 ### Foundry VTT
 
@@ -187,3 +226,27 @@ Para quem joga no Foundry VTT, ou copia fórmulas dele:
 **`>` e `<` deixam o número de fora,** e na notação Roll20 eles o incluem: `5d10cs>8` conta só 9 e 10. Escreva `>=` para ter certeza nas duas.
 
 Ela segue a documentação pública do Foundry VTT, e não foi comparada com rolagens feitas nele. O que ela faz nos casos em que essa documentação não é clara está na [página da notação Foundry VTT](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), em inglês, com todas as regras e diferenças. Os valores de uma ficha do Foundry VTT, como `@abilities.dex.mod`, não estão no seu cofre, então use os nomes da sua nota.
+
+### Rollem
+
+Para quem joga no Discord com o Rollem, ou copia fórmulas dele:
+
+| Você escreve | O que faz |
+| --- | --- |
+| `4d6k3`, `4d6d1` | Mantém os 3 maiores dados, ou descarta o menor. `kl` mantém os menores, e `dh` descarta os maiores. |
+| `5d6!`, `5d10!9` | Explode sem limite na maior face, ou com 9 ou mais. |
+| `7d10>>8`, `7d10<<2` | Conta os dados de 8 ou mais, ou de 2 ou menos. |
+| `5d6++1`, `3d10--2` | Soma 1 a cada dado, ou tira 2 de cada um. |
+| `4#1d20+2` | Rola quatro vezes, com um resultado para cada uma. |
+| `B4`, `G3`, `W6!` | Burning Wheel: conta os dados de 4 ou mais, de 3 ou mais, ou de 2 ou mais. Com `!`, eles explodem. |
+| `5d8aro` | Rola todos os dados de novo, e soma, enquanto todos mostrarem o mesmo número. |
+| `1d20+3 >= 12` | Vale 1 quando é verdade, e 0 quando não é. Fica no fim da fórmula. |
+| `4dF`, `1d20 furtividade` | Dados Fate, e um comentário, que é qualquer texto depois de um espaço. |
+
+```markdown
+`dice: 4#1d20+2|rollem` e `dice: (5d6++1)>>6|rollem`
+```
+
+**Uma fórmula que poderia ter dois resultados é um erro,** porque a documentação do Rollem não diz qual é o certo. Os parênteses resolvem: `(7d10>>8)+2`, e não `7d10>>8+2`.
+
+Ela segue a documentação pública do Rollem, e não foi comparada com rolagens feitas pelo bot. A [página da notação Rollem](https://github.com/paulosincos/diceglot-rollem/blob/main/docs/notation.md), em inglês, tem todas as regras e diferenças.

@@ -25,7 +25,7 @@ Las opciones, todas opcionales:
 | Opción | Qué hace | Sin ella |
 | --- | --- | --- |
 | `source` | La ruta de la nota donde se buscan los nombres y los enlaces de la fórmula. | La nota abierta. |
-| `notation` | `'roll20'`, `'fvtt'`, `'diceroller'` o `'rpgdiceroller'`, para una fórmula sin marca. | La de los ajustes. |
+| `notation` | `'avrae'`, `'basic'`, `'diceroller'`, `'fvtt'`, `'roll20'`, `'rollem'` o `'rpgdiceroller'`, para una fórmula sin marca. | La de los ajustes. |
 | `label` | La etiqueta de la tarjeta en el historial. | Ninguna. |
 | `history` | Añade la tirada al historial. | No se añade. |
 | `dice3d` | Lanza los dados 3D, si los ajustes los tienen activados. La respuesta llega cuando se paran. | No se lanzan. |

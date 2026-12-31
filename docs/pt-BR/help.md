@@ -12,7 +12,7 @@
 A fórmula não pode ser rolada. Passe o mouse sobre ela, ou toque e segure, para ler o motivo. Os mais comuns:
 
 - **Um espaço antes de um modificador:** `4d6 kh3` é um erro, e `4d6kh3` não é.
-- **Outra notação:** a mensagem diz qual marcador acrescentar, como `|diceroller` ou `|fvtt`.
+- **Outra notação:** a mensagem diz qual marcador acrescentar, como `|diceroller`, `|fvtt` ou `|avrae`.
 - **Um nome que não existe:** uma fórmula salva, ou uma propriedade da nota, foi renomeada ou excluída.
 - **Uma barra vertical em uma tabela Markdown:** escreva `\|` para cada uma, como em `` `dice: 2d6+1\|form` ``.
 
@@ -40,7 +40,11 @@ O plugin começa com a notação Roll20, em que algumas fórmulas têm outro sen
 
 ## Posso usar as minhas fórmulas do Foundry VTT?
 
-Sim. Acrescente `|fvtt` à rolagem, como em `` `dice: 5d10x10cs>=8|fvtt` ``, ou escolha **Compatível com Foundry VTT** em **Configurações → Flex Dice Roller → Notação dos dados**. Nessa notação, um número da nota leva um `@` antes do nome: `1d20 + @des`. A [página da notação](notation.md#foundry-vtt) mostra o que pode ser escrito, e o que é diferente.
+Sim. Acrescente `|fvtt` à rolagem, como em `` `dice: 5d10x10cs>=8|fvtt` ``, ou escolha **Foundry VTT (compatível)** em **Configurações → Flex Dice Roller → Notação dos dados**. Nessa notação, um número da nota leva um `@` antes do nome: `1d20 + @des`. A [página da notação](notation.md#foundry-vtt) mostra o que pode ser escrito, e o que é diferente.
+
+## Posso usar as minhas fórmulas de um bot do Discord?
+
+Sim, as do Avrae e as do Rollem. Acrescente `|avrae` ou `|rollem` à rolagem, como em `` `dice: 4#1d20+2|rollem` ``, ou escolha a notação em **Configurações → Flex Dice Roller → Notação dos dados**. A [página da notação](notation.md#as-notações) mostra o que cada uma lê. Os comandos dos bots, como `!roll`, ficam fora da fórmula.
 
 ## Posso usá-lo com o Dice Roller instalado?
 

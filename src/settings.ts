@@ -119,11 +119,13 @@ const OTHERS: OtherSettings = { playerScreen: true, screenTime: 8, standIn: true
 
 export const DEFAULT_SETTINGS: FlexDiceRollerSettings = { ...NOTES, ...WRITTEN, ...DICE, ...FORMULAS, ...HISTORY, ...OTHERS, version: 6 };
 
-/** What the messages call by their names alone, here with what each one is. */
+/** What the messages call by their names alone, here with what each one is. The list has the alphabetical order of the names, and no basic one, which is only a flag. */
 export const NOTATION_OPTIONS: Record<SelectableNotation, string> = {
-  roll20: t('setting.notation.roll20'),
-  fvtt: t('setting.notation.fvtt'),
+  avrae: t('setting.notation.avrae'),
   obsidiandiceroller: t('setting.notation.diceroller'),
+  fvtt: t('setting.notation.fvtt'),
+  roll20: t('setting.notation.roll20'),
+  rollem: t('setting.notation.rollem'),
   rpgdiceroller: t('setting.notation.rpgdiceroller'),
 };
 

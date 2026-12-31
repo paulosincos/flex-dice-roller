@@ -12,7 +12,7 @@
 The formula cannot be rolled. Hover over it, or touch and hold it, to read why. The usual reasons:
 
 - **A space before a modifier:** `4d6 kh3` is an error, and `4d6kh3` is not.
-- **Another notation:** the message says which flag to add, such as `|diceroller` or `|fvtt`.
+- **Another notation:** the message says which flag to add, such as `|diceroller`, `|fvtt` or `|avrae`.
 - **A name that is not there:** a saved formula, or a property of the note, was renamed or deleted.
 - **A pipe in a Markdown table:** write `\|` for each one, such as `` `dice: 2d6+1\|form` ``.
 
@@ -40,7 +40,11 @@ The plugin starts with the Roll20 notation, where some formulas have another mea
 
 ## Can I use my formulas of Foundry VTT?
 
-Yes. Add `|fvtt` to the roll, as in `` `dice: 5d10x10cs>=8|fvtt` ``, or choose **Compatible with Foundry VTT** in **Settings → Flex Dice Roller → Dice notation**. In that notation, a number of the note has an `@` before its name: `1d20 + @dex`. The [notation page](notation.md#foundry-vtt) shows what can be written, and what is different.
+Yes. Add `|fvtt` to the roll, as in `` `dice: 5d10x10cs>=8|fvtt` ``, or choose **Foundry VTT (compatible)** in **Settings → Flex Dice Roller → Dice notation**. In that notation, a number of the note has an `@` before its name: `1d20 + @dex`. The [notation page](notation.md#foundry-vtt) shows what can be written, and what is different.
+
+## Can I use my formulas of a Discord bot?
+
+Yes, the ones of Avrae and of Rollem. Add `|avrae` or `|rollem` to the roll, as in `` `dice: 4#1d20+2|rollem` ``, or choose the notation in **Settings → Flex Dice Roller → Dice notation**. The [notation page](notation.md#the-notations) shows what each one reads. The commands of the bots, such as `!roll`, stay out of the formula.
 
 ## Can I use it with Dice Roller installed?
 

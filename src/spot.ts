@@ -461,9 +461,11 @@ export class Spot {
     const add = (id: string, group: Action['group'], icon: string, title: string, run: () => void) => out.push({ id, group, icon, title, run });
     if (mod) add('again', 'roll', penIcon(), t('menu.write'), () => this.roll());
     else if (again) add('again', 'roll', 'dices', t(data ? 'view.again' : 'dialog.roll'), () => this.click());
-    const die = this.table ? null : firstD20(formula);
+    const reads = this.notation();
+    const die = this.table ? null : firstD20(formula, reads);
     if (die) {
-      const roll = (to: Parameters<typeof die.with>[0]) => () => this.roll({ formula: die.with(to) });
+      // The basic notation keeps no die, and the Roll20 one reads the rest of it in the same way.
+      const roll = (to: Parameters<typeof die.with>[0]) => () => this.roll({ formula: die.with(to), notation: reads === 'basic' ? 'roll20' : undefined });
       if (die.has !== 'advantage') add('advantage', 'roll', 'chevrons-up', t('menu.advantage'), roll('advantage'));
       if (die.has !== 'disadvantage') add('disadvantage', 'roll', 'chevrons-down', t('menu.disadvantage'), roll('disadvantage'));
       if (die.has) add('plain', 'roll', 'dice-5', t('menu.plain'), roll(null));
@@ -477,8 +479,7 @@ export class Spot {
     if (data && !mod) add('edit-roll', 'result', changedIcon(), t('edit.title'), () => this.editRoll());
     if (this.forScreen) add('screen', 'roll', 'monitor', t('menu.screen'), () => this.roll({ screen: true }));
     if (!this.table && flagProblem(this.inline) === null) {
-      const notation = this.notation();
-      add('change', 'roll', 'sliders-horizontal', t('menu.change'), () => plugin.changeOnce(formula + flagFor(notation, plugin.settings.notation) + (this.inline.coin ? coinFlag(this.inline.coin) : ''), this.forScreen, (once) => this.roll(once)));
+      add('change', 'roll', 'sliders-horizontal', t('menu.change'), () => plugin.changeOnce(formula + flagFor(reads, plugin.settings.notation) + (this.inline.coin ? coinFlag(this.inline.coin) : ''), this.forScreen, (once) => this.roll(once)));
     }
     if (!mod && this.hasAverage()) add('average', 'roll', 'equal-approximately', t('menu.average'), () => this.roll({ average: true }));
     if (data && place.hold) add('replace', 'note', 'replace', t('menu.replace'), () => guard(this.replace(data)));

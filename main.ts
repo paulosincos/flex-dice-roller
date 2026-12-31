@@ -25,7 +25,7 @@ import type { Once, Shown } from './src/spot.ts';
 import { readTemplate, readTemplates } from './src/templates.ts';
 import { asksLess, guard, iconPath, linkOf, readFlag, report, say, writeFlag } from './src/ui.ts';
 import { escapeInTable, inTable, insertRollCode, readNotation, readingNotation, splitFormula } from './src/notation.ts';
-import type { SelectableNotation } from './src/notation.ts';
+import type { MarkedNotation, SelectableNotation } from './src/notation.ts';
 import { codesOf, noteKeys } from './src/note-codes.ts';
 import { numbersOf } from './src/note-numbers.ts';
 import { flagProblem, readRollCode } from './src/roll-code.ts';
@@ -930,7 +930,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
 
   /**
    * Rolls a formula typed in the dialog or the history, which may end in
-   * a notation marker (`|roll20`, `|fvtt`, `|diceroller`, `|rpgdiceroller`). The formula comes back without the marker, with the notation it was rolled with.
+   * a notation marker, such as `|roll20`. The formula comes back without the marker, with the notation it was rolled with.
    * Narrative dice (`2g1y`) need no marker.
    */
   rollTyped(typed: string, source: string): Maybe<Typed> {
@@ -1260,7 +1260,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   }
 
   /** The notation that reads a formula: the one of its marker, narrative dice, or the setting. */
-  readsAs(formula: string, marked: SelectableNotation | null, text: () => string): NotationName {
+  readsAs(formula: string, marked: MarkedNotation | null, text: () => string): NotationName {
     return readingNotation(formula, marked, this.settings.notation, this.names(text).known);
   }
 

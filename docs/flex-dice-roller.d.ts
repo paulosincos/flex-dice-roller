@@ -8,7 +8,7 @@ export interface RollRequest {
   /** The path of the note where the names and the links of the formula are looked for; the open note, when left out. */
   source?: string;
   /** The notation of a formula with no marker; the one of the settings, when left out. */
-  notation?: 'roll20' | 'fvtt' | 'diceroller' | 'rpgdiceroller';
+  notation?: 'avrae' | 'basic' | 'diceroller' | 'fvtt' | 'roll20' | 'rollem' | 'rpgdiceroller';
   /** The label of the card in the history. */
   label?: string;
   /** Adds the roll to the history. */

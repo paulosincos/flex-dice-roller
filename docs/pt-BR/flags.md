@@ -14,7 +14,7 @@ Acrescente marcadores depois da fórmula com `|`, como em `dice: 2d8+3|signed|no
 | `\|signed`, `\|nosigned` | Mostra +3 em vez de 3, ou não. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Arredondamento de resultados com decimais. |
 | `\|paren`, `\|noparen` | Mostra a fórmula entre parênteses depois do resultado, ou não. |
-| `\|roll20`, `\|fvtt`, `\|diceroller`, `\|rpgdiceroller` | Escolhe a [notação dos dados](notation.md#as-notações) desta rolagem. |
+| `\|avrae`, `\|basic`, `\|diceroller`, `\|fvtt`, `\|roll20`, `\|rollem`, `\|rpgdiceroller` | Escolhe a [notação dos dados](notation.md#as-notações) desta rolagem. |
 
 O texto de `|label(...)` e de `|text(...)` pode ter espaços, emojis, `|` e pares de parênteses, como `dice: 1d8+2|label(⚔️ Luta (desarmado))`. Escreva um parêntese sem par como `\)`. O rótulo também fica no cartão da rolagem no histórico, e `dice-mod:` o escreve no lugar da fórmula. Uma tabela também aceita um rótulo: `dice: [[Tesouro]]|label(Saque)`.
 

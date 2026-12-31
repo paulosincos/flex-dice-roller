@@ -41,8 +41,8 @@ features:
   - title: Um histórico que você pode editar
     details: Esqueceu um bônus? Corrija a rolagem sem rolar os dados de novo.
     link: /pt-BR/history
-  - title: Quatro notações
-    details: Roll20, Foundry VTT, Dice Roller e RPG Dice Roller. O que você escreveu para o Dice Roller pode continuar igual.
+  - title: Várias notações
+    details: Roll20, Foundry VTT, Dice Roller, RPG Dice Roller, Avrae e Rollem. O que você escreveu para o Dice Roller pode continuar igual.
     link: /pt-BR/notation
   - title: Com outros plugins
     details: Initiative Tracker, Fantasy Statblocks, Templater, DataviewJS, ou um plugin seu.

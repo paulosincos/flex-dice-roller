@@ -3,7 +3,7 @@ import { findLinks } from 'diceglot-roll20';
 import { readCoin } from './coin.ts';
 import type { Faces } from './coin.ts';
 import { markedNotation } from './engine.ts';
-import type { SelectableNotation } from './engine.ts';
+import type { MarkedNotation, SelectableNotation } from './engine.ts';
 import { t } from './i18n.ts';
 import { TABLE_OPTION, isDiceRollerTable, isTableLink, splitFlags } from './links.ts';
 import type { Rounding } from './number-text.ts';
@@ -33,7 +33,7 @@ export interface RollCode extends Marks {
   /** With no flags, and no spaces around. */
   formula: string;
   /** The one of its marker, null with none, or `conflict` when two markers disagree, which is an error to show. */
-  notation: SelectableNotation | 'conflict' | null;
+  notation: MarkedNotation | 'conflict' | null;
   /** The first flag that does not work here, as it was written, which is an error to show too. */
   unknown: string | null;
   /** Shown in the place of the result. */
@@ -96,7 +96,7 @@ export function readRollCode(code: string, selected: SelectableNotation = 'roll2
   const formula = first.trim();
   if (formula === '' || isForOthers(formula)) return null;
   const marks = { ...NO_MARKS };
-  const notations = new Set<SelectableNotation>();
+  const notations = new Set<MarkedNotation>();
   let unknown = said !== null && !coin ? `coin(${said})` : null;
   for (const written of flags) {
     const flag = written.trim().toLowerCase();

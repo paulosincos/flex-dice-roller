@@ -168,8 +168,8 @@ test('a marker makes the notation read narrative dice, and it is an error there'
     }
     assert.equal(formulaProblem('2g1y', selected), null);
     assert.equal(formulaProblem('3pro boo', selected), null);
-    assert.equal(formulaProblem('2g1y|avg', selected), 'Only |roll20, |fvtt, |diceroller, |rpgdiceroller and |coin(…) work here, not |avg.');
-    assert.equal(formulaProblem('2g1y|roll20|diceroller', selected), 'Use only one of |roll20, |fvtt, |diceroller or |rpgdiceroller.');
+    assert.equal(formulaProblem('2g1y|avg', selected), 'Only |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem, |rpgdiceroller and |coin(…) work here, not |avg.');
+    assert.equal(formulaProblem('2g1y|roll20|diceroller', selected), 'Use only one of |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem or |rpgdiceroller.');
   }
 });
 

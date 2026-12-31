@@ -14,7 +14,7 @@ Añade marcas después de la fórmula con `|`, como en `dice: 2d8+3|signed|nodic
 | `\|signed`, `\|nosigned` | Muestra +3 en vez de 3, o no. |
 | `\|round`, `\|ceil`, `\|floor`, `\|noround` | Redondeo de los resultados con decimales. |
 | `\|paren`, `\|noparen` | Muestra la fórmula entre paréntesis después del resultado, o no. |
-| `\|roll20`, `\|fvtt`, `\|diceroller`, `\|rpgdiceroller` | Elige la [notación de dados](notation.md#las-notaciones) de esta tirada. |
+| `\|avrae`, `\|basic`, `\|diceroller`, `\|fvtt`, `\|roll20`, `\|rollem`, `\|rpgdiceroller` | Elige la [notación de dados](notation.md#las-notaciones) de esta tirada. |
 
 El texto de `|label(...)` y de `|text(...)` puede tener espacios, emojis, `|` y pares de paréntesis, como `dice: 1d8+2|label(⚔️ Pelea (sin armas))`. Escribe un paréntesis sin pareja como `\)`. La etiqueta también está en la tarjeta de la tirada en el historial, y `dice-mod:` la escribe en lugar de la fórmula. Una tabla también admite una etiqueta: `dice: [[Tesoro]]|label(Botín)`.
 
