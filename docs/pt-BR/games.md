@@ -85,7 +85,6 @@ As letras estão em [dados narrativos](notation.md#dados-narrativos).
 | --- | --- |
 | Shadowrun: d6, 5 ou mais | `dice: 12d6>=5` |
 | Year Zero: d6, só o 6 | `dice: 5d6>=6` |
-| Vampiro: d10, 6 ou mais | `dice: 6d10>=6` |
 | Chronicles of Darkness: d10, 8 ou mais, e o 10 explode | `dice: 6d10>=8!` |
 
 ## Em qualquer jogo

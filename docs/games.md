@@ -85,7 +85,6 @@ The letters are in [narrative dice](notation.md#narrative-dice).
 | --- | --- |
 | Shadowrun: d6, 5 or more | `dice: 12d6>=5` |
 | Year Zero: d6, only the 6 | `dice: 5d6>=6` |
-| Vampire: d10, 6 or more | `dice: 6d10>=6` |
 | Chronicles of Darkness: d10, 8 or more, and the 10 explodes | `dice: 6d10>=8!` |
 
 ## In any game
