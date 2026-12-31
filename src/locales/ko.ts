@@ -289,8 +289,6 @@ const ko: Messages = {
   'setting.notation.desc': '플래그가 없는 모든 수식을 읽는 방식입니다. 바꾸면 모든 노트에서 굴리는 방식이 달라집니다. 굴림 하나에만 다른 표기법을 쓰려면 2d6|fvtt처럼 수식 끝에 |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem, |rpgdiceroller 중 하나를 붙이세요.',
   'setting.notation.avrae': 'Avrae (Discord 봇)',
   'setting.notation.diceroller': 'Dice Roller (Obsidian 플러그인)',
-  'setting.notation.fvtt': 'Foundry VTT (호환)',
-  'setting.notation.roll20': 'Roll20 (호환)',
   'setting.notation.rollem': 'Rollem (Discord 봇)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (JavaScript 라이브러리)',
   'setting.template.name': '주사위 템플릿',

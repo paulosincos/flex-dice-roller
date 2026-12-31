@@ -289,8 +289,6 @@ const ru: Messages = {
   'setting.notation.desc': 'Определяет, как читается каждая формула без флага. Смена нотации меняет то, как такие формулы бросаются во всех заметках. Чтобы использовать другую нотацию для одного броска, добавьте в конец его формулы |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem или |rpgdiceroller, например 2d6|fvtt.',
   'setting.notation.avrae': 'Avrae (бот Discord)',
   'setting.notation.diceroller': 'Dice Roller (плагин Obsidian)',
-  'setting.notation.fvtt': 'Foundry VTT (совместимо)',
-  'setting.notation.roll20': 'Roll20 (совместимо)',
   'setting.notation.rollem': 'Rollem (бот Discord)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (библиотека JavaScript)',
   'setting.template.name': 'Шаблон кубиков',

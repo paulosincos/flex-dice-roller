@@ -40,7 +40,7 @@ El plugin empieza con la notación Roll20, en la que algunas fórmulas tienen ot
 
 ## ¿Puedo usar mis fórmulas de Foundry VTT?
 
-Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Foundry VTT (compatible)** en **Opciones → Flex Dice Roller → Notación de dados**. En esa notación, un número de la nota lleva un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) muestra lo que se puede escribir, y lo que es distinto.
+Sí. Añade `|fvtt` a la tirada, como en `` `dice: 5d10x10cs>=8|fvtt` ``, o elige **Foundry VTT** en **Opciones → Flex Dice Roller → Notación de dados**. En esa notación, un número de la nota lleva un `@` antes de su nombre: `1d20 + @des`. La [página de la notación](notation.md#foundry-vtt) muestra lo que se puede escribir, y lo que es distinto.
 
 ## ¿Puedo usar mis fórmulas de un bot de Discord?
 

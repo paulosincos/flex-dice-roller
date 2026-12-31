@@ -289,8 +289,6 @@ const ptBR: Messages = {
   'setting.notation.desc': 'Define como são lidas as fórmulas sem marcador. Trocar a notação muda o jeito de rolar essas fórmulas em todas as notas. Para usar outra notação em uma única rolagem, termine a fórmula com |avrae, |basic, |diceroller, |fvtt, |roll20, |rollem ou |rpgdiceroller, como em 2d6|fvtt.',
   'setting.notation.avrae': 'Avrae (bot do Discord)',
   'setting.notation.diceroller': 'Dice Roller (plugin do Obsidian)',
-  'setting.notation.fvtt': 'Foundry VTT (compatível)',
-  'setting.notation.roll20': 'Roll20 (compatível)',
   'setting.notation.rollem': 'Rollem (bot do Discord)',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller (biblioteca JavaScript)',
   'setting.template.name': 'Template dos dados',

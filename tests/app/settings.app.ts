@@ -79,7 +79,7 @@ test('the docs open from the first row', async () => {
 test('the notations are in alphabetical order, with no basic one', async () => {
   await open();
   const options = await app.eval<string[]>(`[...${row('Dice notation')}.querySelector('select').options].map((o) => o.text)`);
-  assert.deepEqual(options, ['Avrae (Discord bot)', 'Dice Roller (Obsidian plugin)', 'Foundry VTT (compatible)', 'Roll20 (compatible)', 'Rollem (Discord bot)', 'RPG Dice Roller (JavaScript library)']);
+  assert.deepEqual(options, ['Avrae (Discord bot)', 'Dice Roller (Obsidian plugin)', 'Foundry VTT', 'Roll20', 'Rollem (Discord bot)', 'RPG Dice Roller (JavaScript library)']);
 });
 
 test('fewer rolls to keep asks before any roll is deleted', async () => {

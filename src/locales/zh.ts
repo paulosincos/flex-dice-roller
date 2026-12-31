@@ -289,8 +289,6 @@ const zh: Messages = {
   'setting.notation.desc': '决定如何读取所有没有标记的公式。更改它会改变这些公式在所有笔记中的掷骰方式。如果只想让某一次掷骰使用其他记法，请在其公式末尾加上 |avrae、|basic、|diceroller、|fvtt、|roll20、|rollem 或 |rpgdiceroller，例如 2d6|fvtt。',
   'setting.notation.avrae': 'Avrae（Discord 机器人）',
   'setting.notation.diceroller': 'Dice Roller（Obsidian 插件）',
-  'setting.notation.fvtt': 'Foundry VTT（兼容）',
-  'setting.notation.roll20': 'Roll20（兼容）',
   'setting.notation.rollem': 'Rollem（Discord 机器人）',
   'setting.notation.rpgdiceroller': 'RPG Dice Roller（JavaScript 库）',
   'setting.template.name': '骰子模板',
