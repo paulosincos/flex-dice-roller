@@ -112,7 +112,7 @@ Cada dado con 6 o más es un éxito, y cada par de 10 vale cuatro éxitos en vez
 | Aviso | Cuándo | Color |
 | --- | --- | --- |
 | **Éxito crítico** | La prueba sale con un par de 10, y ningún 10 está en un dado de Ansia. | Verde |
-| **Crítico brutal** | La prueba sale con un par de 10, y algún 10 está en un dado de Ansia. | Azul |
+| **Crítico conflictivo** | La prueba sale con un par de 10, y algún 10 está en un dado de Ansia. | Azul |
 | **Fallo bestial** | La prueba falla con un 1 en un dado de Ansia. | Rojo |
 
 Sin dificultad, basta con un éxito. Por eso un `2` con un 1 en un dado de Ansia no tiene aviso, y es un fallo bestial si la dificultad era mayor: escribe la dificultad para que el aviso la tenga en cuenta. No se puede usar el promedio, porque los éxitos se cuentan dado a dado.

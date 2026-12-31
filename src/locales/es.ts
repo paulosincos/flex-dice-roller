@@ -502,7 +502,7 @@ const es: Messages = {
   'result.stuntPoints': '{points} puntos de proeza',
   'result.criticalFailure': 'Fallo crítico',
   'result.criticalSuccess': 'Éxito crítico',
-  'result.messyCritical': 'Crítico brutal',
+  'result.messyCritical': 'Crítico conflictivo',
   'result.bestialFailure': 'Fallo bestial',
 
   // Narrative dice

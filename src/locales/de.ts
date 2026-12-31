@@ -502,7 +502,7 @@ const de: Messages = {
   'result.stuntPoints': '{points} Stunt-Punkte',
   'result.criticalFailure': 'Kritischer Fehlschlag',
   'result.criticalSuccess': 'Kritischer Erfolg',
-  'result.messyCritical': 'Blutiger kritischer Erfolg',
+  'result.messyCritical': 'Schmutziger Triumph',
   'result.bestialFailure': 'Bestialischer Fehlschlag',
 
   // Narrative dice
