@@ -20,3 +20,8 @@ The same die twice: `dice: 1d6` and `dice: 1d6`
 - Pool: `dice: 5d10>=8|label(Pool)`
 - Three carts: `dice: repeat(3, 2d6+1)|label(Carts)`
 - Old way: `dice: 2d6 + 1d4|diceroller|label(Old)`
+- As the bots do: `dice: 4d6mi2kh3|avrae|label(Aim)` and `dice: 4#1d20+2|rollem|label(Bolts)`
+
+A cart in the marsh, with some things in it: `dice: 1d4+1[[Tables^wreck]]|label(Wreck)` and one word on its side: `dice: [[Tables^wreck]]|xy|label(Omen)`
+
+The water: `dice: [[Tables^tide]]|lookup=2d4|label(Tide)`
