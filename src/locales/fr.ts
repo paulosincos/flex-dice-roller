@@ -114,6 +114,7 @@ const fr: Messages = {
   'dialog.penalty': 'Malus',
   'dialog.normalDie': 'Dé normal',
   'dialog.hungerDie': 'Dé de Soif',
+  'dialog.hungerDifficulty': 'Difficulté',
   'dialog.coin': 'Pièce',
   'dialog.coinAside': 'La pièce se lance seule. La formule qui était ici revient quand vous retirez la pièce.',
   'dialog.noNumber': 'On ne peut pas ajouter un nombre à des dés à symboles.',

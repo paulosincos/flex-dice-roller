@@ -22,7 +22,7 @@ export type TemplateId = GameId | OwnId;
 export const DEFAULT_TEMPLATE: GameId = 'basic';
 
 /** The buttons that change what the formula has, which a text cannot do. */
-export const READY_IDS = ['explosion', 'advantage', 'disadvantage', 'advantage2d6', 'disadvantage2d6', 'advantageDuality', 'disadvantageDuality', 'wild', 'bonus', 'penalty', 'normalDie', 'hungerDie', 'upgradeAbility', 'upgradeDifficulty', 'coin'] as const;
+export const READY_IDS = ['explosion', 'advantage', 'disadvantage', 'advantage2d6', 'disadvantage2d6', 'advantageDuality', 'disadvantageDuality', 'wild', 'bonus', 'penalty', 'normalDie', 'hungerDie', 'hungerDifficulty', 'upgradeAbility', 'upgradeDifficulty', 'coin'] as const;
 export type ReadyId = (typeof READY_IDS)[number];
 
 /** A button that writes. `first`: it goes before what the formula has, and stays pressed. */
@@ -78,7 +78,7 @@ export function readTemplates(saved: unknown): OwnTemplate[] {
 
 /** A button of the game. */
 export interface Press {
-  id: 'base' | 'add' | 'advantage' | 'disadvantage' | 'wild' | 'bonus' | 'penalty' | 'normalDie' | 'hungerDie' | 'upgrade' | 'coin';
+  id: 'base' | 'add' | 'advantage' | 'disadvantage' | 'wild' | 'bonus' | 'penalty' | 'normalDie' | 'hungerDie' | 'hungerDifficulty' | 'upgrade' | 'coin';
   /** What it says; empty when the roller has the words for it. */
   text: string;
   /** What it writes in an empty field, for the ones that write a text. */
@@ -230,8 +230,18 @@ const hungerPool = (normal: number, hungry: number, notation?: NotationName): st
   return `hunger(${normal}${die}, ${hungry}${die})`;
 };
 
-/** The pool of a formula, and how to write it with other dice; null when it has none. */
-function readHunger(formula: string): { term: Term; normal: number; hungry: number; with: (normal: number, hungry: number) => string } | null {
+interface Pool {
+  term: Term;
+  normal: number;
+  hungry: number;
+  /** The third argument, with its comma; empty when there is none. */
+  difficulty: string;
+  /** The formula with other dice, or with another difficulty. */
+  with: (normal: number, hungry: number, difficulty?: string) => string;
+}
+
+/** The pool of a formula; null when it has none. */
+function readHunger(formula: string): Pool | null {
   const term = findHunger(formula);
   const m = term && HUNGER.exec(textOf(formula, term));
   if (!m) return null;
@@ -241,7 +251,8 @@ function readHunger(formula: string): { term: Term; normal: number; hungry: numb
     term,
     normal: count(normal),
     hungry: count(hungry),
-    with: (a, b) => `${formula.slice(0, term.from)}${sign}hunger(${a}${die}, ${b}${hungerDie}${difficulty})${label}${formula.slice(term.to)}`,
+    difficulty,
+    with: (a, b, c = difficulty) => `${formula.slice(0, term.from)}${sign}hunger(${a}${die}, ${b}${hungerDie}${c})${label}${formula.slice(term.to)}`,
   };
 }
 
@@ -260,6 +271,32 @@ const hungerDice = (id: 'normalDie' | 'hungerDie'): Switch => ({
     return isNormal ? has.with(has.normal + 1, has.hungry) : has.with(Math.max(0, has.normal - 1), has.hungry + 1);
   },
 });
+
+/** The one of what is nearly impossible. A harder one can be written. */
+const MOST_DIFFICULTY = 7;
+/** Zero when there is none; null when it is not a number alone, as a name. */
+const difficultyOf = ({ difficulty }: Pool): number | null => (difficulty === '' ? 0 : /^,\s*\d+\s*$/.test(difficulty) ? parseInt(difficulty.slice(1), 10) : null);
+
+/** The difficulty of the test goes up by one, and after the last one there is none. */
+const hungerDifficulty: Switch = {
+  id: 'hungerDifficulty',
+  reads: ONLY_ROLL20,
+  times: (formula) => {
+    const has = readHunger(formula);
+    return (has && difficultyOf(has)) ?? 0;
+  },
+  on: (formula) => !!readHunger(formula)?.difficulty,
+  press: (formula, notation) => {
+    // With no pool yet, it starts one, as the button of a normal die does.
+    const pool = readHunger(formula) ? formula : hungerDice('normalDie').press(formula, notation)!;
+    const has = readHunger(pool);
+    if (!has) return pool;
+    const now = difficultyOf(has);
+    // What a person wrote in another way is theirs.
+    if (now === null) return formula;
+    return has.with(has.normal, has.hungry, now >= MOST_DIFFICULTY ? '' : `, ${now + 1}`);
+  },
+};
 
 /** Takes a die of the pool back, a normal one first, when the pool has the last dice of the formula; null when it does not. */
 function takeHunger(formula: string): string | null {
@@ -424,6 +461,8 @@ function readyPress(id: Exclude<ReadyId, 'explosion'>, words: Words): Press {
     case 'normalDie':
     case 'hungerDie':
       return pressOf(hungerDice(id));
+    case 'hungerDifficulty':
+      return pressOf(hungerDifficulty);
     case 'coin':
       // It changes the flag and not the formula, so the roller does it.
       return pressOf({ id, on: () => false, press: (formula) => formula, reads: ANY });
@@ -468,7 +507,7 @@ export function definitionOf(id: GameId, words: Words, notation: SelectableNotat
     case 'cthulhu':
       return { set: true, buttons: [{ text: '1d100', write: '1d100', first: true }, ...ready('bonus', 'penalty')] };
     case 'vampire':
-      return { set: true, buttons: ready('normalDie', 'hungerDie') };
+      return { set: true, buttons: ready('normalDie', 'hungerDie', 'hungerDifficulty') };
     case 'successes':
       return { set: true, buttons: [...[[6, 5], [6, 6], [10, 6], [10, 8]].map(([faces, target]) => ({ text: `d${faces} ${target === faces ? target : `${target}+`}`, write: notation === 'fvtt' ? `1d${faces}cs>=${target}|fvtt` : `1d${faces}>=${target}` })), ...ready('explosion')] };
     case 'genesys':

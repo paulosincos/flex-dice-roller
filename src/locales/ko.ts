@@ -114,6 +114,7 @@ const ko: Messages = {
   'dialog.penalty': '페널티',
   'dialog.normalDie': '일반 주사위',
   'dialog.hungerDie': '허기 주사위',
+  'dialog.hungerDifficulty': '난이도',
   'dialog.coin': '동전',
   'dialog.coinAside': '동전은 단독으로 굴립니다. 동전을 빼면 여기 있던 수식이 돌아옵니다.',
   'dialog.noNumber': '기호 주사위에는 숫자를 더할 수 없습니다.',

@@ -114,6 +114,7 @@ const de: Messages = {
   'dialog.penalty': 'Malus',
   'dialog.normalDie': 'Normaler Würfel',
   'dialog.hungerDie': 'Hungerwürfel',
+  'dialog.hungerDifficulty': 'Schwierigkeit',
   'dialog.coin': 'Münze',
   'dialog.coinAside': 'Die Münze wird allein geworfen. Die Formel, die hier stand, kommt zurück, wenn du die Münze entfernst.',
   'dialog.noNumber': 'Zu Symbolwürfeln kann keine Zahl addiert werden.',

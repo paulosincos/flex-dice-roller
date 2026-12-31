@@ -277,6 +277,38 @@ test('Vampire has a pool of d10, where a Hunger die takes the place of a normal 
   assert.equal(press('vampire', 'normalDie', '1d4')[0], 'hunger(1d10>=6, 0d10>=6)+1d4');
 });
 
+test('the difficulty of Vampire goes up by one, and after 7 there is none', () => {
+  const POOL = 'hunger(4d10>=6, 2d10>=6';
+  const button = find('vampire', 'hungerDifficulty');
+  let formula = `${POOL})`;
+  const seen: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    formula = button.press(formula)!;
+    assert.equal(formulaProblem(formula, 'roll20'), null, formula);
+    seen.push(`${formula} ${button.on(formula)} ${button.times(formula)}`);
+  }
+  assert.deepEqual(seen, [...[1, 2, 3, 4, 5, 6, 7].map((n) => `${POOL}, ${n}) true ${n}`), `${POOL}) false 0`]);
+  for (const [from, to] of [
+    // With no pool, it starts one, and a number alone is how many dice it has.
+    ['', 'hunger(1d10>=6, 0d10>=6, 1)'],
+    ['6', 'hunger(6d10>=6, 0d10>=6, 1)'],
+    ['1d4', 'hunger(1d10>=6, 0d10>=6, 1)+1d4'],
+    // A harder one that was written is the last too, and what surrounds it stays.
+    ['hunger(4d10, 2d10, 9)', 'hunger(4d10, 2d10)'],
+    ['2+hunger(4d10,2d10,3)[Hunt]+1', '2+hunger(4d10, 2d10, 4)[Hunt]+1'],
+    // One that is not a number alone is of the person.
+    ['hunger(4d10, 2d10, dif)', 'hunger(4d10, 2d10, dif)'],
+    ['hunger(4d10, 2d10, 2+1)', 'hunger(4d10, 2d10, 2+1)'],
+  ]) assert.equal(button.press(from), to, from);
+  assert.deepEqual([button.on('hunger(4d10, 2d10, dif)'), button.times('hunger(4d10, 2d10, dif)')], [true, 0]);
+  assert.equal(button.press('6', 'fvtt'), 'hunger(6d10, 0d10, 1)');
+  // A formula that is broken never holds the button.
+  for (const broken of ['(2d6', 'hunger(', '1d6 kh3', '))', 'hunger(4d10, 2d10, 1, 2)']) assert.equal(typeof button.press(broken), 'string', broken);
+  // The dice go on having the difficulty, and are what is taken back.
+  assert.equal(press('vampire', 'hungerDie', `${POOL}, 3)`)[0], 'hunger(3d10>=6, 3d10>=6, 3)');
+  assert.equal(templateOf('vampire', WORDS).back(`${POOL}, 3)`), 'hunger(3d10>=6, 2d10>=6, 3)');
+});
+
 test('the dice of successes add up, and a number alone is how many', () => {
   const [d6, year, vampire] = templateOf('successes', WORDS).buttons;
   assert.deepEqual([d6, year, vampire].map(({ text, written }) => [text, written]), [['d6 5+', '1d6>=5'], ['d6 6', '1d6>=6'], ['d10 6+', '1d10>=6']]);

@@ -114,6 +114,7 @@ const ptBR: Messages = {
   'dialog.penalty': 'Penalidade',
   'dialog.normalDie': 'Dado normal',
   'dialog.hungerDie': 'Dado de Fome',
+  'dialog.hungerDifficulty': 'Dificuldade',
   'dialog.coin': 'Moeda',
   'dialog.coinAside': 'A moeda é lançada sozinha. A fórmula que estava aqui volta quando você tirar a moeda.',
   'dialog.noNumber': 'Não é possível somar um número a dados de símbolos.',

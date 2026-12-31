@@ -114,6 +114,7 @@ const es: Messages = {
   'dialog.penalty': 'Penalización',
   'dialog.normalDie': 'Dado normal',
   'dialog.hungerDie': 'Dado de Ansia',
+  'dialog.hungerDifficulty': 'Dificultad',
   'dialog.coin': 'Moneda',
   'dialog.coinAside': 'La moneda se lanza sola. La fórmula que estaba aquí vuelve cuando quites la moneda.',
   'dialog.noNumber': 'No se puede sumar un número a los dados de símbolos.',

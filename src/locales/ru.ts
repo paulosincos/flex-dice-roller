@@ -114,6 +114,7 @@ const ru: Messages = {
   'dialog.penalty': 'Штраф',
   'dialog.normalDie': 'Обычная кость',
   'dialog.hungerDie': 'Кость Голода',
+  'dialog.hungerDifficulty': 'Сложность',
   'dialog.coin': 'Монета',
   'dialog.coinAside': 'Монета бросается отдельно. Формула, которая была здесь, вернётся, когда вы уберёте монету.',
   'dialog.noNumber': 'К кубикам с символами нельзя прибавить число.',

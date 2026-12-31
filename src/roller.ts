@@ -59,6 +59,8 @@ export function readyName(id: ReadyId): string {
       return `${t('dialog.advantage')} (Daggerheart)`;
     case 'disadvantageDuality':
       return `${t('dialog.disadvantage')} (Daggerheart)`;
+    case 'hungerDifficulty':
+      return `${t('dialog.hungerDifficulty')} (Vampire)`;
     case 'upgradeAbility':
       return upgradeText('ability', 'proficiency');
     case 'upgradeDifficulty':

@@ -118,6 +118,7 @@ const en = {
   'dialog.penalty': 'Penalty',
   'dialog.normalDie': 'Normal die',
   'dialog.hungerDie': 'Hunger die',
+  'dialog.hungerDifficulty': 'Difficulty',
   'dialog.coin': 'Coin',
   'dialog.coinAside': 'A coin is rolled alone. The formula that was here comes back when you take the coin out.',
   'dialog.noNumber': 'A number cannot be added to dice with symbols.',

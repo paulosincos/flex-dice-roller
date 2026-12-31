@@ -112,10 +112,19 @@ test('Vampire has a button for each kind of die, and its result says what the Hu
   await press(GAME, 'Hunger die');
   await press(GAME, 'Hunger die');
   assert.equal(await field(), 'hunger(4d10>=6, 2d10>=6)');
-  assert.deepEqual(await texts(GAME), ['Normal die4', 'Hunger die2']);
-  // They only add, so they are not said to be pressed.
-  assert.equal(await app.eval(`document.querySelectorAll('${GAME}[aria-pressed]').length`), 0);
+  assert.deepEqual(await texts(GAME), ['Normal die4', 'Hunger die2', 'Difficulty']);
+  // The ones of the dice only add, so they are not said to be pressed.
+  const pressed = () => app.eval<(string | null)[]>(`[...document.querySelectorAll('${GAME}')].map((b) => b.getAttribute('aria-pressed'))`);
+  assert.deepEqual(await pressed(), [null, null, 'false']);
+  for (let i = 0; i < 3; i++) await press(GAME, 'Difficulty');
+  assert.equal(await field(), 'hunger(4d10>=6, 2d10>=6, 3)');
+  assert.deepEqual(await texts(GAME), ['Normal die4', 'Hunger die2', 'Difficulty3']);
+  assert.deepEqual(await pressed(), [null, null, 'true']);
   await app.screenshot('template-vampire');
+  // After the last one there is none.
+  for (let i = 0; i < 5; i++) await press(GAME, 'Difficulty');
+  assert.equal(await field(), 'hunger(4d10>=6, 2d10>=6)');
+  assert.deepEqual(await pressed(), [null, null, 'false']);
   await named('Take back the last die');
   assert.equal(await field(), 'hunger(3d10>=6, 2d10>=6)');
   await press(`${PANEL} .flex-dice-roller-roller__go`, 'Roll');

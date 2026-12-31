@@ -114,6 +114,7 @@ const ja: Messages = {
   'dialog.penalty': 'ペナルティ',
   'dialog.normalDie': '通常ダイス',
   'dialog.hungerDie': 'ハンガーダイス',
+  'dialog.hungerDifficulty': '難易度',
   'dialog.coin': 'コイン',
   'dialog.coinAside': 'コインは単独で振ります。コインを外すと、ここにあった式が戻ります。',
   'dialog.noNumber': 'シンボルのダイスに数値は足せません。',

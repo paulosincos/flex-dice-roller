@@ -114,6 +114,7 @@ const zh: Messages = {
   'dialog.penalty': '惩罚骰',
   'dialog.normalDie': '普通骰',
   'dialog.hungerDie': '饥渴骰',
+  'dialog.hungerDifficulty': '难度',
   'dialog.coin': '硬币',
   'dialog.coinAside': '硬币单独投掷。去掉硬币后，原来的公式会恢复。',
   'dialog.noNumber': '符号骰不能加上数字。',
