@@ -17,7 +17,7 @@ import type { Extension } from '@codemirror/state';
 
 import { check as checkFormula, tryRoll } from 'diceglot';
 import type { DiceMessage, DicerollerDefaults, Outcome, RollOptions, RollPart, TryRollResult } from 'diceglot';
-import { notationChoice, partsOf } from './src/engine.ts';
+import { notationChoice, partsOf, realHint } from './src/engine.ts';
 import type { NotationName } from './src/engine.ts';
 import { Board } from './src/board.ts';
 import { Notes } from './src/notes.ts';
@@ -894,7 +894,8 @@ export default class FlexDiceRollerPlugin extends Plugin {
     };
     return rollWithTables(
       ({ random, table }) => {
-        const result = tryRoll(formula, { ...request, random, table });
+        const rolled = tryRoll(formula, { ...request, random, table });
+        const result = typeof formula === 'string' ? realHint(rolled, formula) : rolled;
         seen?.(result);
         return result;
       },
@@ -957,7 +958,7 @@ export default class FlexDiceRollerPlugin extends Plugin {
   checkInline(roll: RollCode, text: () => string): ReturnType<typeof checkText> {
     const problem = flagProblem(roll);
     if (problem !== null) return { error: problem };
-    return checkText(checkFormula(roll.formula, this.checkOptions(this.inlineNotation(roll, text))));
+    return checkText(realHint(checkFormula(roll.formula, this.checkOptions(this.inlineNotation(roll, text))), roll.formula));
   }
 
   /** Rolls the formula of an inline roll with its own notation, and says which notation it was. The tables of the formula are found from the note `source`. */

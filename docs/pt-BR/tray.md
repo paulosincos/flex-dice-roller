@@ -40,7 +40,7 @@ Dados narrativos e números não podem estar na mesma fórmula, então um dado d
 
 Em um celular com pouco espaço, alguns botões ficam no **…** ao lado do campo: em jogos com botões de dados próprios, como Fate e Genesys, são os dados comuns, e nos outros templates são o − e o +.
 
-Clicar em um botão aceso tira da fórmula o que ele escreveu. Quando a [notação](notation.md#as-notações) que você escolheu não aceita o que um botão escreve, `|roll20` é acrescentado no fim da fórmula. Isso não acontece quando a fórmula teria outro sentido na notação Roll20, como `3d6cs>=5` do Foundry VTT ou `4d6k3` do Avrae: nesse caso, um erro aparece.
+Clicar em um botão aceso tira da fórmula o que ele escreveu. Quando a [notação](notation.md#as-notações) que você escolheu não aceita o que um botão escreve, `|roll20` é acrescentado no fim da fórmula. Isso não acontece quando a fórmula teria outro sentido na notação Roll20, como `3d6cs>=5` do Foundry VTT, `2d6>5` do Dice Roller ou `4d6k3` do Avrae: nesse caso, um erro aparece.
 
 ### O botão da moeda
 

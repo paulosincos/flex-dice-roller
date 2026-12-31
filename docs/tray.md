@@ -40,7 +40,7 @@ Narrative dice and numbers cannot be in one formula, so a die of the other kind 
 
 On a phone with little room, some buttons go to the **…** beside the field: for games with dice buttons of their own, such as Fate and Genesys, the common dice, and in the other templates − and +.
 
-Clicking a button that is on takes what it wrote out of the formula. When the [notation](notation.md#the-notations) you chose does not accept what a button writes, `|roll20` is added at the end of the formula. This does not happen when the formula would mean something else in the Roll20 notation, such as `3d6cs>=5` of Foundry VTT or `4d6k3` of Avrae: an error shows then.
+Clicking a button that is on takes what it wrote out of the formula. When the [notation](notation.md#the-notations) you chose does not accept what a button writes, `|roll20` is added at the end of the formula. This does not happen when the formula would mean something else in the Roll20 notation, such as `3d6cs>=5` of Foundry VTT, `2d6>5` of Dice Roller or `4d6k3` of Avrae: an error shows then.
 
 ### The button of the coin
 

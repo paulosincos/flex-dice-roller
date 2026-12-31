@@ -2,8 +2,8 @@
  * The notations the plugin gives to the dice engine, their names, and the
  * markers that ask for them. Pure, so it runs under plain Node.
  */
-import { basic, createEngine, obsidiandiceroller, rpgdiceroller } from 'diceglot';
-import type { DicerollerDefaults, NotationChoice, Outcome, RollPart } from 'diceglot';
+import { basic, check, createEngine, obsidiandiceroller, rpgdiceroller } from 'diceglot';
+import type { DicerollerDefaults, Failure, NotationChoice, Outcome, RollPart } from 'diceglot';
 import { avrae } from 'diceglot-avrae';
 import { fvtt } from 'diceglot-fvtt';
 import { narrative } from 'diceglot-narrative';
@@ -58,6 +58,21 @@ export function markerOf(notation: MarkedNotation): `|${Exclude<MarkedNotation, 
 export function notationChoice(name: NotationName, defaults?: DicerollerDefaults): NotationChoice {
   const all = [roll20, defaults ? obsidiandiceroller.with(defaults) : obsidiandiceroller, rpgdiceroller, ...suggested, basic, narrative];
   return [...all.filter((n) => n.name === name), ...all.filter((n) => n.name !== name)];
+}
+
+/**
+ * A failure without the suggestion of a bot that does not help. For Avrae and Rollem, any text after a space is a comment,
+ * so they read `1d20 + 5 )` by leaving the mistake out. They help when what comes before the comment is what
+ * the notation of the failure does not read, as in `4d6mi2 stealth`.
+ */
+export function realHint<T extends { ok: true } | Failure>(result: T, formula: string): T {
+  if (result.ok) return result;
+  const { notation, otherNotation, ...rest } = result;
+  if (otherNotation !== 'avrae' && otherNotation !== 'rollem') return result;
+  const reads = (name: string, text: string) => check(text, { notation: notationChoice(name as NotationName) });
+  const read = reads(otherNotation, formula);
+  const helps = read.ok && (read.end >= formula.trimEnd().length || !reads(notation, formula.slice(0, read.end)).ok);
+  return helps ? result : ({ ...rest, notation } as T);
 }
 
 /** The parts of a roll, to edit it later; null when the engine cannot edit it (an average, or a roll too large). */

@@ -7,7 +7,7 @@ import type { DicerollerDefaults } from 'diceglot';
 import { isNarrative } from 'diceglot-narrative';
 import { coinFlag, readCoin } from './coin.ts';
 import type { Faces } from './coin.ts';
-import { markedNotation, markerOf, notationChoice } from './engine.ts';
+import { markedNotation, markerOf, notationChoice, realHint } from './engine.ts';
 import type { MarkedNotation, NotationName, SelectableNotation } from './engine.ts';
 import { t } from './i18n.ts';
 import { takeTexts } from './text-flags.ts';
@@ -96,7 +96,7 @@ export function escapeInTable(code: string, lines: readonly string[], line: numb
 export function formulaProblem(text: string, selected: SelectableNotation, isKnownName: (name: string) => boolean = NO_NAMES, defaults?: DicerollerDefaults): string | null {
   const split = splitFormula(text);
   if ('error' in split) return split.error;
-  const checked = checkText(check(split.formula, { notation: notationChoice(readingNotation(split.formula, split.flag, selected, isKnownName), defaults) }));
+  const checked = checkText(realHint(check(split.formula, { notation: notationChoice(readingNotation(split.formula, split.flag, selected, isKnownName), defaults) }), split.formula));
   return 'error' in checked ? checked.error : null;
 }
 
