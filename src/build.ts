@@ -81,9 +81,9 @@ const ONLY: Readonly<Partial<Record<NotationName, RegExp>>> = {
 const ONLY_RPG = /[<>](?!=)|!=|\}\s*[<>=]|\{[^{},]*d(?:\d+|F[\d.]*)[a-z!][^{},]*\}\s*[kd]|k[hl]?\d+[kd]|d\d+[^-+*/,]*d[hl]?\d+k|[-/.][^()]*\)\s*d|round\(|[^d]%/i;
 
 /** Would the notation of `marked` read it in another way, with no error? An `!i` of Dice Roller has the same in Roll20, but its `!` is only one more die. */
-function changesIn(marked: MarkedNotation, notation: NotationName, formula: string): boolean {
+function changesIn(marked: MarkedNotation, notation: NotationName, formula: string, defaults?: DicerollerDefaults): boolean {
   const toRoll20 = marked === 'roll20';
-  if (toRoll20 && notation === 'obsidiandiceroller') return reviewFormula(formula.replace(/([\d%])!i(?![!p\d<>=])/gi, '$1')) !== null;
+  if (toRoll20 && notation === 'obsidiandiceroller') return reviewFormula(formula.replace(/([\d%])!i(?![!p\d<>=])/gi, '$1'), { defaults }) !== null;
   const pattern = toRoll20 && notation === 'rpgdiceroller' ? ONLY_RPG : ONLY[notation];
   return pattern?.test((toRoll20 ? plainExplosions(formula) : formula).replace(/\[[^\]]*\]/g, '')) ?? false;
 }
@@ -92,14 +92,14 @@ function changesIn(marked: MarkedNotation, notation: NotationName, formula: stri
  * Marks a typed text for the first of `reads` when the notation that reads it is not one of them. When what was there
  * `before` would change its meaning in silence, it gets no marker, so the error of what was added shows.
  */
-export function markFor(text: string, { selected, known = NO_NAMES }: Reading, reads: readonly MarkedNotation[], before = text): string {
+export function markFor(text: string, { selected, known = NO_NAMES, defaults }: Reading, reads: readonly MarkedNotation[], before = text): string {
   const split = splitFormula(text);
   if ('error' in split) return text;
   const notation = readingNotation(split.formula, split.flag, selected, known);
   if (notation === 'narrative' || reads.includes(notation)) return text;
   const plain = (formula: string) => (reads[0] === 'roll20' ? plainExplosions(formula) : formula);
   const was = splitFormula(before);
-  if (!('error' in was) && changesIn(reads[0], notation, was.formula)) return text;
+  if (!('error' in was) && changesIn(reads[0], notation, was.formula, defaults)) return text;
   return `${plain(split.formula)}${markerOf(reads[0])}${split.coin ? coinFlag(split.coin) : ''}`;
 }
 

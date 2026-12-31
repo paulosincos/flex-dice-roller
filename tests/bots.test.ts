@@ -173,6 +173,8 @@ test('a formula that Roll20 would read in another way gets no marker of it', () 
     for (const formula of formulas) assert.equal(markFor(`${formula}+bonus(1)`, { selected }, ['roll20'], formula), `${formula}+bonus(1)|roll20`, formula);
   }
   assert.equal(markFor('1d8!i+bonus(1)', { selected: 'obsidiandiceroller' }, ['roll20'], '1d8!i'), '1d8!+bonus(1)|roll20');
+  // The `d6` of someone who set two dice for one without a number is a `2d6`.
+  for (const [count, marker] of [[1, '|roll20'], [2, '']] as const) assert.equal(markFor('d6+bonus(1)', { selected: 'obsidiandiceroller', defaults: { count, faces: 100 } }, ['roll20'], 'd6'), `d6+bonus(1)${marker}`);
   assert.equal(markFor('4d6kh3+bonus(1)', { selected: 'avrae' }, ['roll20'], '4d6kh3'), '4d6kh3+bonus(1)|roll20');
   assert.equal(markFor('1d8e8+bonus(1)', { selected: 'avrae' }, ['roll20'], '1d8e8'), '1d8!+bonus(1)|roll20');
 });
