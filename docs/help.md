@@ -16,6 +16,13 @@ The formula cannot be rolled. Hover over it, or touch and hold it, to read why. 
 - **A name that is not there:** a saved formula, or a property of the note, was renamed or deleted.
 - **A pipe in a Markdown table:** write `\|` for each one, such as `` `dice: 2d6+1\|form` ``.
 
+## A text after the result says that something was not rolled
+
+The formula works, but not all that is written in it counts:
+
+- **"… is in the comment":** the text after a space is a comment, and this one has a piece of a roll, as in `1d8 slashing + 2d6`. To roll it, write it before the text: `1d8 + 2d6 slashing`. To keep it as a comment, write a backslash before the text: `1d8 \ slashing + 2d6`.
+- **"… does nothing":** none of these dice has the face that the modifier asks for, as in `3d6x10` of the [Foundry VTT notation](notation.md#foundry-vtt).
+
 ## The result is gone
 
 A result stays until Obsidian closes. To keep it in the note, use [`dice+:`](rolls.md#keeping-a-result-in-the-note). Every roll is also in the [history](history.md), and **Undo** in the menu of a roll goes back to the result before.

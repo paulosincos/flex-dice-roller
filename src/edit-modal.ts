@@ -6,7 +6,7 @@ import { Menu, Modal, Platform, Setting, setIcon } from 'obsidian';
 import type { Outcome, PreviewDie, Redistribute, RollPart } from 'diceglot';
 import type FlexDiceRollerPlugin from '../main.ts';
 import type { Before } from './dice/thrown.ts';
-import { REDISTRIBUTE, errorOf, freeText, freshOf, isChanged, newRow, partsFrom, previewOf, rowsOf, step, typed, written } from './edit.ts';
+import { REDISTRIBUTE, editedFormula, errorOf, freshOf, isChanged, newRow, partsFrom, previewOf, rowsOf, step, typed, written } from './edit.ts';
 import type { Chip, Row, Summary } from './edit.ts';
 import type { NotationName } from './engine.ts';
 import { t } from './i18n.ts';
@@ -316,7 +316,7 @@ export class EditModal extends Modal {
         this.close();
         const { outcome } = result;
         this.done({
-          formula: outcome.formula + freeText(roll.formula, roll.notation, plugin.defaults()),
+          formula: editedFormula(outcome, roll.formula, roll.notation, plugin.defaults()),
           outcome,
           notation: roll.notation,
           before: { parts: roll.parts, fresh: roll.notation === 'narrative' ? freshOf(rows, roll.notation, plugin.settings.redistribute) : null },

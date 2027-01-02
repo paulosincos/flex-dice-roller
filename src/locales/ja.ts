@@ -438,6 +438,7 @@ const ja: Messages = {
   'error.empty': '振る式がありません。',
   'error.unmatchedClose': '「)」の前に「(」がありません。',
   'error.unexpected': '{pos} 文字目の「{char}」は使えません。',
+  'error.useInstead': '{pos} 文字目の「{char}」は使えません。代わりに「{instead}」と書いてください。',
   'error.endsEarly': '式の最後に何かが足りません。',
   'error.missingClose': '「(」が閉じられていません。',
   'error.wholeDice': 'ダイスの個数は整数で書いてください。',
@@ -453,6 +454,7 @@ const ja: Messages = {
   'error.divZero': '0 で割ることはできません。',
   'error.unknownName': '「{name}」という保存済みの式も、このノートの数値フィールドもありません。',
   'error.selfRef': '「{name}」の中で「{name}」自身が使われています。',
+  'error.namesTooDeep': '「{name}」は名前の入れ子が深すぎます。入れ子にできるのは {max} 個までです。',
   'error.savedFormula': '保存済みの式「{name}」の中：{message}',
   'error.tooManyDice': '1 回のロールで振れるダイスは {max} 個までです。',
   'error.noFaces': '面のないダイスはありません。',
@@ -487,6 +489,7 @@ const ja: Messages = {
   'error.functionFailed': '{name}：{message}',
   'error.functionResult': '関数 {name} が無効な結果を返しました。',
   'error.modifierGroup': '{name} はダイスにのみ使えます。グループには使えません。',
+  'error.modifierDice': '{pos} 文字目の「{name}」は {dice} には使えません。',
   'error.afterCalculation': '{pos} 文字目の「{name}」は計算の後ろにあります。使えるのはダイスとセットだけです。要素が 1 つのセットにするには、「)」の前にコンマを書いてください。',
   'error.onlyNumber': '{pos} 文字目の「{text}」：「{name}」に指定できるのは {name}2 のような数だけです。',
   'error.neverEnds': '{pos} 文字目の「{text}」は終わりません。最大と最小のダイスは必ずあるからです。1 回だけ振り直すには「{once}」を使ってください。',
@@ -516,6 +519,8 @@ const ja: Messages = {
   'result.criticalSuccess': 'クリティカル成功',
   'result.messyCritical': '凄惨なるクリティカル',
   'result.bestialFailure': '獣の過ち',
+  'result.notRolled': '{pos} 文字目の「{text}」はコメントの一部なので、ロールされませんでした。',
+  'result.neverMatches': '{pos} 文字目の「{text}」は効果がありません。このダイスにその面はありません。',
 
   // Narrative dice
   'symbol.success': '成功',

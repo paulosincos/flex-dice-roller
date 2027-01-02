@@ -438,6 +438,7 @@ const ko: Messages = {
   'error.empty': '굴릴 수식이 없습니다.',
   'error.unmatchedClose': '")" 앞에 "("가 없습니다.',
   'error.unexpected': '{pos}번째 자리의 "{char}"은(는) 쓸 수 없습니다.',
+  'error.useInstead': '{pos}번째 자리의 "{char}"은(는) 쓸 수 없습니다. 대신 "{instead}"을(를) 쓰세요.',
   'error.endsEarly': '수식 끝에 빠진 것이 있습니다.',
   'error.missingClose': '"("가 닫히지 않았습니다.',
   'error.wholeDice': '주사위 개수는 정수여야 합니다.',
@@ -453,6 +454,7 @@ const ko: Messages = {
   'error.divZero': '0으로는 나눌 수 없어요.',
   'error.unknownName': '"{name}"(이)라는 저장된 수식이나 이 노트의 숫자 필드가 없습니다.',
   'error.selfRef': '"{name}" 안에서 자기 자신을 쓰고 있습니다.',
+  'error.namesTooDeep': '"{name}"이(가) 너무 많은 이름 안에 들어 있습니다. 이름은 {max}개까지만 겹쳐 쓸 수 있습니다.',
   'error.savedFormula': '저장된 수식 "{name}" 안: {message}',
   'error.tooManyDice': '굴림 하나에 주사위는 최대 {max}개입니다.',
   'error.noFaces': '면이 없는 주사위는 없습니다.',
@@ -487,6 +489,7 @@ const ko: Messages = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': '함수 {name}이(가) 잘못된 결과를 반환했습니다.',
   'error.modifierGroup': '{name}은(는) 주사위에만 사용할 수 있으며 그룹에는 사용할 수 없습니다.',
+  'error.modifierDice': '{pos}번째 위치의 "{name}"은(는) {dice}에 쓸 수 없습니다.',
   'error.afterCalculation': '{pos}번째 위치의 "{name}"이(가) 계산 뒤에 있습니다. 주사위와 집합에만 쓸 수 있습니다. 요소가 하나인 집합으로 만들려면 ")" 앞에 쉼표를 쓰세요.',
   'error.onlyNumber': '{pos}번째 위치의 "{text}": "{name}"에는 {name}2처럼 숫자만 쓸 수 있습니다.',
   'error.neverEnds': '{pos}번째 위치의 "{text}"은(는) 끝나지 않습니다. 가장 높은 주사위와 가장 낮은 주사위는 항상 있기 때문입니다. 한 번만 다시 굴리려면 "{once}"을(를) 쓰세요.',
@@ -516,6 +519,8 @@ const ko: Messages = {
   'result.criticalSuccess': '대성공',
   'result.messyCritical': '처참한 대성공',
   'result.bestialFailure': '야수의 실패',
+  'result.notRolled': '{pos}번째 위치의 "{text}"은(는) 주석에 들어 있어서 굴리지 않았습니다.',
+  'result.neverMatches': '{pos}번째 위치의 "{text}"은(는) 아무 효과가 없습니다. 이 주사위에는 그런 면이 없습니다.',
 
   // Narrative dice
   'symbol.success': '성공',

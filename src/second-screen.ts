@@ -11,6 +11,7 @@ import { drawResults } from './draw.ts';
 import { SHOWN_RESULTS } from './history.ts';
 import { Outside, PATIENCE, within } from './outside.ts';
 import { Turn } from './tables.ts';
+import { forPlayers } from './text.ts';
 import type { RollData } from './text.ts';
 
 const PLUGIN = 'ttrpg-tools-screen';
@@ -81,7 +82,7 @@ export class SecondScreen {
       const host = await (this.opening ?? this.host() ?? this.open());
       if (!this.turn.isCurrent(id)) return;
       const { plugin } = this;
-      const draw = (el: HTMLElement) => drawResults(el, roll, plugin.drawOptions(null), SHOWN_RESULTS, () => undefined);
+      const draw = (el: HTMLElement) => drawResults(el, forPlayers(roll), plugin.drawOptions(null), SHOWN_RESULTS, () => undefined);
       if (await this.stage.show(host, { dice, label, draw, colors: plugin.diceLook(), seconds: plugin.settings.screenTime, still: plugin.isStill(host.win) })) this.outside.worked();
     } catch (e) {
       // When some waited for the same window, only the last one says that it failed.

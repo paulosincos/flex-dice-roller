@@ -438,6 +438,7 @@ const ptBR: Messages = {
   'error.empty': 'Não há fórmula para rolar.',
   'error.unmatchedClose': 'Há um ")" sem um "(" antes dele.',
   'error.unexpected': '"{char}" não é válido na posição {pos}.',
+  'error.useInstead': '"{char}" não é válido na posição {pos}. Escreva "{instead}" no lugar.',
   'error.endsEarly': 'Falta algo no fim da fórmula.',
   'error.missingClose': 'Um "(" ficou sem fechar.',
   'error.wholeDice': 'A quantidade de dados precisa ser um número inteiro.',
@@ -453,6 +454,7 @@ const ptBR: Messages = {
   'error.divZero': 'Um número não pode ser dividido por zero.',
   'error.unknownName': 'Nenhuma fórmula salva e nenhum campo numérico desta nota se chama "{name}".',
   'error.selfRef': '"{name}" é usada dentro dela mesma.',
+  'error.namesTooDeep': '"{name}" está dentro de nomes demais: um pode estar dentro do outro no máximo {max} vezes.',
   'error.savedFormula': 'Na fórmula salva "{name}": {message}',
   'error.tooManyDice': 'Uma rolagem tem no máximo {max} dados.',
   'error.noFaces': 'Não existe dado sem faces.',
@@ -487,6 +489,7 @@ const ptBR: Messages = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'A função {name} devolveu um resultado inválido.',
   'error.modifierGroup': '{name} só funciona em dados, não em um grupo.',
+  'error.modifierDice': '"{name}" na posição {pos} não funciona com {dice}.',
   'error.afterCalculation': '"{name}" na posição {pos} está depois de uma conta. Ele só funciona em dados e em conjuntos: para um conjunto de um item só, escreva uma vírgula antes do ")".',
   'error.onlyNumber': '"{text}" na posição {pos}: "{name}" só aceita um número, como {name}2.',
   'error.neverEnds': '"{text}" na posição {pos} nunca terminaria: sempre há um dado com o maior valor e um com o menor. Use "{once}" para rolar de novo uma vez só.',
@@ -516,6 +519,8 @@ const ptBR: Messages = {
   'result.criticalSuccess': 'Sucesso crítico',
   'result.messyCritical': 'Crítico bestial',
   'result.bestialFailure': 'Falha bestial',
+  'result.notRolled': '"{text}" na posição {pos} faz parte do comentário e não foi rolado.',
+  'result.neverMatches': '"{text}" na posição {pos} não faz nada: estes dados não têm essa face.',
 
   // Narrative dice
   'symbol.success': 'Sucesso',

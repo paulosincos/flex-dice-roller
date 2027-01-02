@@ -438,6 +438,7 @@ const fr: Messages = {
   'error.empty': 'Il n’y a pas de formule à lancer.',
   'error.unmatchedClose': 'Il y a une « ) » sans « ( » avant elle.',
   'error.unexpected': '« {char} » n’est pas valide à la position {pos}.',
+  'error.useInstead': '« {char} » n’est pas valide à la position {pos}. Écrivez « {instead} » à la place.',
   'error.endsEarly': 'Il manque quelque chose à la fin de la formule.',
   'error.missingClose': 'Une « ( » n’a pas été refermée.',
   'error.wholeDice': 'Le nombre de dés doit être un nombre entier.',
@@ -453,6 +454,7 @@ const fr: Messages = {
   'error.divZero': 'On ne peut pas diviser par zéro.',
   'error.unknownName': 'Aucune formule enregistrée et aucun champ numérique de cette note ne s’appelle « {name} ».',
   'error.selfRef': '« {name} » est utilisée dans elle-même.',
+  'error.namesTooDeep': '« {name} » se trouve dans trop d’autres noms : au plus {max} peuvent être imbriqués.',
   'error.savedFormula': 'Dans la formule enregistrée « {name} » : {message}',
   'error.tooManyDice': 'Un lancer a au plus {max} dés.',
   'error.noFaces': 'Un dé sans face n’existe pas.',
@@ -487,6 +489,7 @@ const fr: Messages = {
   'error.functionFailed': '{name} : {message}',
   'error.functionResult': 'La fonction {name} a renvoyé un résultat invalide.',
   'error.modifierGroup': '{name} ne fonctionne que sur des dés, pas sur un groupe.',
+  'error.modifierDice': '« {name} » à la position {pos} ne fonctionne pas avec {dice}.',
   'error.afterCalculation': '« {name} » à la position {pos} suit un calcul. Il ne fonctionne que sur des dés et des ensembles : pour un ensemble d’un seul élément, écrivez une virgule avant la « ) ».',
   'error.onlyNumber': '« {text} » à la position {pos} : « {name} » n’accepte qu’un nombre, comme {name}2.',
   'error.neverEnds': '« {text} » à la position {pos} ne finirait jamais : il y a toujours un dé le plus haut et un dé le plus bas. Utilisez « {once} » pour ne relancer qu’une fois.',
@@ -516,6 +519,8 @@ const fr: Messages = {
   'result.criticalSuccess': 'Réussite critique',
   'result.messyCritical': 'Triomphe brutal',
   'result.bestialFailure': 'Échec bestial',
+  'result.notRolled': '« {text} » à la position {pos} fait partie du commentaire et n’a pas été lancé.',
+  'result.neverMatches': '« {text} » à la position {pos} ne fait rien : ces dés n’ont pas de telle face.',
 
   // Narrative dice
   'symbol.success': 'Succès',

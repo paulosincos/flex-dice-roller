@@ -18,7 +18,7 @@ Cuando la ventana de los jugadores está cerrada, se abre primero, y el teclado 
 ## Lo que ven los jugadores
 
 - **Los dados, la etiqueta y el total.** Nunca la fórmula, que revelaría la bonificación de un enemigo. Sin una [etiqueta](flags.md), solo el total.
-- **Lo que el juego dice de la tirada,** como "Fallo crítico", y cada resultado con su etiqueta cuando hay varios.
+- **Lo que el juego dice de la tirada,** como "Fallo crítico", y cada resultado con su etiqueta cuando hay varios. Lo que dice de la fórmula, como una parte que [no se ha tirado](help.md#un-texto-después-del-resultado-dice-que-algo-no-se-ha-tirado), solo lo ves tú.
 - **Los [colores](dice-3d.md#colores-de-los-dados-3d) de tus dados 3D.** Aquí se ven incluso con **Lanzar dados 3D** desactivado.
 - Con más de 20 dados, el resultado aparece solo. Cuando el sistema está configurado para reducir el movimiento, los dados ya están parados, a no ser que hayas elegido [lanzarlos de todos modos](dice-3d.md).
 

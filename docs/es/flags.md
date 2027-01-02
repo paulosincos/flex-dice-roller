@@ -22,7 +22,7 @@ Tres marcas se leen solo para que funcionen las notas escritas para Dice Roller:
 
 Para ver la media de una tirada, con o sin `|avg`, haz clic en ella con Alt pulsado, o usa su menú. Un código `dice-mod:` y una tirada de tabla siguen tirando. La media no va al historial.
 
-En la media, cada dado cuenta como la media de sus caras, y las explosiones, las repeticiones y los valores repetidos se ignoran: `dice: 2d6+3|avg` da 10. Una fórmula que cuenta éxitos, los dados narrativos y las tablas no tienen media, así que `|avg` es un error ahí.
+En la media, cada dado cuenta como la media de sus caras, y las explosiones, las repeticiones y los valores repetidos se ignoran: `dice: 2d6+3|avg` da 10. Un valor mínimo o máximo para cada dado cuenta: `dice: 1d6min5|fvtt|avg` da 5,17. Una fórmula que cuenta éxitos, los dados narrativos y las tablas no tienen media, así que `|avg` es un error ahí.
 
 Una marca que no existe, como `|noicon`, es un error: la tirada muestra su código con una línea roja discontinua debajo, y los detalles dicen qué marca está mal.
 

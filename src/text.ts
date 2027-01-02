@@ -10,7 +10,7 @@ import type { ValueOptions } from './format.ts';
 import { t } from './i18n.ts';
 import { linesOf, plainText } from './lines.ts';
 import type { Line, Lines, Piece } from './lines.ts';
-import { noteTexts } from './messages.ts';
+import { formulaNotes, noteTexts } from './messages.ts';
 import { picksOf, together } from './picks.ts';
 import type { TablePick } from './picks.ts';
 import type { Drawn } from './table-pick.ts';
@@ -21,6 +21,8 @@ export interface RollData extends Lines {
   formula: string;
   /** What the engine says about the result, such as a critical failure. */
   notes: string[];
+  /** The ones of `notes` that have a piece of the formula in them, which the players never see. */
+  formulaNotes?: string[];
   average: boolean;
   /** What is wrong with the table a row came from. */
   warning?: string;
@@ -60,7 +62,13 @@ export function rollData(formula: string, outcome: Outcome, coin?: Coin): RollDa
   const tosses = coin && hasWords(coin) && own.length === 1 ? tossesOf(outcome, own[0]) : null;
   if (coin && tosses) own[0] = { ...withCoin(own[0], coin), ...(tosses.length > 1 ? { tosses } : {}) };
   const picks = picksOf(outcome);
-  return { formula, lines: own, whole, notes: noteTexts(outcome), average: outcome.average, ...(picks.length > 0 ? { picks } : {}) };
+  const about = formulaNotes(outcome);
+  return { formula, lines: own, whole, notes: noteTexts(outcome), ...(about.length > 0 ? { formulaNotes: about } : {}), average: outcome.average, ...(picks.length > 0 ? { picks } : {}) };
+}
+
+/** What the players see of a roll: nothing that has a piece of its formula. */
+export function forPlayers<T extends Pick<RollData, 'notes' | 'formulaNotes'>>({ formulaNotes: about = [], ...roll }: T): Omit<T, 'formulaNotes'> {
+  return { ...roll, notes: roll.notes.filter((note) => !about.includes(note)) };
 }
 
 /** The rows of a table roller (`dice: [[Arms^id]]`) as a roll: each row is a result, and its die, if it has one, is what picked it. */

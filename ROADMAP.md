@@ -119,7 +119,7 @@ These are made once and used everywhere, so two places never disagree.
 ### Other plugins
 
 - **What comes from outside can fail.** All the contact with a plugin is in one file, each call is guarded, and a roll never depends on it. When the other plugin is not there, nothing happens and nothing is said. After three errors in a row its setting turns itself off, with a notice to turn it on again.
-- **The second screen is only on demand,** and never shows the formula, which would tell the bonus of an enemy. The window of the game master does what it does in any roll.
+- **The second screen is only on demand,** and never shows the formula, which would tell the bonus of an enemy. So the notes of the engine about the formula, such as the one of a piece that was not rolled, are not there, and the ones of the game are. The window of the game master does what it does in any roll.
 - **The API never throws,** and a roll made by code stays out of the history and has no 3D dice unless it asks. It has nothing for the second screen, because only a person sends dice there.
 - **The Roll20 notation is the one from the start,** because the functions of the games, the lists of results and the tables in a formula are only in it, and an explosion goes on as the games mean it. After 1.0.0 it cannot change: the notes would roll differently.
 - **The basic notation is only a flag,** `|basic`, and not a choice of the settings: with it for every note, the buttons, the saved formulas and most rolls would be errors. No error suggests it, because what it reads the others read too.

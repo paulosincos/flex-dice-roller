@@ -154,6 +154,20 @@ test('several results are as large as a single one, and all of many are in the w
   assert.ok(many.every((size) => size < one && size > one / 2), many.join());
 });
 
+test('the players do not see what the roll says about its formula, live or from the history', async () => {
+  await app.until(`${stage}.length === 0`, 8000);
+  await roll('1d20 attack + 5');
+  await landed();
+  assert.deepEqual(await last('.roll.notes'), ['"+ 5" at position 13 is in the comment, and it was not rolled.']);
+  const seen = async () => assert.match((await shown()).at(-1)!, /^\d+[▲▼]?$/);
+  await seen();
+  await app.until(`${stage}.length === 0`, 8000);
+  await run('show-last-screen');
+  await landed();
+  await seen();
+  await app.until(`${stage}.length === 0`, 8000);
+});
+
 test('a roll of the history falls on the same faces, and nothing is rolled', async () => {
   await roll('2d6+1d20', false);
   const count = await size();

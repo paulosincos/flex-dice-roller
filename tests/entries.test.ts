@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { roll } from 'diceglot';
+import { roll, tryRoll } from 'diceglot';
 import { roll20 } from 'diceglot-roll20';
 import { clockText, followNote, keepNewest, readEntries, recentOf, spanText } from '../src/entries.ts';
-import { partsOf } from '../src/engine.ts';
+import { previewOf, rowsOf } from '../src/edit.ts';
+import { notationChoice, partsOf } from '../src/engine.ts';
 import type { HistoryEntry } from '../src/entry.ts';
 import { entryNotation, entryText, historyFormula, makeEntry } from '../src/history.ts';
 import { rollData } from '../src/text.ts';
@@ -35,11 +36,28 @@ function frozen<T>(value: T): T {
 /** What a hand, or another program, can leave in a field. */
 const JUNK: unknown[] = [null, true, false, 0, -1, 1.5, 1e300, '', 'x', [], [null], ['a', 'b', 'c', 'd'], {}, { lines: [] }, { lines: [null] }, { lines: [{}] }, { total: 5 }];
 
-test('the files of 0.3.0 and 0.7.0 are read with no change', () => {
-  for (const version of ['0.3.0', '0.7.0']) {
+test('the files of 0.3.0, 0.7.0 and 1.0.3 are read with no change', () => {
+  for (const version of ['0.3.0', '0.7.0', '1.0.3']) {
     const { entries } = saved(`${version}/history.json`);
     assert.ok(Array.isArray(entries) && entries.length > 0);
     assert.deepEqual(readEntries(entries), entries, version);
+  }
+});
+
+test('the rolls of older versions open in the editor with all their dice, and give the same result', () => {
+  const resolve = (name: string) => (name === 'dex' ? 2 : undefined);
+  for (const version of ['0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', '1.0.3']) {
+    const entries = readEntries(saved(`${version}/history.json`).entries).filter((entry) => entry.parts);
+    assert.ok(entries.length > 10, version);
+    for (const { formula, parts, roll: was, ...entry } of entries) {
+      const notation = entryNotation(entry);
+      const shown = previewOf(rowsOf(parts!), notation, 'samePart');
+      assert.ok('chips' in shown, `${version}: ${formula}`);
+      assert.deepEqual({ ...shown.summary, kept: 0 }, { kept: 0, moved: 0, new: 0, discarded: 0 }, `${version}: ${formula}`);
+      const again = tryRoll(parts!, { notation: notationChoice(notation), resolve, detail: 'full', random: () => assert.fail(`${formula} rolled a die again`) });
+      assert.ok(again.ok, `${version}: ${formula}`);
+      assert.deepEqual(rollData(formula, again).lines.map(({ value }) => value), was!.lines.map(({ value }) => value), `${version}: ${formula}`);
+    }
   }
 });
 

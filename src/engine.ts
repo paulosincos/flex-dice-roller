@@ -19,12 +19,6 @@ export type MarkedNotation = SelectableNotation | 'basic';
 /** A notation that can read a formula: one that has a marker, or narrative dice. */
 export type NotationName = MarkedNotation | 'narrative';
 
-/**
- * The ones that the error of another notation can suggest, as it does with Roll20 and Dice Roller. The basic one never
- * helps: what it reads, the others read too.
- */
-const suggested = [fvtt, avrae, rollem].map((notation) => ({ ...notation, canBeSuggested: true }));
-
 /** Every marker, in lower case, and its notation. `diceroller` is short for `obsidiandiceroller`, and was its name before. */
 const MARKERS: Readonly<Record<string, MarkedNotation>> = {
   avrae: 'avrae',
@@ -56,7 +50,7 @@ export function markerOf(notation: MarkedNotation): `|${Exclude<MarkedNotation, 
  * the count and faces a die of Dice Roller has when it omits them.
  */
 export function notationChoice(name: NotationName, defaults?: DicerollerDefaults): NotationChoice {
-  const all = [roll20, defaults ? obsidiandiceroller.with(defaults) : obsidiandiceroller, rpgdiceroller, ...suggested, basic, narrative];
+  const all = [roll20, defaults ? obsidiandiceroller.with(defaults) : obsidiandiceroller, rpgdiceroller, fvtt, avrae, rollem, basic, narrative];
   return [...all.filter((n) => n.name === name), ...all.filter((n) => n.name !== name)];
 }
 

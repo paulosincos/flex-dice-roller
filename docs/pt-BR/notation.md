@@ -55,7 +55,7 @@ Um grupo `{ }` junta rolagens, para manter, descartar ou contar. Sem um modifica
 ## Rótulos e texto livre
 
 - **Um rótulo** `[texto]` é um comentário mostrado com os dados: `1d20+5[Ataque]`. No fim de um item em `each` ou em um grupo, ele dá nome àquele resultado.
-- **Um texto livre** depois de um espaço não muda o resultado: `1d20+5 Iniciativa`.
+- **Um texto livre** depois de um espaço não muda o resultado: `1d20+5 Iniciativa`. Quando uma parte dele parece uma rolagem, como o `+ 2d6` de `1d8 cortante + 2d6`, um aviso depois do resultado diz que ela não foi rolada. Com uma barra invertida antes do texto (`1d8 \ cortante + 2d6`), não há aviso.
 - **Um texto que parece notação é um erro.** O Roll20 ignora em silêncio o `kh3` de `4d6 kh3` e soma os quatro dados. Aqui, junte-o à fórmula (`4d6kh3`), ou escreva uma barra invertida antes dele se for um comentário (`4d6 \ kh3`).
 - **Alguns textos não funcionam em uma nota:** um `|` começa um marcador, e um código com `](`, `#palavra` ou `dv(` fora de um `[[...]]` continua como código comum.
 
@@ -189,7 +189,8 @@ Para quem joga no Discord com o Avrae, ou copia fórmulas dele:
 
 - **`k3` mantém os dados que são 3.** Para os três maiores, escreva `kh3`.
 - **O total não tem decimais:** `7 / 2` é 3.
-- **`adv` e `dis` são lidos pelo bot,** e aqui são só um comentário. Escreva `2d20kh1` ou `2d20kl1`.
+- **`adv` e `dis` são lidos pelo bot,** e aqui são só um comentário, como diz um aviso depois do resultado. Escreva `2d20kh1` ou `2d20kl1`.
+- **Um modificador depois de um espaço é um erro,** como em `4d6 kh3`. Junte-o aos dados, ou escreva uma barra invertida antes dele se for um comentário.
 
 Ela segue a documentação pública dos dados do Avrae, e não foi comparada com rolagens feitas pelo bot. A [página da notação Avrae](https://github.com/paulosincos/diceglot-avrae/blob/main/docs/notation.md), em inglês, tem todas as regras e diferenças.
 
@@ -225,6 +226,8 @@ Para quem joga no Foundry VTT, ou copia fórmulas dele:
 
 **`>` e `<` deixam o número de fora,** e na notação Roll20 eles o incluem: `5d10cs>8` conta só 9 e 10. Escreva `>=` para ter certeza nas duas.
 
+**O que nenhum dado pode mostrar não faz nada,** como o `x10` de `3d6x10`, e um aviso depois do resultado diz isso. Um `min` ou um `max` sem número é um erro.
+
 Ela segue a documentação pública do Foundry VTT, e não foi comparada com rolagens feitas nele. O que ela faz nos casos em que essa documentação não é clara está na [página da notação Foundry VTT](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), em inglês, com todas as regras e diferenças. Os valores de uma ficha do Foundry VTT, como `@abilities.dex.mod`, não estão no seu cofre, então use os nomes da sua nota.
 
 ### Rollem
@@ -248,5 +251,7 @@ Para quem joga no Discord com o Rollem, ou copia fórmulas dele:
 ```
 
 **Uma fórmula que poderia ter dois resultados é um erro,** porque a documentação do Rollem não diz qual é o certo. Os parênteses resolvem: `(7d10>>8)+2`, e não `7d10>>8+2`.
+
+**Um modificador depois de um espaço também é um erro,** como em `5d6 k3`. Junte-o aos dados, ou escreva uma barra invertida antes dele se for um comentário.
 
 Ela segue a documentação pública do Rollem, e não foi comparada com rolagens feitas pelo bot. A [página da notação Rollem](https://github.com/paulosincos/diceglot-rollem/blob/main/docs/notation.md), em inglês, tem todas as regras e diferenças.

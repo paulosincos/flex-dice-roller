@@ -16,6 +16,13 @@ La fórmula no se puede tirar. Pasa el ratón por encima, o mantenla pulsada, pa
 - **Un nombre que no existe:** una fórmula guardada, o una propiedad de la nota, cambió de nombre o se eliminó.
 - **Una barra vertical en una tabla Markdown:** escribe `\|` por cada una, como en `` `dice: 2d6+1\|form` ``.
 
+## Un texto después del resultado dice que algo no se ha tirado
+
+La fórmula funciona, pero no todo lo que está escrito en ella cuenta:
+
+- **"… es parte del comentario":** el texto después de un espacio es un comentario, y este tiene un trozo de tirada, como en `1d8 cortante + 2d6`. Para tirarlo, escríbelo antes del texto: `1d8 + 2d6 cortante`. Para dejarlo en el comentario, escribe una barra invertida delante del texto: `1d8 \ cortante + 2d6`.
+- **"… no hace nada":** ninguno de esos dados tiene la cara que pide el modificador, como en `3d6x10` en la [notación Foundry VTT](notation.md#foundry-vtt).
+
 ## El resultado desapareció
 
 Un resultado dura hasta que se cierra Obsidian. Para conservarlo en la nota, usa [`dice+:`](rolls.md#conservar-un-resultado-en-la-nota). Todas las tiradas están también en el [historial](history.md), y **Deshacer**, en el menú de una tirada, vuelve al resultado anterior.

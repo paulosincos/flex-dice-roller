@@ -438,6 +438,7 @@ const ru: Messages = {
   'error.empty': 'Нет формулы для броска.',
   'error.unmatchedClose': 'Перед «)» нет «(».',
   'error.unexpected': '«{char}» недопустимо в позиции {pos}.',
+  'error.useInstead': '«{char}» недопустимо в позиции {pos}. Напишите вместо него «{instead}».',
   'error.endsEarly': 'В конце формулы чего-то не хватает.',
   'error.missingClose': 'Скобка «(» не закрыта.',
   'error.wholeDice': 'Количество кубиков должно быть целым числом.',
@@ -453,6 +454,7 @@ const ru: Messages = {
   'error.divZero': 'На ноль делить нельзя.',
   'error.unknownName': 'Ни сохранённой формулы, ни числового поля этой заметки с именем «{name}» нет.',
   'error.selfRef': '«{name}» используется внутри самой себя.',
+  'error.namesTooDeep': '«{name}» вложено в слишком много других имён: друг в друге могут быть не больше {max}.',
   'error.savedFormula': 'В сохранённой формуле «{name}»: {message}',
   'error.tooManyDice': 'В одном броске не более {max} кубиков.',
   'error.noFaces': 'Кубиков без граней не бывает.',
@@ -487,6 +489,7 @@ const ru: Messages = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'Функция {name} вернула недопустимый результат.',
   'error.modifierGroup': '{name} работает только с кубиками, а не с группой.',
+  'error.modifierDice': '«{name}» в позиции {pos} не работает с {dice}.',
   'error.afterCalculation': '«{name}» в позиции {pos} стоит после вычисления. Это работает только с кубиками и наборами: для набора из одного элемента поставьте запятую перед «)».',
   'error.onlyNumber': '«{text}» в позиции {pos}: «{name}» принимает только число, например {name}2.',
   'error.neverEnds': '«{text}» в позиции {pos} никогда не закончится: всегда есть наибольший и наименьший кубик. Чтобы перебросить только один раз, используйте «{once}».',
@@ -516,6 +519,8 @@ const ru: Messages = {
   'result.criticalSuccess': 'Критический успех',
   'result.messyCritical': 'Кровавый триумф',
   'result.bestialFailure': 'Кровавый провал',
+  'result.notRolled': '«{text}» в позиции {pos} относится к комментарию, поэтому бросок не сделан.',
+  'result.neverMatches': '«{text}» в позиции {pos} ничего не делает: у этих кубиков нет такой грани.',
 
   // Narrative dice
   'symbol.success': 'Успех',

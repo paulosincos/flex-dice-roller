@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { splitFlags } from '../src/links.ts';
+import { readRollCode } from '../src/roll-code.ts';
 import { readTableCode, readTarget } from '../src/table-code.ts';
 import type { TableCode } from '../src/table-code.ts';
 
@@ -95,6 +96,11 @@ test('the same words with a capital, or with more text, are headers', () => {
 
 test('how many rows', () => {
   assert.deepEqual(readTableCode('dice: 3d[[Loot]]'), plain('Loot', { rows: 3 }));
+  // A note can have a number as its name, and the engine reads `d[[6]]` as a die with six faces.
+  for (const [code, rows] of [['dice: 3d[[2026]]', { rows: 3 }], ['dice: 1d[[2026]]', {}], ['dice: d[[2026]]', {}]] as const) {
+    assert.deepEqual(readTableCode(code), plain('2026', rows), code);
+    assert.equal(readRollCode(code), null, code);
+  }
   assert.deepEqual(readTableCode('dice: 3[[Loot^gems]]'), plain('Loot', { section: block('gems'), rows: 3 }));
   assert.deepEqual(readTableCode('dice: 2d[[Loot^gems]]|Price'), plain('Loot', { section: block('gems'), column: 'Price', rows: 2 }));
   // How many are too many is for who rolls.

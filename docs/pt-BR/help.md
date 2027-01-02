@@ -16,6 +16,13 @@ A fórmula não pode ser rolada. Passe o mouse sobre ela, ou toque e segure, par
 - **Um nome que não existe:** uma fórmula salva, ou uma propriedade da nota, foi renomeada ou excluída.
 - **Uma barra vertical em uma tabela Markdown:** escreva `\|` para cada uma, como em `` `dice: 2d6+1\|form` ``.
 
+## Um texto depois do resultado diz que algo não foi rolado
+
+A fórmula funciona, mas nem tudo que está escrito nela conta:
+
+- **"… faz parte do comentário":** o texto depois de um espaço é um comentário, e este tem um pedaço de rolagem, como em `1d8 cortante + 2d6`. Para rolá-lo, escreva-o antes do texto: `1d8 + 2d6 cortante`. Para deixá-lo no comentário, escreva uma barra invertida antes do texto: `1d8 \ cortante + 2d6`.
+- **"… não faz nada":** nenhum desses dados tem a face que o modificador pede, como em `3d6x10` na [notação Foundry VTT](notation.md#foundry-vtt).
+
 ## O resultado sumiu
 
 Um resultado fica até o Obsidian fechar. Para mantê-lo na nota, use [`dice+:`](rolls.md#manter-um-resultado-na-nota). Toda rolagem também está no [histórico](history.md), e **Desfazer**, no menu de uma rolagem, volta ao resultado anterior.
