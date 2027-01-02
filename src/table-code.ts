@@ -1,5 +1,5 @@
 /** The codes that pick from a note: a link or a tag, and what comes after it. Pure. */
-import { findLinks } from 'diceglot-roll20';
+import { findLinks, isInlineRoll } from 'diceglot-roll20';
 import type { SelectableNotation } from './engine.ts';
 import { splitFlags } from './links.ts';
 import { wantOf } from './pick.ts';
@@ -100,8 +100,9 @@ function readLink(text: string, given: readonly string[], inlineRolls: boolean):
   const lookups = given.filter((word) => word.startsWith(LOOKUP));
   const words = given.filter((word) => !word.startsWith(LOOKUP));
   if (links.length !== 1 || links[0].end !== text.length || words.length > 1 || lookups.length > 1) return null;
-  const { start, inside, roll } = links[0];
-  if (/[[\]]/.test(inside) || (inlineRolls && roll && given.length === 0)) return null;
+  const { start, inside } = links[0];
+  // What is inside decides, and not what is before it: `3d[[2026]]` is three rows of the note 2026, as `[[2026]]` is one.
+  if (/[[\]]/.test(inside) || (inlineRolls && isInlineRoll(inside) && given.length === 0)) return null;
 
   const pipe = inside.indexOf('|');
   const target = readTarget(pipe < 0 ? inside : inside.slice(0, pipe));

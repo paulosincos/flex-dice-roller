@@ -1,0 +1,73 @@
+{
+ "click": "details",
+ "look": "outline",
+ "showButton": false,
+ "iconColor": "",
+ "showFormula": true,
+ "showRolls": true,
+ "rounding": "up",
+ "signed": true,
+ "modFormula": false,
+ "modRolls": false,
+ "escapeMod": false,
+ "dice3d": "computer",
+ "diceColor": "#c02020",
+ "diceRules": [
+  {
+   "id": "d2",
+   "name": "",
+   "color": "",
+   "when": [
+    {
+     "what": "die",
+     "value": "d2"
+    }
+   ]
+  },
+  {
+   "id": "exploding",
+   "name": "",
+   "color": "",
+   "when": [
+    {
+     "what": "event",
+     "value": "born"
+    }
+   ]
+  },
+  {
+   "id": "wild",
+   "name": "",
+   "color": "",
+   "when": [
+    {
+     "what": "function",
+     "value": "wild",
+     "number": -1
+    }
+   ]
+  }
+ ],
+ "markExploded": true,
+ "notation": "roll20",
+ "defaultCount": 2,
+ "defaultFaces": 8,
+ "formulas": {
+  "attack": "1d20+5",
+  "damage": "2d6+3"
+ },
+ "labels": {
+  "attack": "Attack!"
+ },
+ "template": "basic",
+ "templates": [],
+ "redistribute": "all",
+ "logNoteRolls": true,
+ "historySize": 250,
+ "logFolder": "Rolls",
+ "logName": "Day {date}",
+ "playerScreen": true,
+ "screenTime": 8,
+ "standIn": true,
+ "version": 5
+}

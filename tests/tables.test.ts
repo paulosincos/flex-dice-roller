@@ -468,6 +468,12 @@ test('a row that stays in a roll that is edited keeps the total of its dice', as
   assert.deepEqual(rollData('x', edited.outcome).picks, picks);
 });
 
+test('a table that cannot be picked is an error of the roll, and never an exception', async () => {
+  // The header has more dice than a roll can have, and the error comes from inside the function that picks.
+  const host = vault({ Arms: '| 99999d6 | A |\n|-|-|\n| 1-9 | 1 |' });
+  assert.deepEqual(await rolled('1d6+[[Arms]]', host), { error: 'A roll has at most 10000 dice.' });
+});
+
 test('the dice of a header in a formula are as likely as any others', async () => {
   const host = vault({ Arms: '| 2d6 | A |\n|-|-|\n| 2-12 | 0 |' });
   const counts = new Map<number, number>();

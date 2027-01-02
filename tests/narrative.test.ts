@@ -311,10 +311,13 @@ test('the errors of narrative dice are in the language of the user', () => {
   setLocale('en');
   assert.deepEqual(rollFor('2g1y', 'obsidiandiceroller', { average: true }), { error: 'The average is not available for narrative dice.' });
   assert.deepEqual(rollFor('10001g', 'obsidiandiceroller'), { error: 'A roll has at most 10000 dice.' });
-  // There is no other notation to suggest for narrative dice.
+  // The suggestion is right, because Dice Roller gives a die its faces. Nobody reads it here: without a marker, what is not
+  // narrative dice is read by the selected notation, which has its own error.
   const failed = tryRoll('3d', { notation: notationChoice('narrative') });
   assert.ok(!failed.ok);
-  assert.equal(failureText(failed), '"d" does not fit at position 2.');
+  assert.equal(failureText(failed), '"d" does not fit at position 2. It works in the Dice Roller notation: add |diceroller.');
+  assert.ok('outcome' in rollFor('3d', 'obsidiandiceroller'));
+  assert.deepEqual(rollFor('3d', 'roll20'), { error: 'The die at position 1 needs its faces, such as d6. It works in the Dice Roller notation: add |diceroller.' });
 });
 
 test('the inline roll shows the total, the formula with the breakdown and the dice-mod text', () => {

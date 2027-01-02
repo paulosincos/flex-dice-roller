@@ -39,7 +39,8 @@ export class FormulaModal extends Modal {
     let own = old !== undefined;
     const error = contentEl.createDiv({ cls: 'flex-dice-roller-status is-error', attr: { role: 'status' } });
     const save = () => {
-      const problem = !isName(name) ? t('formula.badName') : taken(name) ? t('formula.taken', { name }) : formulaProblem(formula, plugin.settings.notation, plugin.names(plugin.activeText()).known, plugin.defaults());
+      // A name that was saved when it could be one still works, and can stay: `F` was one.
+      const problem = !isName(name) && name !== old ? t('formula.badName') : taken(name) ? t('formula.taken', { name }) : formulaProblem(formula, plugin.settings.notation, plugin.names(plugin.activeText()).known, plugin.defaults());
       if (problem !== null) {
         error.setText(problem);
         return;

@@ -438,6 +438,7 @@ const de: Messages = {
   'error.empty': 'Es gibt keine Formel zum Würfeln.',
   'error.unmatchedClose': 'Vor einer „)“ fehlt die „(“.',
   'error.unexpected': '„{char}“ ist an Position {pos} nicht gültig.',
+  'error.useInstead': '„{char}“ ist an Position {pos} nicht gültig. Schreib stattdessen „{instead}“.',
   'error.endsEarly': 'Am Ende der Formel fehlt etwas.',
   'error.missingClose': 'Eine „(“ wurde nicht geschlossen.',
   'error.wholeDice': 'Die Anzahl der Würfel muss eine ganze Zahl sein.',
@@ -453,6 +454,7 @@ const de: Messages = {
   'error.divZero': 'Durch null kann man nicht teilen.',
   'error.unknownName': 'Keine gespeicherte Formel und kein Zahlenfeld dieser Notiz heißt „{name}“.',
   'error.selfRef': '„{name}“ kommt in sich selbst vor.',
+  'error.namesTooDeep': '„{name}“ steckt in zu vielen anderen Namen: Höchstens {max} können ineinander stehen.',
   'error.savedFormula': 'In der gespeicherten Formel „{name}“: {message}',
   'error.tooManyDice': 'Ein Wurf hat höchstens {max} Würfel.',
   'error.noFaces': 'Einen Würfel ohne Seiten gibt es nicht.',
@@ -487,6 +489,7 @@ const de: Messages = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'Die Funktion {name} hat ein ungültiges Ergebnis geliefert.',
   'error.modifierGroup': '{name} funktioniert nur bei Würfeln, nicht bei einer Gruppe.',
+  'error.modifierDice': '„{name}“ an Position {pos} funktioniert nicht mit {dice}.',
   'error.afterCalculation': '„{name}“ an Position {pos} steht nach einer Rechnung. Das funktioniert nur bei Würfeln und Mengen: Für eine Menge mit nur einem Element ein Komma vor die „)“ setzen.',
   'error.onlyNumber': '„{text}“ an Position {pos}: „{name}“ nimmt nur eine Zahl an, z. B. {name}2.',
   'error.neverEnds': '„{text}“ an Position {pos} würde nie enden: Es gibt immer einen höchsten und einen niedrigsten Würfel. Mit „{once}“ wird nur einmal neu gewürfelt.',
@@ -516,6 +519,8 @@ const de: Messages = {
   'result.criticalSuccess': 'Kritischer Erfolg',
   'result.messyCritical': 'Schmutziger Triumph',
   'result.bestialFailure': 'Bestialischer Fehlschlag',
+  'result.notRolled': '„{text}“ an Position {pos} steht im Kommentar und wurde nicht gewürfelt.',
+  'result.neverMatches': '„{text}“ an Position {pos} bewirkt nichts: Diese Würfel haben keine solche Seite.',
 
   // Narrative dice
   'symbol.success': 'Erfolg',

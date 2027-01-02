@@ -22,7 +22,7 @@ Três marcadores são lidos só para que as notas escritas para o Dice Roller fu
 
 Para ver a média de uma rolagem, com ou sem `|avg`, clique nela com Alt pressionado, ou use o menu dela. Um código `dice-mod:` e uma rolagem de tabela ainda rolam. A média não vai para o histórico.
 
-Na média, cada dado vale a média das suas faces, e explosões, rerrolagens e valores repetidos são ignorados: `dice: 2d6+3|avg` dá 10. Uma fórmula que conta sucessos, dados narrativos e tabelas não têm média, então `|avg` é um erro neles.
+Na média, cada dado vale a média das suas faces, e explosões, rerrolagens e valores repetidos são ignorados: `dice: 2d6+3|avg` dá 10. Um valor mínimo ou máximo para cada dado conta: `dice: 1d6min5|fvtt|avg` dá 5,17. Uma fórmula que conta sucessos, dados narrativos e tabelas não têm média, então `|avg` é um erro neles.
 
 Um marcador que não existe, como `|noicon`, é um erro: a rolagem mostra o código com um tracejado vermelho embaixo, e os detalhes dizem qual marcador está errado.
 

@@ -38,6 +38,8 @@ test('the name for formulas comes from the one of the button', () => {
   assert.equal(suggestName('攻撃', none), 'formula_1');
   assert.equal(suggestName('攻撃', (n) => n === 'formula_1'), 'formula_2');
   assert.equal(suggestName('attack', (n) => n === 'attack'), 'attack_2');
+  // Dice Roller reads a lone F as a Fate die.
+  assert.equal(suggestName('F', none), 'F_2');
   // What reads as dice, or starts with a digit, is not a name.
   for (const label of ['d20', '2 swords', '3d6', '']) assert.match(suggestName(label, none), /^[A-Za-z_]\w*$/, label);
 });

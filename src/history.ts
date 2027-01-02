@@ -131,7 +131,9 @@ export function readRoll(raw: unknown): HistoryEntry['roll'] | null {
   if (!good || !pieces(raw.whole ?? null)) return null;
   const lines = raw as unknown as Lines;
   const picks = readPicks(raw.picks);
-  return { lines: lines.lines.map((line) => (line.coin ? withCoin(line, line.coin) : line)), whole: lines.whole ?? null, notes: Array.isArray(raw.notes) ? raw.notes.filter((note) => typeof note === 'string') : [], average: raw.average === true, ...(picks.length > 0 ? { picks } : {}) };
+  const texts = (value: unknown): string[] => (Array.isArray(value) ? value.filter((note) => typeof note === 'string') : []);
+  const about = texts(raw.formulaNotes);
+  return { lines: lines.lines.map((line) => (line.coin ? withCoin(line, line.coin) : line)), whole: lines.whole ?? null, notes: texts(raw.notes), ...(about.length > 0 ? { formulaNotes: about } : {}), average: raw.average === true, ...(picks.length > 0 ? { picks } : {}) };
 }
 
 /** The notation an entry was rolled with: the Dice Roller one when it has no such field. */

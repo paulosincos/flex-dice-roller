@@ -4,7 +4,7 @@ What each version brought. The text of a version is also the text of its release
 
 ## Unreleased
 
-The Hunger dice of Vampire, the notations of the Discord bots Avrae and Rollem, and the tables of Dice Roller that were not read. Formulas give the same results as before, but for two rare forms of the Foundry VTT notation that were rolled wrong. A test of Savage Worlds can now say that it is a critical failure where it did not.
+The Hunger dice of Vampire, the notations of the Discord bots Avrae and Rollem, and the tables of Dice Roller that were not read. Formulas give the same results as before, but for a few rare forms of the Foundry VTT notation that were rolled wrong, and for an average with a lowest or a highest value. A test of Savage Worlds can now say that it is a critical failure where it did not.
 
 - **The fifth edition of Vampire,** with its Hunger dice: `dice: hunger(4d10>=6, 2d10>=6)` counts the successes of the whole pool, with four for each pair of 10, and says when it is a critical success, a messy critical or a bestial failure. A third number is the difficulty. The template **Vampire (V5)** has a button for each kind of die and one for the difficulty, and the Hunger dice are red in 3D, with a rule that can be changed in **Dice colors**. The [notation](https://paulosincos.github.io/flex-dice-roller/notation#vampire) explains it.
 - **Three more notations.** `|avrae` and `|rollem` roll formulas of those two Discord bots, such as `dice: 4d6mi2kh3|avrae` and `dice: 4#1d20+2|rollem`, and both can be chosen for all the notes in **Dice notation**. `|basic` takes only dice and calculations, one roll at a time. The [notations](https://paulosincos.github.io/flex-dice-roller/notation#the-notations) have what each one reads.
@@ -16,6 +16,13 @@ The Hunger dice of Vampire, the notations of the Discord bots Avrae and Rollem, 
 - **A critical failure of Savage Worlds** was not seen when the number of trait dice was even, as in an attack with two dice. The wild die now counts among the dice of which more than half need a natural 1. The [notation](https://paulosincos.github.io/flex-dice-roller/notation#savage-worlds) has a table of how many are needed.
 - **An edited roll** no longer keeps a die that has other faces now. When a property of the note is the faces, as in `1d(size)+2`, and it changed after the roll, the 6 of a d6 could become a 19 of a d20. Now the d20 is rolled.
 - **Check dice rolls in this vault** lists a formula with a fraction in its count, such as `(2.5)d6`. Dice Roller rolls two dice for it, and the Roll20 notation rolls three.
+- **The roll says what it did not roll.** In `1d8 slashing + 2d6`, the `+ 2d6` is part of the comment, and the total had no word about it. Now a note after the result says so, in the note, in a block, in the history and after an edit. With a backslash before the comment, as in `1d8 \ slashing + 2d6`, there is no note. In the Foundry VTT notation, `3d6x10` says that no d6 has a 10. The [help page](https://paulosincos.github.io/flex-dice-roller/help) explains these notes, and the players never see them, because they have a piece of the formula.
+- **`4d6min` and `4d6max`,** with no number, are an error in the Foundry VTT notation. They did nothing there, and the total was the one of `4d6`. Write the number, as in `4d6min2`. A roll of this kind that is in the history still opens in the editor, where it can be corrected.
+- **More fixes in the Foundry VTT notation.** `6d6xodd` explodes and counts the odd dice, and before it dropped two dice. In `{3d6}dl1cs>5`, a part that was dropped is no longer counted. The dice that count for `even`, `odd`, `df` and `sf` have a mark.
+- **An average** counts the lowest and the highest value that a die can have: `1d6min5`, in the notations of Foundry VTT and RPG Dice Roller, gives 5.17, and before it gave 3.5.
+- **Errors that help more.** `2d6×2` says to write `*`, and a modifier that is not for the dice before it, as in `4dfx`, is named with them. A chain of more than 10 saved formulas says so, and no longer that a formula is used inside itself.
+- **`[[5]]d6`,** an inline roll of Roll20 with only a number in it, rolls five dice where it was an error.
+- **A saved formula with the name F** works as before, and can be changed and keep its name. A new one cannot have it, because Dice Roller reads `F` as a Fate die.
 
 ## 1.0.3
 

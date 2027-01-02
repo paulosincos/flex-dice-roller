@@ -51,6 +51,21 @@ test('only the Roll20 notation has inline rolls', () => {
   assert.equal(readTableCode('dice: [[2d6]]|rpgdiceroller'), null);
 });
 
+test('an average counts the lowest and the highest that a die can be', () => {
+  for (const [notation, formula] of [['fvtt', '1d6min5'], ['rpgdiceroller', '1d6min5'], ['avrae', '1d6mi5']] as const) {
+    const rolled = tryRoll(formula, { notation: notationChoice(notation), average: true });
+    assert.ok(rolled.ok);
+    assert.equal(rolled.total?.toFixed(2), '5.17', notation);
+  }
+});
+
+test('a saved formula with the name F still rolls in the Roll20 notation, where no die has that name', () => {
+  const resolve = (name: string) => (name === 'F' ? { formula: '2d6', notation: 'roll20' } : undefined);
+  const rolled = tryRoll('F+1', { notation: notationChoice('roll20'), resolve, random: () => 0.99 });
+  assert.ok(rolled.ok);
+  assert.equal(rolled.total, 13);
+});
+
 test('the defaults of Dice Roller go with its notation, and leave the others alone', () => {
   const choice = notationChoice('obsidiandiceroller', { count: 1, faces: 4 });
   const rolled = tryRoll('d', { notation: choice, random: () => 0.99 });

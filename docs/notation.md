@@ -55,7 +55,7 @@ A group `{ }` joins rolls, to keep, drop or count them. Without a modifier, it a
 ## Labels and free text
 
 - **A label** `[text]` is a comment shown with the dice: `1d20+5[Attack]`. At the end of an item in `each` or in a group, it names that result.
-- **Free text** after a space does not change the result: `1d20+5 Initiative`.
+- **Free text** after a space does not change the result: `1d20+5 Initiative`. When a piece of it looks like a roll, such as the `+ 2d6` of `1d8 slashing + 2d6`, the result is followed by a note that says that it was not rolled. With a backslash before the text (`1d8 \ slashing + 2d6`), there is no note.
 - **Text that looks like notation is an error.** Roll20 quietly ignores the `kh3` of `4d6 kh3` and adds all four dice. Here, join it to the formula (`4d6kh3`), or write a backslash before it if it is a comment (`4d6 \ kh3`).
 - **Some texts do not work in a note:** a `|` starts a flag, and a code with `](`, `#word` or `dv(` outside a `[[...]]` stays plain code.
 
@@ -189,7 +189,8 @@ For people who play on Discord with Avrae, or copy formulas from it:
 
 - **`k3` keeps the dice that are 3.** For the three highest, write `kh3`.
 - **The total has no fraction:** `7 / 2` is 3.
-- **`adv` and `dis` are for the bot to read,** and here they are only a comment. Write `2d20kh1` or `2d20kl1`.
+- **`adv` and `dis` are for the bot to read,** and here they are only a comment, as a note after the result says. Write `2d20kh1` or `2d20kl1`.
+- **A modifier after a space is an error,** as in `4d6 kh3`. Join it to the dice, or write a backslash before it if it is a comment.
 
 It follows the public documentation of the dice of Avrae, and was not compared with rolls made by the bot. The [Avrae notation page](https://github.com/paulosincos/diceglot-avrae/blob/main/docs/notation.md) has every rule and difference.
 
@@ -225,6 +226,8 @@ For people who play in Foundry VTT, or copy formulas from it:
 
 **`>` and `<` leave the number out,** and in the Roll20 notation they include it: `5d10cs>8` counts only 9 and 10. Write `>=` to be sure in both.
 
+**What no die can show does nothing,** such as the `x10` of `3d6x10`, and a note after the result says so. A `min` or a `max` with no number is an error.
+
 It follows the public documentation of Foundry VTT, and was not compared with rolls made in it. What it does where that documentation is not clear is in the [Foundry VTT notation page](https://github.com/paulosincos/diceglot-fvtt/blob/main/docs/notation.md), with every rule and difference. The values of a character sheet of Foundry VTT, such as `@abilities.dex.mod`, are not in your vault, so use the names of your note.
 
 ### Rollem
@@ -248,5 +251,7 @@ For people who play on Discord with Rollem, or copy formulas from it:
 ```
 
 **A formula that could have two results is an error,** because the documentation of Rollem does not say which one is right. Parentheses solve it: `(7d10>>8)+2`, and not `7d10>>8+2`.
+
+**A modifier after a space is an error too,** as in `5d6 k3`. Join it to the dice, or write a backslash before it if it is a comment.
 
 It follows the public documentation of Rollem, and was not compared with rolls made by the bot. The [Rollem notation page](https://github.com/paulosincos/diceglot-rollem/blob/main/docs/notation.md) has every rule and difference.

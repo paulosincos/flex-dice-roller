@@ -18,7 +18,7 @@ Quando a janela dos jogadores está fechada, ela abre antes, e o teclado continu
 ## O que os jogadores veem
 
 - **Os dados, o rótulo e o total.** Nunca a fórmula, que revelaria o bônus de um inimigo. Sem um [rótulo](flags.md), só o total.
-- **O que o jogo diz sobre a rolagem,** como "Falha crítica", e cada resultado com o seu rótulo quando há vários.
+- **O que o jogo diz sobre a rolagem,** como "Falha crítica", e cada resultado com o seu rótulo quando há vários. O que ele diz sobre a fórmula, como uma parte que [não foi rolada](help.md#um-texto-depois-do-resultado-diz-que-algo-não-foi-rolado), só você vê.
 - **As [cores](dice-3d.md#cores-dos-dados-3d) dos seus dados 3D.** Elas aparecem aqui mesmo com **Lançar dados 3D** desativado.
 - Com mais de 20 dados, o resultado aparece sozinho. Quando o sistema está configurado para reduzir animações, os dados já aparecem parados, a não ser que você tenha escolhido [lançar mesmo assim](dice-3d.md).
 

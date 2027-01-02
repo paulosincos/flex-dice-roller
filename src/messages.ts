@@ -16,6 +16,7 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   empty: 'error.empty',
   unmatchedClose: 'error.unmatchedClose',
   unexpected: 'error.unexpected',
+  useInstead: 'error.useInstead',
   endsEarly: 'error.endsEarly',
   missingClose: 'error.missingClose',
   wholeDice: 'error.wholeDice',
@@ -31,6 +32,7 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   divZero: 'error.divZero',
   unknownName: 'error.unknownName',
   selfRef: 'error.selfRef',
+  namesTooDeep: 'error.namesTooDeep',
   savedFormula: 'error.savedFormula',
   tooManyDice: 'error.tooManyDice',
   noFaces: 'error.noFaces',
@@ -65,6 +67,7 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   functionFailed: 'error.functionFailed',
   functionResult: 'error.functionResult',
   modifierGroup: 'error.modifierGroup',
+  modifierDice: 'error.modifierDice',
   afterCalculation: 'error.afterCalculation',
   onlyNumber: 'error.onlyNumber',
   neverEnds: 'error.neverEnds',
@@ -86,6 +89,8 @@ const KEYS: Record<Exclude<MessageCode, 'text'>, MessageKey> = {
   criticalSuccess: 'result.criticalSuccess',
   messyCritical: 'result.messyCritical',
   bestialFailure: 'result.bestialFailure',
+  notRolled: 'result.notRolled',
+  neverMatches: 'result.neverMatches',
 };
 
 /** `t` for a key that is only known at run time; the values are checked by `tests/messages.test.ts`. */
@@ -133,6 +138,14 @@ export function symbolText(symbol: string): string {
 /** The notes of a result, one text for each, in the language of the user. */
 export function noteTexts(outcome: Pick<Outcome, 'notes'>): string[] {
   return outcome.notes.map(messageText);
+}
+
+/** The notes that have a piece of the formula in them: they say what it did not do, and nothing about the result. */
+const ABOUT_FORMULA: readonly MessageCode[] = ['notRolled', 'neverMatches'];
+
+/** The texts of the notes that are about the formula. */
+export function formulaNotes(outcome: Pick<Outcome, 'notes'>): string[] {
+  return noteTexts({ notes: outcome.notes.filter(({ code }) => ABOUT_FORMULA.includes(code)) });
 }
 
 /** The name of each notation. They are proper names, so they are not translated, but for the basic one, which is of no program. */

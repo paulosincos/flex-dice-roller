@@ -18,7 +18,7 @@ When the window of the players is closed, it opens first, and the keyboard stays
 ## What the players see
 
 - **The dice, the label and the total.** Never the formula, which would give away the bonus of an enemy. Without a [label](flags.md), only the total.
-- **What the game says about the roll,** such as "Critical failure", and each result with its label when there are several.
+- **What the game says about the roll,** such as "Critical failure", and each result with its label when there are several. What it says about the formula, such as a piece that [was not rolled](help.md#a-text-after-the-result-says-that-something-was-not-rolled), only you see.
 - **The [colors](dice-3d.md#colors-of-the-3d-dice) of your 3D dice.** They show here even with **Throw 3D dice** off.
 - With more than 20 dice, the result shows alone. When the system is set to reduce motion, the dice are already at rest, unless you chose to [throw them anyway](dice-3d.md).
 

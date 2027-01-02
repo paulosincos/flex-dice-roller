@@ -438,6 +438,7 @@ const zh: Messages = {
   'error.empty': '没有可掷的公式。',
   'error.unmatchedClose': '有一个“)”，前面却没有“(”。',
   'error.unexpected': '第 {pos} 个位置的“{char}”无效。',
+  'error.useInstead': '第 {pos} 个位置的“{char}”无效。请改写为“{instead}”。',
   'error.endsEarly': '公式末尾少了内容。',
   'error.missingClose': '有一个“(”没有闭合。',
   'error.wholeDice': '骰子的数量必须是整数。',
@@ -453,6 +454,7 @@ const zh: Messages = {
   'error.divZero': '数字不能除以零。',
   'error.unknownName': '没有名为“{name}”的已保存公式，本笔记也没有这个数字字段。',
   'error.selfRef': '“{name}”在自己内部被使用。',
+  'error.namesTooDeep': '“{name}”嵌套在太多名称里：最多只能嵌套 {max} 层。',
   'error.savedFormula': '在已保存的公式“{name}”中：{message}',
   'error.tooManyDice': '一次掷骰最多 {max} 个骰子。',
   'error.noFaces': '没有面的骰子不存在。',
@@ -487,6 +489,7 @@ const zh: Messages = {
   'error.functionFailed': '{name}：{message}',
   'error.functionResult': '函数 {name} 返回了无效的结果。',
   'error.modifierGroup': '{name} 只适用于骰子，不适用于分组。',
+  'error.modifierDice': '第 {pos} 个位置的“{name}”不适用于 {dice}。',
   'error.afterCalculation': '第 {pos} 个位置的“{name}”在计算之后。它只适用于骰子和集合：如果要写只有一项的集合，请在“)”前加一个逗号。',
   'error.onlyNumber': '第 {pos} 个位置的“{text}”：“{name}”只接受数字，例如 {name}2。',
   'error.neverEnds': '第 {pos} 个位置的“{text}”永远不会结束：总会有最大和最小的骰子。如果只想重掷一次，请使用“{once}”。',
@@ -516,6 +519,8 @@ const zh: Messages = {
   'result.criticalSuccess': '大成功',
   'result.messyCritical': '混乱大成功',
   'result.bestialFailure': '兽性失败',
+  'result.notRolled': '第 {pos} 个位置的“{text}”在注释里，没有掷出。',
+  'result.neverMatches': '第 {pos} 个位置的“{text}”不起作用：这些骰子没有这样的面。',
 
   // Narrative dice
   'symbol.success': '成功',

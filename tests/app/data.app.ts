@@ -84,7 +84,11 @@ for (const version of readdirSync(DATA)) {
     await app.until(`${plugin}?.history.length > 0`);
 
     const now = await app.eval<Record<string, unknown>>(`${plugin}.settings`);
-    for (const [key, value] of Object.entries(saved)) if (key !== 'history' && key !== 'version') assert.deepEqual(now[key], value, key);
+    // The color of the Hunger dice came after 1.0.3: its rule is the only thing that is added, after the one of the coin.
+    const rules = saved.diceRules as { id: string }[] | undefined;
+    const hunger = { id: 'hunger', name: '', color: '', when: [{ what: 'function', value: 'hunger', number: 2 }] };
+    const expected = rules?.some(({ id }) => id === 'hunger') === false ? { ...saved, diceRules: rules.flatMap((rule) => (rule.id === 'd2' ? [rule, hunger] : [rule])) } : saved;
+    for (const [key, value] of Object.entries(expected)) if (key !== 'history' && key !== 'version') assert.deepEqual(now[key], value, key);
 
     const facts = (all: Entry[]) => all.map(({ formula, at, source, notation, pin, undone, total, breakdown, roll, parts, old }) => ({ formula, at, source, notation, pin, undone, roll, parts, old: old ?? (total === undefined ? undefined : { total, breakdown }) }));
     // The same as when it is written, with no key that has no value.

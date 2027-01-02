@@ -438,6 +438,7 @@ const es: Messages = {
   'error.empty': 'No hay ninguna fórmula que tirar.',
   'error.unmatchedClose': 'Hay un «)» sin un «(» antes.',
   'error.unexpected': '«{char}» no es válido en la posición {pos}.',
+  'error.useInstead': '«{char}» no es válido en la posición {pos}. Escribe «{instead}» en su lugar.',
   'error.endsEarly': 'Falta algo al final de la fórmula.',
   'error.missingClose': 'Un «(» quedó sin cerrar.',
   'error.wholeDice': 'La cantidad de dados tiene que ser un número entero.',
@@ -453,6 +454,7 @@ const es: Messages = {
   'error.divZero': 'Un número no se puede dividir entre cero.',
   'error.unknownName': 'Ninguna fórmula guardada y ningún campo numérico de esta nota se llama «{name}».',
   'error.selfRef': '«{name}» se usa dentro de sí misma.',
+  'error.namesTooDeep': '«{name}» está dentro de demasiados nombres: puede haber como máximo {max}, uno dentro de otro.',
   'error.savedFormula': 'En la fórmula guardada «{name}»: {message}',
   'error.tooManyDice': 'Una tirada tiene como máximo {max} dados.',
   'error.noFaces': 'No hay dados sin caras.',
@@ -487,6 +489,7 @@ const es: Messages = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'La función {name} devolvió un resultado no válido.',
   'error.modifierGroup': '{name} solo funciona con dados, no con un grupo.',
+  'error.modifierDice': '«{name}» en la posición {pos} no funciona con {dice}.',
   'error.afterCalculation': '«{name}» en la posición {pos} está después de un cálculo. Solo funciona con dados y con conjuntos: para un conjunto de un solo elemento, escribe una coma antes del «)».',
   'error.onlyNumber': '«{text}» en la posición {pos}: «{name}» solo admite un número, como {name}2.',
   'error.neverEnds': '«{text}» en la posición {pos} no terminaría nunca: siempre hay un dado más alto y uno más bajo. Usa «{once}» para volver a tirar una sola vez.',
@@ -516,6 +519,8 @@ const es: Messages = {
   'result.criticalSuccess': 'Éxito crítico',
   'result.messyCritical': 'Crítico conflictivo',
   'result.bestialFailure': 'Fallo bestial',
+  'result.notRolled': '«{text}» en la posición {pos} es parte del comentario y no se ha tirado.',
+  'result.neverMatches': '«{text}» en la posición {pos} no hace nada: estos dados no tienen esa cara.',
 
   // Narrative dice
   'symbol.success': 'Éxito',

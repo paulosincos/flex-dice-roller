@@ -2,8 +2,8 @@
  * What the editor of a roll works with: the parts as they are being changed, and where each die goes. The engine
  * decides that (`preview`), and here it becomes what the screen shows. Pure, so it runs under plain Node.
  */
-import { DiceError, check, preview } from 'diceglot';
-import type { DicerollerDefaults, DiceMessage, PartDie, PartPreview, PreviewDie, Redistribute, RollPart } from 'diceglot';
+import { DiceError, check, notesOfComment, preview } from 'diceglot';
+import type { DicerollerDefaults, DiceMessage, Outcome, PartDie, PartPreview, PreviewDie, Redistribute, RollPart } from 'diceglot';
 import { notationChoice } from './engine.ts';
 import type { NotationName } from './engine.ts';
 
@@ -189,4 +189,14 @@ export function freshOf(rows: readonly Row[], notation: NotationName, redistribu
 export function freeText(formula: string, notation: NotationName, defaults?: DicerollerDefaults): string {
   const checked = check(formula, { notation: notationChoice(notation, defaults) });
   return checked.ok ? formula.slice(checked.end) : '';
+}
+
+/**
+ * The formula of an edited roll, with the free text that the first one had. The engine did not see that text, so the note
+ * about a piece of a roll in it is put back in `outcome`, which has to stay the same object: its tables are known by it.
+ */
+export function editedFormula(outcome: Outcome, first: string, notation: NotationName, defaults?: DicerollerDefaults): string {
+  const formula = outcome.formula + freeText(first, notation, defaults);
+  outcome.notes.unshift(...notesOfComment(formula, outcome.formula.length));
+  return formula;
 }

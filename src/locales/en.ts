@@ -446,6 +446,7 @@ const en = {
   'error.empty': 'There is no formula to roll.',
   'error.unmatchedClose': 'There is a ")" with no "(" before it.',
   'error.unexpected': '"{char}" does not fit at position {pos}.',
+  'error.useInstead': '"{char}" does not fit at position {pos}. Write "{instead}" in its place.',
   'error.endsEarly': 'Something is missing at the end of the formula.',
   'error.missingClose': 'A "(" was not closed.',
   'error.wholeDice': 'Use a whole number of dice.',
@@ -461,6 +462,7 @@ const en = {
   'error.divZero': 'A number cannot be divided by zero.',
   'error.unknownName': 'Neither a saved formula nor a number field of this note is named "{name}".',
   'error.selfRef': '"{name}" is used inside itself.',
+  'error.namesTooDeep': '"{name}" is inside too many other names: at most {max} can be one inside the other.',
   'error.savedFormula': 'In the saved formula "{name}": {message}',
   'error.tooManyDice': 'A roll has at most {max} dice.',
   'error.noFaces': 'There is no die without faces.',
@@ -495,6 +497,7 @@ const en = {
   'error.functionFailed': '{name}: {message}',
   'error.functionResult': 'The function {name} returned an invalid result.',
   'error.modifierGroup': '{name} only works on dice, not on a group.',
+  'error.modifierDice': '"{name}" at position {pos} does not work on {dice}.',
   'error.afterCalculation': '"{name}" at position {pos} is after a calculation. It works on dice and on sets: for a set of one, write a comma before the ")".',
   'error.onlyNumber': '"{text}" at position {pos}: "{name}" takes only a number, such as {name}2.',
   'error.neverEnds': '"{text}" at position {pos} would never end: there is always a highest and a lowest die. Use "{once}" to roll it again once.',
@@ -524,6 +527,8 @@ const en = {
   'result.criticalSuccess': 'Critical success',
   'result.messyCritical': 'Messy critical',
   'result.bestialFailure': 'Bestial failure',
+  'result.notRolled': '"{text}" at position {pos} is in the comment, and it was not rolled.',
+  'result.neverMatches': '"{text}" at position {pos} does nothing: these dice have no such face.',
 
   // Narrative dice
   'symbol.success': 'Success',

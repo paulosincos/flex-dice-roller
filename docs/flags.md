@@ -22,7 +22,7 @@ Three flags are read only so that notes written for Dice Roller work: `|render` 
 
 To see the average of a roll, with or without `|avg`, click it with Alt held, or use its menu. A `dice-mod:` code and a table roll still roll. The average does not go to the history.
 
-In the average, each die counts as the average of its faces, and explosions, rerolls and repeated values are ignored: `dice: 2d6+3|avg` gives 10. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
+In the average, each die counts as the average of its faces, and explosions, rerolls and repeated values are ignored: `dice: 2d6+3|avg` gives 10. A lowest or a highest value for each die counts: `dice: 1d6min5|fvtt|avg` gives 5.17. A formula that counts successes, narrative dice and tables have no average, so `|avg` is an error there.
 
 A flag that does not exist, such as `|noicon`, is an error: the roll shows its code with a dashed red line under it, and its details say which flag is wrong.
 
