@@ -9,7 +9,7 @@ All of it is made. The [docs](docs/index.md) say how to use each one.
 - **Rolls in the text of a note,** in Reading view and in Live Preview, with details, a menu, undo, labels, and results that can stay in the note.
 - **Rolls on notes:** a row of a table, an item of a list, a line, a block, or a note with a tag.
 - **A `dice` block,** with one roll on each line and a button for all of them.
-- **A dice tray and a roll dialog,** with saved formulas and templates: Basic, D&D, Savage Worlds, Fate, games of 2d6, Daggerheart, Call of Cthulhu, Successes, Genesys, Star Wars, and the ones that a person makes.
+- **A dice tray and a roll dialog,** with saved formulas and templates: Basic, D&D, Savage Worlds, Fate, games of 2d6, Daggerheart, Call of Cthulhu, Vampire (V5), Successes, Genesys, Star Wars, and the ones that a person makes.
 - **A history** with sessions, a filter for the open note, pinned rolls and a note of rolls, where a roll can be edited and keeps its dice.
 - **3D dice** that land on the result, with colors by rules.
 - **Many notations:** Avrae, Dice Roller, Foundry VTT, Roll20, Rollem and RPG Dice Roller, a basic one with only dice and calculations, and the narrative dice.
